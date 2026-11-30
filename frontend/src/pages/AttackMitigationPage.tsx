@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { api } from '../api/client'
 import { useAttackNames } from '../lib/attack'
 import { RefList } from '../components/AttackRefs'
+import { AttackHeatmap } from '../components/AttackHeatmap'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
 
 // AttackMitigationPage: one ATT&CK mitigation (/attack/mitigations/:id) — a
@@ -28,6 +29,7 @@ export function AttackMitigationPage() {
         </div>
       </div>
       {m.description && <Card title="Description"><p className="text-sm whitespace-pre-line text-zinc-300">{m.description}</p></Card>}
+      <AttackHeatmap highlight={m.techniques} caption={`Techniques addressed by ${m.name}`} />
       <RefList title="Techniques addressed" ids={m.techniques} names={names.technique} to="/attack/techniques" />
     </div>
   )

@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { api } from '../api/client'
 import { useAttackNames } from '../lib/attack'
 import { RefList } from '../components/AttackRefs'
+import { AttackHeatmap } from '../components/AttackHeatmap'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
 
 // AttackSoftwarePage: one ATT&CK software entry (/attack/software/:id) — malware
@@ -33,6 +34,7 @@ export function AttackSoftwarePage() {
         </div>
       </div>
       {s.description && <Card title="Description"><p className="text-sm whitespace-pre-line text-zinc-300">{s.description}</p></Card>}
+      <AttackHeatmap highlight={s.techniques} caption={`Techniques implemented by ${s.name}`} />
       <RefList title="Techniques used" ids={s.techniques} names={names.technique} to="/attack/techniques" />
       <RefList title="Used by groups" ids={s.groups} names={names.group} to="/attack/groups" />
     </div>

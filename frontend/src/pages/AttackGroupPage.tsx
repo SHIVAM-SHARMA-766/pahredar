@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { api } from '../api/client'
 import { useAttackNames } from '../lib/attack'
 import { RefList } from '../components/AttackRefs'
+import { AttackHeatmap } from '../components/AttackHeatmap'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
 
 // AttackGroupPage: one ATT&CK threat-actor group (/attack/groups/:id) — its
@@ -33,6 +34,7 @@ export function AttackGroupPage() {
         )}
       </div>
       {g.description && <Card title="Description"><p className="text-sm whitespace-pre-line text-zinc-300">{g.description}</p></Card>}
+      <AttackHeatmap highlight={g.techniques} caption={`Techniques used by ${g.name}`} />
       <RefList title="Techniques used" ids={g.techniques} names={names.technique} to="/attack/techniques" />
       <RefList title="Software used" ids={g.software} names={names.sw} to="/attack/software" />
     </div>

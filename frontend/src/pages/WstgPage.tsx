@@ -7,7 +7,7 @@ import { Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
 // WstgPage browses the OWASP Web Security Testing Guide checklist — test
 // categories, each with the individual tests, their objectives and a reference.
 
-export function WstgPage() {
+export function WstgContent() {
   const q = useQuery({ queryKey: ['wstg'], queryFn: () => api.wstg() })
   const [query, setQuery] = useState('')
 
@@ -24,13 +24,8 @@ export function WstgPage() {
   }, [q.data, query])
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OWASP WSTG"
-        subtitle="The OWASP Web Security Testing Guide checklist — test categories (Information Gathering, Authentication, Session Management, Input Validation …), each with the individual tests, their objectives and a link to the guide. A testing reference."
-      />
+    <div className="space-y-4">
       <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tests…" className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600" />
-
       {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : cats.length === 0 ? (
         <Card><p className="py-8 text-center text-sm text-zinc-500">No tests match.</p></Card>
       ) : (
@@ -60,6 +55,18 @@ export function WstgPage() {
           </Card>
         ))
       )}
+    </div>
+  )
+}
+
+export function WstgPage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="OWASP WSTG"
+        subtitle="Web Security Testing Guide checklist — test categories with objectives and references."
+      />
+      <WstgContent />
     </div>
   )
 }

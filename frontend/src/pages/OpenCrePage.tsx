@@ -20,7 +20,7 @@ function internalLink(name: string, section: string): string | null {
   return null
 }
 
-export function OpenCrePage() {
+export function OpenCreContent() {
   const q = useQuery({ queryKey: ['opencre'], queryFn: () => api.opencre() })
   const [group, setGroup] = useState('')
   const [std, setStd] = useState('')
@@ -49,12 +49,7 @@ export function OpenCrePage() {
   }, [shown])
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OpenCRE"
-        subtitle="OWASP Common Requirement Enumeration — every security topic cross-referenced to where it is covered across standards (OWASP Top 10, ASVS, Cheat Sheets, WSTG, CWE, NIST 800-53, ISO 27001 and more). Follow a topic out to the exact section of each standard."
-      />
-
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <select value={group} onChange={(e) => setGroup(e.target.value)} className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300">
           <option value="">All groups</option>
@@ -100,6 +95,18 @@ export function OpenCrePage() {
           ))}
         </>
       )}
+    </div>
+  )
+}
+
+export function OpenCrePage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="OpenCRE"
+        subtitle="Common Requirement Enumeration — security topics cross-referenced across standards."
+      />
+      <OpenCreContent />
     </div>
   )
 }

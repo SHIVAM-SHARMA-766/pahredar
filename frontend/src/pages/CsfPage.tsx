@@ -12,19 +12,18 @@ const FUNC_TONE: Record<string, 'violet' | 'cyan' | 'amber' | 'red' | 'zinc'> = 
   GV: 'violet', ID: 'cyan', PR: 'amber', DE: 'zinc', RS: 'red', RC: 'cyan',
 }
 
-export function CsfPage() {
+export function CsfContent() {
   const q = useQuery({ queryKey: ['csf'], queryFn: () => api.csf() })
   const [func, setFunc] = useState('')
   const [query, setQuery] = useState('')
 
   const functions = useMemo(() => (q.data?.items ?? []).filter((e) => e.kind === 'function'), [q.data])
 
-  // Build function → categories → subcategories from the flat ordered list.
   const tree = useMemo(() => {
     const items = q.data?.items ?? []
     const byId = new Map(items.map((e) => [e.id, e]))
-    const cats = new Map<string, CSFElement[]>() // function id → categories
-    const subs = new Map<string, CSFElement[]>() // category id → subcategories
+    const cats = new Map<string, CSFElement[]>()
+    const subs = new Map<string, CSFElement[]>()
     for (const e of items) {
       if (e.kind === 'category') { if (!cats.has(e.func)) cats.set(e.func, []); cats.get(e.func)!.push(e) }
       if (e.kind === 'subcategory') { if (!subs.has(e.parent ?? '')) subs.set(e.parent ?? '', []); subs.get(e.parent ?? '')!.push(e) }
@@ -36,12 +35,7 @@ export function CsfPage() {
   const match = (e: CSFElement) => !ql || e.id.toLowerCase().includes(ql) || e.title.toLowerCase().includes(ql) || (e.body ?? '').toLowerCase().includes(ql)
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="NIST CSF 2.0"
-        subtitle="The NIST Cybersecurity Framework 2.0 Core — six functions (Govern, Identify, Protect, Detect, Respond, Recover), each organised into categories and subcategories of outcomes. A compliance reference, not findings."
-      />
-
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-1.5">
         <button onClick={() => setFunc('')} className={`rounded-lg px-2.5 py-1 text-xs ${func === '' ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>All functions</button>
         {functions.map((f) => (
@@ -83,6 +77,18 @@ export function CsfPage() {
           )
         })
       )}
+    </div>
+  )
+}
+
+export function CsfPage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="NIST CSF 2.0"
+        subtitle="Cybersecurity Framework 2.0 — six functions, categories and subcategories of security outcomes."
+      />
+      <CsfContent />
     </div>
   )
 }

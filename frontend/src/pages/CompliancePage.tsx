@@ -3,11 +3,15 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import { Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
+import { CsfContent } from './CsfPage'
+import { OpenCreContent } from './OpenCrePage'
 
-// CompliancePage maps security controls to adversary behaviour: NIST SP 800-53
-// Rev 5 controls and the MITRE ATT&CK techniques each one mitigates (Center for
-// Threat-Informed Defense mappings). A CVE's techniques roll up to these
-// controls on the CVE page.
+type Tab = '800-53' | 'csf' | 'opencre'
+const TABS: { id: Tab; label: string }[] = [
+  { id: '800-53', label: 'NIST 800-53' },
+  { id: 'csf', label: 'CSF 2.0' },
+  { id: 'opencre', label: 'OpenCRE' },
+]
 
 const FAMILIES: Record<string, string> = {
   AC: 'Access Control', AU: 'Audit and Accountability', CA: 'Assessment, Authorization, and Monitoring',
@@ -18,6 +22,38 @@ const FAMILIES: Record<string, string> = {
 }
 
 export function CompliancePage() {
+  const [params, setParams] = useSearchParams()
+  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? '800-53') as Tab
+
+  const setTab = (t: Tab) => {
+    if (t === '800-53') setParams({})
+    else setParams({ tab: t })
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Standards & compliance"
+        subtitle="Security controls, frameworks and cross-standard references — NIST 800-53 mapped to ATT&CK, the Cybersecurity Framework 2.0, and OpenCRE topic cross-links."
+      />
+
+      <div className="flex gap-1 border-b border-zinc-800 pb-2">
+        {TABS.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={`rounded-lg px-3 py-1.5 text-sm ${tab === t.id ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === '800-53' && <ControlsContent />}
+      {tab === 'csf' && <CsfContent />}
+      {tab === 'opencre' && <OpenCreContent />}
+    </div>
+  )
+}
+
+function ControlsContent() {
   const q = useQuery({ queryKey: ['compliance'], queryFn: () => api.compliance() })
   const [params] = useSearchParams()
   const [family, setFamily] = useState('')
@@ -35,12 +71,7 @@ export function CompliancePage() {
   }, [q.data, family, query])
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Compliance — NIST 800-53"
-        subtitle="NIST SP 800-53 Rev 5 security controls mapped to the MITRE ATT&CK techniques they mitigate (Center for Threat-Informed Defense). Open a technique to see its controls, or a CVE to see the controls its techniques roll up to."
-      />
-
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-1.5">
         <button onClick={() => setFamily('')} className={`rounded-lg px-2.5 py-1 text-xs ${family === '' ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>All families</button>
         {families.map((f) => (

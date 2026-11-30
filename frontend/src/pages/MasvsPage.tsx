@@ -7,7 +7,7 @@ import { Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
 // MasvsPage browses the OWASP MASVS (Mobile Application Security Verification
 // Standard) — control groups, each with verification controls.
 
-export function MasvsPage() {
+export function MasvsContent() {
   const q = useQuery({ queryKey: ['masvs'], queryFn: () => api.masvs() })
   const [query, setQuery] = useState('')
 
@@ -24,13 +24,8 @@ export function MasvsPage() {
   }, [q.data, query])
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OWASP MASVS"
-        subtitle="The OWASP Mobile Application Security Verification Standard (v2) — the mobile counterpart to ASVS, organised into control groups (Storage, Crypto, Auth, Network, Platform, Code, Resilience, Privacy). Reference content, not findings."
-      />
+    <div className="space-y-4">
       <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search controls…" className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600" />
-
       {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : groups.length === 0 ? (
         <Card><p className="py-8 text-center text-sm text-zinc-500">No controls match.</p></Card>
       ) : (
@@ -50,6 +45,18 @@ export function MasvsPage() {
           </Card>
         ))
       )}
+    </div>
+  )
+}
+
+export function MasvsPage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="OWASP MASVS"
+        subtitle="Mobile Application Security Verification Standard (v2) — control groups for mobile apps."
+      />
+      <MasvsContent />
     </div>
   )
 }

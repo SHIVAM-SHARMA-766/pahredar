@@ -1,30 +1,62 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { OWASP_LISTS } from '../lib/owasp'
 import { Card, PageHeader, Tag } from '../components/ui'
+import { AsvsContent } from './AsvsPage'
+import { MasvsContent } from './MasvsPage'
+import { WstgContent } from './WstgPage'
 
-// OwaspPage is the Module 5 OWASP hub: several of OWASP's Top 10 projects (web,
-// API, mobile, LLM/GenAI, CI/CD, Kubernetes). Pick a list to see its risks; each
-// risk links to its own detail page.
+type Tab = 'top10' | 'asvs' | 'masvs' | 'wstg'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'top10', label: 'Top 10' },
+  { id: 'asvs', label: 'ASVS' },
+  { id: 'masvs', label: 'MASVS' },
+  { id: 'wstg', label: 'WSTG' },
+]
 
 export function OwaspPage() {
-  const [listId, setListId] = useState('web')
-  const list = OWASP_LISTS.find((l) => l.id === listId)!
+  const [params, setParams] = useSearchParams()
+  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'top10') as Tab
+
+  const setTab = (t: Tab) => {
+    if (t === 'top10') setParams({})
+    else setParams({ tab: t })
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="OWASP"
-        subtitle="OWASP’s Top 10 risk lists across domains — web, API, mobile, LLM & GenAI, CI/CD and Kubernetes. Pick a list, then open any risk for a full explanation: what it is, a concrete attack example, its impact, prevention guidance and mapped CWEs. Reference content; these are risk categories, not findings."
+        subtitle="OWASP security standards — Top 10 risk lists, the Application & Mobile Security Verification Standards, and the Web Security Testing Guide."
       />
 
+      <div className="flex gap-1 border-b border-zinc-800 pb-2">
+        {TABS.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={`rounded-lg px-3 py-1.5 text-sm ${tab === t.id ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'top10' && <Top10Content />}
+      {tab === 'asvs' && <AsvsContent />}
+      {tab === 'masvs' && <MasvsContent />}
+      {tab === 'wstg' && <WstgContent />}
+    </div>
+  )
+}
+
+function Top10Content() {
+  const [listId, setListId] = useState('web')
+  const list = OWASP_LISTS.find((l) => l.id === listId)!
+
+  return (
+    <div className="space-y-4">
       <div className="flex flex-wrap gap-1.5">
         {OWASP_LISTS.map((l) => (
-          <button
-            key={l.id}
-            onClick={() => setListId(l.id)}
-            className={`rounded-lg px-3 py-1.5 text-sm ${listId === l.id ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}
-          >
+          <button key={l.id} onClick={() => setListId(l.id)}
+            className={`rounded-lg px-3 py-1.5 text-sm ${listId === l.id ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
             {l.name}{l.year && <span className="ml-1 text-xs opacity-70">{l.year}</span>}
           </button>
         ))}

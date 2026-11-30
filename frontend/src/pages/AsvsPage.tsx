@@ -18,7 +18,7 @@ function levelTone(l: number): 'cyan' | 'amber' | 'red' | 'zinc' {
   return l === 1 ? 'cyan' : l === 2 ? 'amber' : l === 3 ? 'red' : 'zinc'
 }
 
-export function AsvsPage() {
+export function AsvsContent() {
   const q = useQuery({ queryKey: ['asvs'], queryFn: () => api.asvs() })
   const [level, setLevel] = useState(3)
   const [query, setQuery] = useState('')
@@ -31,7 +31,6 @@ export function AsvsPage() {
       if (ql && !r.description.toLowerCase().includes(ql) && !r.req_id.toLowerCase().includes(ql) && !r.chapter_name.toLowerCase().includes(ql) && !r.section_name.toLowerCase().includes(ql)) return false
       return true
     })
-    // chapter -> section -> requirements, preserving order.
     const chaps: { id: string; name: string; sections: { id: string; name: string; reqs: ASVSRequirement[] }[] }[] = []
     for (const r of filtered) {
       let ch = chaps[chaps.length - 1]
@@ -46,12 +45,7 @@ export function AsvsPage() {
   const total = chapters.reduce((n, c) => n + c.sections.reduce((m, s) => m + s.reqs.length, 0), 0)
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OWASP ASVS"
-        subtitle="The OWASP Application Security Verification Standard (v5.0) — a catalogue of security requirements to design, build and test against, organised by chapter and tagged with the level (L1 basic → L3 advanced) at which each applies. Reference content, not findings."
-      />
-
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {LEVELS.map((l) => (
           <button key={l.v} onClick={() => setLevel(l.v)} className={`rounded-lg px-3 py-1.5 text-sm ${level === l.v ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>{l.label}</button>
@@ -91,6 +85,18 @@ export function AsvsPage() {
           ))}
         </>
       )}
+    </div>
+  )
+}
+
+export function AsvsPage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="OWASP ASVS"
+        subtitle="Application Security Verification Standard (v5.0) — security requirements by chapter, tagged L1/L2/L3."
+      />
+      <AsvsContent />
     </div>
   )
 }

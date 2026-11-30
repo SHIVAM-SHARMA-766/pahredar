@@ -2,6 +2,7 @@ package syncer
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -160,7 +161,16 @@ func (e *Enrichment) SyncCWE(ctx context.Context) error {
 		}
 		rows := make([]db.CWERow, len(ws))
 		for i, w := range ws {
-			rows[i] = db.CWERow{ID: w.ID, Name: w.Name, Description: w.Description}
+			detail, _ := json.Marshal(map[string]any{
+				"abstraction":  w.Abstraction,
+				"extended":     w.Extended,
+				"likelihood":   w.Likelihood,
+				"consequences": w.Consequence,
+				"mitigations":  w.Mitigation,
+				"observed":     w.Observed,
+				"related":      w.Related,
+			})
+			rows[i] = db.CWERow{ID: w.ID, Name: w.Name, Description: w.Description, Detail: detail}
 		}
 		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceCWE(ctx, rows)
 		if err != nil {

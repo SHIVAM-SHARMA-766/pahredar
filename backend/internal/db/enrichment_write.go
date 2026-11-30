@@ -175,15 +175,20 @@ type CWERow struct {
 	ID          string
 	Name        string
 	Description string
+	Detail      []byte // JSON: abstraction, extended, likelihood, consequences, …
 }
 
 // ReplaceCWE makes the cwe table equal to rows.
 func (s *Store) ReplaceCWE(ctx context.Context, rows []CWERow) (inserted, updated, deleted int, err error) {
 	data := make([][]any, len(rows))
 	for i, r := range rows {
-		data[i] = []any{r.ID, r.Name, r.Description}
+		detail := r.Detail
+		if len(detail) == 0 {
+			detail = []byte("{}")
+		}
+		data[i] = []any{r.ID, r.Name, r.Description, detail}
 	}
-	return s.replaceSnapshot(ctx, snapshot{table: "cwe", columns: []string{"id", "name", "description"}, key: []string{"id"}, rows: data})
+	return s.replaceSnapshot(ctx, snapshot{table: "cwe", columns: []string{"id", "name", "description", "detail"}, key: []string{"id"}, rows: data})
 }
 
 type EPSSRow struct {

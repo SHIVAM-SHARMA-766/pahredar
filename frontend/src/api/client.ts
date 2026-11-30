@@ -17,6 +17,7 @@ import type {
   IOCStats,
   AdvisoryPage,
   CWEItem,
+  CWEDetail,
   AttackMatrix,
   AttackTechniqueDetail,
   CveFacets,
@@ -237,6 +238,7 @@ export const api = {
     return request<AdvisoryPage>(`/api/v1/advisories?${qs.toString()}`)
   },
   cwes: (q?: string, limit = 300) => request<{ items: CWEItem[] }>(`/api/v1/cwes?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
+  cweDetail: (id: string) => request<CWEDetail>(`/api/v1/cwes/${encodeURIComponent(id)}`),
   attackMatrix: () => request<AttackMatrix>('/api/v1/attack/matrix'),
   attackTechnique: (id: string) => request<AttackTechniqueDetail>(`/api/v1/attack/techniques/${encodeURIComponent(id)}`),
   easmChanges: (assetId: number, since?: number) =>

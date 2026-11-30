@@ -20,3 +20,17 @@ func (s *Service) cwes(w http.ResponseWriter, r *http.Request) {
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": items})
 }
+
+// cweDetail returns one weakness with its full parsed detail.
+func (s *Service) cweDetail(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !strings.HasPrefix(id, "CWE-") {
+		id = "CWE-" + id
+	}
+	c, err := s.Store.GetCWE(r.Context(), id)
+	if err != nil {
+		platform.WriteError(w, http.StatusNotFound, "weakness not found")
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, c)
+}

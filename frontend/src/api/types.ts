@@ -994,6 +994,22 @@ export interface CWEItem {
   cve_count: number
 }
 
+export interface CWEDetail {
+  id: string
+  name: string
+  description?: string
+  cve_count: number
+  detail: {
+    abstraction?: string
+    extended?: string
+    likelihood?: string
+    consequences?: { scopes: string[]; impacts: string[]; note?: string }[]
+    mitigations?: { phase?: string; description: string }[]
+    observed?: { reference: string; description?: string }[]
+    related?: { nature: string; cwe: string }[]
+  }
+}
+
 export interface IOC {
   id: number
   type: 'ip' | 'domain' | 'url' | 'hash'

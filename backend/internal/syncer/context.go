@@ -48,27 +48,41 @@ func (e *Enrichment) SyncGHSA(ctx context.Context, token string) error {
 	})
 }
 
-// SyncAttackMatrix ingests the full MITRE ATT&CK Enterprise matrix (tactics +
-// techniques) for the knowledge-base explorer.
+// SyncAttackMatrix ingests the full MITRE ATT&CK Enterprise knowledge base —
+// tactics, techniques, groups, software, mitigations, campaigns and data sources.
 func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
 	return e.snapshotRun(ctx, SourceAttackMatrix, func(ctx context.Context) (int, int, int, error) {
-		tactics, techs, err := attack.Matrix(ctx, e.http)
+		kb, err := attack.Enterprise(ctx, e.http)
 		if err != nil {
 			return 0, 0, 0, err
 		}
-		dt := make([]db.AttackTactic, len(tactics))
-		for i, t := range tactics {
-			dt[i] = db.AttackTactic{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Description: t.Description, URL: t.URL, Order: t.Order}
+		out := db.AttackKB{}
+		for _, t := range kb.Tactics {
+			out.Tactics = append(out.Tactics, db.AttackTactic{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Description: t.Description, URL: t.URL, Order: t.Order})
 		}
-		dq := make([]db.AttackTechnique, len(techs))
-		for i, t := range techs {
+		for _, t := range kb.Techniques {
 			mits, _ := json.Marshal(t.Mitigations)
-			dq[i] = db.AttackTechnique{
+			out.Techniques = append(out.Techniques, db.AttackTechnique{
 				ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL,
-				Detection: t.Detection, Platforms: t.Platforms, Mitigations: mits,
-			}
+				Detection: t.Detection, Platforms: t.Platforms, Mitigations: mits, Groups: t.Groups, Software: t.Software, DataSources: t.DataSources,
+			})
 		}
-		nt, nq, err := e.store.ReplaceAttackMatrix(ctx, dt, dq)
+		for _, g := range kb.Groups {
+			out.Groups = append(out.Groups, db.AttackGroup{ID: g.ID, Name: g.Name, Description: g.Description, URL: g.URL, Aliases: g.Aliases, Techniques: g.Techniques, Software: g.Software})
+		}
+		for _, s := range kb.Software {
+			out.Software = append(out.Software, db.AttackSoftware{ID: s.ID, Name: s.Name, Type: s.Type, Description: s.Description, URL: s.URL, Aliases: s.Aliases, Platforms: s.Platforms, Techniques: s.Techniques, Groups: s.Groups})
+		}
+		for _, m := range kb.Mitigations {
+			out.Mitigations = append(out.Mitigations, db.AttackMitigation{ID: m.ID, Name: m.Name, Description: m.Description, URL: m.URL, Techniques: m.Techniques})
+		}
+		for _, c := range kb.Campaigns {
+			out.Campaigns = append(out.Campaigns, db.AttackCampaign{ID: c.ID, Name: c.Name, Description: c.Description, URL: c.URL, Aliases: c.Aliases, FirstSeen: c.FirstSeen, LastSeen: c.LastSeen, Techniques: c.Techniques, Groups: c.Groups, Software: c.Software})
+		}
+		for _, d := range kb.DataSources {
+			out.DataSources = append(out.DataSources, db.AttackDataSource{ID: d.ID, Name: d.Name, Description: d.Description, URL: d.URL, Platforms: d.Platforms})
+		}
+		nt, nq, err := e.store.ReplaceAttackKB(ctx, out)
 		return nt, nq, 0, err
 	})
 }

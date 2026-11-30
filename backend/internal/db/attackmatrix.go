@@ -26,42 +26,9 @@ type AttackTechnique struct {
 	Detection   string          `json:"detection,omitempty"`
 	Platforms   []string        `json:"platforms,omitempty"`
 	Mitigations json.RawMessage `json:"mitigations,omitempty"`
-}
-
-// ReplaceAttackMatrix makes the tactic/technique tables equal to the snapshot.
-func (s *Store) ReplaceAttackMatrix(ctx context.Context, tactics []AttackTactic, techniques []AttackTechnique) (int, int, error) {
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return 0, 0, err
-	}
-	defer tx.Rollback(ctx)
-	if _, err := tx.Exec(ctx, `TRUNCATE attack_tactic, attack_technique`); err != nil {
-		return 0, 0, err
-	}
-	for _, t := range tactics {
-		if _, err := tx.Exec(ctx, `INSERT INTO attack_tactic (id, name, shortname, description, url, ord)
-			VALUES ($1,$2,$3,$4,$5,$6)`, t.ID, t.Name, t.Shortname, t.Description, t.URL, t.Order); err != nil {
-			return 0, 0, err
-		}
-	}
-	for _, t := range techniques {
-		if t.Tactics == nil {
-			t.Tactics = []string{}
-		}
-		if t.Platforms == nil {
-			t.Platforms = []string{}
-		}
-		mits := t.Mitigations
-		if len(mits) == 0 {
-			mits = json.RawMessage("[]")
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO attack_technique (id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
-			t.ID, t.Name, t.Description, t.Tactics, t.IsSub, t.Parent, t.URL, t.Detection, t.Platforms, mits); err != nil {
-			return 0, 0, err
-		}
-	}
-	return len(tactics), len(techniques), tx.Commit(ctx)
+	Groups      []string        `json:"groups,omitempty"`
+	Software    []string        `json:"software,omitempty"`
+	DataSources []string        `json:"data_sources,omitempty"`
 }
 
 // AttackMatrix returns all tactics (ordered) and techniques for the matrix view.
@@ -112,8 +79,8 @@ type AttackTechniqueDetail struct {
 // CVEs mapped to it (via attack_mapping).
 func (s *Store) GetAttackTechnique(ctx context.Context, id string) (*AttackTechniqueDetail, error) {
 	var t AttackTechnique
-	err := s.pool.QueryRow(ctx, `SELECT id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations FROM attack_technique WHERE id = $1`, id).
-		Scan(&t.ID, &t.Name, &t.Description, &t.Tactics, &t.IsSub, &t.Parent, &t.URL, &t.Detection, &t.Platforms, &t.Mitigations)
+	err := s.pool.QueryRow(ctx, `SELECT id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations, groups, software, data_sources FROM attack_technique WHERE id = $1`, id).
+		Scan(&t.ID, &t.Name, &t.Description, &t.Tactics, &t.IsSub, &t.Parent, &t.URL, &t.Detection, &t.Platforms, &t.Mitigations, &t.Groups, &t.Software, &t.DataSources)
 	if err != nil {
 		return nil, err
 	}

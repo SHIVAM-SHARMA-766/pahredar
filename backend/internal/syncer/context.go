@@ -13,13 +13,35 @@ import (
 )
 
 const (
-	SourceEUVD      = "euvd"
-	SourceAttack    = "attack"
-	SourceCAPEC     = "capec"
-	SourceDebian    = "debian"
-	SourceVulnCheck = "vulncheck"
-	SourceIOC       = "ioc"
+	SourceEUVD         = "euvd"
+	SourceAttack       = "attack"
+	SourceCAPEC        = "capec"
+	SourceDebian       = "debian"
+	SourceVulnCheck    = "vulncheck"
+	SourceIOC          = "ioc"
+	SourceAttackMatrix = "attack_matrix"
 )
+
+// SyncAttackMatrix ingests the full MITRE ATT&CK Enterprise matrix (tactics +
+// techniques) for the knowledge-base explorer.
+func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
+	return e.snapshotRun(ctx, SourceAttackMatrix, func(ctx context.Context) (int, int, int, error) {
+		tactics, techs, err := attack.Matrix(ctx, e.http)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		dt := make([]db.AttackTactic, len(tactics))
+		for i, t := range tactics {
+			dt[i] = db.AttackTactic{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Description: t.Description, URL: t.URL, Order: t.Order}
+		}
+		dq := make([]db.AttackTechnique, len(techs))
+		for i, t := range techs {
+			dq[i] = db.AttackTechnique{ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL}
+		}
+		nt, nq, err := e.store.ReplaceAttackMatrix(ctx, dt, dq)
+		return nt, nq, 0, err
+	})
+}
 
 // SyncIOC ingests threat-intelligence indicators from the public abuse.ch feeds
 // and upserts them. It needs the abuse.ch Auth-Key; without it, nothing runs.

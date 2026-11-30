@@ -16,6 +16,8 @@ import type {
   IOCPage,
   IOCStats,
   CWEItem,
+  AttackMatrix,
+  AttackTechniqueDetail,
   CveFacets,
   CveList,
   CveReports,
@@ -229,6 +231,8 @@ export const api = {
   },
   threatStats: () => request<IOCStats>('/api/v1/threats/stats'),
   cwes: (q?: string, limit = 300) => request<{ items: CWEItem[] }>(`/api/v1/cwes?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
+  attackMatrix: () => request<AttackMatrix>('/api/v1/attack/matrix'),
+  attackTechnique: (id: string) => request<AttackTechniqueDetail>(`/api/v1/attack/techniques/${encodeURIComponent(id)}`),
   easmChanges: (assetId: number, since?: number) =>
     request<EasmChangeSet>(`/api/v1/easm/assets/${assetId}/changes${since ? `?since=${since}` : ''}`),
   // Report export is a browser file download (cookie-authenticated, same origin).

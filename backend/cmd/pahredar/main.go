@@ -149,6 +149,7 @@ func syncTasks(cfg config.Config, store *db.Store, bootstrap bool) ([]syncer.Tas
 		syncer.Task{Name: syncer.SourceDebian, Interval: cfg.Intervals.Context, Fn: enrich.SyncDebian},
 		syncer.Task{Name: syncer.SourceAttack, Interval: 7 * cfg.Intervals.Context, Fn: enrich.SyncAttack},
 		syncer.Task{Name: syncer.SourceCAPEC, Interval: 7 * cfg.Intervals.Context, Fn: enrich.SyncCAPEC},
+		syncer.Task{Name: syncer.SourceAttackMatrix, Interval: 7 * cfg.Intervals.Context, Fn: enrich.SyncAttackMatrix},
 	)
 	if cfg.VulnCheckToken != "" {
 		tasks = append(tasks, syncer.Task{Name: syncer.SourceVulnCheck, Interval: cfg.Intervals.Context,

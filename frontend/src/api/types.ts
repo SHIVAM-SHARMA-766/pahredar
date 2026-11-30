@@ -938,6 +938,36 @@ export interface EasmRecord {
   last_seen: string
 }
 
+export interface AttackTactic {
+  id: string
+  name: string
+  shortname: string
+  description?: string
+  url?: string
+  order: number
+}
+
+export interface AttackTechnique {
+  id: string
+  name: string
+  description?: string
+  tactics: string[]
+  is_sub: boolean
+  parent?: string
+  url?: string
+}
+
+export interface AttackMatrix {
+  tactics: AttackTactic[]
+  techniques: AttackTechnique[]
+}
+
+export interface AttackTechniqueDetail {
+  technique: AttackTechnique
+  sub_techniques: AttackTechnique[]
+  cves: string[]
+}
+
 export interface CWEItem {
   id: string
   name: string

@@ -513,6 +513,21 @@ side that CPE/CVE matching misses (spec P08/P10, the roadmap's stack matching).
 7. Scope enforcement; third-party/CDN/shared not auto-scanned. ✅ (`scope`)
 8. Data minimisation; no credentials/PII/sensitive content retained. ✅
 
+## 17. Module 5 — Knowledge base (OWASP / CWE / ATT&CK)
+
+Educational explorers over security frameworks:
+- **OWASP Top 10** (`/owasp`): curated web-2021 + API-2023 risk categories with
+  prevention guidance and mapped CWEs deep-linked into the CVE explorer.
+- **CWE explorer** (`/cwe`): the MITRE CWE research view (id/name/description,
+  descriptions added to the ingest + migration 00037), ordered by matching-CVE
+  count, each deep-linked to `/cves?query=cwe:CWE-n`. `GET /api/v1/cwes`.
+- **MITRE ATT&CK** (`/attack`): the full Enterprise matrix — tactics +
+  (sub-)techniques ingested from the ATT&CK STIX bundle (`attack_tactic` /
+  `attack_technique`, migration 00038, weekly `attack_matrix` sync). Rendered as
+  a tactics×techniques matrix; a technique shows its description, sub-techniques
+  and the tracked CVEs mapped to it (via `attack_mapping`). `GET
+  /api/v1/attack/matrix` + `/attack/techniques/{id}`.
+
 ## 16. Module 2 — Threat Intelligence (IOC feed)
 
 Beyond CVE/vuln intelligence: a store of **indicators of compromise** (malicious

@@ -292,6 +292,16 @@ export interface AttackDomainTechniqueDetail {
   sub_techniques: AttackDomainTechnique[]
 }
 
+// CSFElement is one NIST CSF 2.0 Core element (function/category/subcategory).
+export interface CSFElement {
+  id: string
+  kind: 'function' | 'category' | 'subcategory'
+  parent?: string
+  func: string
+  title: string
+  body?: string
+}
+
 // OpenCreTopic is an OpenCRE security topic and the standards that cover it.
 export interface OpenCreTopic {
   id: string

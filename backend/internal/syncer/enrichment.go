@@ -12,6 +12,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/cverecord"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/asvs"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/csf"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/epss"
@@ -28,6 +29,7 @@ const (
 	SourceD3fend  = "d3fend"
 	SourceASVS    = "asvs"
 	SourceOpenCRE = "opencre"
+	SourceCSF     = "csf"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -178,6 +180,25 @@ func (e *Enrichment) SyncASVS(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceASVS, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncCSF refreshes the NIST CSF 2.0 Core catalogue.
+func (e *Enrichment) SyncCSF(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceCSF, e.snapshotPlan(SourceCSF), func(ctx context.Context, run *Run) error {
+		els, err := csf.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.CSFRow, len(els))
+		for i, x := range els {
+			rows[i] = db.CSFRow{ID: x.ID, Kind: x.Kind, Parent: x.Parent, Func: x.Func, Title: x.Title, Body: x.Text, Order: x.Order}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceCSF(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceCSF, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

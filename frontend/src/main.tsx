@@ -41,6 +41,7 @@ const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ defaul
 const CompliancePage = lazy(() => import('./pages/CompliancePage').then((m) => ({ default: m.CompliancePage })))
 const KnowledgeBasePage = lazy(() => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.KnowledgeBasePage })))
 const OpenCrePage = lazy(() => import('./pages/OpenCrePage').then((m) => ({ default: m.OpenCrePage })))
+const CsfPage = lazy(() => import('./pages/CsfPage').then((m) => ({ default: m.CsfPage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackDomainPage = lazy(() => import('./pages/AttackDomainPage').then((m) => ({ default: m.AttackDomainPage })))
@@ -90,6 +91,7 @@ const router = createBrowserRouter([
       { path: 'd3fend', element: page(<D3fendPage />) },
       { path: 'compliance', element: page(<CompliancePage />) },
       { path: 'opencre', element: page(<OpenCrePage />) },
+      { path: 'csf', element: page(<CsfPage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },

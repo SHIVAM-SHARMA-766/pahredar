@@ -35,6 +35,8 @@ const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ 
 const CapecPage = lazy(() => import('./pages/CapecPage').then((m) => ({ default: m.CapecPage })))
 const CapecDetailPage = lazy(() => import('./pages/CapecDetailPage').then((m) => ({ default: m.CapecDetailPage })))
 const AsvsPage = lazy(() => import('./pages/AsvsPage').then((m) => ({ default: m.AsvsPage })))
+const SbomPage = lazy(() => import('./pages/SbomPage').then((m) => ({ default: m.SbomPage })))
+const SbomDetailPage = lazy(() => import('./pages/SbomDetailPage').then((m) => ({ default: m.SbomDetailPage })))
 const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ default: m.D3fendPage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
@@ -103,6 +105,8 @@ const router = createBrowserRouter([
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },
       { path: 'inventory/:id', element: page(<AssetDetailPage />) },
+      { path: 'sbom', element: page(<SbomPage />) },
+      { path: 'sbom/:id', element: page(<SbomDetailPage />) },
       { path: 'incidents', element: page(<IncidentsPage />) },
       { path: 'notifications', element: page(<NotificationsPage />) },
       { path: 'sync', element: page(<SyncPage />) },

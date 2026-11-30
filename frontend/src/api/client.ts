@@ -6,6 +6,8 @@ import type {
   CapecPattern,
   CapecItem,
   ASVSRequirement,
+  SbomSummary,
+  SbomDetail,
   D3fendTechnique,
   D3fendDetail,
   Channel,
@@ -254,6 +256,13 @@ export const api = {
   cweCapec: (id: string) => request<{ items: CapecPattern[] }>(`/api/v1/cwes/${encodeURIComponent(id)}/capec`),
   capec: (q?: string, limit = 300) => request<{ items: CapecItem[] }>(`/api/v1/capec?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
   capecDetail: (id: string) => request<CapecPattern>(`/api/v1/capec/${encodeURIComponent(id)}`),
+  sboms: () => request<{ items: SbomSummary[] }>('/api/v1/sbom'),
+  sbom: (id: number) => request<SbomDetail>(`/api/v1/sbom/${id}`),
+  uploadSbom: (cyclonedx: string, name: string, clientId?: number) =>
+    request<SbomDetail>(`/api/v1/sbom?name=${enc(name)}${clientId ? `&client_id=${clientId}` : ''}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: cyclonedx,
+    }),
+  deleteSbom: (id: number) => request<{ deleted: number }>(`/api/v1/sbom/${id}`, { method: 'DELETE' }),
   asvs: () => request<{ items: ASVSRequirement[] }>('/api/v1/asvs'),
   d3fend: () => request<{ items: D3fendTechnique[] }>('/api/v1/d3fend'),
   d3fendDetail: (id: string) => request<D3fendDetail>(`/api/v1/d3fend/${encodeURIComponent(id)}`),

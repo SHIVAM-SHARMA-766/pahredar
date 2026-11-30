@@ -292,6 +292,30 @@ export interface AttackDomainTechniqueDetail {
   sub_techniques: AttackDomainTechnique[]
 }
 
+// SbomSummary is one uploaded SBOM in the supply-chain module list.
+export interface SbomSummary {
+  id: number
+  name: string
+  client_id?: number
+  client_name?: string
+  created_at: string
+  component_count: number
+  vulnerable_count: number
+  vuln_count: number
+}
+
+export interface SbomComponent {
+  name: string
+  version: string
+  ecosystem?: string
+  purl?: string
+  vuln_ids: string[]
+}
+
+export interface SbomDetail extends SbomSummary {
+  components: SbomComponent[]
+}
+
 // ASVSRequirement is one OWASP ASVS verification requirement.
 export interface ASVSRequirement {
   req_id: string

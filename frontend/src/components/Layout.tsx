@@ -7,6 +7,7 @@ import {
   Swords,
   ShieldCheck,
   ClipboardCheck,
+  Package,
   Boxes,
   Building2,
   Bug,
@@ -66,7 +67,10 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     title: 'Inventory',
     dot: 'bg-violet-400',
     minRole: 'viewer',
-    items: [{ to: '/inventory', label: 'Assets', icon: Boxes, active: (l) => l.pathname.startsWith('/inventory') }],
+    items: [
+      { to: '/inventory', label: 'Assets', icon: Boxes, active: (l) => l.pathname.startsWith('/inventory') },
+      { to: '/sbom', label: 'SBOM scanner', icon: Package, active: (l) => l.pathname.startsWith('/sbom') },
+    ],
   },
   {
     title: 'Monitoring',

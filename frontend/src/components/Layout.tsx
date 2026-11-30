@@ -6,6 +6,7 @@ import {
   Grid3x3,
   Swords,
   ShieldCheck,
+  ClipboardCheck,
   Boxes,
   Building2,
   Bug,
@@ -92,6 +93,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-violet-400',
     items: [
       { to: '/owasp', label: 'OWASP', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
+      { to: '/asvs', label: 'OWASP ASVS', icon: ClipboardCheck, active: (l) => l.pathname.startsWith('/asvs') },
       { to: '/cwe', label: 'CWE explorer', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') },
       { to: '/capec', label: 'CAPEC patterns', icon: Swords, active: (l) => l.pathname.startsWith('/capec') },
       { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') },

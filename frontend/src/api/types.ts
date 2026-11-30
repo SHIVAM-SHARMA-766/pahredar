@@ -292,6 +292,17 @@ export interface AttackDomainTechniqueDetail {
   sub_techniques: AttackDomainTechnique[]
 }
 
+// ASVSRequirement is one OWASP ASVS verification requirement.
+export interface ASVSRequirement {
+  req_id: string
+  chapter_id: string
+  chapter_name: string
+  section_id: string
+  section_name: string
+  description: string
+  level: number
+}
+
 // D3fendTechnique is one node of the MITRE D3FEND defensive taxonomy.
 export interface D3fendTechnique {
   id: string

@@ -11,6 +11,7 @@ import (
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/cverecord"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/asvs"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/epss"
@@ -24,6 +25,7 @@ const (
 	SourceStats  = "stats"
 	SourceCWE    = "cwe"
 	SourceD3fend = "d3fend"
+	SourceASVS   = "asvs"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -155,6 +157,25 @@ func (e *Enrichment) RefreshStats(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceStats, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncASVS refreshes the OWASP ASVS requirement catalogue.
+func (e *Enrichment) SyncASVS(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceASVS, e.snapshotPlan(SourceASVS), func(ctx context.Context, run *Run) error {
+		reqs, err := asvs.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.ASVSRow, len(reqs))
+		for i, r := range reqs {
+			rows[i] = db.ASVSRow{ReqID: r.ReqID, ChapterID: r.ChapterID, ChapterName: r.ChapterName, SectionID: r.SectionID, SectionName: r.SectionName, Description: r.Description, Level: r.Level, Order: i}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceASVS(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceASVS, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

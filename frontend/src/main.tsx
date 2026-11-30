@@ -37,6 +37,8 @@ const CapecDetailPage = lazy(() => import('./pages/CapecDetailPage').then((m) =>
 const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ default: m.D3fendPage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
+const AttackDomainPage = lazy(() => import('./pages/AttackDomainPage').then((m) => ({ default: m.AttackDomainPage })))
+const AttackDomainTechniquePage = lazy(() => import('./pages/AttackDomainTechniquePage').then((m) => ({ default: m.AttackDomainTechniquePage })))
 const AttackTechniquePage = lazy(() => import('./pages/AttackTechniquePage').then((m) => ({ default: m.AttackTechniquePage })))
 const AttackTacticPage = lazy(() => import('./pages/AttackTacticPage').then((m) => ({ default: m.AttackTacticPage })))
 const AttackListPage = lazy(() => import('./pages/AttackListPage').then((m) => ({ default: m.AttackListPage })))
@@ -91,6 +93,10 @@ const router = createBrowserRouter([
       { path: 'attack/campaigns', element: page(<AttackListPage kind="campaigns" />) },
       { path: 'attack/campaigns/:id', element: page(<AttackCampaignPage />) },
       { path: 'attack/datasources', element: page(<AttackDataSourcesPage />) },
+      { path: 'attack/ics', element: page(<AttackDomainPage domain="ics" />) },
+      { path: 'attack/ics/techniques/:id', element: page(<AttackDomainTechniquePage domain="ics" />) },
+      { path: 'attack/mobile', element: page(<AttackDomainPage domain="mobile" />) },
+      { path: 'attack/mobile/techniques/:id', element: page(<AttackDomainTechniquePage domain="mobile" />) },
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },

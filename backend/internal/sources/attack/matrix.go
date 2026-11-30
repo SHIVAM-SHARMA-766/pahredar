@@ -14,6 +14,12 @@ import (
 // matrixURL is the MITRE ATT&CK Enterprise STIX bundle (free, ~40 MB).
 const matrixURL = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json"
 
+// Domain STIX bundles for the non-Enterprise matrices.
+const (
+	ICSURL    = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/ics-attack/ics-attack.json"
+	MobileURL = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/mobile-attack/mobile-attack.json"
+)
+
 // KB is the parsed ATT&CK Enterprise knowledge base.
 type KB struct {
 	Tactics     []Tactic
@@ -146,7 +152,13 @@ type extRef struct {
 
 // Enterprise fetches and parses the full Enterprise ATT&CK knowledge base.
 func Enterprise(ctx context.Context, c *http.Client) (*KB, error) {
-	resp, err := fetch.Get(ctx, c, matrixURL, nil)
+	return Fetch(ctx, c, matrixURL)
+}
+
+// Fetch downloads and parses any ATT&CK STIX bundle (Enterprise, ICS or Mobile)
+// into a KB.
+func Fetch(ctx context.Context, c *http.Client, url string) (*KB, error) {
+	resp, err := fetch.Get(ctx, c, url, nil)
 	if err != nil {
 		return nil, err
 	}

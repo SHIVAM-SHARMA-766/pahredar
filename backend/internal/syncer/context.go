@@ -21,8 +21,9 @@ const (
 	SourceDebian       = "debian"
 	SourceVulnCheck    = "vulncheck"
 	SourceIOC          = "ioc"
-	SourceAttackMatrix = "attack_matrix"
-	SourceGHSA         = "ghsa"
+	SourceAttackMatrix  = "attack_matrix"
+	SourceAttackDomains = "attack_domains"
+	SourceGHSA          = "ghsa"
 )
 
 // ghsaMaxPages bounds the GHSA ingest (100 advisories/page) to the most recent
@@ -84,6 +85,36 @@ func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
 		}
 		nt, nq, err := e.store.ReplaceAttackKB(ctx, out)
 		return nt, nq, 0, err
+	})
+}
+
+// SyncAttackDomains ingests the non-Enterprise ATT&CK matrices (ICS and Mobile) —
+// their tactics and techniques only — into the domain-scoped tables.
+func (e *Enrichment) SyncAttackDomains(ctx context.Context) error {
+	return e.snapshotRun(ctx, SourceAttackDomains, func(ctx context.Context) (int, int, int, error) {
+		total := 0
+		for _, d := range []struct{ name, url string }{
+			{"ics", attack.ICSURL},
+			{"mobile", attack.MobileURL},
+		} {
+			kb, err := attack.Fetch(ctx, e.http, d.url)
+			if err != nil {
+				return 0, 0, 0, err
+			}
+			var tactics []db.DomainTacticRow
+			for _, t := range kb.Tactics {
+				tactics = append(tactics, db.DomainTacticRow{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Order: t.Order})
+			}
+			var techs []db.DomainTechniqueRow
+			for _, t := range kb.Techniques {
+				techs = append(techs, db.DomainTechniqueRow{ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL, Platforms: t.Platforms})
+			}
+			if err := e.store.ReplaceDomainMatrix(ctx, d.name, tactics, techs); err != nil {
+				return 0, 0, 0, err
+			}
+			total += len(techs)
+		}
+		return total, 0, 0, nil
 	})
 }
 

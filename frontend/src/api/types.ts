@@ -270,6 +270,28 @@ export interface CapecPattern {
   attack: { id: string; name: string }[]
 }
 
+// AttackDomainTechnique is a technique in a non-Enterprise ATT&CK matrix.
+export interface AttackDomainTechnique {
+  id: string
+  name: string
+  description?: string
+  tactics: string[]
+  is_sub: boolean
+  parent?: string
+  url?: string
+  platforms?: string[]
+}
+
+export interface AttackDomainMatrix {
+  tactics: { id: string; name: string; shortname: string; order: number }[]
+  techniques: AttackDomainTechnique[]
+}
+
+export interface AttackDomainTechniqueDetail {
+  technique: AttackDomainTechnique
+  sub_techniques: AttackDomainTechnique[]
+}
+
 // D3fendTechnique is one node of the MITRE D3FEND defensive taxonomy.
 export interface D3fendTechnique {
   id: string

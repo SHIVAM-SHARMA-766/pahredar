@@ -29,6 +29,8 @@ import type {
   AttackMitigationEntity,
   AttackCampaign,
   AttackDataSource,
+  AttackDomainMatrix,
+  AttackDomainTechniqueDetail,
   CveFacets,
   CveList,
   CveReports,
@@ -265,6 +267,8 @@ export const api = {
   attackCampaigns: () => request<{ items: AttackRef[] }>('/api/v1/attack/campaigns'),
   attackCampaign: (id: string) => request<AttackCampaign>(`/api/v1/attack/campaigns/${encodeURIComponent(id)}`),
   attackDataSources: () => request<{ items: AttackDataSource[] }>('/api/v1/attack/datasources'),
+  attackDomainMatrix: (domain: string) => request<AttackDomainMatrix>(`/api/v1/attack/domain/${encodeURIComponent(domain)}/matrix`),
+  attackDomainTechnique: (domain: string, id: string) => request<AttackDomainTechniqueDetail>(`/api/v1/attack/domain/${encodeURIComponent(domain)}/techniques/${encodeURIComponent(id)}`),
   easmChanges: (assetId: number, since?: number) =>
     request<EasmChangeSet>(`/api/v1/easm/assets/${assetId}/changes${since ? `?since=${since}` : ''}`),
   // Report export is a browser file download (cookie-authenticated, same origin).

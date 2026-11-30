@@ -45,13 +45,16 @@ func (s *Service) news(w http.ResponseWriter, r *http.Request) {
 		}
 		p.Feeds = []string{feed}
 	case kind != "":
-		if !slices.Contains([]string{feeds.KindVendor, feeds.KindGovernment, feeds.KindResearch, feeds.KindNews}, kind) {
-			platform.WriteError(w, http.StatusBadRequest, "kind must be one of vendor, government, research, news")
+		// "advisories" is a meta-kind: vendor PSIRTs + national CERTs, i.e. the
+		// sources that publish security advisories (vs research/news).
+		valid := []string{feeds.KindVendor, feeds.KindGovernment, feeds.KindResearch, feeds.KindNews, "advisories"}
+		if !slices.Contains(valid, kind) {
+			platform.WriteError(w, http.StatusBadRequest, "kind must be one of vendor, government, research, news, advisories")
 			return
 		}
 		p.Feeds = []string{}
 		for _, f := range feeds.All {
-			if f.Kind == kind {
+			if f.Kind == kind || (kind == "advisories" && (f.Kind == feeds.KindVendor || f.Kind == feeds.KindGovernment)) {
 				p.Feeds = append(p.Feeds, f.Key)
 			}
 		}

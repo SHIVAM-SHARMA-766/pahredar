@@ -766,7 +766,8 @@ export interface NewsPage {
 }
 
 export interface NewsQuery {
-  kind?: FeedKind
+  // 'advisories' is a meta-kind: vendor PSIRTs + national CERTs together.
+  kind?: FeedKind | 'advisories'
   feed?: string
   q?: string
   days?: number

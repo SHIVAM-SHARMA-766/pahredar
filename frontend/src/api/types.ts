@@ -945,7 +945,16 @@ export interface EasmSummary {
   subdomains: string[]
   ips: { ip: string; org?: string; network?: string; country?: string }[]
   certs: { count: number; soonest_not_after?: string }
-  email: { spf?: boolean; dmarc?: boolean; dmarc_policy?: string }
+  email: { spf?: boolean; dmarc?: boolean; dmarc_policy?: string; dkim: boolean; mta_sts: boolean; tls_rpt: boolean; bimi: boolean }
+  cdn_waf: { provider: string; kind: string }[]
+  exposed_paths: { path: string; status: number; severity: string; label: string }[]
+  apis: string[]
+  related_domains: string[]
+  repos: string[]
+  smtp: { mx: string; starttls: boolean }[]
+  well_known: Record<string, boolean>
+  archived_urls: number
+  scripts: number
   last_run?: EasmRun
 }
 

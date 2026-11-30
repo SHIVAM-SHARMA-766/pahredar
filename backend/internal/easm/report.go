@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"sort"
+	"strings"
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
@@ -20,6 +21,16 @@ type Summary struct {
 	IPs          []ipSummary     `json:"ips"`
 	Certs        certSummary     `json:"certs"`
 	Email        emailSummary    `json:"email"`
+	// Enriched attack-surface signals (from the expanded collectors).
+	CDNWAF       []edgeSummary   `json:"cdn_waf"`
+	ExposedPaths []exposedPath   `json:"exposed_paths"`
+	APIs         []string        `json:"apis"`
+	Related      []string        `json:"related_domains"`
+	Repos        []string        `json:"repos"`
+	SMTP         []smtpSummary   `json:"smtp"`
+	WellKnown    map[string]bool `json:"well_known"`
+	ArchivedURLs int             `json:"archived_urls"`
+	Scripts      int             `json:"scripts"`
 	LastRun      *db.ScanRun     `json:"last_run,omitempty"`
 }
 
@@ -37,6 +48,24 @@ type emailSummary struct {
 	SPF    *bool  `json:"spf,omitempty"`
 	DMARC  *bool  `json:"dmarc,omitempty"`
 	Policy string `json:"dmarc_policy,omitempty"`
+	DKIM   bool   `json:"dkim"`
+	MTASTS bool   `json:"mta_sts"`
+	TLSRPT bool   `json:"tls_rpt"`
+	BIMI   bool   `json:"bimi"`
+}
+type edgeSummary struct {
+	Provider string `json:"provider"`
+	Kind     string `json:"kind"`
+}
+type exposedPath struct {
+	Path     string `json:"path"`
+	Status   int    `json:"status"`
+	Severity string `json:"severity"`
+	Label    string `json:"label"`
+}
+type smtpSummary struct {
+	MX       string `json:"mx"`
+	STARTTLS bool   `json:"starttls"`
 }
 
 // summary builds the report for an asset from its records.
@@ -58,7 +87,11 @@ func (s *Service) summary(w http.ResponseWriter, r *http.Request) {
 }
 
 func buildSummary(assetID int64, records []db.AssetRecord) Summary {
-	sum := Summary{AssetID: assetID, Counts: map[string]int{}, Subdomains: []string{}, IPs: []ipSummary{}}
+	sum := Summary{
+		AssetID: assetID, Counts: map[string]int{}, Subdomains: []string{}, IPs: []ipSummary{},
+		CDNWAF: []edgeSummary{}, ExposedPaths: []exposedPath{}, APIs: []string{},
+		Related: []string{}, Repos: []string{}, SMTP: []smtpSummary{}, WellKnown: map[string]bool{},
+	}
 	ipByKey := map[string]*ipSummary{}
 
 	for _, rec := range records {
@@ -107,15 +140,66 @@ func buildSummary(assetID int64, records []db.AssetRecord) Summary {
 			}
 			_ = json.Unmarshal(rec.Data, &d)
 			p := d.Present
-			if rec.Key == "spf" {
+			switch {
+			case rec.Key == "spf":
 				sum.Email.SPF = &p
-			} else if rec.Key == "dmarc" {
+			case rec.Key == "dmarc":
 				sum.Email.DMARC = &p
 				sum.Email.Policy = d.Policy
+			case rec.Key == "mta_sts":
+				sum.Email.MTASTS = p
+			case rec.Key == "tls_rpt":
+				sum.Email.TLSRPT = p
+			case rec.Key == "bimi":
+				sum.Email.BIMI = p
+			case strings.HasPrefix(rec.Key, "dkim:"):
+				sum.Email.DKIM = true
+			}
+		case "cdn_waf":
+			var d struct{ Provider, Kind string }
+			if json.Unmarshal(rec.Data, &d) == nil && d.Provider != "" {
+				sum.CDNWAF = append(sum.CDNWAF, edgeSummary{Provider: d.Provider, Kind: d.Kind})
+			}
+		case "exposed_path":
+			var d struct {
+				Path, Label, Severity string
+				Status                int
+			}
+			if json.Unmarshal(rec.Data, &d) == nil {
+				sum.ExposedPaths = append(sum.ExposedPaths, exposedPath{Path: d.Path, Status: d.Status, Severity: d.Severity, Label: d.Label})
+			}
+		case "api":
+			if rec.Key != "cors" {
+				sum.APIs = append(sum.APIs, rec.Key)
+			}
+		case "related_domain":
+			sum.Related = append(sum.Related, rec.Key)
+		case "repo_ref":
+			sum.Repos = append(sum.Repos, rec.Key)
+		case "smtp":
+			var d struct {
+				MX       string
+				STARTTLS bool
+			}
+			if json.Unmarshal(rec.Data, &d) == nil {
+				sum.SMTP = append(sum.SMTP, smtpSummary{MX: d.MX, STARTTLS: d.STARTTLS})
+			}
+		case "url":
+			sum.ArchivedURLs++
+		case "script":
+			sum.Scripts++
+		case "well_known":
+			var d struct{ Present bool }
+			if json.Unmarshal(rec.Data, &d) == nil && d.Present {
+				sum.WellKnown[rec.Key] = true
 			}
 		}
 	}
 	sort.Strings(sum.Subdomains)
+	sort.Strings(sum.Related)
+	sort.Strings(sum.Repos)
+	sort.Strings(sum.APIs)
+	sort.Slice(sum.ExposedPaths, func(i, j int) bool { return sum.ExposedPaths[i].Path < sum.ExposedPaths[j].Path })
 	for _, ip := range ipByKey {
 		sum.IPs = append(sum.IPs, *ip)
 	}

@@ -84,6 +84,9 @@ function Body({ s, assetId, canEdit, running }: { s: EasmSummary; assetId: numbe
     onSuccess: () => qc.invalidateQueries({ queryKey: ['assets'] }),
   })
 
+  const emailMissing = s.email.spf === false || s.email.dmarc === false
+  const hasSecurity = s.exposed_paths.length > 0 || s.cdn_waf.length > 0 || s.smtp.length > 0 || emailMissing || s.email.spf !== undefined
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
@@ -100,60 +103,149 @@ function Body({ s, assetId, canEdit, running }: { s: EasmSummary; assetId: numbe
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {/* Registration */}
-        {reg.registrar && (
-          <Field label="Registration">
-            <div className="text-zinc-300">{reg.registrar}</div>
-            {reg.expires && <div className="text-xs text-zinc-500">expires {reg.expires.slice(0, 10)}</div>}
-          </Field>
-        )}
-        {/* Email posture */}
-        <Field label="Email authentication">
-          <div className="flex gap-1.5">
-            <Tag tone={s.email.spf ? 'zinc' : 'red'}>SPF {s.email.spf ? 'present' : 'missing'}</Tag>
-            <Tag tone={s.email.dmarc ? 'zinc' : 'red'}>DMARC {s.email.dmarc ? (s.email.dmarc_policy || 'present') : 'missing'}</Tag>
+      {/* ── Security signals ───────────────────────────────── */}
+      {hasSecurity && (
+        <Section title="Security signals" accent>
+          {s.exposed_paths.length > 0 && (
+            <Field label="Exposed paths">
+              <ul className="space-y-1">
+                {s.exposed_paths.map((p) => (
+                  <li key={p.path} className="flex items-center gap-2 text-xs">
+                    <Tag tone={sevTone[p.severity] ?? 'zinc'}>{p.status === 200 ? p.severity : 'protected'}</Tag>
+                    <span className="font-mono text-zinc-300">{p.path}</span>
+                    <span className="text-zinc-600">{p.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </Field>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Email authentication">
+              <div className="flex flex-wrap gap-1.5">
+                <Tag tone={s.email.spf === false ? 'red' : 'zinc'}>SPF {s.email.spf === false ? 'missing' : 'present'}</Tag>
+                <Tag tone={s.email.dmarc === false ? 'red' : 'zinc'}>DMARC {s.email.dmarc === false ? 'missing' : (s.email.dmarc_policy || 'present')}</Tag>
+                {s.email.dkim && <Tag tone="zinc">DKIM</Tag>}
+                {s.email.mta_sts && <Tag tone="zinc">MTA-STS</Tag>}
+                {s.email.tls_rpt && <Tag tone="zinc">TLS-RPT</Tag>}
+                {s.email.bimi && <Tag tone="zinc">BIMI</Tag>}
+              </div>
+            </Field>
+            {s.cdn_waf.length > 0 && (
+              <Field label="Edge (CDN / WAF)">
+                <div className="flex flex-wrap gap-1.5">
+                  {s.cdn_waf.map((e) => (
+                    <Tag key={e.provider + e.kind} tone={e.kind === 'waf' ? 'violet' : 'cyan'}>{e.provider} · {e.kind}</Tag>
+                  ))}
+                </div>
+              </Field>
+            )}
+            {s.smtp.length > 0 && (
+              <Field label="Mail servers">
+                <ul className="space-y-0.5 text-xs">
+                  {s.smtp.map((m) => (
+                    <li key={m.mx} className="flex items-center gap-2">
+                      <span className="font-mono text-zinc-300">{m.mx}</span>
+                      <Tag tone={m.starttls ? 'zinc' : 'red'}>{m.starttls ? 'STARTTLS' : 'no STARTTLS'}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              </Field>
+            )}
           </div>
-        </Field>
-        {/* Certs */}
-        {s.certs.count > 0 && (
-          <Field label="Certificates">
-            <div className="text-zinc-300">{s.certs.count} seen in CT</div>
-            {s.certs.soonest_not_after && <div className="text-xs text-zinc-500">earliest expiry {s.certs.soonest_not_after.slice(0, 10)}</div>}
-          </Field>
-        )}
-        {/* IPs */}
-        {s.ips.length > 0 && (
-          <Field label={`IP addresses (${s.ips.length})`}>
-            <ul className="space-y-0.5">
-              {s.ips.slice(0, 5).map((ip) => (
-                <li key={ip.ip} className="truncate text-xs text-zinc-400"><span className="font-mono text-zinc-300">{ip.ip}</span>{ip.org && <> · {ip.org}</>}</li>
-              ))}
-            </ul>
-          </Field>
-        )}
-      </div>
-
-      {/* Subdomains with promote */}
-      {s.subdomains.length > 0 && (
-        <Field label={`Subdomains (${s.subdomains.length})`}>
-          <div className="flex flex-wrap gap-1.5">
-            {s.subdomains.slice(0, 40).map((sd) => (
-              <span key={sd} className="inline-flex items-center gap-1 rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-300">
-                {sd}
-                {canEdit && (
-                  <button onClick={() => promote.mutate(sd)} disabled={running} title="Track as an asset" className="text-cyan-400 hover:text-cyan-200 disabled:opacity-50">+</button>
-                )}
-              </span>
-            ))}
-          </div>
-        </Field>
+        </Section>
       )}
+
+      {/* ── Infrastructure ────────────────────────────────── */}
+      <Section title="Infrastructure">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {reg.registrar && (
+            <Field label="Registration">
+              <div className="text-zinc-300">{reg.registrar}</div>
+              {reg.expires && <div className="text-xs text-zinc-500">expires {reg.expires.slice(0, 10)}</div>}
+            </Field>
+          )}
+          {s.certs.count > 0 && (
+            <Field label="Certificates">
+              <div className="text-zinc-300">{s.certs.count} seen in CT</div>
+              {s.certs.soonest_not_after && <div className="text-xs text-zinc-500">earliest expiry {s.certs.soonest_not_after.slice(0, 10)}</div>}
+            </Field>
+          )}
+          {s.ips.length > 0 && (
+            <Field label={`IP addresses (${s.ips.length})`}>
+              <ul className="space-y-0.5">
+                {s.ips.slice(0, 5).map((ip) => (
+                  <li key={ip.ip} className="truncate text-xs text-zinc-400"><span className="font-mono text-zinc-300">{ip.ip}</span>{ip.org && <> · {ip.org}</>}</li>
+                ))}
+              </ul>
+            </Field>
+          )}
+        </div>
+      </Section>
+
+      {/* ── Discovery ─────────────────────────────────────── */}
+      <Section title="Discovery">
+        {s.subdomains.length > 0 && (
+          <Field label={`Subdomains (${s.subdomains.length})`}>
+            <div className="flex flex-wrap gap-1.5">
+              {s.subdomains.slice(0, 40).map((sd) => (
+                <span key={sd} className="inline-flex items-center gap-1 rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-300">
+                  {sd}
+                  {canEdit && (
+                    <button onClick={() => promote.mutate(sd)} disabled={running} title="Track as an asset" className="text-cyan-400 hover:text-cyan-200 disabled:opacity-50">+</button>
+                  )}
+                </span>
+              ))}
+            </div>
+          </Field>
+        )}
+        {s.related_domains.length > 0 && (
+          <Field label={`Related domains (${s.related_domains.length})`}>
+            <div className="flex flex-wrap gap-1.5">
+              {s.related_domains.slice(0, 20).map((d) => <span key={d} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-300">{d}</span>)}
+            </div>
+          </Field>
+        )}
+        {s.apis.length > 0 && (
+          <Field label={`API endpoints (${s.apis.length})`}>
+            <div className="flex flex-wrap gap-1.5">
+              {s.apis.slice(0, 20).map((p) => <span key={p} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-cyan-300">{p}</span>)}
+            </div>
+          </Field>
+        )}
+        {s.repos.length > 0 && (
+          <Field label={`GitHub repositories (${s.repos.length})`}>
+            <div className="flex flex-wrap gap-1.5">
+              {s.repos.slice(0, 15).map((r) => (
+                <a key={r} href={`https://github.com/${r}`} target="_blank" rel="noreferrer" className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-300 hover:text-cyan-200">{r}</a>
+              ))}
+            </div>
+          </Field>
+        )}
+        {(s.archived_urls > 0 || s.scripts > 0 || Object.keys(s.well_known).length > 0) && (
+          <div className="flex flex-wrap gap-3 text-xs text-zinc-500">
+            {s.archived_urls > 0 && <span>{s.archived_urls} archived URLs</span>}
+            {s.scripts > 0 && <span>{s.scripts} scripts</span>}
+            {Object.keys(s.well_known).length > 0 && <span>well-known: {Object.keys(s.well_known).sort().join(', ')}</span>}
+          </div>
+        )}
+      </Section>
 
       <Changes assetId={assetId} />
     </div>
   )
 }
+
+// Section wraps a titled group; `accent` tints it for security-relevant blocks.
+function Section({ title, accent, children }: { title: string; accent?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`rounded-lg border p-3 ${accent ? 'border-rose-400/20 bg-rose-500/[0.03]' : 'border-zinc-800'}`}>
+      <div className={`mb-2 text-[11px] font-semibold tracking-wider uppercase ${accent ? 'text-rose-300/80' : 'text-zinc-500'}`}>{title}</div>
+      <div className="space-y-3">{children}</div>
+    </div>
+  )
+}
+
+const sevTone: Record<string, 'red' | 'amber' | 'cyan' | 'zinc'> = { high: 'red', medium: 'amber', low: 'cyan' }
 
 // Changes shows what appeared or dropped off since the previous scan — a derived
 // diff over the record timestamps. Hidden until there are at least two scans.

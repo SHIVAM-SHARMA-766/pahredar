@@ -441,6 +441,15 @@ Mirrors the spec's phases, mapped to Pahredar.
     `buildReport` unit-tested. Frontend: the asset's AttackSurface card gains
     **Report/CSV** download links and a **"Changes since last scan"** block
     (new / not-re-observed records).
+  - **Frontend UX (expanded 2026-11-30):** the summary endpoint now derives the
+    full enriched signal set (email SPF/DMARC/DKIM/MTA-STS/TLS-RPT/BIMI, CDN/WAF,
+    exposed paths, API endpoints, related domains, GitHub repos, SMTP STARTTLS,
+    archived-URL/script counts, well-known files), and the `AttackSurface` card
+    presents them in three prioritised sections — **Security signals** (tinted;
+    exposed paths, email auth, edge, mail STARTTLS), **Infrastructure**
+    (registration, certs, IPs), and **Discovery** (subdomains, related domains,
+    API endpoints, GitHub repos, archived/script counts) — instead of only count
+    chips.
   - **Frontend (done):** an `AttackSurface` card on the asset-detail page
     (domain/URL assets) — category counts, registration, email posture
     (SPF/DMARC), certs, IP owners, and subdomains (each promotable to a tracked

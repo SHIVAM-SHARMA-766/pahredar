@@ -80,6 +80,8 @@ type Intervals struct {
 	CWE       time.Duration
 	Feeds     time.Duration
 	Detection time.Duration
+	// IOC is how often threat-intelligence indicators (abuse.ch) are ingested.
+	IOC time.Duration
 	// Greenbone is weekly by default: each run downloads a ~230 MB layer.
 	Greenbone time.Duration
 	// Context covers EUVD, Debian, and VulnCheck KEV (daily) and is multiplied by 7 for
@@ -147,6 +149,7 @@ func Load() (Config, error) {
 		{"STATS_REFRESH_INTERVAL", &cfg.Intervals.Stats, 6 * time.Hour},
 		{"CWE_SYNC_INTERVAL", &cfg.Intervals.CWE, 7 * 24 * time.Hour},
 		{"FEEDS_SYNC_INTERVAL", &cfg.Intervals.Feeds, time.Hour},
+		{"IOC_SYNC_INTERVAL", &cfg.Intervals.IOC, time.Hour},
 		{"DETECTION_SYNC_INTERVAL", &cfg.Intervals.Detection, 24 * time.Hour},
 		{"CONTEXT_SYNC_INTERVAL", &cfg.Intervals.Context, 24 * time.Hour},
 		{"GREENBONE_SYNC_INTERVAL", &cfg.Intervals.Greenbone, 7 * 24 * time.Hour},

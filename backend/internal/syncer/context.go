@@ -8,6 +8,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/attack"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/debian"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/euvd"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/ioc"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/vulncheck"
 )
 
@@ -17,7 +18,29 @@ const (
 	SourceCAPEC     = "capec"
 	SourceDebian    = "debian"
 	SourceVulnCheck = "vulncheck"
+	SourceIOC       = "ioc"
 )
+
+// SyncIOC ingests threat-intelligence indicators from the public abuse.ch feeds
+// and upserts them. It needs the abuse.ch Auth-Key; without it, nothing runs.
+func (e *Enrichment) SyncIOC(ctx context.Context, authKey string) error {
+	return e.snapshotRun(ctx, SourceIOC, func(ctx context.Context) (int, int, int, error) {
+		inds, err := ioc.Fetch(ctx, e.http, authKey)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		rows := make([]db.IOC, len(inds))
+		for i, in := range inds {
+			rows[i] = db.IOC{
+				Type: in.Type, Value: in.Value, Source: in.Source, ThreatType: in.ThreatType,
+				Malware: in.Malware, Confidence: in.Confidence, Reference: in.Reference,
+				FirstSeen: in.FirstSeen, LastSeen: in.LastSeen,
+			}
+		}
+		ins, upd, err := e.store.UpsertIOCs(ctx, rows)
+		return ins, upd, 0, err
+	})
+}
 
 // snapshotRun wraps a snapshot sync: fetch, replace, record the run time
 // as the cursor.

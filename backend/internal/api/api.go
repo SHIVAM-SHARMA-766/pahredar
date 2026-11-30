@@ -23,6 +23,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/scanner"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/reports"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/syncer"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/threatintel"
 )
 
 // New builds the HTTP handler: each service module registers its own routes,
@@ -36,6 +37,7 @@ func New(p *platform.Platform, sched *syncer.Scheduler, rc *reports.Client, allo
 		assets.New(p),
 		incidents.New(p),
 		easm.New(p),
+		threatintel.New(p),
 		auth.New(p, authOpts),
 	}
 	mux := http.NewServeMux()

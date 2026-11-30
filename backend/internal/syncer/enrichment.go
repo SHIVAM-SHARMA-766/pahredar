@@ -12,6 +12,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/cverecord"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/epss"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/exploits"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/kev"
@@ -20,8 +21,9 @@ import (
 const (
 	SourceKEV   = "kev"
 	SourceEPSS  = "epss"
-	SourceStats = "stats"
-	SourceCWE   = "cwe"
+	SourceStats  = "stats"
+	SourceCWE    = "cwe"
+	SourceD3fend = "d3fend"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -153,6 +155,25 @@ func (e *Enrichment) RefreshStats(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceStats, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncD3fend refreshes the MITRE D3FEND defensive-technique taxonomy.
+func (e *Enrichment) SyncD3fend(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceD3fend, e.snapshotPlan(SourceD3fend), func(ctx context.Context, run *Run) error {
+		ts, err := d3fend.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.D3fendRow, len(ts))
+		for i, t := range ts {
+			rows[i] = db.D3fendRow{ID: t.ID, Name: t.Name, Tactic: t.Tactic, Parent: t.Parent, IsBranch: t.IsBranch, Definition: t.Definition}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceD3fend(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceD3fend, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

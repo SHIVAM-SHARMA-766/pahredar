@@ -5,6 +5,7 @@ import {
   ListTree,
   Grid3x3,
   Swords,
+  ShieldCheck,
   Boxes,
   Building2,
   Bug,
@@ -88,6 +89,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
       { to: '/cwe', label: 'CWE explorer', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') },
       { to: '/capec', label: 'CAPEC patterns', icon: Swords, active: (l) => l.pathname.startsWith('/capec') },
       { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') },
+      { to: '/d3fend', label: 'MITRE D3FEND', icon: ShieldCheck, active: (l) => l.pathname.startsWith('/d3fend') },
     ],
   },
   {

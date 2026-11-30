@@ -270,6 +270,22 @@ export interface CapecPattern {
   attack: { id: string; name: string }[]
 }
 
+// D3fendTechnique is one node of the MITRE D3FEND defensive taxonomy.
+export interface D3fendTechnique {
+  id: string
+  name: string
+  tactic: string
+  parent?: string
+  is_branch: boolean
+  definition?: string
+}
+
+export interface D3fendDetail {
+  technique: D3fendTechnique
+  parent: D3fendTechnique | null
+  children: D3fendTechnique[]
+}
+
 // CapecItem is one row in the CAPEC explorer list.
 export interface CapecItem {
   id: string

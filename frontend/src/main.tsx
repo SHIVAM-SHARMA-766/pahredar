@@ -34,6 +34,8 @@ const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.C
 const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ default: m.CweDetailPage })))
 const CapecPage = lazy(() => import('./pages/CapecPage').then((m) => ({ default: m.CapecPage })))
 const CapecDetailPage = lazy(() => import('./pages/CapecDetailPage').then((m) => ({ default: m.CapecDetailPage })))
+const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ default: m.D3fendPage })))
+const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackTechniquePage = lazy(() => import('./pages/AttackTechniquePage').then((m) => ({ default: m.AttackTechniquePage })))
 const AttackTacticPage = lazy(() => import('./pages/AttackTacticPage').then((m) => ({ default: m.AttackTacticPage })))
@@ -75,6 +77,8 @@ const router = createBrowserRouter([
       { path: 'cwe/:id', element: page(<CweDetailPage />) },
       { path: 'capec', element: page(<CapecPage />) },
       { path: 'capec/:id', element: page(<CapecDetailPage />) },
+      { path: 'd3fend', element: page(<D3fendPage />) },
+      { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },
       { path: 'attack/tactics/:id', element: page(<AttackTacticPage />) },

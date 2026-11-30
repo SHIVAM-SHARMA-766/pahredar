@@ -213,6 +213,15 @@ func buildFindings(assetID int64, records []db.AssetRecord) []db.Alert {
 				add("sourcemap-exposed-"+r.Key, "low", "Exposed JavaScript source map",
 					fmt.Sprintf("The source map for %s is publicly served, exposing the original (pre-minification) source. Block .map files in production.", r.Key))
 			}
+		case "caa":
+			var d struct {
+				Present bool `json:"present"`
+			}
+			_ = json.Unmarshal(r.Data, &d)
+			if !d.Present {
+				add("caa-missing", "low", "No CAA record",
+					"The domain has no CAA record, so any certificate authority may issue certificates for it. Publish a CAA record to restrict issuance to your CAs.")
+			}
 		case "dns":
 			var d struct {
 				Type  string `json:"type"`

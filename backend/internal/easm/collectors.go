@@ -29,6 +29,7 @@ func passiveCollectors(client *http.Client) []Collector {
 		rdap{client: client},
 		wayback{client: client},
 		githubSearch{client: client},
+		caaCollector{client: client},
 	}
 }
 

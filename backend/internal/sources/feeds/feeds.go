@@ -135,6 +135,9 @@ var All = []Feed{
 	{Key: "ncsc-nl", Name: "NCSC-NL (Netherlands)", URL: "https://advisories.ncsc.nl/rss/advisories", Kind: KindGovernment},
 	{Key: "cert-pl", Name: "CERT Polska", URL: "https://cert.pl/en/rss.xml", Kind: KindGovernment},
 	{Key: "hkcert", Name: "HKCERT (Hong Kong)", URL: "https://www.hkcert.org/getrss/security-bulletin", Kind: KindGovernment, FetchPage: true},
+	{Key: "bsi-cert-bund", Name: "BSI CERT-Bund (Germany)", URL: "https://wid.cert-bund.de/content/public/securityAdvisory/rss", Kind: KindGovernment, FetchPage: true, MaxItems: 150},
+	{Key: "ncsc-uk", Name: "NCSC-UK", URL: "https://www.ncsc.gov.uk/api/1/services/v1/report-rss-feed.xml", Kind: KindGovernment},
+	{Key: "cert-br", Name: "CERT.br (Brazil)", URL: "https://www.cert.br/rss/certbr-rss.xml", Kind: KindGovernment},
 	// Research.
 	{Key: "talos", Name: "Cisco Talos", URL: "https://blog.talosintelligence.com/rss/", Kind: KindResearch},
 	{Key: "unit42", Name: "Unit 42", URL: "https://unit42.paloaltonetworks.com/feed/", Kind: KindResearch, FetchPage: true},

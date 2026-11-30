@@ -342,7 +342,9 @@ func parseKB(objects []stixObject) *KB {
 		id, url := mitreRef(o.ExternalRefs)
 		var phases []string
 		for _, kc := range o.KillChain {
-			if kc.KillChainName == "mitre-attack" {
+			// Enterprise uses "mitre-attack"; ICS "mitre-ics-attack"; Mobile
+			// "mitre-mobile-attack". Accept any ATT&CK kill chain.
+			if strings.HasSuffix(kc.KillChainName, "-attack") {
 				phases = append(phases, kc.PhaseName)
 			}
 		}

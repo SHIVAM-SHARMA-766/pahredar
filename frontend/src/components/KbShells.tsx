@@ -1,4 +1,4 @@
-import { Activity, House, ListTree, ShieldCheck, Swords } from 'lucide-react'
+import { Activity, ClipboardCheck, FlaskConical, House, ListOrdered, ListTree, ShieldCheck, Smartphone, Swords } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { MitreShell } from './AttackKit'
@@ -83,6 +83,31 @@ export function CarShell({ title, subtitle, url, crumbs, children }: ShellProps)
         { to: '/car/analytics', label: 'Analytics', icon: Activity, active: pathname.startsWith('/car/') },
       ]}
       root={{ label: 'MITRE CAR', to: '/car' }}
+      crumbs={crumbs}
+    >
+      {children}
+    </MitreShell>
+  )
+}
+
+export function OwaspShell({ title, subtitle, url, crumbs, children }: ShellProps) {
+  const { pathname } = useLocation()
+  const on = (p: string) => pathname === p || pathname.startsWith(p + '/')
+  const inTop10 = on('/owasp/top10') || /^\/owasp\/[^/]+\/[^/]+$/.test(pathname)
+  return (
+    <MitreShell
+      brand="owasp"
+      title={title}
+      subtitle={subtitle}
+      url={url ?? 'https://owasp.org/'}
+      nav={[
+        { to: '/owasp', label: 'Overview', icon: House, active: pathname === '/owasp' },
+        { to: '/owasp/top10', label: 'Top 10', icon: ListOrdered, active: inTop10 },
+        { to: '/owasp/asvs', label: 'ASVS', icon: ClipboardCheck, active: on('/owasp/asvs') },
+        { to: '/owasp/masvs', label: 'MASVS', icon: Smartphone, active: on('/owasp/masvs') },
+        { to: '/owasp/wstg', label: 'WSTG', icon: FlaskConical, active: on('/owasp/wstg') },
+      ]}
+      root={{ label: 'OWASP', to: '/owasp' }}
       crumbs={crumbs}
     >
       {children}

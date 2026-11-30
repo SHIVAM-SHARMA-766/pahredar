@@ -1,145 +1,90 @@
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import { api } from '../api/client'
-import type { ASVSRequirement } from '../api/types'
-import { Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
+import { BookOpen, ClipboardCheck } from 'lucide-react'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router'
+import { AboutCard, Chip, Empty, ErrorPanel, FilterSelect, Loading, Pager, Panel, ROW, StatCard, TD, Table, Toolbar, usePaged } from '../components/AttackKit'
+import { OwaspShell } from '../components/KbShells'
+import { ASVS_LEVELS, asvsLevelTone, useAsvs } from '../lib/owaspkb'
 
-const LEVELS = [
-  { v: 3, label: 'All levels' },
-  { v: 2, label: 'L1 + L2' },
-  { v: 1, label: 'L1 only' },
-]
-
-function levelTone(l: number): 'cyan' | 'amber' | 'red' | 'zinc' {
-  return l === 1 ? 'cyan' : l === 2 ? 'amber' : l === 3 ? 'red' : 'zinc'
-}
-
-function levelLabel(l: number): string {
-  return l === 1 ? 'L1 · Opportunistic' : l === 2 ? 'L2 · Standard' : l === 3 ? 'L3 · Advanced' : ''
-}
-
-function useAsvs(level: number, query: string) {
-  const q = useQuery({ queryKey: ['asvs'], queryFn: () => api.asvs() })
-  const items = q.data?.items ?? []
-
-  const stats = useMemo(() => {
-    const lvls = { 1: 0, 2: 0, 3: 0, total: items.length } as Record<string | number, number>
-    const chs = new Set<string>()
-    for (const r of items) {
-      if (r.level >= 1 && r.level <= 3) lvls[r.level]++
-      chs.add(r.chapter_id)
-    }
-    lvls.chapters = chs.size
-    return lvls
-  }, [items])
-
-  const chapters = useMemo(() => {
-    const ql = query.trim().toLowerCase()
-    const filtered = items.filter((r) => {
-      if (r.level > 0 && r.level > level) return false
-      if (ql && !r.description.toLowerCase().includes(ql) && !r.req_id.toLowerCase().includes(ql) && !r.chapter_name.toLowerCase().includes(ql) && !r.section_name.toLowerCase().includes(ql)) return false
-      return true
-    })
-    const chaps: { id: string; name: string; sections: { id: string; name: string; reqs: ASVSRequirement[] }[] }[] = []
-    for (const r of filtered) {
-      let ch = chaps[chaps.length - 1]
-      if (!ch || ch.id !== r.chapter_id) { ch = { id: r.chapter_id, name: r.chapter_name, sections: [] }; chaps.push(ch) }
-      let sec = ch.sections[ch.sections.length - 1]
-      if (!sec || sec.id !== r.section_id) { sec = { id: r.section_id, name: r.section_name, reqs: [] }; ch.sections.push(sec) }
-      sec.reqs.push(r)
-    }
-    return chaps
-  }, [items, level, query])
-
-  const total = chapters.reduce((n, c) => n + c.sections.reduce((m, s) => m + s.reqs.length, 0), 0)
-
-  return { q, stats, chapters, total }
-}
-
-export function AsvsContent() {
-  const [level, setLevel] = useState(3)
-  const [query, setQuery] = useState('')
-  const { q, stats, chapters, total } = useAsvs(level, query)
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
-        <p className="text-sm text-zinc-300">Application Security Verification Standard v5 — a comprehensive checklist of security requirements for designing, building and testing web applications. Each requirement is tagged with the minimum verification level it applies at.</p>
-        {stats.total > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs"><span className="font-semibold text-zinc-200">{stats.total}</span><span className="text-zinc-500">requirements</span></span>
-            <span className="text-zinc-700">·</span>
-            <span className="inline-flex items-center gap-1.5 text-xs"><span className="font-semibold text-zinc-200">{stats.chapters}</span><span className="text-zinc-500">chapters</span></span>
-            <span className="text-zinc-700">·</span>
-            <span className="inline-flex items-center gap-1.5 text-xs"><Tag tone="cyan">L1</Tag><span className="text-zinc-500">{stats[1]}</span></span>
-            <span className="inline-flex items-center gap-1.5 text-xs"><Tag tone="amber">L2</Tag><span className="text-zinc-500">{stats[2]}</span></span>
-            <span className="inline-flex items-center gap-1.5 text-xs"><Tag tone="red">L3</Tag><span className="text-zinc-500">{stats[3]}</span></span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {LEVELS.map((l) => (
-          <button key={l.v} onClick={() => setLevel(l.v)} className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${level === l.v ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>{l.label}</button>
-        ))}
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search requirements…"
-          className="ml-auto w-full max-w-sm rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200 placeholder-zinc-600"
-        />
-      </div>
-
-      {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : total === 0 ? (
-        <Card><p className="py-8 text-center text-sm text-zinc-500">No requirements match.</p></Card>
-      ) : (
-        <>
-          <p className="text-xs text-zinc-500">{total} requirements shown</p>
-          {chapters.map((ch) => (
-            <div key={ch.id} className="rounded-lg border border-zinc-800 bg-zinc-900/30 overflow-hidden">
-              <div className="border-b border-zinc-800 bg-zinc-900/80 px-4 py-2.5">
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-cyan-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-cyan-300">{ch.id}</span>
-                  <span className="text-sm font-semibold text-zinc-100">{ch.name}</span>
-                  <span className="text-xs text-zinc-600">{ch.sections.reduce((n, s) => n + s.reqs.length, 0)} requirements</span>
-                </div>
-              </div>
-              <div className="divide-y divide-zinc-800/60 px-4">
-                {ch.sections.map((sec) => (
-                  <div key={sec.id} className="py-3">
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{sec.id} {sec.name}</h3>
-                    <ul className="space-y-2">
-                      {sec.reqs.map((r) => (
-                        <li key={r.req_id} className="flex items-start gap-3 rounded-md px-2 py-1.5 hover:bg-zinc-800/40">
-                          <span className="mt-0.5 shrink-0 font-mono text-[11px] text-zinc-600 w-14">{r.req_id}</span>
-                          {r.level > 0 && (
-                            <span className="mt-0.5 shrink-0" title={levelLabel(r.level)}>
-                              <Tag tone={levelTone(r.level)}>L{r.level}</Tag>
-                            </span>
-                          )}
-                          <span className="text-sm text-zinc-300">{r.description}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </>
-      )}
-    </div>
-  )
-}
+// AsvsPage is the ASVS v5 requirements table (/owasp/asvs): filter by chapter
+// and minimum verification level; filters live in the URL.
 
 export function AsvsPage() {
+  const q = useAsvs()
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const chapter = params.get('chapter') ?? ''
+  const level = params.get('level') ?? ''
+  const set = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+
+  const items = useMemo(() => q.data?.items ?? [], [q.data])
+  const chapters = useMemo(() => {
+    const m = new Map<string, { id: string; name: string; n: number }>()
+    for (const r of items) {
+      const c = m.get(r.chapter_id) ?? { id: r.chapter_id, name: r.chapter_name, n: 0 }
+      c.n++
+      m.set(r.chapter_id, c)
+    }
+    return [...m.values()]
+  }, [items])
+
+  const rows = useMemo(() => {
+    const s = query.trim().toLowerCase()
+    return items.filter((r) => (!s || r.req_id.toLowerCase().includes(s) || r.description.toLowerCase().includes(s) || r.section_name.toLowerCase().includes(s))
+      && (!chapter || r.chapter_id === chapter)
+      && (!level || r.level === Number(level)))
+  }, [items, query, chapter, level])
+
+  const p = usePaged(rows, 25)
+  const filtering = !!(query || chapter || level)
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OWASP ASVS"
-        subtitle="Application Security Verification Standard v5 — security requirements by chapter, tagged L1/L2/L3."
-      />
-      <AsvsContent />
-    </div>
+    <OwaspShell title="OWASP ASVS — Application Security Verification Standard" subtitle="Security requirements for designing, building and verifying web applications, tagged by verification level." url="https://owasp.org/www-project-application-security-verification-standard/" crumbs={[{ label: 'ASVS' }]}>
+      <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder="Search requirements by ID, text or section (session, V3.4, password)…" onClear={() => setParams({}, { replace: true })} canClear={filtering}>
+        <FilterSelect label="Chapter" value={chapter} onChange={(v) => { set('chapter', v); p.setPage(1) }} options={chapters.map((c) => ({ value: c.id, label: `${c.id} ${c.name}` }))} />
+        <FilterSelect label="Level" value={level} onChange={(v) => { set('level', v); p.setPage(1) }} options={ASVS_LEVELS.map((l) => ({ value: String(l.level), label: l.label }))} />
+      </Toolbar>
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+        <StatCard icon={ClipboardCheck} tone="sky" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} requirements` : 'Requirements'} />
+        <StatCard icon={BookOpen} tone="violet" value={chapters.length || '—'} label="Chapters" />
+        <AboutCard title="Verification levels" href="https://owasp.org/www-project-application-security-verification-standard/">L1 is the baseline for every app, L2 suits apps handling sensitive data, L3 critical ones. Each level includes the ones below it.</AboutCard>
+      </div>
+
+      <Panel title="Chapters" icon={BookOpen}>
+        {q.isPending ? <Loading /> : (
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {chapters.map((c) => {
+              const on = c.id === chapter
+              return (
+                <button key={c.id} type="button" onClick={() => { set('chapter', on ? '' : c.id); p.setPage(1) }} aria-pressed={on}
+                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-sky-500/50 bg-sky-500/10' : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900'}`}>
+                  <span className="w-9 shrink-0 font-mono text-xs font-semibold text-sky-400">{c.id}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-zinc-200">{c.name}</span>
+                  <span className="shrink-0 text-xs text-zinc-500 tabular-nums">{c.n}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </Panel>
+
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+        {q.isPending ? <div className="p-5"><Loading /></div> : q.isError ? <div className="p-5"><ErrorPanel error={q.error} /></div> : rows.length === 0 ? <Empty>No requirements match these filters.</Empty> : (
+          <Table columns={[{ label: 'Req. ID', className: 'w-24' }, { label: 'Requirement' }, { label: 'Level', className: 'w-28' }]}>
+            {p.slice.map((r) => (
+              <tr key={r.req_id} className={ROW}>
+                <td className={`${TD} align-top font-mono text-sm font-medium whitespace-nowrap text-sky-400`}>{r.req_id}</td>
+                <td className={`${TD} max-w-3xl`}>
+                  <p className="text-sm leading-relaxed text-zinc-200">{r.description}</p>
+                  <p className="mt-1 text-xs text-zinc-500">{r.section_id} · {r.section_name}</p>
+                </td>
+                <td className={`${TD} align-top`}>{r.level > 0 ? <Chip tone={asvsLevelTone(r.level)}>L{r.level}</Chip> : <span className="text-zinc-600">—</span>}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+        <Pager {...p} noun="requirements" />
+      </section>
+    </OwaspShell>
   )
 }

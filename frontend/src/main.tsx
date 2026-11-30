@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, StrictMode, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router'
 import { LoginModal } from './components/LoginModal'
 import { Layout } from './components/Layout'
 import { AuthProvider } from './lib/auth'
@@ -30,6 +30,7 @@ const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ defa
 const AdvisoriesPage = lazy(() => import('./pages/AdvisoriesPage').then((m) => ({ default: m.AdvisoriesPage })))
 const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default: m.OwaspPage })))
 const OwaspDetailPage = lazy(() => import('./pages/OwaspDetailPage').then((m) => ({ default: m.OwaspDetailPage })))
+const OwaspTop10Page = lazy(() => import('./pages/OwaspTop10Page').then((m) => ({ default: m.OwaspTop10Page })))
 const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
 const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ default: m.CweDetailPage })))
 const CapecPage = lazy(() => import('./pages/CapecPage').then((m) => ({ default: m.CapecPage })))
@@ -112,6 +113,10 @@ const router = createBrowserRouter([
       { path: 'advisories', element: page(<AdvisoriesPage />) },
       { path: 'kb', element: page(<KnowledgeBasePage />) },
       { path: 'owasp', element: page(<OwaspPage />) },
+      { path: 'owasp/top10', element: page(<OwaspTop10Page />) },
+      { path: 'owasp/asvs', element: page(<AsvsPage />) },
+      { path: 'owasp/masvs', element: page(<MasvsPage />) },
+      { path: 'owasp/wstg', element: page(<WstgPage />) },
       { path: 'owasp/:list/:slug', element: page(<OwaspDetailPage />) },
       { path: 'cwe', element: page(<CwePage />) },
       { path: 'cwe/weaknesses', element: page(<CweListPage />) },
@@ -119,7 +124,7 @@ const router = createBrowserRouter([
       { path: 'capec', element: page(<CapecPage />) },
       { path: 'capec/patterns', element: page(<CapecListPage />) },
       { path: 'capec/:id', element: page(<CapecDetailPage />) },
-      { path: 'asvs', element: page(<AsvsPage />) },
+      { path: 'asvs', element: <Navigate to="/owasp/asvs" replace /> },
       { path: 'd3fend', element: page(<D3fendPage />) },
       { path: 'compliance', element: page(<CompliancePage />) },
       { path: 'opencre', element: page(<OpenCrePage />) },
@@ -127,8 +132,8 @@ const router = createBrowserRouter([
       { path: 'car', element: page(<CarPage />) },
       { path: 'car/analytics', element: page(<CarListPage />) },
       { path: 'car/:id', element: page(<CarDetailPage />) },
-      { path: 'masvs', element: page(<MasvsPage />) },
-      { path: 'wstg', element: page(<WstgPage />) },
+      { path: 'masvs', element: <Navigate to="/owasp/masvs" replace /> },
+      { path: 'wstg', element: <Navigate to="/owasp/wstg" replace /> },
       { path: 'd3fend/techniques', element: page(<D3fendListPage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       ...attackRoutes,

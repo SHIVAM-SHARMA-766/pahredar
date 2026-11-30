@@ -42,7 +42,7 @@ function hitLink(h: KBHit): string {
     case 'd3fend': return `/d3fend/${h.id}`
     case 'car': return '/car'
     case 'csf': return '/csf'
-    case 'asvs': return '/owasp?tab=asvs'
+    case 'asvs': return '/owasp/asvs'
     case 'control': return `/compliance?q=${encodeURIComponent(h.id)}`
     default: return '/kb'
   }

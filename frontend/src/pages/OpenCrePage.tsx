@@ -9,7 +9,7 @@ function internalLink(name: string, section: string): string | null {
   const n = name.toLowerCase()
   const sec = section.trim()
   if (n === 'cwe' && /^\d+$/.test(sec)) return `/cwe/CWE-${sec}`
-  if (n.startsWith('asvs')) return '/owasp?tab=asvs'
+  if (n.startsWith('asvs')) return '/owasp/asvs'
   return null
 }
 

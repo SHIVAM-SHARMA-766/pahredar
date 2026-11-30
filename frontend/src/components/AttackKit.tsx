@@ -29,30 +29,41 @@ const FRAMEWORKS = [
   { key: 'car', label: 'CAR', to: '/car' },
 ] as const
 
-// MitreShell is the frame every MITRE knowledge-base page sits in: banner,
-// section nav (with an optional switch on its right) and breadcrumbs.
-export function MitreShell({ framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
-  framework: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
+// Banner identity per publisher. OWASP pages reuse the frame without the
+// MITRE switch.
+const BRANDS = {
+  mitre: { name: 'MITRE', word: 'text-red-600', art: { main: '#ef4444', light: '#f87171', pale: '#fca5a5' } },
+  owasp: { name: 'OWASP', word: 'text-sky-500', art: { main: '#0ea5e9', light: '#38bdf8', pale: '#7dd3fc' } },
+} as const
+
+// MitreShell is the frame every knowledge-base page sits in (MITRE frameworks
+// and OWASP): banner, section nav (with an optional switch on its right) and
+// breadcrumbs.
+export function MitreShell({ brand = 'mitre', framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
+  brand?: keyof typeof BRANDS; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
   nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
 }) {
+  const b = BRANDS[brand]
   return (
     <div className="space-y-5">
       <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
         <div className="relative px-5 py-6 sm:px-7">
-          <HeroArt />
-          <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
-            {FRAMEWORKS.map((f) => (
-              <Link key={f.key} to={f.to} aria-current={f.key === framework ? 'true' : undefined} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold tracking-wide transition-colors ${f.key === framework ? 'bg-red-600/90 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}`}>
-                {f.label}
-              </Link>
-            ))}
-          </div>
+          <HeroArt {...b.art} />
+          {framework && (
+            <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
+              {FRAMEWORKS.map((f) => (
+                <Link key={f.key} to={f.to} aria-current={f.key === framework ? 'true' : undefined} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold tracking-wide transition-colors ${f.key === framework ? 'bg-red-600/90 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}`}>
+                  {f.label}
+                </Link>
+              ))}
+            </div>
+          )}
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="flex shrink-0 items-center gap-6">
-              <span className="text-3xl font-black tracking-tight text-red-600 sm:text-4xl">MITRE</span>
+              <span className={`text-3xl font-black tracking-tight sm:text-4xl ${b.word}`}>{b.name}</span>
               <span className="hidden h-14 w-px bg-zinc-700 sm:block" />
             </div>
-            <div className="min-w-0 sm:pr-64">
+            <div className={`min-w-0 ${framework ? 'sm:pr-64' : ''}`}>
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h1>
               {subtitle && <p className="mt-1 max-w-3xl text-sm text-zinc-400">{subtitle}</p>}
               <a href={url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300">
@@ -158,7 +169,7 @@ const NODES: [number, number][] = [
 ]
 const EDGES: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 5], [2, 17], [17, 4], [4, 6], [5, 7], [6, 12], [4, 8], [8, 9], [9, 2], [8, 10], [10, 13], [8, 11], [11, 12], [11, 14], [7, 15], [5, 16], [12, 15], [9, 13]]
 
-function HeroArt() {
+function HeroArt({ main, light, pale }: { main: string; light: string; pale: string }) {
   return (
     <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-[640px] max-w-[70%] opacity-90" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice">
       <defs>
@@ -168,9 +179,9 @@ function HeroArt() {
           <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="atk-rim" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor="#ef4444" stopOpacity="0" />
-          <stop offset="45%" stopColor="#ef4444" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#f87171" stopOpacity="0.2" />
+          <stop offset="0%" stopColor={main} stopOpacity="0" />
+          <stop offset="45%" stopColor={main} stopOpacity="0.85" />
+          <stop offset="100%" stopColor={light} stopOpacity="0.2" />
         </linearGradient>
         <linearGradient id="atk-fade" x1="0" x2="1">
           <stop offset="0%" stopColor="#09090b" stopOpacity="1" />
@@ -179,16 +190,16 @@ function HeroArt() {
       </defs>
       <circle cx="500" cy="330" r="300" fill="url(#atk-globe)" />
       <circle cx="500" cy="330" r="300" fill="none" stroke="url(#atk-rim)" strokeWidth="1.5" />
-      <circle cx="500" cy="330" r="250" fill="none" stroke="#ef4444" strokeOpacity="0.12" strokeDasharray="2 6" />
+      <circle cx="500" cy="330" r="250" fill="none" stroke={main} strokeOpacity="0.12" strokeDasharray="2 6" />
       <ellipse cx="500" cy="330" rx="300" ry="120" fill="none" stroke="#38bdf8" strokeOpacity="0.08" />
       <ellipse cx="500" cy="330" rx="140" ry="300" fill="none" stroke="#38bdf8" strokeOpacity="0.08" />
       {EDGES.map(([a, b], i) => (
-        <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} stroke="#f87171" strokeOpacity="0.28" strokeWidth="0.8" />
+        <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} stroke={light} strokeOpacity="0.28" strokeWidth="0.8" />
       ))}
       {NODES.map(([x, y], i) => (
         <g key={i}>
-          <circle cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.5} fill="#ef4444" fillOpacity="0.15" />
-          <circle cx={x} cy={y} r={i % 3 === 0 ? 1.8 : 1.2} fill="#fca5a5" />
+          <circle cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.5} fill={main} fillOpacity="0.15" />
+          <circle cx={x} cy={y} r={i % 3 === 0 ? 1.8 : 1.2} fill={pale} />
         </g>
       ))}
       <rect width="640" height="200" fill="url(#atk-fade)" />

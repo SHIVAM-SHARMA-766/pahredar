@@ -1,95 +1,101 @@
-import { useQuery } from '@tanstack/react-query'
-import { ExternalLink } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { api } from '../api/client'
-import type { WSTGTest } from '../api/types'
-import { ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { ChevronDown, ChevronRight, ExternalLink, FlaskConical, FolderTree, Target } from 'lucide-react'
+import { Fragment, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { AboutCard, Chip, Empty, ErrorPanel, FilterSelect, Loading, Pager, ROW, StatCard, TD, Table, Toolbar, usePaged } from '../components/AttackKit'
+import { OwaspShell } from '../components/KbShells'
+import { useWstg } from '../lib/owaspkb'
 
-export function WstgContent() {
-  const q = useQuery({ queryKey: ['wstg'], queryFn: () => api.wstg() })
-  const [query, setQuery] = useState('')
-
-  const cats = useMemo(() => {
-    const ql = query.trim().toLowerCase()
-    const items = (q.data?.items ?? []).filter((t) => !ql || t.id.toLowerCase().includes(ql) || t.name.toLowerCase().includes(ql) || t.category.toLowerCase().includes(ql))
-    const out: { id: string; name: string; tests: WSTGTest[] }[] = []
-    for (const t of items) {
-      let c = out[out.length - 1]
-      if (!c || c.id !== t.category_id) { c = { id: t.category_id, name: t.category, tests: [] }; out.push(c) }
-      c.tests.push(t)
-    }
-    return out
-  }, [q.data, query])
-
-  const totalTests = q.data?.items.length ?? 0
-  const totalCats = useMemo(() => new Set((q.data?.items ?? []).map((t) => t.category_id)).size, [q.data])
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
-        <p className="text-sm text-zinc-300">Web Security Testing Guide — a practitioner's checklist for web application penetration testing. {totalTests > 0 && <>{totalTests} tests across {totalCats} categories, </>}each with testing objectives and a link to the full OWASP guide. Work through the categories to cover all test angles systematically.</p>
-      </div>
-
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tests or categories…" className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600" />
-
-      {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : cats.length === 0 ? (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/30 px-4 py-8 text-center text-sm text-zinc-500">No tests match.</div>
-      ) : (
-        cats.map((c) => (
-          <div key={c.id} className="rounded-lg border border-zinc-800 bg-zinc-900/30 overflow-hidden">
-            <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/80 px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">{c.id}</span>
-                <span className="text-sm font-semibold text-zinc-100">{c.name}</span>
-              </div>
-              <span className="text-xs text-zinc-600">{c.tests.length} tests</span>
-            </div>
-            <div className="divide-y divide-zinc-800/40">
-              {c.tests.map((t) => (
-                <div key={t.id} className="px-4 py-3 hover:bg-zinc-800/20">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 shrink-0 font-mono text-[11px] text-zinc-600">{t.id}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        {t.reference ? (
-                          <a href={t.reference} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-zinc-100 hover:text-cyan-200">
-                            {t.name}
-                            <ExternalLink className="h-3 w-3 text-zinc-600" />
-                          </a>
-                        ) : (
-                          <span className="text-sm font-medium text-zinc-100">{t.name}</span>
-                        )}
-                      </div>
-                      {t.objectives.length > 0 && (
-                        <ul className="mt-1.5 space-y-1">
-                          {t.objectives.map((o, i) => (
-                            <li key={i} className="flex gap-2 text-xs leading-relaxed text-zinc-500">
-                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-amber-400/40" />
-                              <span>{o}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))
-      )}
-    </div>
-  )
-}
+// WstgPage is the WSTG checklist (/owasp/wstg): every test by category; a row
+// expands to its objectives and links to the full guide.
 
 export function WstgPage() {
+  const q = useWstg()
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const category = params.get('category') ?? ''
+  const set = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+
+  const items = useMemo(() => q.data?.items ?? [], [q.data])
+  const categories = useMemo(() => {
+    const m = new Map<string, { id: string; name: string; n: number }>()
+    for (const t of items) {
+      const c = m.get(t.category_id) ?? { id: t.category_id, name: t.category, n: 0 }
+      c.n++
+      m.set(t.category_id, c)
+    }
+    return [...m.values()]
+  }, [items])
+  const objectives = useMemo(() => items.reduce((n, t) => n + t.objectives.length, 0), [items])
+
+  const rows = useMemo(() => {
+    const s = query.trim().toLowerCase()
+    return items.filter((t) => (!s || t.id.toLowerCase().includes(s) || t.name.toLowerCase().includes(s) || t.objectives.some((o) => o.toLowerCase().includes(s)))
+      && (!category || t.category_id === category))
+  }, [items, query, category])
+
+  const p = usePaged(rows, 25)
+  const filtering = !!(query || category)
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OWASP WSTG"
-        subtitle="Web Security Testing Guide checklist — test categories with objectives and references."
-      />
-      <WstgContent />
-    </div>
+    <OwaspShell title="OWASP WSTG — Web Security Testing Guide" subtitle="A practitioner's checklist for web application penetration testing, with objectives for every test." url="https://owasp.org/www-project-web-security-testing-guide/" crumbs={[{ label: 'WSTG' }]}>
+      <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder="Search tests or objectives (session fixation, WSTG-INPV-05, JWT)…" onClear={() => setParams({}, { replace: true })} canClear={filtering}>
+        <FilterSelect label="Category" value={category} onChange={(v) => { set('category', v); p.setPage(1) }} options={categories.map((c) => ({ value: c.id, label: `${c.name} (${c.n})` }))} />
+        <button type="button" onClick={() => setOpen(new Set(p.slice.map((t) => t.id)))} className="ml-auto text-sm text-sky-400 hover:text-sky-300">Expand page</button>
+        <button type="button" onClick={() => setOpen(new Set())} className="text-sm text-sky-400 hover:text-sky-300">Collapse</button>
+      </Toolbar>
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_2fr]">
+        <StatCard icon={FlaskConical} tone="amber" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} tests` : 'Tests'} />
+        <StatCard icon={FolderTree} tone="sky" value={categories.length || '—'} label="Categories" />
+        <StatCard icon={Target} tone="rose" value={objectives || '—'} label="Test objectives" />
+        <AboutCard title="Using the WSTG" href="https://owasp.org/www-project-web-security-testing-guide/">Work category by category; each test lists what to verify and links to the full procedure on owasp.org.</AboutCard>
+      </div>
+
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+        {q.isPending ? <div className="p-5"><Loading /></div> : q.isError ? <div className="p-5"><ErrorPanel error={q.error} /></div> : rows.length === 0 ? <Empty>No tests match.</Empty> : (
+          <Table columns={[{ label: 'Test ID', className: 'w-44' }, { label: 'Test' }, { label: 'Category', className: 'hidden md:table-cell' }, { label: 'Objectives', className: 'text-center hidden sm:table-cell' }, { label: 'Guide', className: 'w-20 text-center' }]}>
+            {p.slice.map((t) => {
+              const isOpen = open.has(t.id)
+              const Chevron = isOpen ? ChevronDown : ChevronRight
+              return (
+                <Fragment key={t.id}>
+                  <tr className={`${ROW} cursor-pointer`} onClick={() => toggle(t.id)}>
+                    <td className={TD}>
+                      <span className="flex items-center gap-2">
+                        <Chevron className="h-4 w-4 shrink-0 text-sky-400" />
+                        <span className="font-mono text-sm font-medium whitespace-nowrap text-sky-400">{t.id}</span>
+                      </span>
+                    </td>
+                    <td className={`${TD} font-medium text-zinc-100`}>
+                      <button type="button" aria-expanded={isOpen} className="text-left" onClick={(e) => { e.stopPropagation(); toggle(t.id) }}>{t.name}</button>
+                    </td>
+                    <td className={`${TD} hidden md:table-cell`}><Chip tone="amber">{t.category}</Chip></td>
+                    <td className={`${TD} hidden text-center text-zinc-300 tabular-nums sm:table-cell`}>{t.objectives.length}</td>
+                    <td className={`${TD} text-center`}>
+                      {t.reference ? <a href={t.reference} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex text-sky-400 hover:text-sky-300" aria-label={`Open ${t.id} on owasp.org`}><ExternalLink className="h-4 w-4" /></a> : <span className="text-zinc-600">—</span>}
+                    </td>
+                  </tr>
+                  {isOpen && (
+                    <tr className="bg-zinc-950/40">
+                      <td />
+                      <td colSpan={4} className="px-4 pt-1 pb-4">
+                        {t.objectives.length === 0 ? <p className="text-sm text-zinc-500">No objectives listed.</p> : (
+                          <ul className="space-y-1.5">
+                            {t.objectives.map((o, i) => <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-zinc-300"><Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />{o}</li>)}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              )
+            })}
+          </Table>
+        )}
+        <Pager {...p} noun="tests" />
+      </section>
+    </OwaspShell>
   )
 }

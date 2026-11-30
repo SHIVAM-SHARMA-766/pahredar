@@ -241,7 +241,7 @@ export function CweDetailPage() {
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {t.standards.filter((s) => s.name !== 'CWE').map((s, i) => {
                         const label = s.section ? `${s.name} · ${s.section.length > 60 ? s.section.slice(0, 60) + '…' : s.section}` : s.name
-                        if (s.name.toLowerCase().startsWith('asvs')) return <Chip key={i} tone="cyan" to="/owasp?tab=asvs">{label}</Chip>
+                        if (s.name.toLowerCase().startsWith('asvs')) return <Chip key={i} tone="cyan" to="/owasp/asvs">{label}</Chip>
                         if (s.hyperlink) return <a key={i} href={s.hyperlink} target="_blank" rel="noreferrer" title={s.section}><Chip>{label}</Chip></a>
                         return <span key={i} title={s.section}><Chip>{label}</Chip></span>
                       })}

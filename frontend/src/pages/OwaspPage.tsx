@@ -1,93 +1,124 @@
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { BarChart3, BookOpen, CheckCircle2, ListOrdered, ShieldAlert } from 'lucide-react'
+import { useMemo } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { ActionLink, BarList, CountBadge, IconTile, IdLink, Panel, ROW, StatCard, TD, Table } from '../components/AttackKit'
+import { OwaspShell } from '../components/KbShells'
+import { TONE } from '../lib/attack'
 import { OWASP_LISTS } from '../lib/owasp'
-import { PageHeader } from '../components/ui'
-import { AsvsContent } from './AsvsPage'
-import { MasvsContent } from './MasvsPage'
-import { WstgContent } from './WstgPage'
+import { ASVS_LEVELS, OWASP_STANDARDS, useAsvs, useMasvs, useWstg } from '../lib/owaspkb'
 
-type Tab = 'top10' | 'asvs' | 'masvs' | 'wstg'
-const TABS: { id: Tab; label: string; sub: string }[] = [
-  { id: 'top10', label: 'Top 10', sub: 'Risk lists' },
-  { id: 'asvs', label: 'ASVS', sub: 'App verification' },
-  { id: 'masvs', label: 'MASVS', sub: 'Mobile verification' },
-  { id: 'wstg', label: 'WSTG', sub: 'Testing guide' },
-]
+// OwaspPage is the OWASP overview (/owasp): the four standards, the Top 10
+// lists, the web Top 10 at a glance and ASVS by verification level.
 
 export function OwaspPage() {
-  const [params, setParams] = useSearchParams()
-  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'top10') as Tab
+  const [params] = useSearchParams()
+  const asvs = useAsvs()
+  const masvs = useMasvs()
+  const wstg = useWstg()
 
-  const setTab = (t: Tab) => {
-    if (t === 'top10') setParams({})
-    else setParams({ tab: t })
+  const levels = useMemo(() => {
+    const items = asvs.data?.items ?? []
+    return ASVS_LEVELS.map((l) => ({ label: l.label, value: items.filter((r) => r.level === l.level).length, tone: l.tone, to: `/owasp/asvs?level=${l.level}` }))
+  }, [asvs.data])
+
+  // Old ?tab= links point at what are now their own pages.
+  const tab = params.get('tab')
+  if (tab && OWASP_STANDARDS.some((s) => s.key === tab)) return <Navigate to={`/owasp/${tab}`} replace />
+
+  const risks = OWASP_LISTS.reduce((n, l) => n + l.risks.length, 0)
+  const counts: Record<string, { n: number | undefined; noun: string }> = {
+    top10: { n: risks, noun: 'risks' },
+    asvs: { n: asvs.data?.items.length, noun: 'requirements' },
+    masvs: { n: masvs.data?.items.length, noun: 'controls' },
+    wstg: { n: wstg.data?.items.length, noun: 'tests' },
   }
+  const countText = (k: string) => (counts[k].n === undefined ? '—' : `${counts[k].n} ${counts[k].noun}`)
+  const web = OWASP_LISTS.find((l) => l.id === 'web')!
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OWASP"
-        subtitle="Security standards from the Open Worldwide Application Security Project — risk awareness, verification checklists and testing guidance."
-      />
-
-      <div className="flex gap-1.5 border-b border-zinc-800 pb-3">
-        {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            className={`rounded-lg px-3.5 py-2 text-left transition-colors ${tab === t.id ? 'bg-cyan-500/10 ring-1 ring-cyan-400/30' : 'hover:bg-zinc-800/80'}`}>
-            <span className={`block text-sm font-medium ${tab === t.id ? 'text-cyan-200' : 'text-zinc-300'}`}>{t.label}</span>
-            <span className="block text-[11px] text-zinc-500">{t.sub}</span>
-          </button>
-        ))}
+    <OwaspShell title="OWASP — Open Worldwide Application Security Project" subtitle="Community security standards: risk awareness, verification requirements and testing guidance.">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {OWASP_STANDARDS.map((s) => <StatCard key={s.key} icon={s.icon} tone={s.tone} value={counts[s.key].n ?? '—'} label={`${s.name} ${counts[s.key].noun}`} to={s.to} />)}
       </div>
 
-      {tab === 'top10' && <Top10Content />}
-      {tab === 'asvs' && <AsvsContent />}
-      {tab === 'masvs' && <MasvsContent />}
-      {tab === 'wstg' && <WstgContent />}
-    </div>
-  )
-}
-
-function Top10Content() {
-  const [listId, setListId] = useState('web')
-  const list = OWASP_LISTS.find((l) => l.id === listId)!
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
-        <p className="text-sm text-zinc-300">Top 10 risk lists across six domains — the most critical security risks developers and testers should know. Pick a domain, then open any risk for a full explanation with examples, impact and prevention.</p>
-      </div>
-
-      <div className="flex flex-wrap gap-1.5">
-        {OWASP_LISTS.map((l) => (
-          <button key={l.id} onClick={() => setListId(l.id)}
-            className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${listId === l.id ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
-            {l.name}{l.year && <span className="ml-1 text-xs opacity-70">{l.year}</span>}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex items-start justify-between gap-3 rounded-lg border border-zinc-800/50 bg-zinc-900/40 px-4 py-2.5">
-        <p className="text-sm text-zinc-400">{list.blurb}</p>
-        <a href={list.url} target="_blank" rel="noreferrer" className="shrink-0 rounded bg-zinc-800 px-2.5 py-1 text-xs text-cyan-300 hover:bg-zinc-700 hover:text-cyan-200">owasp.org →</a>
-      </div>
-
-      <div className="space-y-2">
-        {list.risks.map((r, i) => (
-          <Link key={r.slug} to={`/owasp/${list.id}/${r.slug}`} className="group block">
-            <div className="flex items-start gap-4 rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3.5 transition-colors group-hover:border-cyan-400/30">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-800 font-mono text-sm font-bold text-zinc-400 group-hover:bg-cyan-500/15 group-hover:text-cyan-300">{i + 1}</span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-zinc-100 group-hover:text-cyan-200">{r.name}</span>
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500">{r.code}</span>
-                </div>
-                <p className="mt-1 text-sm leading-relaxed text-zinc-500">{r.summary}</p>
-              </div>
+      <section className="grid overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="p-5">
+          <div className="flex items-center gap-2.5">
+            <span className="h-4 w-1 rounded-full bg-sky-500" />
+            <h2 className="text-[15px] font-semibold text-zinc-100">OWASP Overview</h2>
+          </div>
+          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="flex shrink-0 items-center rounded-xl bg-gradient-to-br from-sky-950/60 to-zinc-950 px-6 py-6 ring-1 ring-sky-900/40">
+              <span className="text-4xl leading-none font-black tracking-tight text-sky-500">OWASP</span>
             </div>
-          </Link>
-        ))}
+            <div className="space-y-3 text-sm leading-relaxed text-zinc-300">
+              <p>OWASP is an open community producing freely available application-security standards. Its Top 10 lists raise awareness of the most critical risks; ASVS and MASVS turn that into verifiable requirements; the WSTG explains how to test for them.</p>
+              <p className="text-zinc-400">Top 10 risks map to the CWE weaknesses behind them, so each risk links here to the weaknesses and the CVEs classified under them.</p>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-zinc-800 p-5 lg:border-t-0 lg:border-l">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-zinc-100">Key highlights</h3>
+            <ActionLink href="https://owasp.org/about/">Learn more</ActionLink>
+          </div>
+          <ul className="mt-3 space-y-2.5 text-sm text-zinc-300">
+            {['Top 10 across web, API, mobile, LLM, CI/CD, Kubernetes', 'Level-based verification requirements', 'Mobile security controls', 'Step-by-step testing objectives'].map((h) => (
+              <li key={h} className="flex items-start gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />{h}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <Panel title="Standards" icon={BookOpen}>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {OWASP_STANDARDS.map((s) => (
+            <Link key={s.key} to={s.to} className="group relative flex items-start gap-3.5 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 pl-5 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
+              <span className={`absolute inset-y-0 left-0 w-1 ${TONE[s.tone].bar}`} />
+              <IconTile icon={s.icon} tone={s.tone} />
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-semibold text-zinc-100 group-hover:text-white">{s.name}</div>
+                <div className="text-xs font-medium text-sky-400">{countText(s.key)}</div>
+                <div className="mt-1 text-xs text-zinc-500">{s.blurb}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="Top 10 Lists" icon={ListOrdered} action={<ActionLink to="/owasp/top10">Open Top 10</ActionLink>}>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {OWASP_LISTS.map((l) => (
+            <Link key={l.id} to={`/owasp/top10?list=${l.id}`} className="group flex items-start gap-3.5 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
+              <IconTile icon={ShieldAlert} tone="rose" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2"><span className="text-sm font-semibold text-zinc-100 group-hover:text-white">{l.name}</span>{l.year && <span className="text-xs text-zinc-500">{l.year}</span>}</div>
+                <div className="text-xs font-medium text-sky-400">{l.risks.length} risks</div>
+                <div className="mt-1 text-xs text-zinc-500">{l.blurb}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Panel>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <Panel title={`OWASP Top 10 — ${web.name} ${web.year}`} icon={ShieldAlert} flush action={<ActionLink to="/owasp/top10?list=web">View list</ActionLink>}>
+          <Table columns={[{ label: '#', className: 'w-10' }, { label: 'Code' }, { label: 'Risk' }, { label: 'CWEs', className: 'text-center' }]}>
+            {web.risks.map((r, i) => (
+              <tr key={r.slug} className={ROW}>
+                <td className={`${TD} font-mono text-zinc-500`}>{i + 1}</td>
+                <td className={TD}><IdLink to={`/owasp/web/${r.slug}`}>{r.code}</IdLink></td>
+                <td className={TD}><Link to={`/owasp/web/${r.slug}`} className="text-zinc-200 hover:text-sky-200">{r.name}</Link></td>
+                <td className={`${TD} text-center`}><CountBadge n={r.cwes.length} /></td>
+              </tr>
+            ))}
+          </Table>
+        </Panel>
+        <Panel title="ASVS Requirements by Level" icon={BarChart3}>
+          <p className="mb-3 text-xs text-zinc-500">The minimum verification level each ASVS v5 requirement applies at. L2 includes L1; L3 includes both.</p>
+          <BarList rows={levels} labelWidth="9rem" />
+        </Panel>
       </div>
-    </div>
+    </OwaspShell>
   )
 }

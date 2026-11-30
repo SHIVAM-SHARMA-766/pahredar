@@ -148,6 +148,9 @@ func (e *Enrichment) RefreshStats(ctx context.Context) error {
 		if err := e.store.RefreshStats(ctx); err != nil {
 			return err
 		}
+		if err := e.store.RefreshCWECounts(ctx); err != nil {
+			return err
+		}
 		return e.store.SetSyncCursor(ctx, SourceStats, time.Now().UTC().Format(time.RFC3339))
 	})
 }

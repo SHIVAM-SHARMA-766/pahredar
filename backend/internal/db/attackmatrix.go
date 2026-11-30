@@ -51,7 +51,10 @@ func (s *Store) AttackMatrix(ctx context.Context) ([]AttackTactic, []AttackTechn
 		return nil, nil, err
 	}
 
-	qrows, err := s.pool.Query(ctx, `SELECT id, name, description, tactics, is_sub, parent, url FROM attack_technique ORDER BY id`)
+	// Lightweight: the matrix/heatmap only needs id/name/tactics/is_sub/parent —
+	// not the (large) descriptions, which the per-technique detail endpoint
+	// serves. This keeps the matrix payload small.
+	qrows, err := s.pool.Query(ctx, `SELECT id, name, tactics, is_sub, parent FROM attack_technique ORDER BY id`)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -59,7 +62,7 @@ func (s *Store) AttackMatrix(ctx context.Context) ([]AttackTactic, []AttackTechn
 	techniques := []AttackTechnique{}
 	for qrows.Next() {
 		var t AttackTechnique
-		if err := qrows.Scan(&t.ID, &t.Name, &t.Description, &t.Tactics, &t.IsSub, &t.Parent, &t.URL); err != nil {
+		if err := qrows.Scan(&t.ID, &t.Name, &t.Tactics, &t.IsSub, &t.Parent); err != nil {
 			return nil, nil, err
 		}
 		techniques = append(techniques, t)

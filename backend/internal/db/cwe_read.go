@@ -28,9 +28,8 @@ func (s *Store) ListCWEs(ctx context.Context, query string, limit int) ([]CWEIte
 		where = "WHERE lower(c.id) LIKE $2 OR lower(c.name) LIKE $2"
 	}
 	rows, err := s.pool.Query(ctx, `
-		SELECT c.id, c.name, c.description,
-		       (SELECT count(*) FROM cve v WHERE v.cwe_ids @> ARRAY[c.id]::text[]) AS cve_count
-		FROM cwe c
+		SELECT c.id, c.name, c.description, COALESCE(cc.n, 0) AS cve_count
+		FROM cwe c LEFT JOIN cwe_count cc ON cc.cwe_id = c.id
 		`+where+`
 		ORDER BY cve_count DESC, c.id
 		LIMIT $1`, args...)
@@ -62,11 +61,32 @@ type CWEDetail struct {
 func (s *Store) GetCWE(ctx context.Context, id string) (*CWEDetail, error) {
 	var c CWEDetail
 	err := s.pool.QueryRow(ctx, `
-		SELECT c.id, c.name, c.description, c.detail,
-		       (SELECT count(*) FROM cve v WHERE v.cwe_ids @> ARRAY[c.id]::text[]) AS cve_count
-		FROM cwe c WHERE c.id = $1`, id).Scan(&c.ID, &c.Name, &c.Description, &c.Detail, &c.CVECount)
+		SELECT c.id, c.name, c.description, c.detail, COALESCE(cc.n, 0) AS cve_count
+		FROM cwe c LEFT JOIN cwe_count cc ON cc.cwe_id = c.id
+		WHERE c.id = $1`, id).Scan(&c.ID, &c.Name, &c.Description, &c.Detail, &c.CVECount)
 	if err != nil {
 		return nil, err
 	}
 	return &c, nil
+}
+
+// RefreshCWECounts recomputes the CWE → matching-CVE counts in one pass over the
+// cve table (instead of a per-row subquery at read time).
+func (s *Store) RefreshCWECounts(ctx context.Context) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	if _, err := tx.Exec(ctx, `TRUNCATE cwe_count`); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO cwe_count (cwe_id, n)
+		SELECT unnest(cwe_ids) AS cwe_id, count(*) FROM cve
+		WHERE cwe_ids IS NOT NULL AND array_length(cwe_ids, 1) > 0
+		GROUP BY 1`); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }

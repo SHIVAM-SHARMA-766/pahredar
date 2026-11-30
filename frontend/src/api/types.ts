@@ -1027,11 +1027,16 @@ export interface CWEDetail {
   description?: string
   cve_count: number
   detail: {
+    status?: string
     abstraction?: string
     extended?: string
     likelihood?: string
+    has_diagram?: boolean
+    alternates?: { term: string; description?: string }[]
     consequences?: { scopes: string[]; impacts: string[]; note?: string }[]
+    detection?: { method: string; description?: string }[]
     mitigations?: { phase?: string; description: string }[]
+    demos?: { blocks: { kind: 'text' | 'code'; language?: string; nature?: string; text: string }[] }[]
     observed?: { reference: string; description?: string }[]
     related?: { nature: string; cwe: string }[]
   }

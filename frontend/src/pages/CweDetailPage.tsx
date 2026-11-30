@@ -5,8 +5,8 @@ import { explorerLink } from '../lib/query'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
 
 // CweDetailPage is the dedicated page for one CWE weakness (/cwe/:id): its full
-// description, consequences, mitigations, observed-example CVEs and related
-// weaknesses.
+// description, illustration diagram, consequences, detection methods, code
+// examples, mitigations, observed-example CVEs and related weaknesses.
 
 export function CweDetailPage() {
   const { id = '' } = useParams()
@@ -22,6 +22,7 @@ export function CweDetailPage() {
   const d = q.data!
   const det = d.detail ?? {}
   const num = d.id.replace('CWE-', '')
+  const deprecated = (det.status ?? '').toLowerCase() === 'deprecated' || (det.status ?? '').toLowerCase() === 'obsolete'
 
   return (
     <div className="space-y-6">
@@ -33,17 +34,44 @@ export function CweDetailPage() {
           <h1 className="text-2xl font-bold text-white">{d.name}</h1>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
+          {det.status && <Tag tone={deprecated ? 'red' : 'zinc'}>{det.status}</Tag>}
           {det.abstraction && <Tag tone="violet">{det.abstraction}</Tag>}
           {det.likelihood && <Tag tone="amber">Likelihood: {det.likelihood}</Tag>}
           <Link to={explorerLink(`cwe:${d.id}`)} className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs text-zinc-300 hover:bg-zinc-800 hover:text-cyan-200">View {d.cve_count.toLocaleString()} matching CVEs →</Link>
           <a href={`https://cwe.mitre.org/data/definitions/${num}.html`} target="_blank" rel="noreferrer" className="text-xs text-cyan-300 hover:text-cyan-200">MITRE page →</a>
         </div>
+        {det.alternates && det.alternates.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+            <span className="text-zinc-500">Also known as</span>
+            {det.alternates.map((a) => (
+              <span key={a.term} title={a.description} className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">{a.term}</span>
+            ))}
+          </div>
+        )}
       </div>
+
+      {deprecated && (
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+          This weakness has been <strong>{det.status?.toLowerCase()}</strong> in the CWE dictionary. It is kept for reference and mapping continuity.
+        </div>
+      )}
 
       {(d.description || det.extended) && (
         <Card title="Description">
           {d.description && <p className="text-sm text-zinc-300">{d.description}</p>}
           {det.extended && <p className="mt-2 text-sm text-zinc-400">{det.extended}</p>}
+        </Card>
+      )}
+
+      {det.has_diagram && (
+        <Card title="Diagram">
+          <img
+            src={`/api/v1/cwes/${encodeURIComponent(d.id)}/diagram`}
+            alt={`Diagram illustrating ${d.name}`}
+            loading="lazy"
+            className="mx-auto max-h-[28rem] w-auto rounded-lg bg-white p-3"
+          />
+          <p className="mt-2 text-center text-xs text-zinc-500">Illustration from the CWE knowledge base</p>
         </Card>
       )}
 
@@ -57,6 +85,46 @@ export function CweDetailPage() {
                   {c.impacts?.map((im) => <span key={im} className="text-sm text-zinc-300">{im}</span>)}
                 </span>
                 {c.note && <p className="mt-0.5 text-xs text-zinc-500">{c.note}</p>}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {det.demos && det.demos.length > 0 && (
+        <Card title={`Demonstrative examples (${det.demos.length})`}>
+          <div className="space-y-5">
+            {det.demos.map((demo, i) => (
+              <div key={i} className="space-y-2">
+                {demo.blocks.map((b, j) =>
+                  b.kind === 'code' ? (
+                    <div key={j} className="overflow-hidden rounded-lg border border-zinc-800">
+                      {(b.language || b.nature) && (
+                        <div className="flex items-center gap-2 border-b border-zinc-800 bg-zinc-900/60 px-3 py-1 text-xs">
+                          {b.nature && <span className={natureClass(b.nature)}>{b.nature}</span>}
+                          {b.language && <span className="font-mono text-zinc-500">{b.language}</span>}
+                        </div>
+                      )}
+                      <pre className="overflow-x-auto px-3 py-2 text-xs leading-relaxed text-zinc-200"><code>{b.text}</code></pre>
+                    </div>
+                  ) : (
+                    <p key={j} className="text-sm text-zinc-300">{b.text}</p>
+                  ),
+                )}
+                {i < det.demos!.length - 1 && <div className="border-b border-zinc-800/60 pt-3" />}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {det.detection && det.detection.length > 0 && (
+        <Card title={`Detection methods (${det.detection.length})`}>
+          <ul className="space-y-2 text-sm">
+            {det.detection.map((m, i) => (
+              <li key={i}>
+                <span className="font-medium text-zinc-200">{m.method}</span>
+                {m.description && <p className="mt-0.5 text-xs text-zinc-400">{m.description}</p>}
               </li>
             ))}
           </ul>
@@ -102,4 +170,13 @@ export function CweDetailPage() {
       )}
     </div>
   )
+}
+
+// natureClass colors an example-code label by its role (Bad = insecure code,
+// Good = the fixed version, …).
+function natureClass(nature: string): string {
+  const n = nature.toLowerCase()
+  if (n === 'bad' || n === 'attack') return 'font-medium text-red-300'
+  if (n === 'good') return 'font-medium text-emerald-300'
+  return 'font-medium text-zinc-300'
 }

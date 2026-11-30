@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"time"
@@ -165,13 +166,18 @@ func (e *Enrichment) SyncCWE(ctx context.Context) error {
 		rows := make([]db.CWERow, len(ws))
 		for i, w := range ws {
 			detail, _ := json.Marshal(map[string]any{
+				"status":       w.Status,
 				"abstraction":  w.Abstraction,
 				"extended":     w.Extended,
 				"likelihood":   w.Likelihood,
+				"alternates":   w.Alternates,
 				"consequences": w.Consequence,
+				"detection":    w.Detection,
 				"mitigations":  w.Mitigation,
+				"demos":        w.Demos,
 				"observed":     w.Observed,
 				"related":      w.Related,
+				"has_diagram":  w.Diagram != "",
 			})
 			rows[i] = db.CWERow{ID: w.ID, Name: w.Name, Description: w.Description, Detail: detail}
 		}
@@ -179,6 +185,69 @@ func (e *Enrichment) SyncCWE(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		if err := e.syncCWEDiagrams(ctx, ws); err != nil {
+			slog.WarnContext(ctx, "cwe diagram sync incomplete", "err", err)
+		}
 		return e.store.SetSyncCursor(ctx, SourceCWE, time.Now().UTC().Format(time.RFC3339))
 	})
+}
+
+// syncCWEDiagrams downloads the illustration PNGs for weaknesses that have one
+// and that we are not already storing, so the knowledge base keeps the diagrams
+// locally. Missing or failed downloads are logged, never fatal — the weakness
+// text is already saved.
+func (e *Enrichment) syncCWEDiagrams(ctx context.Context, ws []cwe.Weakness) error {
+	have, err := e.store.ExistingCWEDiagramIDs(ctx)
+	if err != nil {
+		return err
+	}
+	var fetched, failed int
+	for _, w := range ws {
+		if w.Diagram == "" || have[w.ID] {
+			continue
+		}
+		url := cwe.DiagramURL(w.Diagram)
+		img, ct, err := e.fetchImage(ctx, url)
+		if err != nil {
+			failed++
+			continue
+		}
+		if err := e.store.UpsertCWEDiagram(ctx, w.ID, img, ct); err != nil {
+			failed++
+			continue
+		}
+		fetched++
+	}
+	slog.InfoContext(ctx, "cwe diagrams synced", "fetched", fetched, "failed", failed, "already", len(have))
+	if failed > 0 {
+		return fmt.Errorf("%d diagram downloads failed", failed)
+	}
+	return nil
+}
+
+func (e *Enrichment) fetchImage(ctx context.Context, url string) ([]byte, string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, "", err
+	}
+	resp, err := e.http.Do(req)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, "", fmt.Errorf("GET %s: %s", url, resp.Status)
+	}
+	img, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if err != nil {
+		return nil, "", err
+	}
+	if len(img) == 0 {
+		return nil, "", fmt.Errorf("empty image at %s", url)
+	}
+	ct := resp.Header.Get("Content-Type")
+	if ct == "" {
+		ct = "image/png"
+	}
+	return img, ct, nil
 }

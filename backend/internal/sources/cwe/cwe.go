@@ -1,13 +1,19 @@
-// Package cwe downloads CWE names from MITRE's research view (CWE-1000).
+// Package cwe downloads the comprehensive CWE dictionary from MITRE and parses
+// the full weakness detail out of the XML catalogue (cwec_latest.xml.zip).
+//
+// The XML — unlike the per-view CSV we used before — carries every weakness in
+// the dictionary (including DEPRECATED and Obsolete entries), the Status of each
+// entry, the illustration diagram path, demonstrative code examples, detection
+// methods and alternate terms. Categories and Views in the catalogue are ignored.
 package cwe
 
 import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"encoding/csv"
-	"errors"
+	"encoding/xml"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"regexp"
@@ -16,19 +22,33 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/fetch"
 )
 
-const feedURL = "https://cwe.mitre.org/data/csv/1000.csv.zip"
+const feedURL = "https://cwe.mitre.org/data/xml/cwec_latest.xml.zip"
+
+// baseURL is where diagram images live; Diagram paths are site-relative.
+const baseURL = "https://cwe.mitre.org"
 
 type Weakness struct {
 	ID          string // CWE-79
 	Name        string
+	Status      string // Stable | Draft | Incomplete | Obsolete | Deprecated
 	Description string
 	Abstraction string
 	Extended    string
 	Likelihood  string
+	Diagram     string // site path of the illustration, "" if none
+	Alternates  []Alternate
 	Consequence []Consequence
+	Detection   []Detection
 	Mitigation  []Mitigation
+	Demos       []Demo
 	Observed    []Observed
 	Related     []Related
+}
+
+// Alternate is an alternate name/acronym for the weakness (SSRF, XSPA, …).
+type Alternate struct {
+	Term        string `json:"term"`
+	Description string `json:"description,omitempty"`
 }
 
 // Consequence is a Common-Consequences entry (what an exploit affects).
@@ -38,10 +58,30 @@ type Consequence struct {
 	Note    string   `json:"note,omitempty"`
 }
 
+// Detection is a Detection-Methods entry (how the weakness can be found).
+type Detection struct {
+	Method      string `json:"method"`
+	Description string `json:"description,omitempty"`
+}
+
 // Mitigation is a Potential-Mitigations entry.
 type Mitigation struct {
 	Phase       string `json:"phase,omitempty"`
 	Description string `json:"description"`
+}
+
+// Demo is one Demonstrative Example: an ordered run of prose and code blocks.
+type Demo struct {
+	Blocks []DemoBlock `json:"blocks"`
+}
+
+// DemoBlock is a single piece of a demonstrative example, kept in document order
+// so the prose and the code it refers to stay interleaved as MITRE wrote them.
+type DemoBlock struct {
+	Kind     string `json:"kind"` // "text" | "code"
+	Language string `json:"language,omitempty"`
+	Nature   string `json:"nature,omitempty"` // Good | Bad | Informative | Attack …
+	Text     string `json:"text"`
 }
 
 // Observed is an Observed-Examples entry (a real CVE demonstrating the weakness).
@@ -56,15 +96,92 @@ type Related struct {
 	CWE    string `json:"cwe"` // CWE-74
 }
 
-// Fetch returns every weakness in the view. The zip holds one CSV whose first
-// two columns are "CWE-ID" (a bare number) and "Name".
+// --- XML catalogue shape (only the parts we read) --------------------------
+
+type xmlCatalog struct {
+	Weaknesses struct {
+		Weakness []xmlWeakness `xml:"Weakness"`
+	} `xml:"Weaknesses"`
+}
+
+type xmlWeakness struct {
+	ID          string   `xml:"ID,attr"`
+	Name        string   `xml:"Name,attr"`
+	Abstraction string   `xml:"Abstraction,attr"`
+	Status      string   `xml:"Status,attr"`
+	Diagram     string   `xml:"Diagram,attr"`
+	Description xmlMixed `xml:"Description"`
+	Extended    xmlMixed `xml:"Extended_Description"`
+	Likelihood  string   `xml:"Likelihood_Of_Exploit"`
+	Alternates  struct {
+		T []struct {
+			Term        string   `xml:"Term"`
+			Description xmlMixed `xml:"Description"`
+		} `xml:"Alternate_Term"`
+	} `xml:"Alternate_Terms"`
+	Consequences struct {
+		C []struct {
+			Scope  []string `xml:"Scope"`
+			Impact []string `xml:"Impact"`
+			Note   xmlMixed `xml:"Note"`
+		} `xml:"Consequence"`
+	} `xml:"Common_Consequences"`
+	Detection struct {
+		D []struct {
+			Method      string   `xml:"Method"`
+			Description xmlMixed `xml:"Description"`
+		} `xml:"Detection_Method"`
+	} `xml:"Detection_Methods"`
+	Mitigations struct {
+		M []struct {
+			Phase       []string `xml:"Phase"`
+			Description xmlMixed `xml:"Description"`
+		} `xml:"Mitigation"`
+	} `xml:"Potential_Mitigations"`
+	Demos struct {
+		D []struct {
+			Items []xmlDemoItem `xml:",any"`
+		} `xml:"Demonstrative_Example"`
+	} `xml:"Demonstrative_Examples"`
+	Observed struct {
+		O []struct {
+			Reference   string   `xml:"Reference"`
+			Description xmlMixed `xml:"Description"`
+		} `xml:"Observed_Example"`
+	} `xml:"Observed_Examples"`
+	Related struct {
+		R []struct {
+			Nature string `xml:"Nature,attr"`
+			CWEID  string `xml:"CWE_ID,attr"`
+			ViewID string `xml:"View_ID,attr"`
+		} `xml:"Related_Weakness"`
+	} `xml:"Related_Weaknesses"`
+}
+
+// xmlDemoItem is any child of a Demonstrative_Example; XMLName tells us which.
+type xmlDemoItem struct {
+	XMLName  xml.Name
+	Nature   string `xml:"Nature,attr"`
+	Language string `xml:"Language,attr"`
+	Inner    string `xml:",innerxml"`
+}
+
+// xmlMixed captures an element's raw inner XML so mixed xhtml content (<xhtml:p>,
+// <xhtml:br/>, …) survives; callers flatten it with plainText.
+type xmlMixed struct {
+	Inner string `xml:",innerxml"`
+}
+
+func (m xmlMixed) text() string { return plainText(m.Inner) }
+
+// Fetch returns every weakness in the comprehensive CWE dictionary.
 func Fetch(ctx context.Context, c *http.Client) ([]Weakness, error) {
 	resp, err := fetch.Get(ctx, c, feedURL, nil)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 128<<20))
 	if err != nil {
 		return nil, err
 	}
@@ -80,160 +197,160 @@ func Fetch(ctx context.Context, c *http.Client) ([]Weakness, error) {
 		return nil, err
 	}
 	defer f.Close()
-	return parse(f)
-}
-
-func parse(r io.Reader) ([]Weakness, error) {
-	cr := csv.NewReader(r)
-	cr.FieldsPerRecord = -1
-	cr.LazyQuotes = true
-	header, err := cr.Read()
+	raw, err := io.ReadAll(io.LimitReader(f, 256<<20))
 	if err != nil {
 		return nil, err
 	}
-	if len(header) < 2 || header[0] != "CWE-ID" || header[1] != "Name" {
-		return nil, fmt.Errorf("unexpected CWE header %q", header)
+	return parse(raw)
+}
+
+func parse(raw []byte) ([]Weakness, error) {
+	var cat xmlCatalog
+	if err := xml.Unmarshal(raw, &cat); err != nil {
+		return nil, fmt.Errorf("parse CWE xml: %w", err)
 	}
-	col := map[string]int{}
-	for i, h := range header {
-		col[strings.TrimSpace(h)] = i
-	}
-	get := func(rec []string, name string) string {
-		if i, ok := col[name]; ok && i < len(rec) {
-			return strings.TrimSpace(rec[i])
-		}
-		return ""
-	}
-	var out []Weakness
-	for {
-		rec, err := cr.Read()
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		if err != nil {
-			return nil, err
-		}
-		id, name := strings.TrimSpace(rec[0]), strings.TrimSpace(rec[1])
-		if id == "" || name == "" {
+	out := make([]Weakness, 0, len(cat.Weaknesses.Weakness))
+	for _, x := range cat.Weaknesses.Weakness {
+		if x.ID == "" || x.Name == "" {
 			continue
 		}
-		out = append(out, Weakness{
-			ID: "CWE-" + id, Name: name,
-			Description: get(rec, "Description"),
-			Abstraction: get(rec, "Weakness Abstraction"),
-			Extended:    get(rec, "Extended Description"),
-			Likelihood:  get(rec, "Likelihood of Exploit"),
-			Consequence: parseConsequences(get(rec, "Common Consequences")),
-			Mitigation:  parseMitigations(get(rec, "Potential Mitigations")),
-			Observed:    parseObserved(get(rec, "Observed Examples")),
-			Related:     parseRelated(get(rec, "Related Weaknesses")),
-		})
+		w := Weakness{
+			ID:          "CWE-" + x.ID,
+			Name:        x.Name,
+			Status:      x.Status,
+			Abstraction: x.Abstraction,
+			Description: x.Description.text(),
+			Extended:    clip(x.Extended.text(), 1500),
+			Likelihood:  strings.TrimSpace(x.Likelihood),
+			Diagram:     strings.TrimSpace(x.Diagram),
+		}
+		for _, a := range x.Alternates.T {
+			if t := strings.TrimSpace(a.Term); t != "" {
+				w.Alternates = append(w.Alternates, Alternate{Term: t, Description: clip(a.Description.text(), 200)})
+			}
+		}
+		for _, c := range x.Consequences.C {
+			if len(c.Scope) == 0 && len(c.Impact) == 0 {
+				continue
+			}
+			w.Consequence = append(w.Consequence, Consequence{
+				Scopes: trimAll(c.Scope), Impacts: trimAll(c.Impact), Note: clip(c.Note.text(), 400),
+			})
+		}
+		for _, d := range x.Detection.D {
+			m := strings.TrimSpace(d.Method)
+			if m == "" {
+				continue
+			}
+			w.Detection = append(w.Detection, Detection{Method: m, Description: clip(d.Description.text(), 500)})
+		}
+		for _, m := range x.Mitigations.M {
+			desc := clip(m.Description.text(), 600)
+			if desc == "" {
+				continue
+			}
+			mit := Mitigation{Description: desc}
+			if ph := trimAll(m.Phase); len(ph) > 0 {
+				mit.Phase = strings.Join(ph, ", ")
+			}
+			w.Mitigation = append(w.Mitigation, mit)
+		}
+		for _, d := range x.Demos.D {
+			if demo := parseDemo(d.Items); len(demo.Blocks) > 0 {
+				w.Demos = append(w.Demos, demo)
+			}
+		}
+		for _, o := range x.Observed.O {
+			ref := strings.TrimSpace(o.Reference)
+			if ref == "" {
+				continue
+			}
+			w.Observed = append(w.Observed, Observed{Reference: ref, Description: clip(o.Description.text(), 300)})
+		}
+		seen := map[string]bool{}
+		for _, r := range x.Related.R {
+			nat, id := strings.TrimSpace(r.Nature), strings.TrimSpace(r.CWEID)
+			if nat == "" || id == "" {
+				continue
+			}
+			// Keep the research-view (1000) hierarchy relations only, deduped.
+			if v := strings.TrimSpace(r.ViewID); v != "" && v != "1000" {
+				continue
+			}
+			rel := Related{Nature: nat, CWE: "CWE-" + id}
+			if key := rel.Nature + rel.CWE; !seen[key] {
+				seen[key] = true
+				w.Related = append(w.Related, rel)
+			}
+		}
+		out = append(out, w)
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no weaknesses parsed from CWE xml")
 	}
 	return out, nil
 }
 
-// MITRE packs structured fields as "::KEY:value:KEY:value::KEY:value...". Entries
-// are split on "::"; within an entry, known KEY: markers delimit the values.
+// parseDemo flattens one demonstrative example's children into ordered blocks.
+func parseDemo(items []xmlDemoItem) Demo {
+	var d Demo
+	for _, it := range items {
+		switch it.XMLName.Local {
+		case "Intro_Text", "Body_Text":
+			if t := clip(plainText(it.Inner), 800); t != "" {
+				d.Blocks = append(d.Blocks, DemoBlock{Kind: "text", Text: t})
+			}
+		case "Example_Code":
+			if t := clip(codeText(it.Inner), 2000); t != "" {
+				d.Blocks = append(d.Blocks, DemoBlock{Kind: "code", Language: strings.TrimSpace(it.Language), Nature: strings.TrimSpace(it.Nature), Text: t})
+			}
+		}
+	}
+	return d
+}
 
-func splitEntries(field string) []string {
-	s := strings.TrimPrefix(strings.TrimSpace(field), "::")
-	s = strings.TrimSuffix(s, "::")
+var tagRE = regexp.MustCompile(`<[^>]*>`)
+var wsRE = regexp.MustCompile(`[ \t]*\n[ \t]*`)
+var spaceRE = regexp.MustCompile(`\s+`)
+
+// plainText flattens mixed xhtml content to a single run of prose.
+func plainText(s string) string {
 	if s == "" {
-		return nil
+		return ""
 	}
-	return strings.Split(s, "::")
+	s = strings.ReplaceAll(s, "<xhtml:br/>", " ")
+	s = strings.ReplaceAll(s, "<xhtml:br />", " ")
+	s = tagRE.ReplaceAllString(s, " ")
+	s = html.UnescapeString(s)
+	s = spaceRE.ReplaceAllString(s, " ")
+	return strings.TrimSpace(s)
 }
 
-// entryKV splits one entry into key→[]values using the given known keys, which
-// may contain spaces. A value runs until the next known key marker.
-func entryKV(entry string, keys []string) map[string][]string {
-	out := map[string][]string{}
-	quoted := make([]string, len(keys))
-	for i, k := range keys {
-		quoted[i] = regexp.QuoteMeta(k)
+// codeText reconstructs an Example_Code block, keeping line breaks but dropping
+// the xhtml wrapper markup.
+func codeText(s string) string {
+	if s == "" {
+		return ""
 	}
-	re := regexp.MustCompile(`(?:^|:)(` + strings.Join(quoted, "|") + `):`)
-	m := re.FindAllStringSubmatchIndex(entry, -1)
-	for i, idx := range m {
-		key := entry[idx[2]:idx[3]]
-		valStart := idx[1]
-		valEnd := len(entry)
-		if i+1 < len(m) {
-			valEnd = m[i+1][0]
-		}
-		val := strings.TrimSpace(strings.Trim(entry[valStart:valEnd], ":"))
-		if val != "" {
-			out[key] = append(out[key], val)
-		}
+	s = strings.ReplaceAll(s, "<xhtml:br/>", "\n")
+	s = strings.ReplaceAll(s, "<xhtml:br />", "\n")
+	s = strings.ReplaceAll(s, "</xhtml:div>", "\n")
+	s = strings.ReplaceAll(s, "</xhtml:p>", "\n")
+	s = tagRE.ReplaceAllString(s, "")
+	s = html.UnescapeString(s)
+	s = wsRE.ReplaceAllString(s, "\n")
+	// Collapse runs of blank lines.
+	for strings.Contains(s, "\n\n\n") {
+		s = strings.ReplaceAll(s, "\n\n\n", "\n\n")
 	}
-	return out
+	return strings.Trim(s, "\n ")
 }
 
-func parseConsequences(field string) []Consequence {
-	var out []Consequence
-	for _, e := range splitEntries(field) {
-		kv := entryKV(e, []string{"SCOPE", "IMPACT", "NOTE", "LIKELIHOOD"})
-		if len(kv["SCOPE"]) == 0 && len(kv["IMPACT"]) == 0 {
-			continue
-		}
-		c := Consequence{Scopes: kv["SCOPE"], Impacts: kv["IMPACT"]}
-		if len(kv["NOTE"]) > 0 {
-			c.Note = clip(kv["NOTE"][0], 400)
-		}
-		out = append(out, c)
-	}
-	return out
-}
-
-func parseMitigations(field string) []Mitigation {
-	var out []Mitigation
-	for _, e := range splitEntries(field) {
-		kv := entryKV(e, []string{"PHASE", "STRATEGY", "DESCRIPTION", "EFFECTIVENESS", "EFFECTIVENESS NOTES"})
-		if len(kv["DESCRIPTION"]) == 0 {
-			continue
-		}
-		m := Mitigation{Description: clip(kv["DESCRIPTION"][0], 600)}
-		if len(kv["PHASE"]) > 0 {
-			m.Phase = strings.Join(kv["PHASE"], ", ")
-		}
-		out = append(out, m)
-	}
-	return out
-}
-
-func parseObserved(field string) []Observed {
-	var out []Observed
-	for _, e := range splitEntries(field) {
-		kv := entryKV(e, []string{"REFERENCE", "DESCRIPTION", "LINK"})
-		if len(kv["REFERENCE"]) == 0 {
-			continue
-		}
-		o := Observed{Reference: kv["REFERENCE"][0]}
-		if len(kv["DESCRIPTION"]) > 0 {
-			o.Description = clip(kv["DESCRIPTION"][0], 300)
-		}
-		out = append(out, o)
-	}
-	return out
-}
-
-func parseRelated(field string) []Related {
-	var out []Related
-	seen := map[string]bool{}
-	for _, e := range splitEntries(field) {
-		kv := entryKV(e, []string{"NATURE", "CWE ID", "VIEW ID", "ORDINAL", "CHAIN ID"})
-		if len(kv["NATURE"]) == 0 || len(kv["CWE ID"]) == 0 {
-			continue
-		}
-		// Keep the research view (1000) relations only, deduped.
-		if len(kv["VIEW ID"]) > 0 && kv["VIEW ID"][0] != "1000" {
-			continue
-		}
-		r := Related{Nature: kv["NATURE"][0], CWE: "CWE-" + kv["CWE ID"][0]}
-		key := r.Nature + r.CWE
-		if !seen[key] {
-			seen[key] = true
-			out = append(out, r)
+func trimAll(in []string) []string {
+	out := in[:0]
+	for _, s := range in {
+		if t := strings.TrimSpace(s); t != "" {
+			out = append(out, t)
 		}
 	}
 	return out
@@ -242,7 +359,19 @@ func parseRelated(field string) []Related {
 func clip(s string, n int) string {
 	s = strings.TrimSpace(s)
 	if len(s) > n {
-		s = s[:n] + "…"
+		s = strings.TrimSpace(s[:n]) + "…"
 	}
 	return s
+}
+
+// DiagramURL returns the absolute URL for a weakness's illustration, or "".
+func DiagramURL(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if strings.HasPrefix(path, "http") {
+		return path
+	}
+	return baseURL + path
 }

@@ -34,3 +34,23 @@ func (s *Service) cweDetail(w http.ResponseWriter, r *http.Request) {
 	}
 	platform.WriteJSON(w, http.StatusOK, c)
 }
+
+// cweDiagram streams the locally-stored illustration PNG for one weakness.
+func (s *Service) cweDiagram(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !strings.HasPrefix(id, "CWE-") {
+		id = "CWE-" + id
+	}
+	img, ct, err := s.Store.GetCWEDiagram(r.Context(), id)
+	if err != nil {
+		platform.WriteError(w, http.StatusNotFound, "diagram not found")
+		return
+	}
+	if ct == "" {
+		ct = "image/png"
+	}
+	w.Header().Set("Content-Type", ct)
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(img)
+}

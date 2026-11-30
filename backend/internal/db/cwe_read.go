@@ -70,6 +70,43 @@ func (s *Store) GetCWE(ctx context.Context, id string) (*CWEDetail, error) {
 	return &c, nil
 }
 
+// GetCWEDiagram returns the stored illustration PNG for a weakness, or pgx.ErrNoRows.
+func (s *Store) GetCWEDiagram(ctx context.Context, id string) (img []byte, contentType string, err error) {
+	err = s.pool.QueryRow(ctx, `SELECT img, content_type FROM cwe_diagram WHERE cwe_id = $1`, id).Scan(&img, &contentType)
+	return img, contentType, err
+}
+
+// ExistingCWEDiagramIDs returns the set of weaknesses whose diagram is already
+// stored, so the syncer only downloads the ones it is missing.
+func (s *Store) ExistingCWEDiagramIDs(ctx context.Context) (map[string]bool, error) {
+	rows, err := s.pool.Query(ctx, `SELECT cwe_id FROM cwe_diagram`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out[id] = true
+	}
+	return out, rows.Err()
+}
+
+// UpsertCWEDiagram stores (or replaces) one weakness's illustration PNG. It is a
+// no-op if the weakness row does not exist (the FK would reject it), so callers
+// may feed diagrams for ids that failed to ingest without erroring.
+func (s *Store) UpsertCWEDiagram(ctx context.Context, cweID string, img []byte, contentType string) error {
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO cwe_diagram (cwe_id, img, content_type)
+		SELECT $1, $2, $3 WHERE EXISTS (SELECT 1 FROM cwe WHERE id = $1)
+		ON CONFLICT (cwe_id) DO UPDATE SET img = EXCLUDED.img, content_type = EXCLUDED.content_type`,
+		cweID, img, contentType)
+	return err
+}
+
 // RefreshCWECounts recomputes the CWE → matching-CVE counts in one pass over the
 // cve table (instead of a per-row subquery at read time).
 func (s *Store) RefreshCWECounts(ctx context.Context) error {

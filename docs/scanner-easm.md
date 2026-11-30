@@ -485,6 +485,13 @@ side that CPE/CVE matching misses (spec P08/P10, the roadmap's stack matching).
   the request timeout. The loader reads `package-lock.json` (`packages` tree) for
   the resolved npm graph and `go.mod` (direct + indirect) for Go.
 - Re-analysis is idempotent: an asset's prior dependency findings are cleared first, so a fixed vuln disappears.
+- **M4 (done):** **more ecosystems + SBOM import** — server-side manifest
+  parsing now covers Python (`requirements.txt`, `poetry.lock`), Rust
+  (`Cargo.lock`), PHP (`composer.lock`), Java (`pom.xml` literal versions,
+  `gradle.lockfile`) and the **CycloneDX** / **SPDX** SBOM JSON formats (via each
+  component's PURL → OSV ecosystem), on top of npm + Go. OSV already matches all
+  these ecosystems. The upload control accepts them by filename; `parseManifest`
+  dispatches on the kind. Each parser + `purlToComp` unit-tested.
 - **M3 (done):** **manifest upload** — `POST /easm/assets/{id}/dependencies/manifest`
   takes `{kind, content}` (kind = package-lock | package-json | go-mod) and
   parses the raw file server-side into the component list (`package-lock.json`

@@ -9,8 +9,17 @@ import { Card, ErrorBox, Spinner, Tag } from '../components/ui'
 // it is not a supported manifest.
 function manifestKind(filename: string): string | null {
   const f = filename.toLowerCase()
+  // SBOM formats first (their names also end in .json).
+  if (f.endsWith('.spdx.json') || f.endsWith('.spdx')) return 'spdx'
+  if (f.endsWith('.cdx.json') || f.endsWith('bom.json') || f.includes('cyclonedx')) return 'cyclonedx'
   if (f.endsWith('package-lock.json')) return 'package-lock'
+  if (f.endsWith('composer.lock')) return 'composer-lock'
+  if (f.endsWith('cargo.lock')) return 'cargo-lock'
+  if (f.endsWith('poetry.lock')) return 'poetry-lock'
+  if (f.endsWith('gradle.lockfile')) return 'gradle-lockfile'
   if (f.endsWith('go.mod')) return 'go-mod'
+  if (f.endsWith('pom.xml')) return 'pom-xml'
+  if (f.endsWith('requirements.txt')) return 'requirements-txt'
   if (f.endsWith('package.json')) return 'package-json'
   return null
 }
@@ -40,7 +49,7 @@ export function Dependencies({ assetId, canEdit }: { assetId: number; canEdit: b
   const upload = useMutation({
     mutationFn: async (file: File) => {
       const kind = manifestKind(file.name)
-      if (!kind) throw new Error('Upload a package-lock.json, package.json, or go.mod file.')
+      if (!kind) throw new Error('Unsupported file. Upload a lockfile/manifest (package-lock.json, requirements.txt, Cargo.lock, composer.lock, go.mod, pom.xml, …) or a CycloneDX/SPDX SBOM.')
       return api.easmIngestManifest(assetId, kind, await file.text())
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['easm-deps', assetId] }),
@@ -67,8 +76,8 @@ export function Dependencies({ assetId, canEdit }: { assetId: number; canEdit: b
 
   const actions = canEdit ? (
     <div className="flex gap-1.5">
-      <input ref={fileRef} type="file" accept=".json,.mod,application/json" onChange={onPick} className="hidden" />
-      <button onClick={() => fileRef.current?.click()} disabled={upload.isPending} title="Upload a package-lock.json, package.json, or go.mod" className="inline-flex items-center gap-1 rounded-lg border border-zinc-600/40 bg-zinc-700/30 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-700/50 disabled:opacity-50">
+      <input ref={fileRef} type="file" accept=".json,.lock,.mod,.txt,.xml,.lockfile,.spdx,application/json" onChange={onPick} className="hidden" />
+      <button onClick={() => fileRef.current?.click()} disabled={upload.isPending} title="Upload a lockfile/manifest (npm, Python, Rust, PHP, Java, Go) or a CycloneDX/SPDX SBOM" className="inline-flex items-center gap-1 rounded-lg border border-zinc-600/40 bg-zinc-700/30 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-700/50 disabled:opacity-50">
         {upload.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Upload manifest
       </button>
       {total > 0 && (
@@ -89,7 +98,7 @@ export function Dependencies({ assetId, canEdit }: { assetId: number; canEdit: b
       )}
       {records.isPending ? <Spinner /> : records.isError ? <ErrorBox error={records.error} /> : total === 0 ? (
         <p className="py-3 text-sm text-zinc-500">
-          No dependency inventory yet. {canEdit ? 'Upload a package-lock.json, package.json, or go.mod to build the inventory, then analyze it against OSV.' : 'Ask an operator to upload a manifest.'}
+          No dependency inventory yet. {canEdit ? 'Upload a lockfile/manifest (npm, Python, Rust, PHP, Java, Go) or a CycloneDX/SPDX SBOM to build the inventory, then analyze it against OSV.' : 'Ask an operator to upload a manifest.'}
         </p>
       ) : (
         <div className="space-y-3">

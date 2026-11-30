@@ -53,12 +53,28 @@ func parseManifest(kind, content string) ([]depInput, error) {
 		return parsePackageJSON([]byte(content))
 	case "go-mod":
 		return parseGoMod(content), nil
+	case "requirements-txt":
+		return parseRequirementsTxt(content), nil
+	case "poetry-lock":
+		return parseTOMLPackages(content, "PyPI"), nil
+	case "cargo-lock":
+		return parseTOMLPackages(content, "crates.io"), nil
+	case "composer-lock":
+		return parseComposerLock([]byte(content))
+	case "gradle-lockfile":
+		return parseGradleLockfile(content), nil
+	case "pom-xml":
+		return parsePomXML(content), nil
+	case "cyclonedx":
+		return parseCycloneDX([]byte(content))
+	case "spdx":
+		return parseSPDX([]byte(content))
 	default:
 		return nil, errUnknownKind
 	}
 }
 
-var errUnknownKind = &manifestError{"kind must be package-lock, package-json, or go-mod"}
+var errUnknownKind = &manifestError{"unsupported manifest kind"}
 
 type manifestError struct{ msg string }
 

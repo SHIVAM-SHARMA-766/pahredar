@@ -32,8 +32,8 @@ type AttackTechnique struct {
 }
 
 // AttackMatrix returns all tactics (ordered) and techniques for the matrix view.
-func (s *Store) AttackMatrix(ctx context.Context) ([]AttackTactic, []AttackTechnique, error) {
-	trows, err := s.pool.Query(ctx, `SELECT id, name, shortname, description, url, ord FROM attack_tactic ORDER BY ord, id`)
+func (s *Store) AttackMatrix(ctx context.Context, domain string) ([]AttackTactic, []AttackTechnique, error) {
+	trows, err := s.pool.Query(ctx, `SELECT id, name, shortname, description, url, ord FROM attack_tactic WHERE domain = $1 ORDER BY ord, id`, domain)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -54,7 +54,7 @@ func (s *Store) AttackMatrix(ctx context.Context) ([]AttackTactic, []AttackTechn
 	// Lightweight: the matrix/heatmap only needs id/name/tactics/is_sub/parent —
 	// not the (large) descriptions, which the per-technique detail endpoint
 	// serves. This keeps the matrix payload small.
-	qrows, err := s.pool.Query(ctx, `SELECT id, name, tactics, is_sub, parent FROM attack_technique ORDER BY id`)
+	qrows, err := s.pool.Query(ctx, `SELECT id, name, tactics, is_sub, parent FROM attack_technique WHERE domain = $1 ORDER BY id`, domain)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -80,16 +80,16 @@ type AttackTechniqueDetail struct {
 
 // GetAttackTechnique returns a technique with its sub-techniques and the tracked
 // CVEs mapped to it (via attack_mapping).
-func (s *Store) GetAttackTechnique(ctx context.Context, id string) (*AttackTechniqueDetail, error) {
+func (s *Store) GetAttackTechnique(ctx context.Context, domain, id string) (*AttackTechniqueDetail, error) {
 	var t AttackTechnique
-	err := s.pool.QueryRow(ctx, `SELECT id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations, groups, software, data_sources FROM attack_technique WHERE id = $1`, id).
+	err := s.pool.QueryRow(ctx, `SELECT id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations, groups, software, data_sources FROM attack_technique WHERE domain = $1 AND id = $2`, domain, id).
 		Scan(&t.ID, &t.Name, &t.Description, &t.Tactics, &t.IsSub, &t.Parent, &t.URL, &t.Detection, &t.Platforms, &t.Mitigations, &t.Groups, &t.Software, &t.DataSources)
 	if err != nil {
 		return nil, err
 	}
 	out := &AttackTechniqueDetail{Technique: t, SubTechs: []AttackTechnique{}, CVEs: []string{}}
 
-	subs, err := s.pool.Query(ctx, `SELECT id, name, description, tactics, is_sub, parent, url FROM attack_technique WHERE parent = $1 ORDER BY id`, id)
+	subs, err := s.pool.Query(ctx, `SELECT id, name, description, tactics, is_sub, parent, url FROM attack_technique WHERE domain = $1 AND parent = $2 ORDER BY id`, domain, id)
 	if err == nil {
 		for subs.Next() {
 			var st AttackTechnique
@@ -101,7 +101,11 @@ func (s *Store) GetAttackTechnique(ctx context.Context, id string) (*AttackTechn
 	}
 
 	// CVEs mapped to this technique (match the technique and, for a base
-	// technique, its sub-techniques' "T1059.x" ids too).
+	// technique, its sub-techniques' "T1059.x" ids too). The CVE mappings are
+	// Enterprise technique ids only.
+	if domain != DomainEnterprise {
+		return out, nil
+	}
 	cves, err := s.pool.Query(ctx, `
 		SELECT DISTINCT cve_id FROM attack_mapping
 		WHERE technique_id = $1 OR technique_id LIKE $1 || '.%'

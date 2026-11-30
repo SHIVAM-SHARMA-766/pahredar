@@ -1,277 +1,130 @@
 import { useQuery } from '@tanstack/react-query'
+import { ArrowRight, CheckCircle2, Info, TrendingUp } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
-import type { AttackTechnique } from '../api/types'
-import { AttackTabs } from '../components/AttackTabs'
-import { ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { ActionLink, AttackShell, CountBadge, ErrorPanel, FactList, IconTile, IdLink, Loading, Panel, PlatformIcons, ROW, StatCard, TacticPill, TD, Table } from '../components/AttackKit'
+import { ENTITY, tacticMeta, useTechniqueIndex, useAttackDomain } from '../lib/attack'
 
-const TACTIC_ICONS: Record<string, { icon: string; color: string; bg: string }> = {
-  reconnaissance:         { icon: '🔍', color: 'text-sky-300',     bg: 'bg-sky-500/10' },
-  'resource-development': { icon: '🔧', color: 'text-blue-300',    bg: 'bg-blue-500/10' },
-  'initial-access':       { icon: '🚪', color: 'text-violet-300',  bg: 'bg-violet-500/10' },
-  execution:              { icon: '▶',  color: 'text-red-300',     bg: 'bg-red-500/10' },
-  persistence:            { icon: '📌', color: 'text-orange-300',  bg: 'bg-orange-500/10' },
-  'privilege-escalation': { icon: '⬆',  color: 'text-amber-300',   bg: 'bg-amber-500/10' },
-  'defense-evasion':      { icon: '🛡',  color: 'text-rose-300',    bg: 'bg-rose-500/10' },
-  'credential-access':    { icon: '🔑', color: 'text-yellow-300',  bg: 'bg-yellow-500/10' },
-  discovery:              { icon: '🔎', color: 'text-cyan-300',    bg: 'bg-cyan-500/10' },
-  'lateral-movement':     { icon: '↔',  color: 'text-indigo-300',  bg: 'bg-indigo-500/10' },
-  collection:             { icon: '📦', color: 'text-teal-300',    bg: 'bg-teal-500/10' },
-  'command-and-control':  { icon: '📡', color: 'text-purple-300',  bg: 'bg-purple-500/10' },
-  exfiltration:           { icon: '📤', color: 'text-emerald-300', bg: 'bg-emerald-500/10' },
-  impact:                 { icon: '💥', color: 'text-red-400',     bg: 'bg-red-500/10' },
-}
-
-const TACTIC_BLURBS: Record<string, string> = {
-  reconnaissance: 'Gather information about victims and infrastructure.',
-  'resource-development': 'Acquire tools and infrastructure.',
-  'initial-access': 'Gain entry into the target environment.',
-  execution: 'Run malicious code.',
-  persistence: 'Maintain access over time.',
-  'privilege-escalation': 'Obtain higher-level permissions.',
-  'defense-evasion': 'Avoid detection.',
-  'credential-access': 'Steal credentials.',
-  discovery: 'Explore the environment.',
-  'lateral-movement': 'Move through the network.',
-  collection: 'Gather data of interest.',
-  'command-and-control': 'Communicate with adversary infrastructure.',
-  exfiltration: 'Steal and transfer data.',
-  impact: 'Achieve operational impact.',
-}
+// AttackPage is one ATT&CK matrix's overview (/attack, /attack/ics, /attack/mobile): headline counts, what
+// the framework is, the tactic stages, and the techniques most groups rely on.
 
 export function AttackPage() {
-  const matrix = useQuery({ queryKey: ['attack-matrix'], queryFn: () => api.attackMatrix() })
-  const groups = useQuery({ queryKey: ['attack-groups-list'], queryFn: () => api.attackGroups() })
-  const software = useQuery({ queryKey: ['attack-software-list'], queryFn: () => api.attackSoftwareList() })
-  const mitigations = useQuery({ queryKey: ['attack-list', 'mitigations'], queryFn: () => api.attackMitigations() })
-  const campaigns = useQuery({ queryKey: ['attack-list', 'campaigns'], queryFn: () => api.attackCampaigns() })
+  const { base, domain, label, blurb, url } = useAttackDomain()
+  const matrix = useQuery({ queryKey: ['attack-matrix', domain], queryFn: () => api.attackMatrix(domain) })
+  const techniques = useTechniqueIndex()
+  const groups = useQuery({ queryKey: ['attack-groups-list', domain], queryFn: () => api.attackGroups(domain) })
+  const software = useQuery({ queryKey: ['attack-software-list', domain], queryFn: () => api.attackSoftwareList(domain) })
+  const mitigations = useQuery({ queryKey: ['attack-list', domain, 'mitigations'], queryFn: () => api.attackMitigations(domain) })
+  const campaigns = useQuery({ queryKey: ['attack-list', domain, 'campaigns'], queryFn: () => api.attackCampaigns(domain) })
+  const datasources = useQuery({ queryKey: ['attack-datasources', domain], queryFn: () => api.attackDataSources(domain) })
 
-  const byTactic = useMemo(() => {
-    const m = new Map<string, AttackTechnique[]>()
-    for (const t of matrix.data?.techniques ?? []) {
-      if (t.is_sub) continue
-      for (const tac of t.tactics) {
-        if (!m.has(tac)) m.set(tac, [])
-        m.get(tac)!.push(t)
-      }
-    }
-    for (const list of m.values()) list.sort((a, b) => a.name.localeCompare(b.name))
+  const perTactic = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const t of matrix.data?.techniques ?? []) if (!t.is_sub) for (const s of t.tactics) m.set(s, (m.get(s) ?? 0) + 1)
     return m
   }, [matrix.data])
 
-  const totalTechniques = matrix.data?.techniques.filter((t) => !t.is_sub).length ?? 0
-  const totalSubs = matrix.data?.techniques.filter((t) => t.is_sub).length ?? 0
+  const { tops, subs, topUsed } = useMemo(() => {
+    const rows = techniques.data?.items ?? []
+    const tops = rows.filter((t) => !t.is_sub)
+    const topUsed = [...tops].sort((a, b) => b.group_count - a.group_count || a.id.localeCompare(b.id)).slice(0, 6)
+    return { tops, subs: rows.length - tops.length, topUsed }
+  }, [techniques.data])
 
-  if (matrix.isPending) return <div className="space-y-6"><PageHeader title="MITRE ATT&CK" /><Spinner /></div>
-  if (matrix.isError) return <div className="space-y-6"><PageHeader title="MITRE ATT&CK" /><ErrorBox error={matrix.error} /></div>
-
-  const tactics = matrix.data!.tactics
-  if (tactics.length === 0) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title="MITRE ATT&CK" />
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-12 text-center text-sm text-zinc-500">
-          The ATT&CK matrix has not been ingested yet — it syncs with the other knowledge-base sources.
-        </div>
-      </div>
-    )
-  }
-
-  const statCards: { label: string; value: string; color: string; bg: string }[] = [
-    { label: 'Tactics', value: String(tactics.length), color: 'text-rose-300', bg: 'bg-rose-500/10' },
-    { label: 'Techniques', value: `${totalTechniques}+`, color: 'text-cyan-300', bg: 'bg-cyan-500/10' },
-    { label: 'Groups', value: `${groups.data?.items.length ?? '...'}+`, color: 'text-violet-300', bg: 'bg-violet-500/10' },
-    { label: 'Software', value: `${software.data?.items.length ?? '...'}+`, color: 'text-emerald-300', bg: 'bg-emerald-500/10' },
-    { label: 'Mitigations', value: `${mitigations.data?.items.length ?? '...'}+`, color: 'text-amber-300', bg: 'bg-amber-500/10' },
-  ]
+  const n = (x?: { items: unknown[] }) => (x ? x.items.length.toLocaleString() : '—')
 
   return (
-    <div className="space-y-6">
-      {/* Hero header */}
-      <div className="relative overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 p-6">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.07] via-transparent to-transparent" />
-        <div className="relative">
-          <div className="flex items-start gap-4">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold tracking-tight text-white">MITRE ATT&CK Enterprise</h1>
-              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-zinc-400">
-                A comprehensive knowledge base of adversary tactics, techniques, and procedures (TTPs) based on real-world observations. It helps defenders understand how adversaries operate and improve detection and response.
-              </p>
-              <a href="https://attack.mitre.org/" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300">
-                attack.mitre.org <span className="text-[10px]">↗</span>
-              </a>
+    <AttackShell title={`MITRE ATT&CK ${label}`} subtitle={`Adversary tactics, techniques and procedures observed against ${blurb.charAt(0).toLowerCase()}${blurb.slice(1)}`} url={url}>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <StatCard icon={ENTITY.tactic.icon} tone="red" value={matrix.data?.tactics.length ?? '—'} label="Tactics" to={`${base}/tactics`} />
+        <StatCard icon={ENTITY.technique.icon} tone="sky" value={tops.length ? tops.length.toLocaleString() : '—'} label="Techniques" to={`${base}/techniques`} />
+        <StatCard icon={ENTITY.group.icon} tone="violet" value={n(groups.data)} label="Groups" to={`${base}/groups`} />
+        <StatCard icon={ENTITY.software.icon} tone="emerald" value={n(software.data)} label="Software" to={`${base}/software`} />
+        <StatCard icon={ENTITY.mitigation.icon} tone="amber" value={n(mitigations.data)} label="Mitigations" to={`${base}/mitigations`} />
+      </div>
+
+      <section className="grid overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="p-5">
+          <div className="flex items-center gap-2.5">
+            <span className="h-4 w-1 rounded-full bg-sky-500" />
+            <h2 className="text-[15px] font-semibold text-zinc-100">ATT&CK Framework Overview</h2>
+          </div>
+          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="flex shrink-0 flex-col items-start rounded-xl bg-gradient-to-br from-red-950/50 to-zinc-950 px-6 py-5 ring-1 ring-red-900/40">
+              <span className="text-3xl leading-none font-black tracking-tight text-red-600">MITRE</span>
+              <span className="text-3xl leading-tight font-black tracking-tight text-red-600">ATT&CK<sup className="text-xs">®</sup></span>
+            </div>
+            <div className="space-y-3 text-sm leading-relaxed text-zinc-300">
+              <p>MITRE ATT&CK is a globally accessible knowledge base of adversary tactics and techniques based on real-world observations. Defenders use it to understand how adversaries operate, improve detection and response, and share knowledge across the security community.</p>
+              <p className="text-zinc-400">It is organised into tactics (the adversary's goal), techniques and sub-techniques (how the goal is achieved), and the groups, software and campaigns observed using them, across Enterprise, ICS and Mobile.</p>
             </div>
           </div>
         </div>
-      </div>
-
-      <AttackTabs />
-
-      {/* Stats row */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {statCards.map((s) => (
-          <div key={s.label} className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3">
-            <div className={`flex items-center gap-2`}>
-              <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${s.bg}`}>
-                <span className={`text-sm font-bold ${s.color}`}>#</span>
-              </span>
-              <div>
-                <div className="font-mono text-xl font-bold text-white tabular-nums">{s.value}</div>
-                <div className="text-[11px] text-zinc-500">{s.label}</div>
-              </div>
-            </div>
+        <div className="border-t border-zinc-800 p-5 lg:border-t-0 lg:border-l">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-zinc-100">Key highlights</h3>
+            <ActionLink href="https://attack.mitre.org/resources/">Learn more</ActionLink>
           </div>
-        ))}
-      </div>
-
-      {/* Overview + Key Highlights */}
-      <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-100">
-            <span className="h-4 w-1 rounded-full bg-cyan-400" />
-            ATT&CK Framework Overview
-          </h2>
-          <p className="text-sm leading-relaxed text-zinc-400">
-            ATT&CK is organized into <strong className="text-zinc-200">tactics</strong> (the adversary's goal), <strong className="text-zinc-200">techniques</strong> (how they achieve it), and <strong className="text-zinc-200">sub-techniques</strong> (specific variations). It covers Enterprise, ICS, and Mobile environments with relationships to groups, software, mitigations, campaigns, and data sources.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-500">
-            <span><span className="font-semibold text-zinc-300">{totalTechniques}</span> techniques</span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-300">{totalSubs}</span> sub-techniques</span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-300">{tactics.length}</span> tactics</span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-300">{campaigns.data?.items.length ?? '...'}</span> campaigns</span>
-          </div>
-        </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 lg:w-72">
-          <h3 className="mb-3 text-sm font-semibold text-zinc-100">Key Highlights</h3>
-          <ul className="space-y-2.5 text-sm text-zinc-400">
-            <li className="flex items-start gap-2"><span className="mt-0.5 text-emerald-400">✓</span> Real-world adversary behavior</li>
-            <li className="flex items-start gap-2"><span className="mt-0.5 text-emerald-400">✓</span> Detailed technique mappings</li>
-            <li className="flex items-start gap-2"><span className="mt-0.5 text-emerald-400">✓</span> Cross-platform coverage</li>
-            <li className="flex items-start gap-2"><span className="mt-0.5 text-emerald-400">✓</span> Regular updates by MITRE</li>
+          <ul className="mt-3 space-y-2.5 text-sm text-zinc-300">
+            {['Real-world adversary behaviour', 'Technique ↔ group, software and mitigation mappings', 'Enterprise, ICS and Mobile coverage', domain === 'enterprise' ? 'Linked here to CVEs, CAPEC, D3FEND and NIST 800-53' : 'Shared groups and software link across matrices'].map((h) => (
+              <li key={h} className="flex items-start gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />{h}</li>
+            ))}
           </ul>
-          <Link to="/attack/groups" className="mt-4 inline-flex items-center gap-1 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:border-zinc-600 hover:text-cyan-200">
-            Browse groups →
-          </Link>
         </div>
-      </div>
+      </section>
 
-      {/* Tactics overview grid */}
-      <div>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-            <span className="h-4 w-1 rounded-full bg-violet-400" />
-            Tactics Overview
-          </h2>
-          <Link to="/attack" className="text-xs text-zinc-500 hover:text-cyan-300">View full matrix →</Link>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {tactics.map((tac) => {
-            const techs = byTactic.get(tac.shortname) ?? []
-            const meta = TACTIC_ICONS[tac.shortname] ?? { icon: '•', color: 'text-zinc-300', bg: 'bg-zinc-800' }
-            const blurb = TACTIC_BLURBS[tac.shortname] ?? ''
-            return (
-              <Link key={tac.id} to={`/attack/tactics/${tac.id}`} className="group">
-                <div className="flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3.5 transition-colors hover:border-zinc-700">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg ${meta.bg}`}>
-                    {meta.icon}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-zinc-100 group-hover:text-cyan-200">{tac.name}</div>
-                    <div className={`text-xs font-semibold tabular-nums ${meta.color}`}>{techs.length} Techniques</div>
-                    {blurb && <div className="mt-0.5 text-[11px] leading-relaxed text-zinc-600">{blurb}</div>}
-                  </div>
-                  <span className="mt-1 text-zinc-700 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-500">→</span>
-                </div>
-              </Link>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Full matrix: columns view */}
-      <div>
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-100">
-          <span className="h-4 w-1 rounded-full bg-amber-400" />
-          Enterprise Matrix
-        </h2>
-        <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/30 p-3 pb-4">
-          <div className="flex gap-2" style={{ minWidth: 'max-content' }}>
-            {tactics.map((tac) => {
-              const techs = byTactic.get(tac.shortname) ?? []
-              const meta = TACTIC_ICONS[tac.shortname] ?? { icon: '•', color: 'text-zinc-300', bg: 'bg-zinc-800' }
+      <Panel title="Tactics Overview" action={<ActionLink to={`${base}/tactics`}>View all tactics</ActionLink>}>
+        {matrix.isPending ? <Loading /> : matrix.isError ? <ErrorPanel error={matrix.error} /> : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {matrix.data!.tactics.map((t) => {
+              const m = tacticMeta(t.shortname)
               return (
-                <div key={tac.id} className="w-52 shrink-0">
-                  <Link to={`/attack/tactics/${tac.id}`} className="group flex items-center gap-2 rounded-t-lg border border-zinc-700/50 bg-zinc-800/60 px-3 py-2.5 transition-colors hover:bg-zinc-800">
-                    <span className={`text-sm ${meta.color}`}>{meta.icon}</span>
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-zinc-100 group-hover:text-cyan-200">{tac.name}</div>
-                      <div className="text-[10px] text-zinc-500">{techs.length} techniques</div>
-                    </div>
-                  </Link>
-                  <div className="max-h-[320px] space-y-px overflow-y-auto rounded-b-lg border border-t-0 border-zinc-700/50 bg-zinc-900/50 p-1">
-                    {techs.map((t) => (
-                      <Link
-                        key={t.id}
-                        to={`/attack/techniques/${t.id}`}
-                        className="block truncate rounded px-2 py-1 text-[11px] text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-cyan-200"
-                        title={`${t.id} — ${t.name}`}
-                      >
-                        {t.name}
-                      </Link>
-                    ))}
+                <Link key={t.id} to={`${base}/tactics/${t.id}`} className="group flex items-start gap-3.5 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
+                  <IconTile icon={m.icon} tone={m.tone} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm leading-snug font-semibold text-zinc-100 group-hover:text-white">{t.name}</div>
+                    <div className="text-xs font-medium text-sky-400">{perTactic.get(t.shortname) ?? 0} techniques</div>
+                    <div className="mt-1 text-xs text-zinc-500">{m.blurb}</div>
                   </div>
-                </div>
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-700 text-zinc-400 transition-colors group-hover:border-sky-500/50 group-hover:text-sky-300"><ArrowRight className="h-3.5 w-3.5" /></span>
+                </Link>
               )
             })}
           </div>
-        </div>
-      </div>
+        )}
+      </Panel>
 
-      {/* Framework info */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-100">
-          <span className="h-4 w-1 rounded-full bg-emerald-400" />
-          Framework Information
-        </h2>
-        <div className="grid gap-y-2.5 gap-x-8 text-sm sm:grid-cols-2">
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Tactics</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{tactics.length}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Techniques</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{totalTechniques}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Sub-techniques</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{totalSubs}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Groups</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{groups.data?.items.length ?? '...'}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Software</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{software.data?.items.length ?? '...'}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Mitigations</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{mitigations.data?.items.length ?? '...'}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Campaigns</span>
-            <span className="font-semibold text-zinc-200 tabular-nums">{campaigns.data?.items.length ?? '...'}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 text-xs text-zinc-500">Official site</span>
-            <a href="https://attack.mitre.org/" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300">attack.mitre.org</a>
-          </div>
-        </div>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <Panel title="Most-used techniques" icon={TrendingUp} flush action={<ActionLink to={`${base}/techniques?sort=groups`}>All techniques</ActionLink>}>
+          {techniques.isPending ? <div className="p-5"><Loading /></div> : techniques.isError ? <div className="p-5"><ErrorPanel error={techniques.error} /></div> : (
+            <Table columns={[{ label: 'ID' }, { label: 'Name' }, { label: 'Tactic' }, { label: 'Platforms', className: 'hidden md:table-cell' }, { label: 'Used by groups', className: 'text-right' }]}>
+              {topUsed.map((t) => (
+                <tr key={t.id} className={ROW}>
+                  <td className={TD}><IdLink to={`${base}/techniques/${t.id}`}>{t.id}</IdLink></td>
+                  <td className={`${TD} text-zinc-200`}>{t.name}</td>
+                  <td className={TD}>{t.tactics[0] && <TacticPill shortname={t.tactics[0]} />}</td>
+                  <td className={`${TD} hidden md:table-cell`}><PlatformIcons platforms={t.platforms} /></td>
+                  <td className={`${TD} text-right`}><CountBadge n={t.group_count} /></td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+
+        <Panel title="Framework Information" icon={Info}>
+          <FactList rows={[
+            ['Matrix', label],
+            ['Scope', blurb],
+            ['Tactics', matrix.data?.tactics.length ?? '—'],
+            ['Techniques', tops.length ? `${tops.length.toLocaleString()} + ${subs.toLocaleString()} sub-techniques` : '—'],
+            ['Campaigns', n(campaigns.data)],
+            ['Data sources', n(datasources.data)],
+            ['Source', <a key="s" href="https://attack.mitre.org/" target="_blank" rel="noreferrer" className="text-sky-400 hover:text-sky-300">attack.mitre.org</a>],
+          ]} />
+          <p className="mt-4 rounded-lg bg-zinc-800/60 px-3 py-2 text-xs text-zinc-400">Synced from MITRE's STIX bundle with the other knowledge-base sources.</p>
+        </Panel>
       </div>
-    </div>
+    </AttackShell>
   )
 }

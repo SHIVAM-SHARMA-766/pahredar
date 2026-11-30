@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
+import { useAttackDomain } from '../lib/attack'
 import type { AttackTechnique } from '../api/types'
 import { Card, Spinner } from '../components/ui'
 
@@ -12,7 +13,8 @@ import { Card, Spinner } from '../components/ui'
 // entity uses it or any of its sub-techniques.
 
 export function AttackHeatmap({ highlight, caption }: { highlight: string[]; caption?: string }) {
-  const matrix = useQuery({ queryKey: ['attack-matrix'], queryFn: () => api.attackMatrix() })
+  const { base, domain } = useAttackDomain()
+  const matrix = useQuery({ queryKey: ['attack-matrix', domain], queryFn: () => api.attackMatrix(domain) })
 
   const on = useMemo(() => new Set(highlight), [highlight])
   const isOn = (id: string) => on.has(id) || highlight.some((h) => h.startsWith(id + '.'))
@@ -50,14 +52,14 @@ export function AttackHeatmap({ highlight, caption }: { highlight: string[]; cap
             const techs = byTactic.get(tac.shortname) ?? []
             return (
               <div key={tac.id} className="w-36 shrink-0">
-                <Link to={`/attack/tactics/${tac.id}`} className="block truncate px-1 pb-1 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase hover:text-zinc-300" title={tac.name}>{tac.name}</Link>
+                <Link to={`${base}/tactics/${tac.id}`} className="block truncate px-1 pb-1 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase hover:text-zinc-300" title={tac.name}>{tac.name}</Link>
                 <div className="space-y-px">
                   {techs.map((t) => {
                     const hot = isOn(t.id)
                     return (
                       <Link
                         key={t.id}
-                        to={`/attack/techniques/${t.id}`}
+                        to={`${base}/techniques/${t.id}`}
                         title={`${t.id} ${t.name}`}
                         className={`block truncate rounded-sm px-1 py-0.5 text-[10px] leading-tight ${hot ? 'bg-cyan-500/30 text-cyan-100 ring-1 ring-cyan-400/40' : 'bg-zinc-900 text-zinc-600 hover:bg-zinc-800'}`}
                       >

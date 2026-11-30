@@ -12,7 +12,7 @@ type AttackD3fendRow struct {
 // EnterpriseTopTechniqueIDs returns the top-level (non-sub) Enterprise ATT&CK
 // technique ids — the set crawled for D3FEND mappings.
 func (s *Store) EnterpriseTopTechniqueIDs(ctx context.Context) ([]string, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id FROM attack_technique WHERE NOT is_sub ORDER BY id`)
+	rows, err := s.pool.Query(ctx, `SELECT id FROM attack_technique WHERE domain = 'enterprise' AND NOT is_sub ORDER BY id`)
 	if err != nil {
 		return nil, err
 	}
@@ -70,7 +70,7 @@ func (s *Store) D3fendForTechnique(ctx context.Context, techID string) ([]Ref, e
 func (s *Store) TechniquesForD3fend(ctx context.Context, d3fendID string) ([]Ref, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT ad.technique_id, COALESCE(t.name, '')
-		FROM attack_d3fend ad LEFT JOIN attack_technique t ON t.id = ad.technique_id
+		FROM attack_d3fend ad LEFT JOIN attack_technique t ON t.domain = 'enterprise' AND t.id = ad.technique_id
 		WHERE ad.d3fend_id = $1
 		ORDER BY ad.technique_id`, d3fendID)
 	if err != nil {

@@ -17,12 +17,12 @@ import (
 )
 
 const (
-	SourceEUVD         = "euvd"
-	SourceAttack       = "attack"
-	SourceCAPEC        = "capec"
-	SourceDebian       = "debian"
-	SourceVulnCheck    = "vulncheck"
-	SourceIOC          = "ioc"
+	SourceEUVD          = "euvd"
+	SourceAttack        = "attack"
+	SourceCAPEC         = "capec"
+	SourceDebian        = "debian"
+	SourceVulnCheck     = "vulncheck"
+	SourceIOC           = "ioc"
 	SourceAttackMatrix  = "attack_matrix"
 	SourceAttackDomains = "attack_domains"
 	SourceControls      = "controls"
@@ -61,35 +61,40 @@ func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
 		if err != nil {
 			return 0, 0, 0, err
 		}
-		out := db.AttackKB{}
-		for _, t := range kb.Tactics {
-			out.Tactics = append(out.Tactics, db.AttackTactic{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Description: t.Description, URL: t.URL, Order: t.Order})
-		}
-		for _, t := range kb.Techniques {
-			mits, _ := json.Marshal(t.Mitigations)
-			out.Techniques = append(out.Techniques, db.AttackTechnique{
-				ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL,
-				Detection: t.Detection, Platforms: t.Platforms, Mitigations: mits, Groups: t.Groups, Software: t.Software, DataSources: t.DataSources,
-			})
-		}
-		for _, g := range kb.Groups {
-			out.Groups = append(out.Groups, db.AttackGroup{ID: g.ID, Name: g.Name, Description: g.Description, URL: g.URL, Aliases: g.Aliases, Techniques: g.Techniques, Software: g.Software})
-		}
-		for _, s := range kb.Software {
-			out.Software = append(out.Software, db.AttackSoftware{ID: s.ID, Name: s.Name, Type: s.Type, Description: s.Description, URL: s.URL, Aliases: s.Aliases, Platforms: s.Platforms, Techniques: s.Techniques, Groups: s.Groups})
-		}
-		for _, m := range kb.Mitigations {
-			out.Mitigations = append(out.Mitigations, db.AttackMitigation{ID: m.ID, Name: m.Name, Description: m.Description, URL: m.URL, Techniques: m.Techniques})
-		}
-		for _, c := range kb.Campaigns {
-			out.Campaigns = append(out.Campaigns, db.AttackCampaign{ID: c.ID, Name: c.Name, Description: c.Description, URL: c.URL, Aliases: c.Aliases, FirstSeen: c.FirstSeen, LastSeen: c.LastSeen, Techniques: c.Techniques, Groups: c.Groups, Software: c.Software})
-		}
-		for _, d := range kb.DataSources {
-			out.DataSources = append(out.DataSources, db.AttackDataSource{ID: d.ID, Name: d.Name, Description: d.Description, URL: d.URL, Platforms: d.Platforms})
-		}
-		nt, nq, err := e.store.ReplaceAttackKB(ctx, out)
+		nt, nq, err := e.store.ReplaceAttackKB(ctx, db.DomainEnterprise, attackKBRows(kb))
 		return nt, nq, 0, err
 	})
+}
+
+// attackKBRows converts a parsed STIX knowledge base to its table rows.
+func attackKBRows(kb *attack.KB) db.AttackKB {
+	out := db.AttackKB{}
+	for _, t := range kb.Tactics {
+		out.Tactics = append(out.Tactics, db.AttackTactic{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Description: t.Description, URL: t.URL, Order: t.Order})
+	}
+	for _, t := range kb.Techniques {
+		mits, _ := json.Marshal(t.Mitigations)
+		out.Techniques = append(out.Techniques, db.AttackTechnique{
+			ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL,
+			Detection: t.Detection, Platforms: t.Platforms, Mitigations: mits, Groups: t.Groups, Software: t.Software, DataSources: t.DataSources,
+		})
+	}
+	for _, g := range kb.Groups {
+		out.Groups = append(out.Groups, db.AttackGroup{ID: g.ID, Name: g.Name, Description: g.Description, URL: g.URL, Aliases: g.Aliases, Techniques: g.Techniques, Software: g.Software})
+	}
+	for _, s := range kb.Software {
+		out.Software = append(out.Software, db.AttackSoftware{ID: s.ID, Name: s.Name, Type: s.Type, Description: s.Description, URL: s.URL, Aliases: s.Aliases, Platforms: s.Platforms, Techniques: s.Techniques, Groups: s.Groups})
+	}
+	for _, m := range kb.Mitigations {
+		out.Mitigations = append(out.Mitigations, db.AttackMitigation{ID: m.ID, Name: m.Name, Description: m.Description, URL: m.URL, Techniques: m.Techniques})
+	}
+	for _, c := range kb.Campaigns {
+		out.Campaigns = append(out.Campaigns, db.AttackCampaign{ID: c.ID, Name: c.Name, Description: c.Description, URL: c.URL, Aliases: c.Aliases, FirstSeen: c.FirstSeen, LastSeen: c.LastSeen, Techniques: c.Techniques, Groups: c.Groups, Software: c.Software})
+	}
+	for _, d := range kb.DataSources {
+		out.DataSources = append(out.DataSources, db.AttackDataSource{ID: d.ID, Name: d.Name, Description: d.Description, URL: d.URL, Platforms: d.Platforms})
+	}
+	return out
 }
 
 // SyncD3fendMap crawls the D3FEND API for the defensive techniques that counter
@@ -130,31 +135,24 @@ func (e *Enrichment) SyncControls(ctx context.Context) error {
 	})
 }
 
-// SyncAttackDomains ingests the non-Enterprise ATT&CK matrices (ICS and Mobile) —
-// their tactics and techniques only — into the domain-scoped tables.
+// SyncAttackDomains ingests the full knowledge bases of the non-Enterprise
+// ATT&CK matrices (ICS and Mobile) into the domain-keyed ATT&CK tables.
 func (e *Enrichment) SyncAttackDomains(ctx context.Context) error {
 	return e.snapshotRun(ctx, SourceAttackDomains, func(ctx context.Context) (int, int, int, error) {
 		total := 0
 		for _, d := range []struct{ name, url string }{
-			{"ics", attack.ICSURL},
-			{"mobile", attack.MobileURL},
+			{db.DomainICS, attack.ICSURL},
+			{db.DomainMobile, attack.MobileURL},
 		} {
 			kb, err := attack.Fetch(ctx, e.http, d.url)
 			if err != nil {
 				return 0, 0, 0, err
 			}
-			var tactics []db.DomainTacticRow
-			for _, t := range kb.Tactics {
-				tactics = append(tactics, db.DomainTacticRow{ID: t.ID, Name: t.Name, Shortname: t.Shortname, Order: t.Order})
-			}
-			var techs []db.DomainTechniqueRow
-			for _, t := range kb.Techniques {
-				techs = append(techs, db.DomainTechniqueRow{ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL, Platforms: t.Platforms})
-			}
-			if err := e.store.ReplaceDomainMatrix(ctx, d.name, tactics, techs); err != nil {
+			_, n, err := e.store.ReplaceAttackKB(ctx, d.name, attackKBRows(kb))
+			if err != nil {
 				return 0, 0, 0, err
 			}
-			total += len(techs)
+			total += n
 		}
 		return total, 0, 0, nil
 	})

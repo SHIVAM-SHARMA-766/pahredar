@@ -47,8 +47,6 @@ const MasvsPage = lazy(() => import('./pages/MasvsPage').then((m) => ({ default:
 const WstgPage = lazy(() => import('./pages/WstgPage').then((m) => ({ default: m.WstgPage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
-const AttackDomainPage = lazy(() => import('./pages/AttackDomainPage').then((m) => ({ default: m.AttackDomainPage })))
-const AttackDomainTechniquePage = lazy(() => import('./pages/AttackDomainTechniquePage').then((m) => ({ default: m.AttackDomainTechniquePage })))
 const AttackTechniquePage = lazy(() => import('./pages/AttackTechniquePage').then((m) => ({ default: m.AttackTechniquePage })))
 const AttackTacticPage = lazy(() => import('./pages/AttackTacticPage').then((m) => ({ default: m.AttackTacticPage })))
 const AttackListPage = lazy(() => import('./pages/AttackListPage').then((m) => ({ default: m.AttackListPage })))
@@ -57,8 +55,32 @@ const AttackSoftwarePage = lazy(() => import('./pages/AttackSoftwarePage').then(
 const AttackMitigationPage = lazy(() => import('./pages/AttackMitigationPage').then((m) => ({ default: m.AttackMitigationPage })))
 const AttackCampaignPage = lazy(() => import('./pages/AttackCampaignPage').then((m) => ({ default: m.AttackCampaignPage })))
 const AttackDataSourcesPage = lazy(() => import('./pages/AttackDataSourcesPage').then((m) => ({ default: m.AttackDataSourcesPage })))
+const AttackDataSourcePage = lazy(() => import('./pages/AttackDataSourcesPage').then((m) => ({ default: m.AttackDataSourcePage })))
+const AttackTacticsPage = lazy(() => import('./pages/AttackTacticsPage').then((m) => ({ default: m.AttackTacticsPage })))
+const AttackTechniquesPage = lazy(() => import('./pages/AttackTechniquesPage').then((m) => ({ default: m.AttackTechniquesPage })))
+
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
+
+// The ATT&CK explorer serves three matrices from one set of pages; each page
+// reads its domain from the route prefix.
+const attackRoutes = ['attack', 'attack/ics', 'attack/mobile'].flatMap((b) => [
+  { path: b, element: page(<AttackPage />) },
+  { path: `${b}/tactics`, element: page(<AttackTacticsPage />) },
+  { path: `${b}/tactics/:id`, element: page(<AttackTacticPage />) },
+  { path: `${b}/techniques`, element: page(<AttackTechniquesPage />) },
+  { path: `${b}/techniques/:id`, element: page(<AttackTechniquePage />) },
+  { path: `${b}/groups`, element: page(<AttackListPage kind="groups" />) },
+  { path: `${b}/groups/:id`, element: page(<AttackGroupPage />) },
+  { path: `${b}/software`, element: page(<AttackListPage kind="software" />) },
+  { path: `${b}/software/:id`, element: page(<AttackSoftwarePage />) },
+  { path: `${b}/mitigations`, element: page(<AttackListPage kind="mitigations" />) },
+  { path: `${b}/mitigations/:id`, element: page(<AttackMitigationPage />) },
+  { path: `${b}/campaigns`, element: page(<AttackListPage kind="campaigns" />) },
+  { path: `${b}/campaigns/:id`, element: page(<AttackCampaignPage />) },
+  { path: `${b}/datasources`, element: page(<AttackDataSourcesPage />) },
+  { path: `${b}/datasources/:id`, element: page(<AttackDataSourcePage />) },
+])
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -99,22 +121,7 @@ const router = createBrowserRouter([
       { path: 'masvs', element: page(<MasvsPage />) },
       { path: 'wstg', element: page(<WstgPage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
-      { path: 'attack', element: page(<AttackPage />) },
-      { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },
-      { path: 'attack/tactics/:id', element: page(<AttackTacticPage />) },
-      { path: 'attack/groups', element: page(<AttackListPage kind="groups" />) },
-      { path: 'attack/groups/:id', element: page(<AttackGroupPage />) },
-      { path: 'attack/software', element: page(<AttackListPage kind="software" />) },
-      { path: 'attack/software/:id', element: page(<AttackSoftwarePage />) },
-      { path: 'attack/mitigations', element: page(<AttackListPage kind="mitigations" />) },
-      { path: 'attack/mitigations/:id', element: page(<AttackMitigationPage />) },
-      { path: 'attack/campaigns', element: page(<AttackListPage kind="campaigns" />) },
-      { path: 'attack/campaigns/:id', element: page(<AttackCampaignPage />) },
-      { path: 'attack/datasources', element: page(<AttackDataSourcesPage />) },
-      { path: 'attack/ics', element: page(<AttackDomainPage domain="ics" />) },
-      { path: 'attack/ics/techniques/:id', element: page(<AttackDomainTechniquePage domain="ics" />) },
-      { path: 'attack/mobile', element: page(<AttackDomainPage domain="mobile" />) },
-      { path: 'attack/mobile/techniques/:id', element: page(<AttackDomainTechniquePage domain="mobile" />) },
+      ...attackRoutes,
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },

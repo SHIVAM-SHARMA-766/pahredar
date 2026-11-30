@@ -25,7 +25,7 @@ func (s *Store) KBStatsCounts(ctx context.Context) (KBStats, error) {
 		SELECT
 			(SELECT count(*) FROM cwe),
 			(SELECT count(*) FROM capec),
-			(SELECT count(*) FROM attack_technique),
+			(SELECT count(*) FROM attack_technique WHERE domain = 'enterprise'),
 			(SELECT count(*) FROM asvs_requirement),
 			(SELECT count(*) FROM d3fend_technique WHERE NOT is_branch),
 			(SELECT count(DISTINCT control_id) FROM attack_control),
@@ -53,7 +53,7 @@ func (s *Store) KBSearch(ctx context.Context, query string) ([]KBHit, error) {
 	rows, err := s.pool.Query(ctx, `
 		(SELECT 'cwe' kind, id, name title FROM cwe WHERE lower(id) LIKE $1 OR lower(name) LIKE $1 ORDER BY id LIMIT 6)
 		UNION ALL (SELECT 'capec', id, name FROM capec WHERE lower(id) LIKE $1 OR lower(name) LIKE $1 ORDER BY id LIMIT 6)
-		UNION ALL (SELECT 'attack', id, name FROM attack_technique WHERE lower(id) LIKE $1 OR lower(name) LIKE $1 ORDER BY id LIMIT 6)
+		UNION ALL (SELECT 'attack', id, name FROM attack_technique WHERE domain = 'enterprise' AND (lower(id) LIKE $1 OR lower(name) LIKE $1) ORDER BY id LIMIT 6)
 		UNION ALL (SELECT 'asvs', req_id, description FROM asvs_requirement WHERE lower(req_id) LIKE $1 OR lower(description) LIKE $1 ORDER BY ord LIMIT 6)
 		UNION ALL (SELECT 'd3fend', id, name FROM d3fend_technique WHERE lower(id) LIKE $1 OR lower(name) LIKE $1 ORDER BY id LIMIT 6)
 		UNION ALL (SELECT 'csf', id, title FROM csf_element WHERE kind = 'subcategory' AND (lower(id) LIKE $1 OR lower(body) LIKE $1) ORDER BY ord LIMIT 6)

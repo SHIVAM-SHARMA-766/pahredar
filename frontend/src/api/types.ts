@@ -271,26 +271,7 @@ export interface CapecPattern {
 }
 
 // AttackDomainTechnique is a technique in a non-Enterprise ATT&CK matrix.
-export interface AttackDomainTechnique {
-  id: string
-  name: string
-  description?: string
-  tactics: string[]
-  is_sub: boolean
-  parent?: string
-  url?: string
-  platforms?: string[]
-}
-
-export interface AttackDomainMatrix {
-  tactics: { id: string; name: string; shortname: string; order: number }[]
-  techniques: AttackDomainTechnique[]
-}
-
-export interface AttackDomainTechniqueDetail {
-  technique: AttackDomainTechnique
-  sub_techniques: AttackDomainTechnique[]
-}
+export type AttackDomain = 'enterprise' | 'ics' | 'mobile'
 
 // CSFElement is one NIST CSF 2.0 Core element (function/category/subcategory).
 export interface CSFElement {
@@ -1148,6 +1129,15 @@ export interface AttackTechnique {
 }
 
 export interface AttackRef { id: string; name: string }
+export interface AttackEntityRow {
+  id: string; name: string; summary?: string; type?: string
+  aliases?: string[]; platforms?: string[]; groups?: string[]; software?: string[]
+  first_seen?: string; last_seen?: string; technique_count: number
+}
+export interface AttackTechniqueRow {
+  id: string; name: string; summary?: string; tactics: string[]; is_sub: boolean; parent?: string
+  platforms: string[]; data_sources: string[]; mitigations: string[]; group_count: number; software_count: number
+}
 
 export interface AttackGroup {
   id: string; name: string; description?: string; url?: string

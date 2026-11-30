@@ -395,6 +395,7 @@ export interface D3fendTechnique {
   parent?: string
   is_branch: boolean
   definition?: string
+  attack_count?: number
 }
 
 export interface D3fendDetail {

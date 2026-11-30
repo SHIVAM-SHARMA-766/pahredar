@@ -180,7 +180,7 @@ export function AttackTechniquePage() {
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title={`Detection analytics — MITRE CAR (${car.data?.items.length ?? 0})`} icon={Radar}>
             {(car.data?.items.length ?? 0) === 0 ? <p className="text-sm text-zinc-500">No CAR analytics for this technique.</p> : (
-              <ul className="space-y-1">{car.data!.items.map((a) => <li key={a.id}><ExtLink href={`https://car.mitre.org/analytics/${a.id}/`}><span className="font-mono text-xs text-sky-400">{a.id}</span> {a.name}</ExtLink></li>)}</ul>
+              <LinkRows icon={Radar} tone="amber" limit={50} items={car.data!.items.map((a) => ({ to: `/car/${a.id}`, id: a.id, name: a.name }))} />
             )}
           </Panel>
           <Panel title={`D3FEND countermeasures (${d3fend.data?.items.length ?? 0})`} icon={Shield}>

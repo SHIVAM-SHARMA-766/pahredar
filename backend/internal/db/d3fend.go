@@ -36,21 +36,28 @@ func (s *Store) ReplaceD3fend(ctx context.Context, rows []D3fendRow) (inserted, 
 	})
 }
 
+// D3fendListItem is a taxonomy node plus how many ATT&CK techniques it counters.
+type D3fendListItem struct {
+	D3fendTechnique
+	AttackCount int `json:"attack_count"`
+}
+
 // ListD3fend returns every D3FEND technique, ordered by tactic then name — the
 // whole taxonomy, small enough to serve in one call for the matrix view.
-func (s *Store) ListD3fend(ctx context.Context) ([]D3fendTechnique, error) {
+func (s *Store) ListD3fend(ctx context.Context) ([]D3fendListItem, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, name, tactic, parent, is_branch, definition
-		FROM d3fend_technique
-		ORDER BY tactic, name`)
+		SELECT d.id, d.name, d.tactic, d.parent, d.is_branch, d.definition, COALESCE(m.n, 0)
+		FROM d3fend_technique d
+		LEFT JOIN (SELECT d3fend_id, count(DISTINCT technique_id) AS n FROM attack_d3fend GROUP BY d3fend_id) m ON m.d3fend_id = d.id
+		ORDER BY d.tactic, d.name`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	out := []D3fendTechnique{}
+	out := []D3fendListItem{}
 	for rows.Next() {
-		var t D3fendTechnique
-		if err := rows.Scan(&t.ID, &t.Name, &t.Tactic, &t.Parent, &t.IsBranch, &t.Definition); err != nil {
+		var t D3fendListItem
+		if err := rows.Scan(&t.ID, &t.Name, &t.Tactic, &t.Parent, &t.IsBranch, &t.Definition, &t.AttackCount); err != nil {
 			return nil, err
 		}
 		out = append(out, t)

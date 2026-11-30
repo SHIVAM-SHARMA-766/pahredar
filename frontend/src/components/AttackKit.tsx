@@ -25,6 +25,8 @@ const FRAMEWORKS = [
   { key: 'attack', label: 'ATT&CK', to: '/attack' },
   { key: 'cwe', label: 'CWE', to: '/cwe' },
   { key: 'capec', label: 'CAPEC', to: '/capec' },
+  { key: 'd3fend', label: 'D3FEND', to: '/d3fend' },
+  { key: 'car', label: 'CAR', to: '/car' },
 ] as const
 
 // MitreShell is the frame every MITRE knowledge-base page sits in: banner,
@@ -50,7 +52,7 @@ export function MitreShell({ framework, title, subtitle, url, nav, aside, root, 
               <span className="text-3xl font-black tracking-tight text-red-600 sm:text-4xl">MITRE</span>
               <span className="hidden h-14 w-px bg-zinc-700 sm:block" />
             </div>
-            <div className="min-w-0 sm:pr-40">
+            <div className="min-w-0 sm:pr-64">
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h1>
               {subtitle && <p className="mt-1 max-w-3xl text-sm text-zinc-400">{subtitle}</p>}
               <a href={url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300">

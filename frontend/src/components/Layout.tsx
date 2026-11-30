@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import {
   Bell,
   BookOpen,
-  ListTree,
   Grid3x3,
   Package,
   ShieldPlus,
@@ -96,8 +95,8 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-violet-400',
     items: [
       { to: '/kb', label: 'Overview', icon: Library, active: (l) => l.pathname === '/kb' },
-      { to: '/cwe', label: 'CWE', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') || l.pathname.startsWith('/capec') },
-      { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') || l.pathname.startsWith('/d3fend') || l.pathname.startsWith('/car') },
+      // ATT&CK, CWE, CAPEC, D3FEND and CAR share one explorer; its banner switches between them.
+      { to: '/attack', label: 'MITRE', icon: Grid3x3, active: (l) => ['/attack', '/cwe', '/capec', '/d3fend', '/car'].some((p) => l.pathname === p || l.pathname.startsWith(p + '/')) },
       { to: '/owasp', label: 'OWASP', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') || l.pathname.startsWith('/asvs') || l.pathname.startsWith('/masvs') || l.pathname.startsWith('/wstg') },
       { to: '/compliance', label: 'Standards', icon: ShieldPlus, active: (l) => l.pathname.startsWith('/compliance') || l.pathname.startsWith('/csf') || l.pathname.startsWith('/opencre') },
     ],

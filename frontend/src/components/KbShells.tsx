@@ -1,10 +1,11 @@
-import { House, ListTree, Swords } from 'lucide-react'
+import { Activity, House, ListTree, ShieldCheck, Swords } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { MitreShell } from './AttackKit'
 import type { Crumb } from './AttackKit'
 
-// Section frames for the CWE and CAPEC explorers, on the shared MITRE banner.
+// Section frames for the CWE, CAPEC, D3FEND and CAR explorers, on the shared
+// MITRE banner.
 
 type ShellProps = { title: ReactNode; subtitle?: ReactNode; url?: string; crumbs?: Crumb[]; children: ReactNode }
 
@@ -42,6 +43,46 @@ export function CapecShell({ title, subtitle, url, crumbs, children }: ShellProp
         { to: '/capec/patterns', label: 'Attack Patterns', icon: Swords, active: pathname.startsWith('/capec/') },
       ]}
       root={{ label: 'MITRE CAPEC', to: '/capec' }}
+      crumbs={crumbs}
+    >
+      {children}
+    </MitreShell>
+  )
+}
+
+export function D3fendShell({ title, subtitle, url, crumbs, children }: ShellProps) {
+  const { pathname } = useLocation()
+  return (
+    <MitreShell
+      framework="d3fend"
+      title={title}
+      subtitle={subtitle}
+      url={url ?? 'https://d3fend.mitre.org/'}
+      nav={[
+        { to: '/d3fend', label: 'Overview', icon: House, active: pathname === '/d3fend' },
+        { to: '/d3fend/techniques', label: 'Countermeasures', icon: ShieldCheck, active: pathname.startsWith('/d3fend/') },
+      ]}
+      root={{ label: 'MITRE D3FEND', to: '/d3fend' }}
+      crumbs={crumbs}
+    >
+      {children}
+    </MitreShell>
+  )
+}
+
+export function CarShell({ title, subtitle, url, crumbs, children }: ShellProps) {
+  const { pathname } = useLocation()
+  return (
+    <MitreShell
+      framework="car"
+      title={title}
+      subtitle={subtitle}
+      url={url ?? 'https://car.mitre.org/'}
+      nav={[
+        { to: '/car', label: 'Overview', icon: House, active: pathname === '/car' },
+        { to: '/car/analytics', label: 'Analytics', icon: Activity, active: pathname.startsWith('/car/') },
+      ]}
+      root={{ label: 'MITRE CAR', to: '/car' }}
       crumbs={crumbs}
     >
       {children}

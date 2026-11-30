@@ -16,14 +16,3 @@ export function useAttackNames() {
 
   return { technique, sw, group }
 }
-
-export const ATTACK_TABS = [
-  { to: '/attack', label: 'Enterprise' },
-  { to: '/attack/ics', label: 'ICS' },
-  { to: '/attack/mobile', label: 'Mobile' },
-  { to: '/attack/groups', label: 'Groups' },
-  { to: '/attack/software', label: 'Software' },
-  { to: '/attack/mitigations', label: 'Mitigations' },
-  { to: '/attack/campaigns', label: 'Campaigns' },
-  { to: '/attack/datasources', label: 'Data sources' },
-]

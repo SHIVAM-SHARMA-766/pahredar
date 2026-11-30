@@ -31,6 +31,7 @@ const AdvisoriesPage = lazy(() => import('./pages/AdvisoriesPage').then((m) => (
 const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default: m.OwaspPage })))
 const OwaspDetailPage = lazy(() => import('./pages/OwaspDetailPage').then((m) => ({ default: m.OwaspDetailPage })))
 const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
+const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ default: m.CweDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
       { path: 'owasp', element: page(<OwaspPage />) },
       { path: 'owasp/:list/:slug', element: page(<OwaspDetailPage />) },
       { path: 'cwe', element: page(<CwePage />) },
+      { path: 'cwe/:id', element: page(<CweDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },

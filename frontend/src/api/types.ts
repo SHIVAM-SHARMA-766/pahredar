@@ -977,6 +977,30 @@ export interface AttackTechnique {
   detection?: string
   platforms?: string[]
   mitigations?: { id: string; name: string; description: string }[]
+  groups?: string[]
+  software?: string[]
+  data_sources?: string[]
+}
+
+export interface AttackRef { id: string; name: string }
+
+export interface AttackGroup {
+  id: string; name: string; description?: string; url?: string
+  aliases: string[]; techniques: string[]; software: string[]
+}
+export interface AttackSoftware {
+  id: string; name: string; type: string; description?: string; url?: string
+  aliases: string[]; platforms: string[]; techniques: string[]; groups: string[]
+}
+export interface AttackMitigationEntity {
+  id: string; name: string; description?: string; url?: string; techniques: string[]
+}
+export interface AttackCampaign {
+  id: string; name: string; description?: string; url?: string; aliases: string[]
+  first_seen?: string; last_seen?: string; techniques: string[]; groups: string[]; software: string[]
+}
+export interface AttackDataSource {
+  id: string; name: string; description?: string; url?: string; platforms: string[]
 }
 
 export interface AttackMatrix {

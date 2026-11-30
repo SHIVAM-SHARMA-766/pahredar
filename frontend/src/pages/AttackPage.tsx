@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { AttackTechnique } from '../api/types'
+import { AttackTabs } from '../components/AttackTabs'
 import { Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
 
 // AttackPage is the Module 5 MITRE ATT&CK Enterprise matrix explorer: tactics as
@@ -43,6 +44,7 @@ export function AttackPage() {
         title="MITRE ATT&CK — Enterprise"
         subtitle="Adversary tactics (columns) and the techniques used to achieve them. Open a tactic or technique for its details, mitigations and the tracked CVEs mapped to it. ATT&CK describes adversary behaviour in general, not attacks against any specific system."
       />
+      <AttackTabs />
       <div className="overflow-x-auto pb-2">
         <div className="flex gap-2" style={{ minWidth: 'max-content' }}>
           {tactics.map((tac) => {

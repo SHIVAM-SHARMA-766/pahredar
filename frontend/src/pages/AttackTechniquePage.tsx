@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { api } from '../api/client'
+import { useAttackNames } from '../lib/attack'
+import { RefList } from '../components/AttackRefs'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
 
 // AttackTechniquePage is the dedicated page for one ATT&CK (sub-)technique
@@ -10,6 +12,7 @@ import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../compon
 export function AttackTechniquePage() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['attack-technique', id], queryFn: () => api.attackTechnique(id) })
+  const names = useAttackNames()
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
   if (q.isError) return (
@@ -70,6 +73,17 @@ export function AttackTechniquePage() {
               </li>
             ))}
           </ul>
+        </Card>
+      )}
+
+      <RefList title="Used by groups" ids={t.groups ?? []} names={names.group} to="/attack/groups" />
+      <RefList title="Used by software" ids={t.software ?? []} names={names.sw} to="/attack/software" />
+
+      {(t.data_sources?.length ?? 0) > 0 && (
+        <Card title="Detection — data sources">
+          <div className="flex flex-wrap gap-1.5">
+            {t.data_sources!.map((ds) => <Tag key={ds} tone="zinc">{ds}</Tag>)}
+          </div>
         </Card>
       )}
 

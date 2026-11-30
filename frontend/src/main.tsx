@@ -35,6 +35,11 @@ const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ 
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackTechniquePage = lazy(() => import('./pages/AttackTechniquePage').then((m) => ({ default: m.AttackTechniquePage })))
 const AttackTacticPage = lazy(() => import('./pages/AttackTacticPage').then((m) => ({ default: m.AttackTacticPage })))
+const AttackListPage = lazy(() => import('./pages/AttackListPage').then((m) => ({ default: m.AttackListPage })))
+const AttackGroupPage = lazy(() => import('./pages/AttackGroupPage').then((m) => ({ default: m.AttackGroupPage })))
+const AttackSoftwarePage = lazy(() => import('./pages/AttackSoftwarePage').then((m) => ({ default: m.AttackSoftwarePage })))
+const AttackMitigationPage = lazy(() => import('./pages/AttackMitigationPage').then((m) => ({ default: m.AttackMitigationPage })))
+const AttackCampaignPage = lazy(() => import('./pages/AttackCampaignPage').then((m) => ({ default: m.AttackCampaignPage })))
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
 
@@ -68,6 +73,14 @@ const router = createBrowserRouter([
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },
       { path: 'attack/tactics/:id', element: page(<AttackTacticPage />) },
+      { path: 'attack/groups', element: page(<AttackListPage kind="groups" />) },
+      { path: 'attack/groups/:id', element: page(<AttackGroupPage />) },
+      { path: 'attack/software', element: page(<AttackListPage kind="software" />) },
+      { path: 'attack/software/:id', element: page(<AttackSoftwarePage />) },
+      { path: 'attack/mitigations', element: page(<AttackListPage kind="mitigations" />) },
+      { path: 'attack/mitigations/:id', element: page(<AttackMitigationPage />) },
+      { path: 'attack/campaigns', element: page(<AttackListPage kind="campaigns" />) },
+      { path: 'attack/campaigns/:id', element: page(<AttackCampaignPage />) },
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },

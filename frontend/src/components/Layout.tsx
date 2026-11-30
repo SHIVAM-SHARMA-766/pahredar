@@ -4,6 +4,7 @@ import {
   BookOpen,
   ListTree,
   Grid3x3,
+  Swords,
   Boxes,
   Building2,
   Bug,
@@ -85,6 +86,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     items: [
       { to: '/owasp', label: 'OWASP Top 10', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
       { to: '/cwe', label: 'CWE explorer', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') },
+      { to: '/capec', label: 'CAPEC patterns', icon: Swords, active: (l) => l.pathname.startsWith('/capec') },
       { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') },
     ],
   },

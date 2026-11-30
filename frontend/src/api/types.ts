@@ -270,6 +270,18 @@ export interface CapecPattern {
   attack: { id: string; name: string }[]
 }
 
+// CapecItem is one row in the CAPEC explorer list.
+export interface CapecItem {
+  id: string
+  name: string
+  abstraction: string | null
+  likelihood: string | null
+  severity: string | null
+  description: string | null
+  cwe_count: number
+  attack_count: number
+}
+
 export interface HistoryChange {
   event: string
   created: string

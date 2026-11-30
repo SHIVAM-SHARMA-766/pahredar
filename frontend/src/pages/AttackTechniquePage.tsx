@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { api } from '../api/client'
 import { useAttackNames } from '../lib/attack'
+import { capecSeverityTone } from '../lib/capec'
 import { RefList } from '../components/AttackRefs'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
 
@@ -12,6 +13,7 @@ import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../compon
 export function AttackTechniquePage() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['attack-technique', id], queryFn: () => api.attackTechnique(id) })
+  const capec = useQuery({ queryKey: ['technique-capec', id], queryFn: () => api.techniqueCapec(id) })
   const names = useAttackNames()
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
@@ -78,6 +80,20 @@ export function AttackTechniquePage() {
 
       <RefList title="Used by groups" ids={t.groups ?? []} names={names.group} to="/attack/groups" />
       <RefList title="Used by software" ids={t.software ?? []} names={names.sw} to="/attack/software" />
+
+      {capec.data && capec.data.items.length > 0 && (
+        <Card title={`Attack patterns (CAPEC) (${capec.data.items.length})`}>
+          <ul className="space-y-1.5 text-sm">
+            {capec.data.items.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-baseline gap-2">
+                <Link to={`/capec/${p.id}`} className="font-mono text-xs text-cyan-300 hover:text-cyan-200">{p.id}</Link>
+                <span className="text-zinc-300">{p.name}</span>
+                {p.severity && <Tag tone={capecSeverityTone(p.severity)}>{p.severity}</Tag>}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {(t.data_sources?.length ?? 0) > 0 && (
         <Card title="Detection — data sources">

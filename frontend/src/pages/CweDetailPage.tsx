@@ -3,14 +3,17 @@ import { Link, useParams } from 'react-router'
 import { api } from '../api/client'
 import { explorerLink } from '../lib/query'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
+import { capecSeverityTone } from '../lib/capec'
 
 // CweDetailPage is the dedicated page for one CWE weakness (/cwe/:id): its full
 // description, illustration diagram, consequences, detection methods, code
-// examples, mitigations, observed-example CVEs and related weaknesses.
+// examples, mitigations, observed-example CVEs, related weaknesses and the
+// attack patterns (CAPEC) that exploit it.
 
 export function CweDetailPage() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['cwe-detail', id], queryFn: () => api.cweDetail(id) })
+  const capec = useQuery({ queryKey: ['cwe-capec', id], queryFn: () => api.cweCapec(id) })
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
   if (q.isError) return (
@@ -151,6 +154,20 @@ export function CweDetailPage() {
               <li key={o.reference} className="flex flex-wrap items-baseline gap-2">
                 {o.reference.startsWith('CVE-') ? <Link to={`/cves/${o.reference}`} className="font-mono text-xs text-cyan-300 hover:text-cyan-200">{o.reference}</Link> : <span className="font-mono text-xs text-zinc-400">{o.reference}</span>}
                 <span className="text-zinc-400">{o.description}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {capec.data && capec.data.items.length > 0 && (
+        <Card title={`Attack patterns that exploit this (${capec.data.items.length})`}>
+          <ul className="space-y-1.5 text-sm">
+            {capec.data.items.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-baseline gap-2">
+                <Link to={`/capec/${p.id}`} className="font-mono text-xs text-cyan-300 hover:text-cyan-200">{p.id}</Link>
+                <span className="text-zinc-300">{p.name}</span>
+                {p.severity && <Tag tone={capecSeverityTone(p.severity)}>{p.severity}</Tag>}
               </li>
             ))}
           </ul>

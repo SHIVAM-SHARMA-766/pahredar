@@ -32,6 +32,8 @@ const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default:
 const OwaspDetailPage = lazy(() => import('./pages/OwaspDetailPage').then((m) => ({ default: m.OwaspDetailPage })))
 const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
 const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ default: m.CweDetailPage })))
+const CapecPage = lazy(() => import('./pages/CapecPage').then((m) => ({ default: m.CapecPage })))
+const CapecDetailPage = lazy(() => import('./pages/CapecDetailPage').then((m) => ({ default: m.CapecDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackTechniquePage = lazy(() => import('./pages/AttackTechniquePage').then((m) => ({ default: m.AttackTechniquePage })))
 const AttackTacticPage = lazy(() => import('./pages/AttackTacticPage').then((m) => ({ default: m.AttackTacticPage })))
@@ -71,6 +73,8 @@ const router = createBrowserRouter([
       { path: 'owasp/:list/:slug', element: page(<OwaspDetailPage />) },
       { path: 'cwe', element: page(<CwePage />) },
       { path: 'cwe/:id', element: page(<CweDetailPage />) },
+      { path: 'capec', element: page(<CapecPage />) },
+      { path: 'capec/:id', element: page(<CapecDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },
       { path: 'attack/tactics/:id', element: page(<AttackTacticPage />) },

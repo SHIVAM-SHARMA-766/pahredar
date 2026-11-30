@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, BadgeCheck, BookOpen, ClipboardCheck, Grid3x3, ListTree, Network, Search, ShieldCheck, ShieldPlus, Swords } from 'lucide-react'
+import { Activity, BadgeCheck, BookOpen, ClipboardCheck, FlaskConical, Grid3x3, ListTree, Network, Search, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -32,6 +32,8 @@ const DEFENSE: Resource[] = [
   { to: '/csf', name: 'NIST CSF 2.0', icon: BadgeCheck, stat: 'csf', what: 'The NIST Cybersecurity Framework 2.0 Core — six functions (Govern, Identify, Protect, Detect, Respond, Recover) organised into categories and subcategories.', when: 'Frame a security programme at the outcome level.' },
   { to: '/owasp', name: 'OWASP Top 10', icon: BookOpen, what: 'OWASP’s Top 10 risk lists across web, API, mobile, LLM/GenAI, CI/CD and Kubernetes, each risk with examples, impact, prevention and mapped CWEs.', when: 'Frame application risk for developers and reviews.' },
   { to: '/asvs', name: 'OWASP ASVS', icon: ClipboardCheck, stat: 'asvs', what: 'The Application Security Verification Standard v5 — requirements by chapter, tagged L1/L2/L3.', when: 'Build a verification checklist to design and test against.' },
+  { to: '/masvs', name: 'OWASP MASVS', icon: Smartphone, what: 'The Mobile Application Security Verification Standard v2 — control groups for mobile apps (storage, crypto, auth, network, platform, code, resilience, privacy).', when: 'Verify a mobile app against a mobile-specific standard.' },
+  { to: '/wstg', name: 'OWASP WSTG', icon: FlaskConical, what: 'The Web Security Testing Guide checklist — test categories and individual tests with objectives.', when: 'Drive a web application penetration test.' },
   { to: '/opencre', name: 'OpenCRE', icon: Network, stat: 'opencre', what: 'OWASP Common Requirement Enumeration — security topics cross-referenced to where they are covered across standards (ASVS, CWE, NIST, Cheat Sheets, WSTG, ISO 27001 …).', when: 'Jump from one topic to the matching section of every standard.' },
 ]
 

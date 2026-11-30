@@ -43,6 +43,8 @@ const KnowledgeBasePage = lazy(() => import('./pages/KnowledgeBasePage').then((m
 const OpenCrePage = lazy(() => import('./pages/OpenCrePage').then((m) => ({ default: m.OpenCrePage })))
 const CsfPage = lazy(() => import('./pages/CsfPage').then((m) => ({ default: m.CsfPage })))
 const CarPage = lazy(() => import('./pages/CarPage').then((m) => ({ default: m.CarPage })))
+const MasvsPage = lazy(() => import('./pages/MasvsPage').then((m) => ({ default: m.MasvsPage })))
+const WstgPage = lazy(() => import('./pages/WstgPage').then((m) => ({ default: m.WstgPage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackDomainPage = lazy(() => import('./pages/AttackDomainPage').then((m) => ({ default: m.AttackDomainPage })))
@@ -94,6 +96,8 @@ const router = createBrowserRouter([
       { path: 'opencre', element: page(<OpenCrePage />) },
       { path: 'csf', element: page(<CsfPage />) },
       { path: 'car', element: page(<CarPage />) },
+      { path: 'masvs', element: page(<MasvsPage />) },
+      { path: 'wstg', element: page(<WstgPage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },

@@ -17,7 +17,9 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/epss"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/masvs"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/opencre"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/wstg"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/exploits"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/kev"
 )
@@ -32,6 +34,8 @@ const (
 	SourceOpenCRE = "opencre"
 	SourceCSF     = "csf"
 	SourceCAR     = "car"
+	SourceMASVS   = "masvs"
+	SourceWSTG    = "wstg"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -203,6 +207,45 @@ func (e *Enrichment) SyncCAR(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceCAR, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncMASVS refreshes the OWASP MASVS controls.
+func (e *Enrichment) SyncMASVS(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceMASVS, e.snapshotPlan(SourceMASVS), func(ctx context.Context, run *Run) error {
+		cs, err := masvs.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.MASVSRow, len(cs))
+		for i, c := range cs {
+			rows[i] = db.MASVSRow{ID: c.ID, GroupID: c.GroupID, GroupTitle: c.GroupTitle, Statement: c.Statement, Description: c.Description, Order: c.Order}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceMASVS(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceMASVS, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncWSTG refreshes the OWASP WSTG checklist.
+func (e *Enrichment) SyncWSTG(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceWSTG, e.snapshotPlan(SourceWSTG), func(ctx context.Context, run *Run) error {
+		ts, err := wstg.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.WSTGRow, len(ts))
+		for i, t := range ts {
+			obj, _ := json.Marshal(t.Objectives)
+			rows[i] = db.WSTGRow{ID: t.ID, Category: t.Category, CategoryID: t.CategoryID, Name: t.Name, Reference: t.Reference, Objectives: obj, Order: t.Order}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceWSTG(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceWSTG, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

@@ -302,6 +302,25 @@ export interface CSFElement {
   body?: string
 }
 
+// MASVSControl is one OWASP MASVS control.
+export interface MASVSControl {
+  id: string
+  group_id: string
+  group_title: string
+  statement: string
+  description?: string
+}
+
+// WSTGTest is one OWASP WSTG checklist test.
+export interface WSTGTest {
+  id: string
+  category: string
+  category_id: string
+  name: string
+  reference?: string
+  objectives: string[]
+}
+
 // KBStats holds knowledge-base resource counts for the hub.
 export interface KBStats {
   cwe: number

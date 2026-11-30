@@ -7,6 +7,7 @@ import (
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/attack"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/controls"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/debian"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/euvd"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/ghsa"
@@ -23,6 +24,7 @@ const (
 	SourceIOC          = "ioc"
 	SourceAttackMatrix  = "attack_matrix"
 	SourceAttackDomains = "attack_domains"
+	SourceControls      = "controls"
 	SourceGHSA          = "ghsa"
 )
 
@@ -85,6 +87,21 @@ func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
 		}
 		nt, nq, err := e.store.ReplaceAttackKB(ctx, out)
 		return nt, nq, 0, err
+	})
+}
+
+// SyncControls ingests the ATT&CK→NIST 800-53 control mappings.
+func (e *Enrichment) SyncControls(ctx context.Context) error {
+	return e.snapshotRun(ctx, SourceControls, func(ctx context.Context) (int, int, int, error) {
+		ms, err := controls.Fetch(ctx, e.http)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		rows := make([]db.ControlRow, len(ms))
+		for i, m := range ms {
+			rows[i] = db.ControlRow{ControlID: m.ControlID, ControlName: m.ControlName, Family: m.Family, TechniqueID: m.TechniqueID, TechniqueName: m.TechniqueName}
+		}
+		return e.store.ReplaceAttackControls(ctx, rows)
 	})
 }
 

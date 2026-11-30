@@ -38,6 +38,7 @@ const AsvsPage = lazy(() => import('./pages/AsvsPage').then((m) => ({ default: m
 const SbomPage = lazy(() => import('./pages/SbomPage').then((m) => ({ default: m.SbomPage })))
 const SbomDetailPage = lazy(() => import('./pages/SbomDetailPage').then((m) => ({ default: m.SbomDetailPage })))
 const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ default: m.D3fendPage })))
+const CompliancePage = lazy(() => import('./pages/CompliancePage').then((m) => ({ default: m.CompliancePage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackDomainPage = lazy(() => import('./pages/AttackDomainPage').then((m) => ({ default: m.AttackDomainPage })))
@@ -84,6 +85,7 @@ const router = createBrowserRouter([
       { path: 'capec/:id', element: page(<CapecDetailPage />) },
       { path: 'asvs', element: page(<AsvsPage />) },
       { path: 'd3fend', element: page(<D3fendPage />) },
+      { path: 'compliance', element: page(<CompliancePage />) },
       { path: 'd3fend/:id', element: page(<D3fendDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },

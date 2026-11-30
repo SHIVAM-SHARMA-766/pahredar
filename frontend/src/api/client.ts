@@ -6,6 +6,8 @@ import type {
   CapecPattern,
   CapecItem,
   ASVSRequirement,
+  ControlRef,
+  ControlEntry,
   SbomSummary,
   SbomDetail,
   D3fendTechnique,
@@ -99,7 +101,9 @@ export const api = {
   getCve: (id: string) => request<CveDetail>(`/api/v1/cves/${enc(id)}`),
   getCveReports: (id: string, sources: string[]) =>
     request<CveReports>(`/api/v1/cves/${enc(id)}/reports?${new URLSearchParams({ sources: sources.join(',') })}`),
-  getAttack: (id: string) => request<{ mappings: AttackMapping[]; capec: CapecPattern[] }>(`/api/v1/cves/${enc(id)}/attack`),
+  getAttack: (id: string) => request<{ mappings: AttackMapping[]; capec: CapecPattern[]; controls: ControlRef[] }>(`/api/v1/cves/${enc(id)}/attack`),
+  compliance: () => request<{ items: ControlEntry[] }>('/api/v1/compliance/controls'),
+  techniqueControls: (id: string) => request<{ items: ControlRef[] }>(`/api/v1/attack/techniques/${encodeURIComponent(id)}/controls`),
   getDetection: (id: string) => request<{ rules: DetectionRule[] }>(`/api/v1/cves/${enc(id)}/detection`),
   getArticles: (id: string) => request<{ items: FeedArticle[] }>(`/api/v1/cves/${enc(id)}/articles`),
   trending: (days = 7, limit = 10) =>

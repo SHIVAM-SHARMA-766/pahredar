@@ -2,6 +2,7 @@
 // fix commits, and Debian status.
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link as RouterLink } from 'react-router'
 import { api } from '../api/client'
 import type { CapecPattern, CveDetail, DebianStatus, HistoryChange } from '../api/types'
 import { fmtDate } from '../lib/format'
@@ -27,7 +28,7 @@ export function AttackCard({ c }: { c: CveDetail }) {
   const q = useAttack(c.id)
   if (q.isPending) return <Card title="MITRE ATT&CK"><Spinner /></Card>
   if (q.isError) return <Card title="MITRE ATT&CK"><p className="text-sm text-zinc-500">Could not load attack mappings.</p></Card>
-  const { mappings, capec } = q.data
+  const { mappings, capec, controls } = q.data
   const groups = Object.keys(mappingLabel).map((k) => [k, mappings.filter((m) => m.mapping_type === k)] as const).filter(([, l]) => l.length)
   // Techniques reached through CAPEC, for CVEs without a CTID mapping.
   const viaCapec = new Map<string, string>()
@@ -83,6 +84,18 @@ export function AttackCard({ c }: { c: CveDetail }) {
           <p className="text-sm text-zinc-500">{c.cwes.length ? 'No CAPEC pattern is linked to this CVE\'s weaknesses.' : 'The CVE has no CWE, so no attack pattern can be linked.'}</p>
         )}
       </Card>
+      {controls && controls.length > 0 && (
+        <Card title={`NIST 800-53 controls · ${controls.length}`}>
+          <p className="mb-2 text-xs text-zinc-500">Controls that mitigate this CVE's mapped ATT&CK techniques (Center for Threat-Informed Defense 800-53 mappings).</p>
+          <div className="flex flex-wrap gap-1.5">
+            {controls.map((ct) => (
+              <RouterLink key={ct.id} to={`/compliance?q=${encodeURIComponent(ct.id)}`} title={ct.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200">
+                <span className="font-mono text-emerald-300">{ct.id}</span> {ct.name}
+              </RouterLink>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   )
 }

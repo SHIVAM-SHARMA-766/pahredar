@@ -57,5 +57,16 @@ func (s *Service) cveAttack(w http.ResponseWriter, r *http.Request) {
 		platform.InternalError(w, r, err)
 		return
 	}
-	platform.WriteJSON(w, http.StatusOK, map[string]any{"mappings": orEmpty(mappings), "capec": orEmpty(patterns)})
+	// Roll the CVE's mapped ATT&CK techniques up to the NIST 800-53 controls
+	// that mitigate them.
+	techIDs := make([]string, 0, len(mappings))
+	for _, m := range mappings {
+		techIDs = append(techIDs, m.TechniqueID)
+	}
+	controls, err := s.Store.ControlsForTechniques(r.Context(), techIDs)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"mappings": orEmpty(mappings), "capec": orEmpty(patterns), "controls": orEmpty(controls)})
 }

@@ -14,6 +14,7 @@ export function AttackTechniquePage() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['attack-technique', id], queryFn: () => api.attackTechnique(id) })
   const capec = useQuery({ queryKey: ['technique-capec', id], queryFn: () => api.techniqueCapec(id) })
+  const controls = useQuery({ queryKey: ['technique-controls', id], queryFn: () => api.techniqueControls(id) })
   const names = useAttackNames()
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
@@ -80,6 +81,18 @@ export function AttackTechniquePage() {
 
       <RefList title="Used by groups" ids={t.groups ?? []} names={names.group} to="/attack/groups" />
       <RefList title="Used by software" ids={t.software ?? []} names={names.sw} to="/attack/software" />
+
+      {controls.data && controls.data.items.length > 0 && (
+        <Card title={`NIST 800-53 controls that mitigate this (${controls.data.items.length})`}>
+          <div className="flex flex-wrap gap-1.5">
+            {controls.data.items.map((c) => (
+              <Link key={c.id} to={`/compliance?q=${encodeURIComponent(c.id)}`} title={c.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200">
+                <span className="font-mono text-emerald-300">{c.id}</span> {c.name}
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {capec.data && capec.data.items.length > 0 && (
         <Card title={`Attack patterns (CAPEC) (${capec.data.items.length})`}>

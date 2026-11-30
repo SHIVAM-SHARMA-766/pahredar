@@ -292,6 +292,20 @@ export interface AttackDomainTechniqueDetail {
   sub_techniques: AttackDomainTechnique[]
 }
 
+// ControlRef is a NIST 800-53 control id + name.
+export interface ControlRef {
+  id: string
+  name: string
+}
+
+// ControlEntry is one NIST 800-53 control with the ATT&CK techniques it mitigates.
+export interface ControlEntry {
+  control_id: string
+  control_name: string
+  family: string
+  techniques: { id: string; name: string }[]
+}
+
 // SbomSummary is one uploaded SBOM in the supply-chain module list.
 export interface SbomSummary {
   id: number

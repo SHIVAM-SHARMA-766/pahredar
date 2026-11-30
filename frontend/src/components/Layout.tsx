@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   ClipboardCheck,
   Package,
+  ShieldPlus,
   Boxes,
   Building2,
   Bug,
@@ -102,6 +103,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
       { to: '/capec', label: 'CAPEC patterns', icon: Swords, active: (l) => l.pathname.startsWith('/capec') },
       { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') },
       { to: '/d3fend', label: 'MITRE D3FEND', icon: ShieldCheck, active: (l) => l.pathname.startsWith('/d3fend') },
+      { to: '/compliance', label: 'Compliance (800-53)', icon: ShieldPlus, active: (l) => l.pathname.startsWith('/compliance') },
     ],
   },
   {

@@ -159,6 +159,10 @@ func syncTasks(cfg config.Config, store *db.Store, bootstrap bool) ([]syncer.Tas
 		tasks = append(tasks, syncer.Task{Name: syncer.SourceIOC, Interval: cfg.Intervals.IOC,
 			Fn: func(ctx context.Context) error { return enrich.SyncIOC(ctx, cfg.AbuseCHKey) }})
 	}
+	if cfg.GitHubToken != "" {
+		tasks = append(tasks, syncer.Task{Name: syncer.SourceGHSA, Interval: cfg.Intervals.Context,
+			Fn: func(ctx context.Context) error { return enrich.SyncGHSA(ctx, cfg.GitHubToken) }})
+	}
 	tasks = append(tasks,
 		syncer.Task{Name: syncer.SourceCWE, Interval: cfg.Intervals.CWE, Fn: enrich.SyncCWE},
 		syncer.Task{Name: syncer.SourceFeeds, Interval: cfg.Intervals.Feeds, Fn: enrich.SyncFeeds},

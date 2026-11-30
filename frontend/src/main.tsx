@@ -27,6 +27,7 @@ const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default:
 const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ default: m.ClientsPage })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
+const AdvisoriesPage = lazy(() => import('./pages/AdvisoriesPage').then((m) => ({ default: m.AdvisoriesPage })))
 const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default: m.OwaspPage })))
 const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
@@ -55,6 +56,7 @@ const router = createBrowserRouter([
       { path: 'vendors/:vendor/products/:product', element: page(<ProductPage />) },
       { path: 'news', element: page(<NewsPage />) },
       { path: 'threats', element: page(<ThreatsPage />) },
+      { path: 'advisories', element: page(<AdvisoriesPage />) },
       { path: 'owasp', element: page(<OwaspPage />) },
       { path: 'cwe', element: page(<CwePage />) },
       { path: 'attack', element: page(<AttackPage />) },

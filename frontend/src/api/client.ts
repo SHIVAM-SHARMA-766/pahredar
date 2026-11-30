@@ -15,6 +15,7 @@ import type {
   EasmChangeSet,
   IOCPage,
   IOCStats,
+  AdvisoryPage,
   CWEItem,
   AttackMatrix,
   AttackTechniqueDetail,
@@ -230,6 +231,11 @@ export const api = {
     return request<IOCPage>(`/api/v1/threats?${qs.toString()}`)
   },
   threatStats: () => request<IOCStats>('/api/v1/threats/stats'),
+  advisories: (params: { severity?: string; ecosystem?: string; q?: string; limit?: number; offset?: number }) => {
+    const qs = new URLSearchParams()
+    for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v))
+    return request<AdvisoryPage>(`/api/v1/advisories?${qs.toString()}`)
+  },
   cwes: (q?: string, limit = 300) => request<{ items: CWEItem[] }>(`/api/v1/cwes?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
   attackMatrix: () => request<AttackMatrix>('/api/v1/attack/matrix'),
   attackTechnique: (id: string) => request<AttackTechniqueDetail>(`/api/v1/attack/techniques/${encodeURIComponent(id)}`),

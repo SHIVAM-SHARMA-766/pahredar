@@ -8,6 +8,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/attack"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/debian"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/euvd"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/ghsa"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/ioc"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/vulncheck"
 )
@@ -20,7 +21,31 @@ const (
 	SourceVulnCheck    = "vulncheck"
 	SourceIOC          = "ioc"
 	SourceAttackMatrix = "attack_matrix"
+	SourceGHSA         = "ghsa"
 )
+
+// ghsaMaxPages bounds the GHSA ingest (100 advisories/page) to the most recent
+// reviewed advisories; the feed refreshes periodically for newer ones.
+const ghsaMaxPages = 20
+
+// SyncGHSA ingests recent GitHub Security Advisories. Needs a GitHub token.
+func (e *Enrichment) SyncGHSA(ctx context.Context, token string) error {
+	return e.snapshotRun(ctx, SourceGHSA, func(ctx context.Context) (int, int, int, error) {
+		advs, err := ghsa.Fetch(ctx, e.http, token, ghsaMaxPages)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		rows := make([]db.Advisory, len(advs))
+		for i, a := range advs {
+			rows[i] = db.Advisory{
+				GHSAID: a.GHSAID, CVEID: a.CVEID, Summary: a.Summary, Severity: a.Severity,
+				Published: a.Published, URL: a.URL, Ecosystems: a.Ecosystems, Packages: a.Packages, CWEIDs: a.CWEIDs,
+			}
+		}
+		ins, upd, err := e.store.UpsertAdvisories(ctx, rows)
+		return ins, upd, 0, err
+	})
+}
 
 // SyncAttackMatrix ingests the full MITRE ATT&CK Enterprise matrix (tactics +
 // techniques) for the knowledge-base explorer.

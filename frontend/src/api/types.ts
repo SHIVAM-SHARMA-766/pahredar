@@ -938,6 +938,25 @@ export interface EasmRecord {
   last_seen: string
 }
 
+export interface Advisory {
+  ghsa_id: string
+  cve_id?: string
+  summary: string
+  severity: string
+  published?: string
+  url?: string
+  ecosystems: string[]
+  packages: string[]
+  cwe_ids: string[]
+}
+
+export interface AdvisoryPage {
+  items: Advisory[]
+  total: number
+  limit: number
+  offset: number
+}
+
 export interface AttackTactic {
   id: string
   name: string

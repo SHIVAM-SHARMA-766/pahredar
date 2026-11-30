@@ -3,20 +3,13 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { OpenCreTopic } from '../api/types'
-import { Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { ErrorBox, PageHeader, Spinner } from '../components/ui'
 
-// OpenCrePage browses OpenCRE (OWASP Common Requirement Enumeration): security
-// topics, each cross-referenced to where it is covered across standards (ASVS,
-// CWE, NIST 800-53, OWASP Cheat Sheets, WSTG, ISO 27001, …). The glue that ties
-// the knowledge base to the wider standards landscape.
-
-// internalLink maps a standard + section to one of our own pages where we host
-// it; otherwise the topic links out via its hyperlink.
 function internalLink(name: string, section: string): string | null {
   const n = name.toLowerCase()
   const sec = section.trim()
   if (n === 'cwe' && /^\d+$/.test(sec)) return `/cwe/CWE-${sec}`
-  if (n.startsWith('asvs')) return '/asvs'
+  if (n.startsWith('asvs')) return '/owasp?tab=asvs'
   return null
 }
 
@@ -49,7 +42,20 @@ export function OpenCreContent() {
   }, [shown])
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
+        <p className="text-sm text-zinc-300">OpenCRE (Common Requirement Enumeration) is a Rosetta Stone for security standards — it maps security topics across {standards.length || '20'} standards so you can find where "Session Management" or "Input Validation" is covered in ASVS, CWE, NIST 800-53, ISO 27001 and more. Click a topic's standard badges to jump to that section.</p>
+        {q.data && (
+          <div className="mt-2.5 flex flex-wrap gap-3 text-xs">
+            <span><span className="font-semibold text-zinc-200">{q.data.items.length}</span> <span className="text-zinc-500">topics</span></span>
+            <span className="text-zinc-700">·</span>
+            <span><span className="font-semibold text-zinc-200">{standards.length}</span> <span className="text-zinc-500">standards linked</span></span>
+            <span className="text-zinc-700">·</span>
+            <span><span className="font-semibold text-zinc-200">{groups.length}</span> <span className="text-zinc-500">groups</span></span>
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-wrap items-center gap-2">
         <select value={group} onChange={(e) => setGroup(e.target.value)} className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300">
           <option value="">All groups</option>
@@ -63,22 +69,25 @@ export function OpenCreContent() {
       </div>
 
       {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : shown.length === 0 ? (
-        <Card><p className="py-8 text-center text-sm text-zinc-500">No topics match.</p></Card>
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/30 px-4 py-8 text-center text-sm text-zinc-500">No topics match.</div>
       ) : (
         <>
           <p className="text-xs text-zinc-500">{shown.length} topics</p>
           {[...byGroup.entries()].map(([g, topics]) => (
             <section key={g} className="space-y-2">
-              <h2 className="text-sm font-semibold text-zinc-300">{g}</h2>
-              <div className="grid gap-3 md:grid-cols-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-300">
+                {g}
+                <span className="text-xs font-normal text-zinc-600">{topics.length}</span>
+              </h2>
+              <div className="grid gap-2 md:grid-cols-2">
                 {topics.map((t) => (
-                  <Card key={t.id}>
-                    <div className="text-sm font-semibold text-zinc-100">{t.name}</div>
+                  <div key={t.id} className="rounded-lg border border-zinc-800 bg-zinc-900/30 px-4 py-3 hover:border-zinc-700">
+                    <div className="text-sm font-medium text-zinc-100">{t.name}</div>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {t.standards.map((s, i) => {
                         const label = s.section ? `${s.name} ${s.section}` : s.name
                         const internal = internalLink(s.name, s.section ?? '')
-                        const cls = 'rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200'
+                        const cls = 'rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200 transition-colors'
                         return internal ? (
                           <Link key={i} to={internal} className={cls} title={label}>{label}</Link>
                         ) : s.hyperlink ? (
@@ -88,7 +97,7 @@ export function OpenCreContent() {
                         )
                       })}
                     </div>
-                  </Card>
+                  </div>
                 ))}
               </div>
             </section>

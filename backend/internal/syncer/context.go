@@ -2,6 +2,7 @@ package syncer
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
@@ -61,7 +62,11 @@ func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
 		}
 		dq := make([]db.AttackTechnique, len(techs))
 		for i, t := range techs {
-			dq[i] = db.AttackTechnique{ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL}
+			mits, _ := json.Marshal(t.Mitigations)
+			dq[i] = db.AttackTechnique{
+				ID: t.ID, Name: t.Name, Description: t.Description, Tactics: t.Tactics, IsSub: t.IsSub, Parent: t.Parent, URL: t.URL,
+				Detection: t.Detection, Platforms: t.Platforms, Mitigations: mits,
+			}
 		}
 		nt, nq, err := e.store.ReplaceAttackMatrix(ctx, dt, dq)
 		return nt, nq, 0, err

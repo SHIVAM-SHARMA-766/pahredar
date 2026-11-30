@@ -1,6 +1,9 @@
 package db
 
-import "context"
+import (
+	"context"
+	"encoding/json"
+)
 
 // AttackTactic / AttackTechnique mirror the ingested ATT&CK matrix.
 type AttackTactic struct {
@@ -13,13 +16,16 @@ type AttackTactic struct {
 }
 
 type AttackTechnique struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Description string   `json:"description,omitempty"`
-	Tactics     []string `json:"tactics"`
-	IsSub       bool     `json:"is_sub"`
-	Parent      string   `json:"parent,omitempty"`
-	URL         string   `json:"url,omitempty"`
+	ID          string          `json:"id"`
+	Name        string          `json:"name"`
+	Description string          `json:"description,omitempty"`
+	Tactics     []string        `json:"tactics"`
+	IsSub       bool            `json:"is_sub"`
+	Parent      string          `json:"parent,omitempty"`
+	URL         string          `json:"url,omitempty"`
+	Detection   string          `json:"detection,omitempty"`
+	Platforms   []string        `json:"platforms,omitempty"`
+	Mitigations json.RawMessage `json:"mitigations,omitempty"`
 }
 
 // ReplaceAttackMatrix makes the tactic/technique tables equal to the snapshot.
@@ -42,9 +48,16 @@ func (s *Store) ReplaceAttackMatrix(ctx context.Context, tactics []AttackTactic,
 		if t.Tactics == nil {
 			t.Tactics = []string{}
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO attack_technique (id, name, description, tactics, is_sub, parent, url)
-			VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
-			t.ID, t.Name, t.Description, t.Tactics, t.IsSub, t.Parent, t.URL); err != nil {
+		if t.Platforms == nil {
+			t.Platforms = []string{}
+		}
+		mits := t.Mitigations
+		if len(mits) == 0 {
+			mits = json.RawMessage("[]")
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO attack_technique (id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+			t.ID, t.Name, t.Description, t.Tactics, t.IsSub, t.Parent, t.URL, t.Detection, t.Platforms, mits); err != nil {
 			return 0, 0, err
 		}
 	}
@@ -99,8 +112,8 @@ type AttackTechniqueDetail struct {
 // CVEs mapped to it (via attack_mapping).
 func (s *Store) GetAttackTechnique(ctx context.Context, id string) (*AttackTechniqueDetail, error) {
 	var t AttackTechnique
-	err := s.pool.QueryRow(ctx, `SELECT id, name, description, tactics, is_sub, parent, url FROM attack_technique WHERE id = $1`, id).
-		Scan(&t.ID, &t.Name, &t.Description, &t.Tactics, &t.IsSub, &t.Parent, &t.URL)
+	err := s.pool.QueryRow(ctx, `SELECT id, name, description, tactics, is_sub, parent, url, detection, platforms, mitigations FROM attack_technique WHERE id = $1`, id).
+		Scan(&t.ID, &t.Name, &t.Description, &t.Tactics, &t.IsSub, &t.Parent, &t.URL, &t.Detection, &t.Platforms, &t.Mitigations)
 	if err != nil {
 		return nil, err
 	}

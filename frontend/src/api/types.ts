@@ -974,6 +974,9 @@ export interface AttackTechnique {
   is_sub: boolean
   parent?: string
   url?: string
+  detection?: string
+  platforms?: string[]
+  mitigations?: { id: string; name: string; description: string }[]
 }
 
 export interface AttackMatrix {

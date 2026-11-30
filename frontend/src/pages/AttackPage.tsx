@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { AttackTechnique } from '../api/types'
-import { Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
 
 // AttackPage is the Module 5 MITRE ATT&CK Enterprise matrix explorer: tactics as
 // columns, their techniques listed, each opening a detail panel with the
@@ -79,6 +79,15 @@ export function AttackPage() {
   )
 }
 
+function Sec({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{title}</div>
+      {children}
+    </div>
+  )
+}
+
 function TechniqueDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const detail = useQuery({ queryKey: ['attack-technique', id], queryFn: () => api.attackTechnique(id) })
   const d = detail.data
@@ -89,8 +98,30 @@ function TechniqueDetail({ id, onClose }: { id: string; onClose: () => void }) {
     >
       {detail.isPending ? <Spinner /> : detail.isError ? <ErrorBox error={detail.error} /> : d && (
         <div className="space-y-4">
-          {d.technique.description && <p className="text-sm text-zinc-400">{d.technique.description}</p>}
-          {d.technique.url && <a href={d.technique.url} target="_blank" rel="noreferrer" className="text-xs text-cyan-300 hover:text-cyan-200">View on attack.mitre.org →</a>}
+          <div className="flex flex-wrap gap-1.5">
+            {d.technique.platforms?.map((p) => <Tag key={p} tone="violet">{p}</Tag>)}
+            {d.technique.url && <a href={d.technique.url} target="_blank" rel="noreferrer" className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs text-cyan-300 hover:bg-zinc-800">attack.mitre.org →</a>}
+          </div>
+          {d.technique.description && <p className="text-sm whitespace-pre-line text-zinc-300">{d.technique.description}</p>}
+
+          {d.technique.detection && (
+            <Sec title="Detection">
+              <p className="text-sm whitespace-pre-line text-zinc-400">{d.technique.detection}</p>
+            </Sec>
+          )}
+
+          {(d.technique.mitigations?.length ?? 0) > 0 && (
+            <Sec title={`Mitigations (${d.technique.mitigations!.length})`}>
+              <ul className="space-y-1.5">
+                {d.technique.mitigations!.map((m) => (
+                  <li key={m.id} className="flex gap-2 text-sm text-zinc-300">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
+                    <span><span className="font-mono text-xs text-zinc-500">{m.id}</span> <span className="font-medium">{m.name}</span>{m.description && <span className="text-zinc-400"> — {m.description}</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            </Sec>
+          )}
 
           {d.sub_techniques.length > 0 && (
             <div>

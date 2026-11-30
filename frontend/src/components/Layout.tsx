@@ -85,7 +85,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     title: 'Knowledge base',
     dot: 'bg-violet-400',
     items: [
-      { to: '/owasp', label: 'OWASP Top 10', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
+      { to: '/owasp', label: 'OWASP', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
       { to: '/cwe', label: 'CWE explorer', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') },
       { to: '/capec', label: 'CAPEC patterns', icon: Swords, active: (l) => l.pathname.startsWith('/capec') },
       { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') },

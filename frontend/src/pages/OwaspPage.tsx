@@ -4,8 +4,8 @@ import { OWASP_LISTS } from '../lib/owasp'
 import { Card, PageHeader, Tag } from '../components/ui'
 
 // OwaspPage is the Module 5 OWASP hub: several of OWASP's Top 10 projects (web,
-// API, mobile, LLM/GenAI, CI/CD). Pick a list to see its risks; each risk links
-// to its own detail page.
+// API, mobile, LLM/GenAI, CI/CD, Kubernetes). Pick a list to see its risks; each
+// risk links to its own detail page.
 
 export function OwaspPage() {
   const [listId, setListId] = useState('web')
@@ -14,8 +14,8 @@ export function OwaspPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="OWASP Top 10"
-        subtitle="OWASP’s Top 10 risk lists across domains. Pick a list, then open any risk for a full explanation — what it is, a concrete attack example, its impact, prevention guidance and mapped CWEs. Reference content; these are risk categories, not findings."
+        title="OWASP"
+        subtitle="OWASP’s Top 10 risk lists across domains — web, API, mobile, LLM & GenAI, CI/CD and Kubernetes. Pick a list, then open any risk for a full explanation: what it is, a concrete attack example, its impact, prevention guidance and mapped CWEs. Reference content; these are risk categories, not findings."
       />
 
       <div className="flex flex-wrap gap-1.5">

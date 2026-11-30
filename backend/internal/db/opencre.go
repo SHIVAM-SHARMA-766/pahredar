@@ -40,6 +40,31 @@ func (s *Store) ReplaceOpenCRE(ctx context.Context, rows []OpenCRERow) (inserted
 	})
 }
 
+// RelatedStandardsForCWE returns the OpenCRE topics that reference a given CWE
+// (matched by the CWE definition number in the link), so a weakness page can
+// show where it is covered across the other standards. num is the bare CWE
+// number (e.g. "287").
+func (s *Store) RelatedStandardsForCWE(ctx context.Context, num string) ([]OpenCRETopic, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT DISTINCT t.id, t.name, t.grp, t.standards
+		FROM opencre_topic t, jsonb_array_elements(t.standards) s
+		WHERE s->>'name' = 'CWE' AND s->>'hyperlink' LIKE '%/definitions/' || $1 || '.html'
+		ORDER BY t.name`, num)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []OpenCRETopic{}
+	for rows.Next() {
+		var t OpenCRETopic
+		if err := rows.Scan(&t.ID, &t.Name, &t.Group, &t.Standards); err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
 // ListOpenCRE returns every topic, ordered by group then name.
 func (s *Store) ListOpenCRE(ctx context.Context) ([]OpenCRETopic, error) {
 	rows, err := s.pool.Query(ctx, `SELECT id, name, grp, standards FROM opencre_topic ORDER BY grp, name`)

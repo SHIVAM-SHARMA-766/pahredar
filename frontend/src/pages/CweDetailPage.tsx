@@ -14,6 +14,7 @@ export function CweDetailPage() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['cwe-detail', id], queryFn: () => api.cweDetail(id) })
   const capec = useQuery({ queryKey: ['cwe-capec', id], queryFn: () => api.cweCapec(id) })
+  const standards = useQuery({ queryKey: ['cwe-standards', id], queryFn: () => api.cweStandards(id) })
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
   if (q.isError) return (
@@ -154,6 +155,33 @@ export function CweDetailPage() {
               <li key={o.reference} className="flex flex-wrap items-baseline gap-2">
                 {o.reference.startsWith('CVE-') ? <Link to={`/cves/${o.reference}`} className="font-mono text-xs text-cyan-300 hover:text-cyan-200">{o.reference}</Link> : <span className="font-mono text-xs text-zinc-400">{o.reference}</span>}
                 <span className="text-zinc-400">{o.description}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {standards.data && standards.data.items.length > 0 && (
+        <Card title="Covered across standards (OpenCRE)">
+          <p className="mb-3 text-xs text-zinc-500">Security requirements that map to this weakness, cross-referenced by OpenCRE to where each is covered across other standards.</p>
+          <ul className="space-y-3">
+            {standards.data.items.map((t) => (
+              <li key={t.id}>
+                <div className="text-sm font-medium text-zinc-200">{t.name}</div>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {t.standards.filter((s) => s.name !== 'CWE').map((s, i) => {
+                    const label = s.section ? `${s.name} · ${s.section.length > 60 ? s.section.slice(0, 60) + '…' : s.section}` : s.name
+                    const cls = 'rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200'
+                    const to = s.name.toLowerCase().startsWith('asvs') ? '/asvs' : null
+                    return to ? (
+                      <Link key={i} to={to} className={cls} title={s.section}>{label}</Link>
+                    ) : s.hyperlink ? (
+                      <a key={i} href={s.hyperlink} target="_blank" rel="noreferrer" className={cls} title={s.section}>{label}</a>
+                    ) : (
+                      <span key={i} className={cls} title={s.section}>{label}</span>
+                    )
+                  })}
+                </div>
               </li>
             ))}
           </ul>

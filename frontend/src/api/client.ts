@@ -259,6 +259,7 @@ export const api = {
   cwes: (q?: string, limit = 300) => request<{ items: CWEItem[] }>(`/api/v1/cwes?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
   cweDetail: (id: string) => request<CWEDetail>(`/api/v1/cwes/${encodeURIComponent(id)}`),
   cweCapec: (id: string) => request<{ items: CapecPattern[] }>(`/api/v1/cwes/${encodeURIComponent(id)}/capec`),
+  cweStandards: (id: string) => request<{ items: OpenCreTopic[] }>(`/api/v1/cwes/${encodeURIComponent(id)}/standards`),
   capec: (q?: string, limit = 300) => request<{ items: CapecItem[] }>(`/api/v1/capec?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
   capecDetail: (id: string) => request<CapecPattern>(`/api/v1/capec/${encodeURIComponent(id)}`),
   sboms: () => request<{ items: SbomSummary[] }>('/api/v1/sbom'),

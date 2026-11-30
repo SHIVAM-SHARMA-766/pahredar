@@ -172,17 +172,18 @@ func (s *Store) replaceSnapshot(ctx context.Context, sn snapshot) (inserted, upd
 }
 
 type CWERow struct {
-	ID   string
-	Name string
+	ID          string
+	Name        string
+	Description string
 }
 
 // ReplaceCWE makes the cwe table equal to rows.
 func (s *Store) ReplaceCWE(ctx context.Context, rows []CWERow) (inserted, updated, deleted int, err error) {
 	data := make([][]any, len(rows))
 	for i, r := range rows {
-		data[i] = []any{r.ID, r.Name}
+		data[i] = []any{r.ID, r.Name, r.Description}
 	}
-	return s.replaceSnapshot(ctx, snapshot{table: "cwe", columns: []string{"id", "name"}, key: []string{"id"}, rows: data})
+	return s.replaceSnapshot(ctx, snapshot{table: "cwe", columns: []string{"id", "name", "description"}, key: []string{"id"}, rows: data})
 }
 
 type EPSSRow struct {

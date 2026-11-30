@@ -15,6 +15,7 @@ import type {
   EasmChangeSet,
   IOCPage,
   IOCStats,
+  CWEItem,
   CveFacets,
   CveList,
   CveReports,
@@ -227,6 +228,7 @@ export const api = {
     return request<IOCPage>(`/api/v1/threats?${qs.toString()}`)
   },
   threatStats: () => request<IOCStats>('/api/v1/threats/stats'),
+  cwes: (q?: string, limit = 300) => request<{ items: CWEItem[] }>(`/api/v1/cwes?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
   easmChanges: (assetId: number, since?: number) =>
     request<EasmChangeSet>(`/api/v1/easm/assets/${assetId}/changes${since ? `?since=${since}` : ''}`),
   // Report export is a browser file download (cookie-authenticated, same origin).

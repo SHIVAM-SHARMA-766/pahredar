@@ -160,7 +160,7 @@ func (e *Enrichment) SyncCWE(ctx context.Context) error {
 		}
 		rows := make([]db.CWERow, len(ws))
 		for i, w := range ws {
-			rows[i] = db.CWERow{ID: w.ID, Name: w.Name}
+			rows[i] = db.CWERow{ID: w.ID, Name: w.Name, Description: w.Description}
 		}
 		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceCWE(ctx, rows)
 		if err != nil {

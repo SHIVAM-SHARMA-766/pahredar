@@ -938,6 +938,13 @@ export interface EasmRecord {
   last_seen: string
 }
 
+export interface CWEItem {
+  id: string
+  name: string
+  description?: string
+  cve_count: number
+}
+
 export interface IOC {
   id: number
   type: 'ip' | 'domain' | 'url' | 'hash'

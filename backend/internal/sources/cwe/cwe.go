@@ -18,8 +18,9 @@ import (
 const feedURL = "https://cwe.mitre.org/data/csv/1000.csv.zip"
 
 type Weakness struct {
-	ID   string // CWE-79
-	Name string
+	ID          string // CWE-79
+	Name        string
+	Description string
 }
 
 // Fetch returns every weakness in the view. The zip holds one CSV whose first
@@ -60,6 +61,13 @@ func parse(r io.Reader) ([]Weakness, error) {
 	if len(header) < 2 || header[0] != "CWE-ID" || header[1] != "Name" {
 		return nil, fmt.Errorf("unexpected CWE header %q", header)
 	}
+	descCol := -1
+	for i, h := range header {
+		if strings.EqualFold(strings.TrimSpace(h), "Description") {
+			descCol = i
+			break
+		}
+	}
 	var out []Weakness
 	for {
 		rec, err := cr.Read()
@@ -73,7 +81,11 @@ func parse(r io.Reader) ([]Weakness, error) {
 		if id == "" || name == "" {
 			continue
 		}
-		out = append(out, Weakness{ID: "CWE-" + id, Name: name})
+		desc := ""
+		if descCol >= 0 && descCol < len(rec) {
+			desc = strings.TrimSpace(rec[descCol])
+		}
+		out = append(out, Weakness{ID: "CWE-" + id, Name: name, Description: desc})
 	}
 	return out, nil
 }

@@ -28,6 +28,7 @@ const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ defa
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
 const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default: m.OwaspPage })))
+const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
 
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
       { path: 'news', element: page(<NewsPage />) },
       { path: 'threats', element: page(<ThreatsPage />) },
       { path: 'owasp', element: page(<OwaspPage />) },
+      { path: 'cwe', element: page(<CwePage />) },
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },

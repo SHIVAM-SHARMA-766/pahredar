@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   Bell,
   BookOpen,
+  ListTree,
   Boxes,
   Building2,
   Bug,
@@ -80,6 +81,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-violet-400',
     items: [
       { to: '/owasp', label: 'OWASP Top 10', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
+      { to: '/cwe', label: 'CWE explorer', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') },
     ],
   },
   {

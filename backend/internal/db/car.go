@@ -27,10 +27,10 @@ func (s *Store) ReplaceCAR(ctx context.Context, rows []CARRow) (inserted, update
 	data := make([][]any, len(rows))
 	for i, r := range rows {
 		f, tq := r.Fields, r.Techniques
-		if len(f) == 0 {
+		if len(f) == 0 || string(f) == "null" {
 			f = []byte("[]")
 		}
-		if len(tq) == 0 {
+		if len(tq) == 0 || string(tq) == "null" {
 			tq = []byte("[]")
 		}
 		data[i] = []any{r.ID, r.Title, f, tq, r.Order}
@@ -67,7 +67,9 @@ func (s *Store) CARForTechnique(ctx context.Context, techID string) ([]Ref, erro
 	rows, err := s.pool.Query(ctx, `
 		SELECT id, title FROM car_analytic c
 		WHERE EXISTS (
-			SELECT 1 FROM jsonb_array_elements(c.techniques) t
+			SELECT 1 FROM jsonb_array_elements(
+				CASE WHEN jsonb_typeof(c.techniques) = 'array' THEN c.techniques ELSE '[]'::jsonb END
+			) t
 			WHERE t->>'id' = $1 OR t->>'id' LIKE $1 || '.%'
 		)
 		ORDER BY id`, techID)

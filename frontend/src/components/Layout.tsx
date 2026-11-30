@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   Package,
   ShieldPlus,
+  Library,
   Boxes,
   Building2,
   Bug,
@@ -97,6 +98,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     title: 'Knowledge base',
     dot: 'bg-violet-400',
     items: [
+      { to: '/kb', label: 'Overview', icon: Library, active: (l) => l.pathname === '/kb' },
       { to: '/owasp', label: 'OWASP', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
       { to: '/asvs', label: 'OWASP ASVS', icon: ClipboardCheck, active: (l) => l.pathname.startsWith('/asvs') },
       { to: '/cwe', label: 'CWE explorer', icon: ListTree, active: (l) => l.pathname.startsWith('/cwe') },

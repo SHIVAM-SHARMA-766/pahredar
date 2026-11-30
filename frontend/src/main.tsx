@@ -39,6 +39,7 @@ const SbomPage = lazy(() => import('./pages/SbomPage').then((m) => ({ default: m
 const SbomDetailPage = lazy(() => import('./pages/SbomDetailPage').then((m) => ({ default: m.SbomDetailPage })))
 const D3fendPage = lazy(() => import('./pages/D3fendPage').then((m) => ({ default: m.D3fendPage })))
 const CompliancePage = lazy(() => import('./pages/CompliancePage').then((m) => ({ default: m.CompliancePage })))
+const KnowledgeBasePage = lazy(() => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.KnowledgeBasePage })))
 const D3fendDetailPage = lazy(() => import('./pages/D3fendDetailPage').then((m) => ({ default: m.D3fendDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 const AttackDomainPage = lazy(() => import('./pages/AttackDomainPage').then((m) => ({ default: m.AttackDomainPage })))
@@ -77,6 +78,7 @@ const router = createBrowserRouter([
       { path: 'news', element: page(<NewsPage />) },
       { path: 'threats', element: page(<ThreatsPage />) },
       { path: 'advisories', element: page(<AdvisoriesPage />) },
+      { path: 'kb', element: page(<KnowledgeBasePage />) },
       { path: 'owasp', element: page(<OwaspPage />) },
       { path: 'owasp/:list/:slug', element: page(<OwaspDetailPage />) },
       { path: 'cwe', element: page(<CwePage />) },

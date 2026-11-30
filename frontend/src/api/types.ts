@@ -302,6 +302,26 @@ export interface CSFElement {
   body?: string
 }
 
+// KBStats holds knowledge-base resource counts for the hub.
+export interface KBStats {
+  cwe: number
+  capec: number
+  attack: number
+  asvs: number
+  d3fend: number
+  controls: number
+  csf: number
+  car: number
+  opencre: number
+}
+
+// KBHit is one cross-knowledge-base search result.
+export interface KBHit {
+  kind: string
+  id: string
+  title: string
+}
+
 // CARAnalytic is one MITRE CAR detection analytic.
 export interface CARAnalytic {
   id: string

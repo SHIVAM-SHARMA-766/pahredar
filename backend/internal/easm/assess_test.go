@@ -35,7 +35,7 @@ func TestBuildFindings(t *testing.T) {
 	want := map[string]string{
 		"cert-expired":      "high",
 		"tls-weak":          "medium",
-		"hsts-missing":      "low",
+		"hsts-missing":      "medium",
 		"port-exposed-3306": "high",
 		"spf-missing":       "medium",
 		"dmarc-weak":        "low",

@@ -79,6 +79,16 @@ func takeoverService(target string) string {
 // certExpiryWarn is how close to expiry raises a warning finding.
 const certExpiryWarn = 21 * 24 * time.Hour
 
+// gradedHeaders maps a missing security-response-header key to its finding. HSTS
+// (transport security) is the most important; the rest are hardening headers.
+var gradedHeaders = map[string]struct{ key, label, severity, detail string }{
+	"strict-transport-security": {"hsts-missing", "HSTS", "medium", "No Strict-Transport-Security header: browsers will not force HTTPS, allowing downgrade/MITM on the first request."},
+	"content-security-policy":   {"csp-missing", "Content-Security-Policy", "low", "No Content-Security-Policy header: the main defence-in-depth control against XSS and data injection is absent."},
+	"x-frame-options":           {"xfo-missing", "X-Frame-Options", "low", "No X-Frame-Options (or CSP frame-ancestors): the site can be framed, enabling clickjacking."},
+	"x-content-type-options":    {"xcto-missing", "X-Content-Type-Options", "low", "No X-Content-Type-Options: nosniff is absent, so browsers may MIME-sniff responses."},
+	"referrer-policy":           {"referrer-policy-missing", "Referrer-Policy", "low", "No Referrer-Policy: full URLs may leak to third parties via the Referer header."},
+}
+
 // assess reads an asset's current evidence records and turns them into findings
 // (stored as alert rows, type "easm"), which the incident loop rolls up into the
 // asset's incident. Deduped on (type, asset, key); safe to run every scan.
@@ -156,11 +166,8 @@ func buildFindings(assetID int64, records []db.AssetRecord) []db.Alert {
 			if d.Present {
 				continue
 			}
-			switch r.Key {
-			case "strict-transport-security":
-				add("hsts-missing", "low", "Missing HSTS header", "The HTTPS response has no Strict-Transport-Security header.")
-			case "content-security-policy":
-				add("csp-missing", "low", "Missing Content-Security-Policy", "The response has no Content-Security-Policy header.")
+			if h, ok := gradedHeaders[r.Key]; ok {
+				add(h.key, h.severity, "Missing "+h.label+" header", h.detail)
 			}
 		case "port":
 			var d struct {

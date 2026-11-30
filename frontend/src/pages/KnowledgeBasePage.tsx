@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, ClipboardCheck, Grid3x3, ListTree, Network, ShieldCheck, ShieldPlus, Swords } from 'lucide-react'
+import { Activity, BadgeCheck, BookOpen, ClipboardCheck, Grid3x3, ListTree, Network, ShieldCheck, ShieldPlus, Swords } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Card, PageHeader } from '../components/ui'
@@ -23,6 +23,7 @@ const WEAKNESS: Resource[] = [
 
 const DEFENSE: Resource[] = [
   { to: '/d3fend', name: 'MITRE D3FEND', icon: ShieldCheck, what: 'The defensive counterpart to ATT&CK — a taxonomy of countermeasures across seven tactics (Model → Restore).', when: 'Find the defensive techniques that answer an offensive one.' },
+  { to: '/car', name: 'MITRE CAR', icon: Activity, what: 'The Cyber Analytics Repository — detection analytics mapped to the ATT&CK techniques they help detect.', when: 'Turn an adversary technique into a concrete detection idea.' },
   { to: '/compliance', name: 'Compliance (NIST 800-53)', icon: ShieldPlus, what: 'NIST SP 800-53 Rev 5 controls mapped to the ATT&CK techniques they mitigate (Center for Threat-Informed Defense).', when: 'Roll a CVE’s techniques up to the controls that counter them.' },
   { to: '/csf', name: 'NIST CSF 2.0', icon: BadgeCheck, what: 'The NIST Cybersecurity Framework 2.0 Core — six functions (Govern, Identify, Protect, Detect, Respond, Recover) organised into categories and subcategories.', when: 'Frame a security programme at the outcome level.' },
   { to: '/owasp', name: 'OWASP Top 10', icon: BookOpen, what: 'OWASP’s Top 10 risk lists across web, API, mobile, LLM/GenAI, CI/CD and Kubernetes, each risk with examples, impact, prevention and mapped CWEs.', when: 'Frame application risk for developers and reviews.' },

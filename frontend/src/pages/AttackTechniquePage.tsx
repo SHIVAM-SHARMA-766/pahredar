@@ -16,6 +16,7 @@ export function AttackTechniquePage() {
   const capec = useQuery({ queryKey: ['technique-capec', id], queryFn: () => api.techniqueCapec(id) })
   const controls = useQuery({ queryKey: ['technique-controls', id], queryFn: () => api.techniqueControls(id) })
   const d3fend = useQuery({ queryKey: ['technique-d3fend', id], queryFn: () => api.techniqueD3fend(id) })
+  const car = useQuery({ queryKey: ['technique-car', id], queryFn: () => api.techniqueCAR(id) })
   const names = useAttackNames()
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
@@ -82,6 +83,19 @@ export function AttackTechniquePage() {
 
       <RefList title="Used by groups" ids={t.groups ?? []} names={names.group} to="/attack/groups" />
       <RefList title="Used by software" ids={t.software ?? []} names={names.sw} to="/attack/software" />
+
+      {car.data && car.data.items.length > 0 && (
+        <Card title={`Detection analytics — MITRE CAR (${car.data.items.length})`}>
+          <ul className="space-y-1.5 text-sm">
+            {car.data.items.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-baseline gap-2">
+                <a href={`https://car.mitre.org/analytics/${a.id}/`} target="_blank" rel="noreferrer" className="font-mono text-xs text-cyan-300 hover:text-cyan-200">{a.id}</a>
+                <span className="text-zinc-300">{a.name}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {d3fend.data && d3fend.data.items.length > 0 && (
         <Card title={`D3FEND defenses that counter this (${d3fend.data.items.length})`}>

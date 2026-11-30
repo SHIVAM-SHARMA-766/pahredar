@@ -12,6 +12,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/cverecord"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/asvs"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/car"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/csf"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
@@ -30,6 +31,7 @@ const (
 	SourceASVS    = "asvs"
 	SourceOpenCRE = "opencre"
 	SourceCSF     = "csf"
+	SourceCAR     = "car"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -180,6 +182,27 @@ func (e *Enrichment) SyncASVS(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceASVS, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncCAR refreshes the MITRE Cyber Analytics Repository (detection analytics).
+func (e *Enrichment) SyncCAR(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceCAR, e.snapshotPlan(SourceCAR), func(ctx context.Context, run *Run) error {
+		analytics, err := car.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.CARRow, len(analytics))
+		for i, a := range analytics {
+			f, _ := json.Marshal(a.Fields)
+			tq, _ := json.Marshal(a.Techniques)
+			rows[i] = db.CARRow{ID: a.ID, Title: a.Title, Fields: f, Techniques: tq, Order: i}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceCAR(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceCAR, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

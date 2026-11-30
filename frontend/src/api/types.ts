@@ -302,6 +302,14 @@ export interface CSFElement {
   body?: string
 }
 
+// CARAnalytic is one MITRE CAR detection analytic.
+export interface CARAnalytic {
+  id: string
+  title: string
+  fields: string[]
+  techniques: { id: string; coverage?: string; tactics?: string[] }[]
+}
+
 // OpenCreTopic is an OpenCRE security topic and the standards that cover it.
 export interface OpenCreTopic {
   id: string

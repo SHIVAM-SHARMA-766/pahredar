@@ -20,9 +20,11 @@ var migrationFiles embed.FS
 
 // minPoolConns is the pool size used unless DATABASE_URL sets
 // pool_max_conns. Each running sync job holds one connection for its
-// advisory lock and needs at least one more to work; with a dozen sources
-// starting together, pgx's default (the CPU count) starved them.
-const minPoolConns = 32
+// advisory lock for its whole duration, and the scheduler fires every source
+// at once on startup; with ~35 sources now, 32 left no connection for health
+// checks, reaping or request handling, so they all timed out. Keep headroom
+// well above the source count (Postgres defaults to max_connections=100).
+const minPoolConns = 64
 
 // Open creates a connection pool and verifies the database is reachable.
 func Open(ctx context.Context, url string) (*pgxpool.Pool, error) {

@@ -29,6 +29,7 @@ const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
 const AdvisoriesPage = lazy(() => import('./pages/AdvisoriesPage').then((m) => ({ default: m.AdvisoriesPage })))
 const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default: m.OwaspPage })))
+const OwaspDetailPage = lazy(() => import('./pages/OwaspDetailPage').then((m) => ({ default: m.OwaspDetailPage })))
 const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
 
@@ -58,6 +59,7 @@ const router = createBrowserRouter([
       { path: 'threats', element: page(<ThreatsPage />) },
       { path: 'advisories', element: page(<AdvisoriesPage />) },
       { path: 'owasp', element: page(<OwaspPage />) },
+      { path: 'owasp/:list/:slug', element: page(<OwaspDetailPage />) },
       { path: 'cwe', element: page(<CwePage />) },
       { path: 'attack', element: page(<AttackPage />) },
       { path: 'scan', element: page(<ScanPage />) },

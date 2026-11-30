@@ -33,6 +33,8 @@ const OwaspDetailPage = lazy(() => import('./pages/OwaspDetailPage').then((m) =>
 const CwePage = lazy(() => import('./pages/CwePage').then((m) => ({ default: m.CwePage })))
 const CweDetailPage = lazy(() => import('./pages/CweDetailPage').then((m) => ({ default: m.CweDetailPage })))
 const AttackPage = lazy(() => import('./pages/AttackPage').then((m) => ({ default: m.AttackPage })))
+const AttackTechniquePage = lazy(() => import('./pages/AttackTechniquePage').then((m) => ({ default: m.AttackTechniquePage })))
+const AttackTacticPage = lazy(() => import('./pages/AttackTacticPage').then((m) => ({ default: m.AttackTacticPage })))
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
 
@@ -64,6 +66,8 @@ const router = createBrowserRouter([
       { path: 'cwe', element: page(<CwePage />) },
       { path: 'cwe/:id', element: page(<CweDetailPage />) },
       { path: 'attack', element: page(<AttackPage />) },
+      { path: 'attack/techniques/:id', element: page(<AttackTechniquePage />) },
+      { path: 'attack/tactics/:id', element: page(<AttackTacticPage />) },
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },

@@ -30,7 +30,7 @@ const severityRank = `array_position(ARRAY['Very High','High','Medium','Low','Ve
 // ListCAPEC returns attack patterns matching an optional id/name query, ordered
 // by severity (most severe first), then by id.
 func (s *Store) ListCAPEC(ctx context.Context, query string, limit int) ([]CAPECItem, error) {
-	if limit <= 0 || limit > 1000 {
+	if limit <= 0 || limit > 2000 {
 		limit = 300
 	}
 	args := []any{limit}
@@ -40,7 +40,7 @@ func (s *Store) ListCAPEC(ctx context.Context, query string, limit int) ([]CAPEC
 		where = "WHERE lower(id) LIKE $2 OR lower(name) LIKE $2"
 	}
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, name, abstraction, likelihood, severity, description,
+		SELECT id, name, abstraction, likelihood, severity, left(description, 300),
 		       coalesce(array_length(cwes, 1), 0) AS cwe_count,
 		       jsonb_array_length(attack) AS attack_count
 		FROM capec

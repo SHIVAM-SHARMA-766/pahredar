@@ -1174,6 +1174,11 @@ export interface CWEItem {
   name: string
   description?: string
   cve_count: number
+  abstraction?: string
+  status?: string
+  likelihood?: string
+  scopes: string[]
+  capec_count: number
 }
 
 export interface CWEDetail {

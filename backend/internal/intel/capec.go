@@ -11,7 +11,7 @@ import (
 // counts) for the CAPEC explorer. Optional ?q filters by id or name; ?limit caps.
 func (s *Service) capecList(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	limit := platform.BoundedInt(r, "limit", 300, 1, 1000)
+	limit := platform.BoundedInt(r, "limit", 300, 1, 2000)
 	items, err := s.Store.ListCAPEC(r.Context(), q, limit)
 	if err != nil {
 		platform.InternalError(w, r, err)

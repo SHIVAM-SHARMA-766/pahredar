@@ -12,7 +12,7 @@ import (
 // filters by id or name; ?limit caps the result.
 func (s *Service) cwes(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	limit := platform.BoundedInt(r, "limit", 300, 1, 1000)
+	limit := platform.BoundedInt(r, "limit", 300, 1, 2000)
 	items, err := s.Store.ListCWEs(r.Context(), q, limit)
 	if err != nil {
 		platform.InternalError(w, r, err)

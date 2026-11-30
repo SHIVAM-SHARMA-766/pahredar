@@ -11,11 +11,83 @@ import type { Tone } from '../lib/attack'
 import type { AttackDomain } from '../api/types'
 import { ErrorBox } from './ui'
 
-// AttackKit: the shared building blocks of the MITRE ATT&CK explorer — the
-// banner + section nav every page sits in, and the cards, tables and chips the
-// list/detail pages are assembled from.
+// AttackKit: the shared building blocks of the MITRE knowledge-base explorers
+// (ATT&CK, CWE, CAPEC) — the banner + section nav every page sits in, and the
+// cards, tables and chips the list/detail pages are assembled from.
 
-const NAV: { seg: string; label: string; icon: LucideIcon }[] = [
+
+export type Crumb = { label: ReactNode; to?: string }
+export type NavItem = { to: string; label: string; icon: LucideIcon; active: boolean }
+
+// The MITRE knowledge bases share one banner; a switch in its corner jumps
+// between them.
+const FRAMEWORKS = [
+  { key: 'attack', label: 'ATT&CK', to: '/attack' },
+  { key: 'cwe', label: 'CWE', to: '/cwe' },
+  { key: 'capec', label: 'CAPEC', to: '/capec' },
+] as const
+
+// MitreShell is the frame every MITRE knowledge-base page sits in: banner,
+// section nav (with an optional switch on its right) and breadcrumbs.
+export function MitreShell({ framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
+  framework: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
+  nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
+}) {
+  return (
+    <div className="space-y-5">
+      <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div className="relative px-5 py-6 sm:px-7">
+          <HeroArt />
+          <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
+            {FRAMEWORKS.map((f) => (
+              <Link key={f.key} to={f.to} aria-current={f.key === framework ? 'true' : undefined} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold tracking-wide transition-colors ${f.key === framework ? 'bg-red-600/90 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}`}>
+                {f.label}
+              </Link>
+            ))}
+          </div>
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <div className="flex shrink-0 items-center gap-6">
+              <span className="text-3xl font-black tracking-tight text-red-600 sm:text-4xl">MITRE</span>
+              <span className="hidden h-14 w-px bg-zinc-700 sm:block" />
+            </div>
+            <div className="min-w-0 sm:pr-40">
+              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h1>
+              {subtitle && <p className="mt-1 max-w-3xl text-sm text-zinc-400">{subtitle}</p>}
+              <a href={url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300">
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{url}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <nav className="flex items-stretch border-t border-zinc-800/80 bg-zinc-950/80">
+          <div className="flex min-w-0 flex-1 overflow-x-auto">
+            {nav.map((n) => {
+              const Icon = n.icon
+              return (
+                <Link
+                  key={n.to}
+                  to={n.to}
+                  aria-current={n.active ? 'page' : undefined}
+                  className={`relative flex shrink-0 items-center gap-2 px-4 py-3 text-sm transition-colors ${n.active ? 'bg-gradient-to-t from-sky-500/15 to-transparent font-medium text-white' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'}`}
+                >
+                  <Icon className={`h-4 w-4 ${n.active ? 'text-sky-400' : ''}`} />
+                  {n.label}
+                  {n.active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-sky-400" />}
+                </Link>
+              )
+            })}
+          </div>
+          {aside}
+        </nav>
+      </header>
+      {crumbs && <Crumbs items={[root, ...crumbs]} />}
+      {children}
+    </div>
+  )
+}
+
+const ATTACK_NAV: { seg: string; label: string; icon: LucideIcon }[] = [
   { seg: '', label: 'Overview', icon: House },
   { seg: '/tactics', label: 'Tactics', icon: Crosshair },
   { seg: '/techniques', label: 'Techniques', icon: Boxes },
@@ -26,81 +98,47 @@ const NAV: { seg: string; label: string; icon: LucideIcon }[] = [
   { seg: '/datasources', label: 'Data Sources', icon: Database },
 ]
 
-export type Crumb = { label: ReactNode; to?: string }
-
 export function AttackShell({ title, subtitle, url, crumbs, children }: {
   title: ReactNode; subtitle?: ReactNode; url?: string; crumbs?: Crumb[]; children: ReactNode
 }) {
   const { pathname } = useLocation()
-  const { domain, base, url: domainUrl } = useAttackDomain()
+  const { domain, base, label, url: domainUrl } = useAttackDomain()
   const rel = pathname.slice(base.length)
   const isActive = (seg: string) => (seg === '' ? rel === '' || rel === '/' : rel === seg || rel.startsWith(seg + '/'))
-  const section = NAV.find((n) => n.seg !== '' && isActive(n.seg))?.seg ?? ''
-  const href = url ?? domainUrl
-  return (
-    <div className="space-y-5">
-      <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-        <div className="relative px-5 py-6 sm:px-7">
-          <HeroArt />
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <div className="flex shrink-0 items-center gap-6">
-              <span className="text-3xl font-black tracking-tight text-red-600 sm:text-4xl">MITRE</span>
-              <span className="hidden h-14 w-px bg-zinc-700 sm:block" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h1>
-              {subtitle && <p className="mt-1 max-w-3xl text-sm text-zinc-400">{subtitle}</p>}
-              <a href={href} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300">
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{href}</span>
-              </a>
-            </div>
-          </div>
-        </div>
-        <nav className="flex items-stretch border-t border-zinc-800/80 bg-zinc-950/80">
-          <div className="flex min-w-0 flex-1 overflow-x-auto">
-            {NAV.map((n) => {
-              const active = isActive(n.seg)
-              const Icon = n.icon
-              return (
-                <Link
-                  key={n.seg}
-                  to={base + n.seg}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative flex shrink-0 items-center gap-2 px-4 py-3 text-sm transition-colors ${active ? 'bg-gradient-to-t from-sky-500/15 to-transparent font-medium text-white' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'}`}
-                >
-                  <Icon className={`h-4 w-4 ${active ? 'text-sky-400' : ''}`} />
-                  {n.label}
-                  {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-sky-400" />}
-                </Link>
-              )
-            })}
-          </div>
-          <div className="flex shrink-0 items-center gap-1 border-l border-zinc-800/80 px-2 sm:px-3" aria-label="ATT&CK matrix">
-            {(Object.keys(DOMAINS) as AttackDomain[]).map((d) => (
-              <Link key={d} to={DOMAINS[d].base + section} aria-current={d === domain ? 'true' : undefined} className={`rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${d === domain ? 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/40' : 'text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200'}`}>
-                {DOMAINS[d].label}
-              </Link>
-            ))}
-          </div>
-        </nav>
-      </header>
-      {crumbs && <Crumbs items={crumbs} />}
-      {children}
+  const section = ATTACK_NAV.find((n) => n.seg !== '' && isActive(n.seg))?.seg ?? ''
+  const switcher = (
+    <div className="flex shrink-0 items-center gap-1 border-l border-zinc-800/80 px-2 sm:px-3" aria-label="ATT&CK matrix">
+      {(Object.keys(DOMAINS) as AttackDomain[]).map((d) => (
+        <Link key={d} to={DOMAINS[d].base + section} aria-current={d === domain ? 'true' : undefined} className={`rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${d === domain ? 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/40' : 'text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200'}`}>
+          {DOMAINS[d].label}
+        </Link>
+      ))}
     </div>
+  )
+  return (
+    <MitreShell
+      framework="attack"
+      title={title}
+      subtitle={subtitle}
+      url={url ?? domainUrl}
+      nav={ATTACK_NAV.map((n) => ({ to: base + n.seg, label: n.label, icon: n.icon, active: isActive(n.seg) }))}
+      aside={switcher}
+      root={{ label: `MITRE ATT&CK ${label}`, to: base }}
+      crumbs={crumbs}
+    >
+      {children}
+    </MitreShell>
   )
 }
 
 function Crumbs({ items }: { items: Crumb[] }) {
-  const { base, label } = useAttackDomain()
-  const all: Crumb[] = [{ label: `MITRE ATT&CK ${label}`, to: base }, ...items]
   return (
     <nav aria-label="Breadcrumb" className="-mt-1 text-sm">
       <ol className="flex flex-wrap items-center gap-1.5">
-        {all.map((c, i) => (
+        {items.map((c, i) => (
           <li key={i} className="flex min-w-0 items-center gap-1.5">
             {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-600" />}
-            {c.to && i < all.length - 1
+            {c.to && i < items.length - 1
               ? <Link to={c.to} className="truncate text-sky-400 hover:text-sky-300">{c.label}</Link>
               : <span aria-current="page" className="truncate text-zinc-300">{c.label}</span>}
           </li>
@@ -535,5 +573,39 @@ export function ExtLink({ href, children }: { href: string; children: ReactNode 
       <span className="truncate">{children}</span>
       <ExternalLink className="h-4 w-4 shrink-0 text-sky-400" />
     </a>
+  )
+}
+
+// BarList: labelled horizontal bars for a breakdown. Bars carry the colour,
+// labels and values stay in text ink; rows link through when given `to`.
+export function BarList({ rows, labelWidth = '9rem' }: { rows: { label: string; value: number; tone?: Tone; to?: string; icon?: LucideIcon }[]; labelWidth?: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  return (
+    <ul className="space-y-1">
+      {rows.map((r) => {
+        const Icon = r.icon
+        const inner = (
+          <>
+            <span className="flex min-w-0 items-center gap-2 text-zinc-300">
+              {Icon && <Icon className={`h-3.5 w-3.5 shrink-0 ${TONE[r.tone ?? 'sky'].text}`} />}
+              <span className="truncate">{r.label}</span>
+            </span>
+            <span className="h-2.5 overflow-hidden rounded-full bg-zinc-800/80">
+              <span className={`block h-full rounded-full ${TONE[r.tone ?? 'sky'].bar}`} style={{ width: `${(r.value / max) * 100}%` }} />
+            </span>
+            <span className="text-right text-zinc-300 tabular-nums">{r.value.toLocaleString()}</span>
+          </>
+        )
+        const cls = 'grid items-center gap-3 rounded-md px-1.5 py-1 text-sm'
+        const style = { gridTemplateColumns: `${labelWidth} 1fr 3.5rem` }
+        return (
+          <li key={r.label}>
+            {r.to
+              ? <Link to={r.to} className={`${cls} transition-colors hover:bg-zinc-800/50`} style={style} title={`${r.label}: ${r.value}`}>{inner}</Link>
+              : <div className={cls} style={style} title={`${r.label}: ${r.value}`}>{inner}</div>}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

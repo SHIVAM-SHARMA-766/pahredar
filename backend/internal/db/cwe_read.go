@@ -9,16 +9,21 @@ import (
 // CWEItem is a weakness in the CWE explorer: id, name, description, and how many
 // tracked CVEs are classified with it.
 type CWEItem struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
-	CVECount    int    `json:"cve_count"`
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Description string   `json:"description,omitempty"`
+	CVECount    int      `json:"cve_count"`
+	Abstraction string   `json:"abstraction,omitempty"`
+	Status      string   `json:"status,omitempty"`
+	Likelihood  string   `json:"likelihood,omitempty"`
+	Scopes      []string `json:"scopes"`
+	CAPECCount  int      `json:"capec_count"`
 }
 
 // ListCWEs returns weaknesses matching an optional query (id or name substring),
 // ordered by how many tracked CVEs reference each (most-used first), capped.
 func (s *Store) ListCWEs(ctx context.Context, query string, limit int) ([]CWEItem, error) {
-	if limit <= 0 || limit > 1000 {
+	if limit <= 0 || limit > 2000 {
 		limit = 300
 	}
 	args := []any{limit}
@@ -28,8 +33,14 @@ func (s *Store) ListCWEs(ctx context.Context, query string, limit int) ([]CWEIte
 		where = "WHERE lower(c.id) LIKE $2 OR lower(c.name) LIKE $2"
 	}
 	rows, err := s.pool.Query(ctx, `
-		SELECT c.id, c.name, c.description, COALESCE(cc.n, 0) AS cve_count
+		SELECT c.id, c.name, left(c.description, 300), COALESCE(cc.n, 0) AS cve_count,
+		       COALESCE(c.detail->>'abstraction', ''), COALESCE(c.detail->>'status', ''), COALESCE(c.detail->>'likelihood', ''),
+		       ARRAY(SELECT DISTINCT jsonb_array_elements_text(con->'scopes')
+		             FROM jsonb_array_elements(CASE WHEN jsonb_typeof(c.detail->'consequences') = 'array' THEN c.detail->'consequences' ELSE '[]' END) con
+		             WHERE jsonb_typeof(con->'scopes') = 'array'),
+		       COALESCE(pc.n, 0)
 		FROM cwe c LEFT JOIN cwe_count cc ON cc.cwe_id = c.id
+		LEFT JOIN (SELECT w AS cwe_id, count(*) AS n FROM capec, unnest(cwes) w GROUP BY w) pc ON pc.cwe_id = c.id
 		`+where+`
 		ORDER BY cve_count DESC, c.id
 		LIMIT $1`, args...)
@@ -40,7 +51,7 @@ func (s *Store) ListCWEs(ctx context.Context, query string, limit int) ([]CWEIte
 	out := []CWEItem{}
 	for rows.Next() {
 		var c CWEItem
-		if err := rows.Scan(&c.ID, &c.Name, &c.Description, &c.CVECount); err != nil {
+		if err := rows.Scan(&c.ID, &c.Name, &c.Description, &c.CVECount, &c.Abstraction, &c.Status, &c.Likelihood, &c.Scopes, &c.CAPECCount); err != nil {
 			return nil, err
 		}
 		out = append(out, c)

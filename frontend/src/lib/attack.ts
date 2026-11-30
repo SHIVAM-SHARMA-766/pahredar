@@ -23,4 +23,5 @@ export const ATTACK_TABS = [
   { to: '/attack/software', label: 'Software' },
   { to: '/attack/mitigations', label: 'Mitigations' },
   { to: '/attack/campaigns', label: 'Campaigns' },
+  { to: '/attack/datasources', label: 'Data sources' },
 ]

@@ -199,6 +199,16 @@ func parseKB(objects []stixObject) *KB {
 			dataCompToSource[o.ID] = o.DataSourceRef // resolved to name later
 			continue
 		}
+		// Data sources are captured regardless of deprecation: ATT&CK deprecated
+		// the standalone data-source objects in favour of data components, but
+		// their names remain the canonical detection taxonomy.
+		if o.Type == "x-mitre-data-source" {
+			if id, _ := mitreRef(o.ExternalRefs); id != "" {
+				dsObj[o.ID] = o
+				dsStixName[o.ID] = o.Name
+			}
+			continue
+		}
 		if o.Deprecated || o.Revoked {
 			continue
 		}
@@ -226,11 +236,6 @@ func parseKB(objects []stixObject) *KB {
 		case "campaign":
 			if id, _ := mitreRef(o.ExternalRefs); id != "" {
 				campObj[o.ID] = o
-			}
-		case "x-mitre-data-source":
-			if id, _ := mitreRef(o.ExternalRefs); id != "" {
-				dsObj[o.ID] = o
-				dsStixName[o.ID] = o.Name
 			}
 		}
 	}

@@ -40,6 +40,7 @@ const AttackGroupPage = lazy(() => import('./pages/AttackGroupPage').then((m) =>
 const AttackSoftwarePage = lazy(() => import('./pages/AttackSoftwarePage').then((m) => ({ default: m.AttackSoftwarePage })))
 const AttackMitigationPage = lazy(() => import('./pages/AttackMitigationPage').then((m) => ({ default: m.AttackMitigationPage })))
 const AttackCampaignPage = lazy(() => import('./pages/AttackCampaignPage').then((m) => ({ default: m.AttackCampaignPage })))
+const AttackDataSourcesPage = lazy(() => import('./pages/AttackDataSourcesPage').then((m) => ({ default: m.AttackDataSourcesPage })))
 
 const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
 
@@ -81,6 +82,7 @@ const router = createBrowserRouter([
       { path: 'attack/mitigations/:id', element: page(<AttackMitigationPage />) },
       { path: 'attack/campaigns', element: page(<AttackListPage kind="campaigns" />) },
       { path: 'attack/campaigns/:id', element: page(<AttackCampaignPage />) },
+      { path: 'attack/datasources', element: page(<AttackDataSourcesPage />) },
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
       { path: 'inventory', element: page(<AssetsPage />) },

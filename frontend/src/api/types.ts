@@ -938,6 +938,33 @@ export interface EasmRecord {
   last_seen: string
 }
 
+export interface IOC {
+  id: number
+  type: 'ip' | 'domain' | 'url' | 'hash'
+  value: string
+  source: string
+  threat_type?: string
+  malware?: string
+  confidence: number
+  reference?: string
+  first_seen?: string
+  last_seen?: string
+  synced_at: string
+}
+
+export interface IOCPage {
+  items: IOC[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface IOCStats {
+  total: number
+  by_type: Record<string, number>
+  by_source: Record<string, number>
+}
+
 export interface EasmSummary {
   asset_id: number
   registration?: Record<string, unknown>

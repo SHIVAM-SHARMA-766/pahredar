@@ -15,6 +15,7 @@ import {
   Radar,
   RefreshCw,
   Send,
+  ShieldAlert,
   Users,
   X,
   type LucideIcon,
@@ -69,6 +70,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
       // Known exploited, Likely exploited, and other saved views are tabs
       // inside the explorer, not separate entries.
       { to: '/cves', label: 'CVE explorer', icon: Bug, active: (l) => l.pathname.startsWith('/cves') },
+      { to: '/threats', label: 'Threat intelligence', icon: ShieldAlert, active: (l) => l.pathname.startsWith('/threats') },
       { to: '/vendors', label: 'Vendors & products', icon: Building2, active: (l) => l.pathname.startsWith('/vendors') },
     ],
   },

@@ -512,3 +512,18 @@ side that CPE/CVE matching misses (spec P08/P10, the roadmap's stack matching).
 6. Rate limiting on active requests. ✅ (per-scan budget + worker pool)
 7. Scope enforcement; third-party/CDN/shared not auto-scanned. ✅ (`scope`)
 8. Data minimisation; no credentials/PII/sensitive content retained. ✅
+
+## 16. Module 2 — Threat Intelligence (IOC feed)
+
+Beyond CVE/vuln intelligence: a store of **indicators of compromise** (malicious
+IPs, domains, URLs, file hashes) ingested from public feeds (abuse.ch **Feodo
+Tracker** botnet C2 + **ThreatFox** multi-type IOCs, both via the abuse.ch
+Auth-Key). `ioc` table (00036) with source attribution, malware/threat context,
+confidence and first/last-seen. A scheduled `ioc` sync (hourly, opt-in on
+`ABUSECH_AUTH_KEY`) upserts them and shows in `/sync`. Served at
+`GET /api/v1/threats` (type/source/query filters + pagination) and
+`/threats/stats`; a **Threat intelligence** page (`/threats`) lists them with
+type/source filters, search, per-type stats and freshness. `MatchIOC` lets an
+asset's IPs/domains be cross-referenced against known-malicious indicators.
+Guardrail: a single source does not make a value malicious — the UI shows
+confidence, source and recency.

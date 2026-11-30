@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   Bell,
+  BookOpen,
   Boxes,
   Building2,
   Bug,
@@ -72,6 +73,13 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
       { to: '/cves', label: 'CVE explorer', icon: Bug, active: (l) => l.pathname.startsWith('/cves') },
       { to: '/threats', label: 'Threat intelligence', icon: ShieldAlert, active: (l) => l.pathname.startsWith('/threats') },
       { to: '/vendors', label: 'Vendors & products', icon: Building2, active: (l) => l.pathname.startsWith('/vendors') },
+    ],
+  },
+  {
+    title: 'Knowledge base',
+    dot: 'bg-violet-400',
+    items: [
+      { to: '/owasp', label: 'OWASP Top 10', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') },
     ],
   },
   {

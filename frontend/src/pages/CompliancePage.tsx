@@ -1,130 +1,159 @@
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { api } from '../api/client'
-import { ErrorBox, PageHeader, Spinner } from '../components/ui'
-import { CsfContent } from './CsfPage'
-import { OpenCreContent } from './OpenCrePage'
+import { BadgeCheck, BarChart3, CheckCircle2, Grid3x3, Layers, Network, ShieldPlus, TrendingUp } from 'lucide-react'
+import { useMemo } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { ActionLink, BarList, Chip, CountBadge, IconTile, IdLink, Loading, Panel, ROW, StatCard, TD, Table } from '../components/AttackKit'
+import { StandardsShell } from '../components/KbShells'
+import { TONE } from '../lib/attack'
+import { CSF_FUNCTIONS, FAMILIES, familyTone, useControls, useCsf, useOpenCre } from '../lib/standards'
 
-type Tab = '800-53' | 'csf' | 'opencre'
-const TABS: { id: Tab; label: string; sub: string }[] = [
-  { id: '800-53', label: 'NIST 800-53', sub: 'Controls → ATT&CK' },
-  { id: 'csf', label: 'CSF 2.0', sub: 'Security framework' },
-  { id: 'opencre', label: 'OpenCRE', sub: 'Cross-references' },
-]
-
-const FAMILIES: Record<string, string> = {
-  AC: 'Access Control', AU: 'Audit and Accountability', CA: 'Assessment & Monitoring',
-  CM: 'Configuration Mgmt', CP: 'Contingency Planning', IA: 'Identification & Auth',
-  IR: 'Incident Response', MA: 'Maintenance', MP: 'Media Protection', PE: 'Physical & Environmental',
-  PL: 'Planning', PS: 'Personnel Security', RA: 'Risk Assessment', SA: 'System & Services Acq.',
-  SC: 'System & Comms Protection', SI: 'System & Info Integrity', SR: 'Supply Chain Risk',
-}
+// CompliancePage is the Standards overview (/compliance): NIST 800-53 controls
+// and the ATT&CK techniques they mitigate, CSF 2.0 functions, and how OpenCRE
+// ties the standards together.
 
 export function CompliancePage() {
-  const [params, setParams] = useSearchParams()
-  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? '800-53') as Tab
+  const [params] = useSearchParams()
+  const controls = useControls()
+  const csf = useCsf()
+  const cre = useOpenCre()
 
-  const setTab = (t: Tab) => {
-    if (t === '800-53') setParams({})
-    else setParams({ tab: t })
+  const s = useMemo(() => {
+    const items = controls.data?.items ?? []
+    const fam = new Map<string, number>()
+    const techs = new Set<string>()
+    for (const c of items) {
+      fam.set(c.family, (fam.get(c.family) ?? 0) + 1)
+      c.techniques.forEach((t) => techs.add(t.id))
+    }
+    const csfItems = csf.data?.items ?? []
+    const stdCount = new Map<string, number>()
+    for (const t of cre.data?.items ?? []) for (const n of new Set(t.standards.map((x) => x.name))) stdCount.set(n, (stdCount.get(n) ?? 0) + 1)
+    return {
+      families: [...fam.entries()].sort((a, b) => b[1] - a[1]),
+      techs: techs.size,
+      top: [...items].sort((a, b) => b.techniques.length - a.techniques.length).slice(0, 8),
+      functions: csfItems.filter((e) => e.kind === 'function'),
+      csfCats: csfItems.filter((e) => e.kind === 'category'),
+      csfSubs: csfItems.filter((e) => e.kind === 'subcategory').length,
+      standards: [...stdCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8),
+    }
+  }, [controls.data, csf.data, cre.data])
+
+  // Old ?tab= / ?q= links now have their own pages.
+  const tab = params.get('tab')
+  if (tab === 'csf' || tab === 'opencre') return <Navigate to={`/compliance/${tab}`} replace />
+  const q = params.get('q')
+  if (q) {
+    if (controls.isPending) return <StandardsShell title="Standards & Compliance"><Loading /></StandardsShell>
+    return <Navigate to={controls.byId.has(q) ? `/compliance/800-53/${q}` : `/compliance/800-53?q=${encodeURIComponent(q)}`} replace />
   }
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Standards & compliance"
-        subtitle="Security frameworks and control mappings — reference material for compliance, risk assessment and security program design."
-      />
+  const n = (v: number | undefined) => (v === undefined ? '—' : v.toLocaleString())
+  const frameworks = [
+    { to: '/compliance/800-53', name: 'NIST SP 800-53 Rev 5', icon: ShieldPlus, tone: 'emerald' as const, count: `${n(controls.data?.items.length)} controls`, blurb: 'Security and privacy controls, mapped to the ATT&CK techniques each mitigates.' },
+    { to: '/compliance/csf', name: 'NIST CSF 2.0', icon: BadgeCheck, tone: 'violet' as const, count: `${n(csf.data ? s.csfSubs : undefined)} outcomes`, blurb: 'Six functions of security outcomes: Govern, Identify, Protect, Detect, Respond, Recover.' },
+    { to: '/compliance/opencre', name: 'OpenCRE', icon: Network, tone: 'sky' as const, count: `${n(cre.data?.items.length)} topics`, blurb: 'Common requirements cross-referenced across ASVS, CWE, 800-53, ISO 27001 and more.' },
+  ]
 
-      <div className="flex gap-1.5 border-b border-zinc-800 pb-3">
-        {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            className={`rounded-lg px-3.5 py-2 text-left transition-colors ${tab === t.id ? 'bg-cyan-500/10 ring-1 ring-cyan-400/30' : 'hover:bg-zinc-800/80'}`}>
-            <span className={`block text-sm font-medium ${tab === t.id ? 'text-cyan-200' : 'text-zinc-300'}`}>{t.label}</span>
-            <span className="block text-[11px] text-zinc-500">{t.sub}</span>
-          </button>
-        ))}
+  return (
+    <StandardsShell title="Standards & Compliance" subtitle="Security frameworks and control mappings for compliance, risk assessment and security-program design." url="https://csrc.nist.gov/">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard icon={ShieldPlus} tone="emerald" value={n(controls.data?.items.length)} label="NIST 800-53 controls" to="/compliance/800-53" />
+        <StatCard icon={Grid3x3} tone="red" value={n(controls.data ? s.techs : undefined)} label="ATT&CK techniques mitigated" to="/compliance/800-53" />
+        <StatCard icon={BadgeCheck} tone="violet" value={n(csf.data ? s.csfSubs : undefined)} label="CSF 2.0 outcomes" to="/compliance/csf" />
+        <StatCard icon={Network} tone="sky" value={n(cre.data?.items.length)} label="OpenCRE topics" to="/compliance/opencre" />
       </div>
 
-      {tab === '800-53' && <ControlsContent />}
-      {tab === 'csf' && <CsfContent />}
-      {tab === 'opencre' && <OpenCreContent />}
-    </div>
-  )
-}
+      <section className="grid overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="p-5">
+          <div className="flex items-center gap-2.5">
+            <span className="h-4 w-1 rounded-full bg-sky-500" />
+            <h2 className="text-[15px] font-semibold text-zinc-100">How the standards connect</h2>
+          </div>
+          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="flex shrink-0 items-center rounded-xl bg-gradient-to-br from-emerald-950/60 to-zinc-950 px-6 py-6 ring-1 ring-emerald-900/40">
+              <span className="text-4xl leading-none font-black tracking-tight text-emerald-500">NIST</span>
+            </div>
+            <div className="space-y-3 text-sm leading-relaxed text-zinc-300">
+              <p>NIST SP 800-53 is the catalogue of security controls; here each control is mapped to the ATT&CK techniques it mitigates, so a CVE connects to compliance: <span className="text-zinc-100">CVE → ATT&CK technique → 800-53 controls</span>.</p>
+              <p className="text-zinc-400">CSF 2.0 frames the outcomes a security programme should achieve, and OpenCRE links common requirements across standards so one topic shows where ASVS, CWE, 800-53 and ISO 27001 each cover it.</p>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-zinc-800 p-5 lg:border-t-0 lg:border-l">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-zinc-100">Key highlights</h3>
+            <ActionLink href="https://www.nist.gov/cyberframework">Learn more</ActionLink>
+          </div>
+          <ul className="mt-3 space-y-2.5 text-sm text-zinc-300">
+            {['800-53 controls ↔ ATT&CK mappings (CTID)', 'Shown on every ATT&CK technique and CVE', 'CSF 2.0 outcomes by function', 'OpenCRE cross-standard topics'].map((h) => (
+              <li key={h} className="flex items-start gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />{h}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-function ControlsContent() {
-  const q = useQuery({ queryKey: ['compliance'], queryFn: () => api.compliance() })
-  const [params] = useSearchParams()
-  const [family, setFamily] = useState('')
-  const [query, setQuery] = useState(params.get('q') ?? '')
+      <Panel title="Frameworks" icon={Layers}>
+        <div className="grid gap-3 md:grid-cols-3">
+          {frameworks.map((f) => (
+            <Link key={f.to} to={f.to} className="group relative flex items-start gap-3.5 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 pl-5 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
+              <span className={`absolute inset-y-0 left-0 w-1 ${TONE[f.tone].bar}`} />
+              <IconTile icon={f.icon} tone={f.tone} />
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-semibold text-zinc-100 group-hover:text-white">{f.name}</div>
+                <div className="text-xs font-medium text-sky-400">{f.count}</div>
+                <div className="mt-1 text-xs text-zinc-500">{f.blurb}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Panel>
 
-  const families = useMemo(() => Array.from(new Set((q.data?.items ?? []).map((c) => c.family))).sort(), [q.data])
-
-  const shown = useMemo(() => {
-    const ql = query.trim().toLowerCase()
-    return (q.data?.items ?? []).filter((c) => {
-      if (family && c.family !== family) return false
-      if (ql && !c.control_id.toLowerCase().includes(ql) && !c.control_name.toLowerCase().includes(ql) && !c.techniques.some((t) => t.name.toLowerCase().includes(ql) || t.id.toLowerCase().includes(ql))) return false
-      return true
-    })
-  }, [q.data, family, query])
-
-  const totalTechs = useMemo(() => {
-    const ids = new Set<string>()
-    for (const c of q.data?.items ?? []) for (const t of c.techniques) ids.add(t.id)
-    return ids.size
-  }, [q.data])
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
-        <p className="text-sm text-zinc-300">NIST SP 800-53 Rev 5 security controls mapped to the MITRE ATT&CK techniques each one mitigates (Center for Threat-Informed Defense). This is how a CVE connects to compliance: CVE → ATT&CK technique → these controls.</p>
-        {q.data && (
-          <div className="mt-2.5 flex flex-wrap gap-3 text-xs">
-            <span><span className="font-semibold text-zinc-200">{q.data.items.length}</span> <span className="text-zinc-500">controls</span></span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-200">{families.length}</span> <span className="text-zinc-500">families</span></span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-200">{totalTechs}</span> <span className="text-zinc-500">ATT&CK techniques covered</span></span>
+      <Panel title="CSF 2.0 Functions" icon={BadgeCheck} action={<ActionLink to="/compliance/csf">Open CSF</ActionLink>}>
+        {csf.isPending ? <Loading /> : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+            {s.functions.map((f) => {
+              const m = CSF_FUNCTIONS[f.id]
+              const cats = s.csfCats.filter((c) => c.func === f.id).length
+              return (
+                <Link key={f.id} to={`/compliance/csf?function=${f.id}`} className="group relative flex items-start gap-3 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 pl-5 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
+                  <span className={`absolute inset-y-0 left-0 w-1 ${TONE[m?.tone ?? 'zinc'].bar}`} />
+                  {m && <IconTile icon={m.icon} tone={m.tone} size="sm" />}
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-zinc-100">{m?.label ?? f.title}</div>
+                    <div className="font-mono text-[11px] text-zinc-500">{f.id}</div>
+                    <div className="text-xs font-medium text-sky-400">{cats} categories</div>
+                  </div>
+                </Link>
+              )
+            })}
           </div>
         )}
-      </div>
+      </Panel>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button onClick={() => setFamily('')} className={`rounded-lg px-2.5 py-1 text-xs transition-colors ${family === '' ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>All</button>
-        {families.map((f) => (
-          <button key={f} onClick={() => setFamily(f)} title={FAMILIES[f]} className={`rounded-lg px-2.5 py-1 text-xs transition-colors ${family === f ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>{f} <span className="text-zinc-600 hidden sm:inline">· {FAMILIES[f]}</span></button>
-        ))}
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search controls or techniques…" className="ml-auto w-full max-w-xs rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200 placeholder-zinc-600" />
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <Panel title="Controls mitigating the most ATT&CK techniques" icon={TrendingUp} flush action={<ActionLink to="/compliance/800-53">All controls</ActionLink>}>
+          {controls.isPending ? <div className="p-5"><Loading /></div> : (
+            <Table columns={[{ label: 'Control' }, { label: 'Name' }, { label: 'Family', className: 'hidden md:table-cell' }, { label: 'Techniques', className: 'text-center' }]}>
+              {s.top.map((c) => (
+                <tr key={c.control_id} className={ROW}>
+                  <td className={TD}><IdLink to={`/compliance/800-53/${c.control_id}`}>{c.control_id}</IdLink></td>
+                  <td className={TD}><Link to={`/compliance/800-53/${c.control_id}`} className="text-zinc-200 hover:text-sky-200">{c.control_name}</Link></td>
+                  <td className={`${TD} hidden md:table-cell`}><Chip tone={familyTone(c.family)}>{FAMILIES[c.family] ?? c.family}</Chip></td>
+                  <td className={`${TD} text-center`}><CountBadge n={c.techniques.length} /></td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+        <div className="space-y-5">
+          <Panel title="800-53 Controls by Family" icon={BarChart3}>
+            <BarList rows={s.families.map(([f, v]) => ({ label: FAMILIES[f] ?? f, value: v, tone: familyTone(f), to: `/compliance/800-53?family=${f}` }))} labelWidth="11rem" />
+          </Panel>
+          <Panel title="Standards most linked in OpenCRE" icon={Network}>
+            <BarList rows={s.standards.map(([k, v]) => ({ label: k, value: v, tone: 'sky' as const, to: `/compliance/opencre?standard=${encodeURIComponent(k)}` }))} labelWidth="11rem" />
+          </Panel>
+        </div>
       </div>
-
-      {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : (
-        <>
-          <p className="text-xs text-zinc-500">{shown.length} controls{family ? ` · ${FAMILIES[family] ?? family}` : ''}</p>
-          <div className="space-y-2">
-            {shown.map((c) => (
-              <div key={c.control_id} className="rounded-lg border border-zinc-800 bg-zinc-900/30 px-4 py-3 hover:border-zinc-700">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">{c.control_id}</span>
-                  <span className="text-sm font-semibold text-zinc-100">{c.control_name}</span>
-                  <span className="text-xs text-zinc-600">{FAMILIES[c.family]}</span>
-                </div>
-                {c.techniques.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    <span className="mr-1 self-center text-[11px] text-zinc-600">mitigates:</span>
-                    {c.techniques.slice(0, 12).map((t) => (
-                      <Link key={t.id} to={`/attack/techniques/${t.id}`} title={t.name} className="rounded bg-zinc-800/70 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200">{t.id}</Link>
-                    ))}
-                    {c.techniques.length > 12 && <span className="self-center text-[11px] text-zinc-600">+{c.techniques.length - 12} more</span>}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+    </StandardsShell>
   )
 }

@@ -45,6 +45,8 @@ const CompliancePage = lazy(() => import('./pages/CompliancePage').then((m) => (
 const KnowledgeBasePage = lazy(() => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.KnowledgeBasePage })))
 const OpenCrePage = lazy(() => import('./pages/OpenCrePage').then((m) => ({ default: m.OpenCrePage })))
 const CsfPage = lazy(() => import('./pages/CsfPage').then((m) => ({ default: m.CsfPage })))
+const ControlsPage = lazy(() => import('./pages/ControlsPage').then((m) => ({ default: m.ControlsPage })))
+const ControlDetailPage = lazy(() => import('./pages/ControlDetailPage').then((m) => ({ default: m.ControlDetailPage })))
 const CarPage = lazy(() => import('./pages/CarPage').then((m) => ({ default: m.CarPage })))
 const CarListPage = lazy(() => import('./pages/CarListPage').then((m) => ({ default: m.CarListPage })))
 const CarDetailPage = lazy(() => import('./pages/CarDetailPage').then((m) => ({ default: m.CarDetailPage })))
@@ -127,8 +129,12 @@ const router = createBrowserRouter([
       { path: 'asvs', element: <Navigate to="/owasp/asvs" replace /> },
       { path: 'd3fend', element: page(<D3fendPage />) },
       { path: 'compliance', element: page(<CompliancePage />) },
-      { path: 'opencre', element: page(<OpenCrePage />) },
-      { path: 'csf', element: page(<CsfPage />) },
+      { path: 'compliance/800-53', element: page(<ControlsPage />) },
+      { path: 'compliance/800-53/:id', element: page(<ControlDetailPage />) },
+      { path: 'compliance/csf', element: page(<CsfPage />) },
+      { path: 'compliance/opencre', element: page(<OpenCrePage />) },
+      { path: 'opencre', element: <Navigate to="/compliance/opencre" replace /> },
+      { path: 'csf', element: <Navigate to="/compliance/csf" replace /> },
       { path: 'car', element: page(<CarPage />) },
       { path: 'car/analytics', element: page(<CarListPage />) },
       { path: 'car/:id', element: page(<CarDetailPage />) },

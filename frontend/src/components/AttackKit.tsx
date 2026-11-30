@@ -29,11 +29,13 @@ const FRAMEWORKS = [
   { key: 'car', label: 'CAR', to: '/car' },
 ] as const
 
-// Banner identity per publisher. OWASP pages reuse the frame without the
+// Banner identity per publisher. Non-MITRE pages reuse the frame without the
 // MITRE switch.
 const BRANDS = {
   mitre: { name: 'MITRE', word: 'text-red-600', art: { main: '#ef4444', light: '#f87171', pale: '#fca5a5' } },
   owasp: { name: 'OWASP', word: 'text-sky-500', art: { main: '#0ea5e9', light: '#38bdf8', pale: '#7dd3fc' } },
+  nist: { name: 'NIST', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
+  opencre: { name: 'OpenCRE', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
 } as const
 
 // MitreShell is the frame every knowledge-base page sits in (MITRE frameworks

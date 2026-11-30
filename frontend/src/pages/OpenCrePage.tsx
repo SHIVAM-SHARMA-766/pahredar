@@ -1,121 +1,122 @@
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
-import { api } from '../api/client'
+import { ChevronDown, ChevronRight, Library, Link2, Network } from 'lucide-react'
+import { Fragment, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import type { OpenCreTopic } from '../api/types'
-import { ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { AboutCard, Chip, Empty, ErrorPanel, FilterSelect, Loading, Pager, ROW, StatCard, TD, Table, Toolbar, usePaged } from '../components/AttackKit'
+import { StandardsShell } from '../components/KbShells'
+import { creInternalLink, useOpenCre } from '../lib/standards'
 
-function internalLink(name: string, section: string): string | null {
-  const n = name.toLowerCase()
-  const sec = section.trim()
-  if (n === 'cwe' && /^\d+$/.test(sec)) return `/cwe/CWE-${sec}`
-  if (n.startsWith('asvs')) return '/owasp/asvs'
-  return null
-}
+// OpenCrePage is OpenCRE (/compliance/opencre): common security topics and
+// where each standard covers them. A row expands to every mapping; CWE, ASVS
+// and WSTG references open inside the app.
 
-export function OpenCreContent() {
-  const q = useQuery({ queryKey: ['opencre'], queryFn: () => api.opencre() })
-  const [group, setGroup] = useState('')
-  const [std, setStd] = useState('')
-  const [query, setQuery] = useState('')
+export function OpenCrePage() {
+  const q = useOpenCre()
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const group = params.get('group') ?? ''
+  const standard = params.get('standard') ?? ''
+  const set = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
 
-  const groups = useMemo(() => Array.from(new Set((q.data?.items ?? []).map((t) => t.group))).sort(), [q.data])
-  const standards = useMemo(() => Array.from(new Set((q.data?.items ?? []).flatMap((t) => t.standards.map((s) => s.name)))).sort(), [q.data])
+  const items = useMemo(() => q.data?.items ?? [], [q.data])
+  const groups = useMemo(() => [...new Set(items.map((t) => t.group))].sort(), [items])
+  const standards = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const t of items) for (const n of new Set(t.standards.map((s) => s.name))) m.set(n, (m.get(n) ?? 0) + 1)
+    return [...m.entries()].sort((a, b) => b[1] - a[1])
+  }, [items])
+  const mappings = useMemo(() => items.reduce((n, t) => n + t.standards.length, 0), [items])
 
-  const shown = useMemo(() => {
-    const ql = query.trim().toLowerCase()
-    return (q.data?.items ?? []).filter((t) => {
-      if (group && t.group !== group) return false
-      if (std && !t.standards.some((s) => s.name === std)) return false
-      if (ql && !t.name.toLowerCase().includes(ql) && !t.standards.some((s) => s.name.toLowerCase().includes(ql))) return false
-      return true
-    })
-  }, [q.data, group, std, query])
+  const rows = useMemo(() => {
+    const s = query.trim().toLowerCase()
+    return items.filter((t) => (!s || t.name.toLowerCase().includes(s) || t.standards.some((x) => x.name.toLowerCase().includes(s) || (x.section ?? '').toLowerCase().includes(s)))
+      && (!group || t.group === group)
+      && (!standard || t.standards.some((x) => x.name === standard)))
+  }, [items, query, group, standard])
 
-  const byGroup = useMemo(() => {
-    const m = new Map<string, OpenCreTopic[]>()
-    for (const t of shown) {
-      if (!m.has(t.group)) m.set(t.group, [])
-      m.get(t.group)!.push(t)
-    }
-    return m
-  }, [shown])
+  const p = usePaged(rows, 25)
+  const filtering = !!(query || group || standard)
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
-        <p className="text-sm text-zinc-300">OpenCRE (Common Requirement Enumeration) is a Rosetta Stone for security standards — it maps security topics across {standards.length || '20'} standards so you can find where "Session Management" or "Input Validation" is covered in ASVS, CWE, NIST 800-53, ISO 27001 and more. Click a topic's standard badges to jump to that section.</p>
-        {q.data && (
-          <div className="mt-2.5 flex flex-wrap gap-3 text-xs">
-            <span><span className="font-semibold text-zinc-200">{q.data.items.length}</span> <span className="text-zinc-500">topics</span></span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-200">{standards.length}</span> <span className="text-zinc-500">standards linked</span></span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-200">{groups.length}</span> <span className="text-zinc-500">groups</span></span>
-          </div>
+    <StandardsShell brand="opencre" title="OpenCRE — Common Requirement Enumeration" subtitle="A Rosetta Stone for security standards: one topic, and where every standard covers it." url="https://www.opencre.org/" crumbs={[{ label: 'OpenCRE' }]}>
+      <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder="Search topics or standard sections (session management, input validation)…" onClear={() => setParams({}, { replace: true })} canClear={filtering}>
+        <FilterSelect label="Group" value={group} onChange={(v) => { set('group', v); p.setPage(1) }} options={groups.map((g) => ({ value: g, label: g }))} />
+        <FilterSelect label="Standard" value={standard} onChange={(v) => { set('standard', v); p.setPage(1) }} options={standards.map(([n, c]) => ({ value: n, label: `${n} (${c})` }))} />
+      </Toolbar>
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_2fr]">
+        <StatCard icon={Network} tone="sky" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${items.length} topics` : 'Topics'} />
+        <StatCard icon={Library} tone="emerald" value={standards.length || '—'} label="Standards linked" />
+        <StatCard icon={Link2} tone="violet" value={mappings ? mappings.toLocaleString() : '—'} label="Mappings" />
+        <AboutCard title="About OpenCRE" href="https://www.opencre.org/">OpenCRE links requirements on the same topic across standards — so one search shows the ASVS requirement, CWE, 800-53 control and cheat sheet together.</AboutCard>
+      </div>
+
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+        {q.isPending ? <div className="p-5"><Loading /></div> : q.isError ? <div className="p-5"><ErrorPanel error={q.error} /></div> : rows.length === 0 ? <Empty>No topics match.</Empty> : (
+          <Table columns={[{ label: 'Topic' }, { label: 'Group', className: 'hidden lg:table-cell' }, { label: 'Covered by', className: 'hidden md:table-cell' }, { label: 'Mappings', className: 'text-center w-24' }]}>
+            {p.slice.map((t) => {
+              const isOpen = open.has(t.id)
+              const Chevron = isOpen ? ChevronDown : ChevronRight
+              const names = [...new Set(t.standards.map((s) => s.name))]
+              return (
+                <Fragment key={t.id}>
+                  <tr className={`${ROW} cursor-pointer`} onClick={() => toggle(t.id)}>
+                    <td className={TD}>
+                      <button type="button" aria-expanded={isOpen} onClick={(e) => { e.stopPropagation(); toggle(t.id) }} className="flex items-center gap-2 text-left">
+                        <Chevron className="h-4 w-4 shrink-0 text-sky-400" />
+                        <span className="font-medium text-zinc-100">{t.name}</span>
+                      </button>
+                    </td>
+                    <td className={`${TD} hidden lg:table-cell`}><Chip>{t.group}</Chip></td>
+                    <td className={`${TD} hidden md:table-cell`}>
+                      <span className="flex flex-wrap items-center gap-1">
+                        {names.slice(0, 3).map((n) => <Chip key={n} tone="sky">{n}</Chip>)}
+                        {names.length > 3 && <span className="text-xs text-zinc-500">+{names.length - 3}</span>}
+                      </span>
+                    </td>
+                    <td className={`${TD} text-center text-zinc-300 tabular-nums`}>{t.standards.length}</td>
+                  </tr>
+                  {isOpen && <tr className="bg-zinc-950/40"><td colSpan={4} className="px-4 pt-1 pb-4"><Mappings topic={t} /></td></tr>}
+                </Fragment>
+              )
+            })}
+          </Table>
         )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <select value={group} onChange={(e) => setGroup(e.target.value)} className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300">
-          <option value="">All groups</option>
-          {groups.map((g) => <option key={g} value={g}>{g}</option>)}
-        </select>
-        <select value={std} onChange={(e) => setStd(e.target.value)} className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300">
-          <option value="">Any standard</option>
-          {standards.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search topics…" className="ml-auto w-full max-w-xs rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200 placeholder-zinc-600" />
-      </div>
-
-      {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : shown.length === 0 ? (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/30 px-4 py-8 text-center text-sm text-zinc-500">No topics match.</div>
-      ) : (
-        <>
-          <p className="text-xs text-zinc-500">{shown.length} topics</p>
-          {[...byGroup.entries()].map(([g, topics]) => (
-            <section key={g} className="space-y-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-300">
-                {g}
-                <span className="text-xs font-normal text-zinc-600">{topics.length}</span>
-              </h2>
-              <div className="grid gap-2 md:grid-cols-2">
-                {topics.map((t) => (
-                  <div key={t.id} className="rounded-lg border border-zinc-800 bg-zinc-900/30 px-4 py-3 hover:border-zinc-700">
-                    <div className="text-sm font-medium text-zinc-100">{t.name}</div>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {t.standards.map((s, i) => {
-                        const label = s.section ? `${s.name} ${s.section}` : s.name
-                        const internal = internalLink(s.name, s.section ?? '')
-                        const cls = 'rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200 transition-colors'
-                        return internal ? (
-                          <Link key={i} to={internal} className={cls} title={label}>{label}</Link>
-                        ) : s.hyperlink ? (
-                          <a key={i} href={s.hyperlink} target="_blank" rel="noreferrer" className={cls} title={label}>{label}</a>
-                        ) : (
-                          <span key={i} className={cls} title={label}>{label}</span>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </>
-      )}
-    </div>
+        <Pager {...p} noun="topics" />
+      </section>
+    </StandardsShell>
   )
 }
 
-export function OpenCrePage() {
+function Mappings({ topic }: { topic: OpenCreTopic }) {
+  const byStd = new Map<string, OpenCreTopic['standards']>()
+  for (const s of topic.standards) {
+    if (!byStd.has(s.name)) byStd.set(s.name, [])
+    byStd.get(s.name)!.push(s)
+  }
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="OpenCRE"
-        subtitle="Common Requirement Enumeration — security topics cross-referenced across standards."
-      />
-      <OpenCreContent />
+    <div className="grid gap-3 pl-6 md:grid-cols-2 xl:grid-cols-3">
+      {[...byStd.entries()].map(([name, refs]) => (
+        <div key={name} className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3">
+          <div className="text-xs font-semibold text-sky-300">{name}</div>
+          <ul className="mt-1.5 space-y-1">
+            {refs.map((s, i) => {
+              const label = s.section || name
+              const internal = creInternalLink(s.name, s.section ?? '')
+              const cls = 'block truncate text-sm text-zinc-300 hover:text-sky-200'
+              return (
+                <li key={i} title={label}>
+                  {internal ? <Link to={internal} className={cls}>{label}</Link>
+                    : s.hyperlink ? <a href={s.hyperlink} target="_blank" rel="noreferrer" className={cls}>{label} ↗</a>
+                      : <span className="block truncate text-sm text-zinc-400">{label}</span>}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   )
 }

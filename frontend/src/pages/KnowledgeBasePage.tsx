@@ -20,8 +20,8 @@ const SUPPORTING: Resource[] = [
   { to: '/capec', name: 'CAPEC', icon: Swords, stat: 'capec', desc: 'Attack patterns — how weaknesses are exploited', color: 'text-amber-300', bg: 'bg-amber-500/10' },
   { to: '/d3fend', name: 'D3FEND', icon: ShieldCheck, stat: 'd3fend', desc: 'Defensive techniques countering ATT&CK', color: 'text-emerald-300', bg: 'bg-emerald-500/10' },
   { to: '/car', name: 'CAR', icon: Activity, stat: 'car', desc: 'Detection analytics mapped to ATT&CK', color: 'text-amber-300', bg: 'bg-amber-500/10' },
-  { to: '/csf', name: 'CSF 2.0', icon: BadgeCheck, stat: 'csf', desc: 'Cybersecurity Framework outcomes', color: 'text-violet-300', bg: 'bg-violet-500/10' },
-  { to: '/opencre', name: 'OpenCRE', icon: Network, stat: 'opencre', desc: 'Cross-standard topic references', color: 'text-sky-300', bg: 'bg-sky-500/10' },
+  { to: '/compliance/csf', name: 'CSF 2.0', icon: BadgeCheck, stat: 'csf', desc: 'Cybersecurity Framework outcomes', color: 'text-violet-300', bg: 'bg-violet-500/10' },
+  { to: '/compliance/opencre', name: 'OpenCRE', icon: Network, stat: 'opencre', desc: 'Cross-standard topic references', color: 'text-sky-300', bg: 'bg-sky-500/10' },
 ]
 
 const CHAIN: { label: string; to: string; verb: string }[] = [
@@ -31,7 +31,7 @@ const CHAIN: { label: string; to: string; verb: string }[] = [
   { label: 'ATT&CK', to: '/attack', verb: 'countered by' },
   { label: 'D3FEND', to: '/d3fend', verb: 'detected by' },
   { label: 'CAR', to: '/car', verb: 'mitigated by' },
-  { label: '800-53', to: '/compliance', verb: '' },
+  { label: '800-53', to: '/compliance/800-53', verb: '' },
 ]
 
 function hitLink(h: KBHit): string {
@@ -41,9 +41,9 @@ function hitLink(h: KBHit): string {
     case 'attack': return `/attack/techniques/${h.id}`
     case 'd3fend': return `/d3fend/${h.id}`
     case 'car': return '/car'
-    case 'csf': return '/csf'
+    case 'csf': return `/compliance/csf?q=${encodeURIComponent(h.id)}`
     case 'asvs': return '/owasp/asvs'
-    case 'control': return `/compliance?q=${encodeURIComponent(h.id)}`
+    case 'control': return `/compliance/800-53/${encodeURIComponent(h.id)}`
     default: return '/kb'
   }
 }

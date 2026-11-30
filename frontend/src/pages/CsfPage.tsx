@@ -1,121 +1,121 @@
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import { api } from '../api/client'
-import type { CSFElement } from '../api/types'
-import { ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
+import { BadgeCheck, FolderTree, Layers } from 'lucide-react'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router'
+import { AboutCard, Chip, Empty, ErrorPanel, FilterSelect, IconTile, Loading, Pager, Panel, ROW, StatCard, TD, Table, Toolbar, usePaged } from '../components/AttackKit'
+import { StandardsShell } from '../components/KbShells'
+import { TONE } from '../lib/attack'
+import { CSF_FUNCTIONS, useCsf } from '../lib/standards'
 
-const FUNC_TONE: Record<string, 'violet' | 'cyan' | 'amber' | 'red' | 'zinc'> = {
-  GV: 'violet', ID: 'cyan', PR: 'amber', DE: 'zinc', RS: 'red', RC: 'cyan',
-}
-const FUNC_COLOR: Record<string, string> = {
-  GV: 'border-l-violet-400', ID: 'border-l-cyan-400', PR: 'border-l-amber-400',
-  DE: 'border-l-zinc-400', RS: 'border-l-rose-400', RC: 'border-l-emerald-400',
-}
-
-export function CsfContent() {
-  const q = useQuery({ queryKey: ['csf'], queryFn: () => api.csf() })
-  const [func, setFunc] = useState('')
-  const [query, setQuery] = useState('')
-
-  const functions = useMemo(() => (q.data?.items ?? []).filter((e) => e.kind === 'function'), [q.data])
-
-  const stats = useMemo(() => {
-    const items = q.data?.items ?? []
-    return { cats: items.filter((e) => e.kind === 'category').length, subs: items.filter((e) => e.kind === 'subcategory').length }
-  }, [q.data])
-
-  const tree = useMemo(() => {
-    const items = q.data?.items ?? []
-    const cats = new Map<string, CSFElement[]>()
-    const subs = new Map<string, CSFElement[]>()
-    for (const e of items) {
-      if (e.kind === 'category') { if (!cats.has(e.func)) cats.set(e.func, []); cats.get(e.func)!.push(e) }
-      if (e.kind === 'subcategory') { if (!subs.has(e.parent ?? '')) subs.set(e.parent ?? '', []); subs.get(e.parent ?? '')!.push(e) }
-    }
-    return { cats, subs }
-  }, [q.data])
-
-  const ql = query.trim().toLowerCase()
-  const match = (e: CSFElement) => !ql || e.id.toLowerCase().includes(ql) || e.title.toLowerCase().includes(ql) || (e.body ?? '').toLowerCase().includes(ql)
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-4 py-3">
-        <p className="text-sm text-zinc-300">NIST Cybersecurity Framework 2.0 — organizes security outcomes into six functions that form a lifecycle: <strong className="text-violet-300">Govern</strong> your program, <strong className="text-cyan-300">Identify</strong> your risks, <strong className="text-amber-300">Protect</strong> your assets, <strong className="text-zinc-300">Detect</strong> threats, <strong className="text-rose-300">Respond</strong> to incidents and <strong className="text-emerald-300">Recover</strong> operations. Use it to assess your security posture at the outcome level, not individual findings.</p>
-        {stats.cats > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-3 text-xs">
-            <span><span className="font-semibold text-zinc-200">6</span> <span className="text-zinc-500">functions</span></span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-200">{stats.cats}</span> <span className="text-zinc-500">categories</span></span>
-            <span className="text-zinc-700">·</span>
-            <span><span className="font-semibold text-zinc-200">{stats.subs}</span> <span className="text-zinc-500">subcategories</span></span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button onClick={() => setFunc('')} className={`rounded-lg px-2.5 py-1 text-xs transition-colors ${func === '' ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>All</button>
-        {functions.map((f) => (
-          <button key={f.id} onClick={() => setFunc(f.id)} title={f.title}
-            className={`rounded-lg px-2.5 py-1 text-xs transition-colors ${func === f.id ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
-            {f.id} · {f.title}
-          </button>
-        ))}
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" className="ml-auto w-full max-w-xs rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200 placeholder-zinc-600" />
-      </div>
-
-      {q.isPending ? <Spinner /> : q.isError ? <ErrorBox error={q.error} /> : (
-        functions.filter((f) => !func || f.id === func).map((f) => {
-          const cats = (tree.cats.get(f.id) ?? [])
-          const shownCats = cats.map((c) => ({ cat: c, subs: (tree.subs.get(c.id) ?? []).filter(match) }))
-            .filter((x) => match(x.cat) || x.subs.length > 0)
-          if (shownCats.length === 0) return null
-          return (
-            <div key={f.id} className={`rounded-lg border border-zinc-800 border-l-[3px] bg-zinc-900/30 overflow-hidden ${FUNC_COLOR[f.id] ?? ''}`}>
-              <div className="border-b border-zinc-800 bg-zinc-900/80 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Tag tone={FUNC_TONE[f.id] ?? 'zinc'}>{f.id}</Tag>
-                  <span className="text-sm font-semibold text-zinc-100">{f.title}</span>
-                </div>
-                {f.body && <p className="mt-1 text-sm leading-relaxed text-zinc-500">{f.body}</p>}
-              </div>
-              <div className="divide-y divide-zinc-800/50 px-4">
-                {shownCats.map(({ cat, subs }) => (
-                  <div key={cat.id} className="py-3">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="font-mono text-xs text-cyan-300">{cat.id}</span>
-                      <span className="text-sm font-semibold text-zinc-200">{cat.title}</span>
-                    </div>
-                    {cat.body && <p className="mt-0.5 text-xs text-zinc-500">{cat.body}</p>}
-                    {subs.length > 0 && (
-                      <ul className="mt-2 space-y-1.5">
-                        {subs.map((s) => (
-                          <li key={s.id} className="flex gap-3 rounded-md px-2 py-1 hover:bg-zinc-800/30 text-sm">
-                            <span className="w-20 shrink-0 font-mono text-xs text-zinc-600">{s.id}</span>
-                            <span className="text-zinc-300">{s.body || s.title}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        })
-      )}
-    </div>
-  )
-}
+// CsfPage is NIST CSF 2.0 (/compliance/csf): the six functions, their
+// categories, and every subcategory outcome; filters live in the URL.
 
 export function CsfPage() {
+  const q = useCsf()
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const fn = params.get('function') ?? ''
+  const category = params.get('category') ?? ''
+  const set = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+  const setFn = (v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set('function', v); else n.delete('function'); n.delete('category'); return n }, { replace: true })
+
+  const items = useMemo(() => q.data?.items ?? [], [q.data])
+  const functions = useMemo(() => items.filter((e) => e.kind === 'function'), [items])
+  const cats = useMemo(() => items.filter((e) => e.kind === 'category'), [items])
+  const catById = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
+  const subs = useMemo(() => items.filter((e) => e.kind === 'subcategory'), [items])
+  const subCount = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const s of subs) m.set(s.parent ?? '', (m.get(s.parent ?? '') ?? 0) + 1)
+    return m
+  }, [subs])
+
+  const rows = useMemo(() => {
+    const s = query.trim().toLowerCase()
+    return subs.filter((e) => (!s || e.id.toLowerCase().includes(s) || (e.body ?? e.title).toLowerCase().includes(s) || (catById.get(e.parent ?? '')?.title ?? '').toLowerCase().includes(s))
+      && (!fn || e.func === fn)
+      && (!category || e.parent === category))
+  }, [subs, query, fn, category, catById])
+
+  const p = usePaged(rows, 25)
+  const filtering = !!(query || fn || category)
+  const shownCats = cats.filter((c) => !fn || c.func === fn)
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="NIST CSF 2.0"
-        subtitle="Cybersecurity Framework 2.0 — six functions, categories and subcategories of security outcomes."
-      />
-      <CsfContent />
-    </div>
+    <StandardsShell title="NIST Cybersecurity Framework 2.0" subtitle="Security outcomes organised into six functions — a lifecycle from governance to recovery." url="https://www.nist.gov/cyberframework" crumbs={[{ label: 'CSF 2.0' }]}>
+      <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder="Search outcomes (asset inventory, PR.AA, incident)…" onClear={() => setParams({}, { replace: true })} canClear={filtering}>
+        <FilterSelect label="Function" value={fn} onChange={(v) => { setFn(v); p.setPage(1) }} options={functions.map((f) => ({ value: f.id, label: `${f.id} · ${CSF_FUNCTIONS[f.id]?.label ?? f.title}` }))} />
+        <FilterSelect label="Category" value={category} onChange={(v) => { set('category', v); p.setPage(1) }} options={shownCats.map((c) => ({ value: c.id, label: `${c.id} · ${c.title}` }))} />
+      </Toolbar>
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_2fr]">
+        <StatCard icon={BadgeCheck} tone="violet" value={q.data ? rows.length : '—'} label={filtering ? `Matching of ${subs.length} outcomes` : 'Outcomes (subcategories)'} />
+        <StatCard icon={FolderTree} tone="sky" value={cats.length || '—'} label="Categories" />
+        <AboutCard title="Using CSF 2.0" href="https://www.nist.gov/cyberframework">Assess posture at the outcome level: for each subcategory, decide your current and target state, then prioritise the gaps.</AboutCard>
+      </div>
+
+      <Panel title="Functions" icon={Layers}>
+        {q.isPending ? <Loading /> : q.isError ? <ErrorPanel error={q.error} /> : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+            {functions.map((f) => {
+              const m = CSF_FUNCTIONS[f.id]
+              const on = fn === f.id
+              return (
+                <button key={f.id} type="button" onClick={() => { setFn(on ? '' : f.id); p.setPage(1) }} aria-pressed={on} title={f.body}
+                  className={`relative flex items-start gap-3 overflow-hidden rounded-xl border p-4 pl-5 text-left transition-colors ${on ? 'border-sky-500/50 bg-sky-500/10' : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900'}`}>
+                  <span className={`absolute inset-y-0 left-0 w-1 ${TONE[m?.tone ?? 'zinc'].bar}`} />
+                  {m && <IconTile icon={m.icon} tone={m.tone} size="sm" />}
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-zinc-100">{m?.label ?? f.title}</div>
+                    <div className="font-mono text-[11px] text-zinc-500">{f.id}</div>
+                    <div className="text-xs font-medium text-sky-400">{subs.filter((s) => s.func === f.id).length} outcomes</div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {fn && functions.find((f) => f.id === fn)?.body && <p className="mt-4 text-sm leading-relaxed text-zinc-400">{functions.find((f) => f.id === fn)!.body}</p>}
+      </Panel>
+
+      {fn && (
+        <Panel title={`${CSF_FUNCTIONS[fn]?.label ?? fn} Categories`} icon={FolderTree}>
+          <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {shownCats.map((c) => {
+              const on = c.id === category
+              return (
+                <button key={c.id} type="button" onClick={() => { set('category', on ? '' : c.id); p.setPage(1) }} aria-pressed={on} title={c.body}
+                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-sky-500/50 bg-sky-500/10' : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900'}`}>
+                  <span className="w-14 shrink-0 font-mono text-xs font-semibold text-sky-400">{c.id}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-zinc-200">{c.title}</span>
+                  <span className="shrink-0 text-xs text-zinc-500 tabular-nums">{subCount.get(c.id) ?? 0}</span>
+                </button>
+              )
+            })}
+          </div>
+        </Panel>
+      )}
+
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+        {q.isPending ? <div className="p-5"><Loading /></div> : rows.length === 0 ? <Empty>No outcomes match these filters.</Empty> : (
+          <Table columns={[{ label: 'ID', className: 'w-28' }, { label: 'Outcome' }, { label: 'Function', className: 'hidden md:table-cell w-32' }]}>
+            {p.slice.map((e) => {
+              const cat = catById.get(e.parent ?? '')
+              const m = CSF_FUNCTIONS[e.func]
+              return (
+                <tr key={e.id} className={ROW}>
+                  <td className={`${TD} align-top font-mono text-sm font-medium whitespace-nowrap text-sky-400`}>{e.id}</td>
+                  <td className={`${TD} max-w-3xl`}>
+                    <p className="text-sm leading-relaxed text-zinc-200">{e.body || e.title}</p>
+                    {cat && <p className="mt-1 text-xs text-zinc-500">{cat.id} · {cat.title}</p>}
+                  </td>
+                  <td className={`${TD} hidden align-top md:table-cell`}>{m ? <Chip tone={m.tone}>{m.label}</Chip> : e.func}</td>
+                </tr>
+              )
+            })}
+          </Table>
+        )}
+        <Pager {...p} noun="outcomes" />
+      </section>
+    </StandardsShell>
   )
 }

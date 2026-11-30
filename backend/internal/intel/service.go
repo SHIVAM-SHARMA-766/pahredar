@@ -49,6 +49,8 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/attack/techniques/{id}/controls", s.techniqueControls)
 	mux.HandleFunc("GET /api/v1/d3fend", s.d3fendList)
 	mux.HandleFunc("GET /api/v1/d3fend/{id}", s.d3fendDetail)
+	mux.HandleFunc("GET /api/v1/d3fend/{id}/attack", s.attackForD3fend)
+	mux.HandleFunc("GET /api/v1/attack/techniques/{id}/d3fend", s.d3fendForTechnique)
 	mux.HandleFunc("GET /api/v1/advisories", s.advisories)
 	mux.HandleFunc("GET /api/v1/attack/matrix", s.attackMatrix)
 	mux.HandleFunc("GET /api/v1/attack/techniques/{id}", s.attackTechnique)

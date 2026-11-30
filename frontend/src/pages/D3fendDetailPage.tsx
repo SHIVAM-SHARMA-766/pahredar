@@ -9,6 +9,7 @@ import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Tag } from '../compon
 export function D3fendDetailPage() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['d3fend-detail', id], queryFn: () => api.d3fendDetail(id) })
+  const attack = useQuery({ queryKey: ['d3fend-attack', id], queryFn: () => api.d3fendAttack(id) })
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
   if (q.isError) return (
@@ -42,6 +43,19 @@ export function D3fendDetailPage() {
       {t.definition && (
         <Card title="Definition">
           <p className="text-sm text-zinc-300">{t.definition}</p>
+        </Card>
+      )}
+
+      {attack.data && attack.data.items.length > 0 && (
+        <Card title={`Counters ATT&CK techniques (${attack.data.items.length})`}>
+          <ul className="space-y-1.5 text-sm">
+            {attack.data.items.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-baseline gap-2">
+                <Link to={`/attack/techniques/${a.id}`} className="font-mono text-xs text-cyan-300 hover:text-cyan-200">{a.id}</Link>
+                <span className="text-zinc-300">{a.name}</span>
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
 

@@ -105,6 +105,8 @@ export const api = {
   getAttack: (id: string) => request<{ mappings: AttackMapping[]; capec: CapecPattern[]; controls: ControlRef[] }>(`/api/v1/cves/${enc(id)}/attack`),
   compliance: () => request<{ items: ControlEntry[] }>('/api/v1/compliance/controls'),
   techniqueControls: (id: string) => request<{ items: ControlRef[] }>(`/api/v1/attack/techniques/${encodeURIComponent(id)}/controls`),
+  techniqueD3fend: (id: string) => request<{ items: ControlRef[] }>(`/api/v1/attack/techniques/${encodeURIComponent(id)}/d3fend`),
+  d3fendAttack: (id: string) => request<{ items: ControlRef[] }>(`/api/v1/d3fend/${encodeURIComponent(id)}/attack`),
   getDetection: (id: string) => request<{ rules: DetectionRule[] }>(`/api/v1/cves/${enc(id)}/detection`),
   getArticles: (id: string) => request<{ items: FeedArticle[] }>(`/api/v1/cves/${enc(id)}/articles`),
   trending: (days = 7, limit = 10) =>

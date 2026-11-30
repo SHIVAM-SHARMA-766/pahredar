@@ -15,6 +15,7 @@ export function AttackTechniquePage() {
   const q = useQuery({ queryKey: ['attack-technique', id], queryFn: () => api.attackTechnique(id) })
   const capec = useQuery({ queryKey: ['technique-capec', id], queryFn: () => api.techniqueCapec(id) })
   const controls = useQuery({ queryKey: ['technique-controls', id], queryFn: () => api.techniqueControls(id) })
+  const d3fend = useQuery({ queryKey: ['technique-d3fend', id], queryFn: () => api.techniqueD3fend(id) })
   const names = useAttackNames()
 
   if (q.isPending) return <div className="space-y-4"><PageHeader title={id} /><Spinner /></div>
@@ -81,6 +82,18 @@ export function AttackTechniquePage() {
 
       <RefList title="Used by groups" ids={t.groups ?? []} names={names.group} to="/attack/groups" />
       <RefList title="Used by software" ids={t.software ?? []} names={names.sw} to="/attack/software" />
+
+      {d3fend.data && d3fend.data.items.length > 0 && (
+        <Card title={`D3FEND defenses that counter this (${d3fend.data.items.length})`}>
+          <div className="flex flex-wrap gap-1.5">
+            {d3fend.data.items.map((c) => (
+              <Link key={c.id} to={`/d3fend/${c.id}`} title={c.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-emerald-200">
+                <span className="font-mono text-emerald-300">{c.id}</span> {c.name}
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {controls.data && controls.data.items.length > 0 && (
         <Card title={`NIST 800-53 controls that mitigate this (${controls.data.items.length})`}>

@@ -28,3 +28,26 @@ func (s *Service) d3fendDetail(w http.ResponseWriter, r *http.Request) {
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"technique": tech, "parent": parent, "children": children})
 }
+
+// d3fendForTechnique returns the D3FEND defensive techniques that counter an
+// ATT&CK technique.
+func (s *Service) d3fendForTechnique(w http.ResponseWriter, r *http.Request) {
+	id := strings.ToUpper(strings.TrimSpace(r.PathValue("id")))
+	items, err := s.Store.D3fendForTechnique(r.Context(), id)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": items})
+}
+
+// attackForD3fend returns the ATT&CK techniques countered by a D3FEND technique.
+func (s *Service) attackForD3fend(w http.ResponseWriter, r *http.Request) {
+	id := strings.ToUpper(strings.TrimSpace(r.PathValue("id")))
+	items, err := s.Store.TechniquesForD3fend(r.Context(), id)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": items})
+}

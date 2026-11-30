@@ -8,6 +8,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/attack"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/controls"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fendmap"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/debian"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/euvd"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/ghsa"
@@ -25,6 +26,7 @@ const (
 	SourceAttackMatrix  = "attack_matrix"
 	SourceAttackDomains = "attack_domains"
 	SourceControls      = "controls"
+	SourceD3fendMap     = "d3fend_map"
 	SourceGHSA          = "ghsa"
 )
 
@@ -87,6 +89,29 @@ func (e *Enrichment) SyncAttackMatrix(ctx context.Context) error {
 		}
 		nt, nq, err := e.store.ReplaceAttackKB(ctx, out)
 		return nt, nq, 0, err
+	})
+}
+
+// SyncD3fendMap crawls the D3FEND API for the defensive techniques that counter
+// each (top-level) Enterprise ATT&CK technique.
+func (e *Enrichment) SyncD3fendMap(ctx context.Context) error {
+	return e.snapshotRun(ctx, SourceD3fendMap, func(ctx context.Context) (int, int, int, error) {
+		ids, err := e.store.EnterpriseTopTechniqueIDs(ctx)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		if len(ids) == 0 {
+			return 0, 0, 0, nil // ATT&CK not ingested yet; next run
+		}
+		maps, err := d3fendmap.Fetch(ctx, e.http, ids)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		rows := make([]db.AttackD3fendRow, len(maps))
+		for i, m := range maps {
+			rows[i] = db.AttackD3fendRow{TechniqueID: m.TechniqueID, D3fendID: m.D3fendID, D3fendName: m.D3fendName}
+		}
+		return e.store.ReplaceAttackD3fend(ctx, rows)
 	})
 }
 

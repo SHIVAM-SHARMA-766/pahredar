@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, Grid3x3, ListTree, ShieldCheck, ShieldPlus, Swords } from 'lucide-react'
+import { BookOpen, ClipboardCheck, Grid3x3, ListTree, Network, ShieldCheck, ShieldPlus, Swords } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Card, PageHeader } from '../components/ui'
@@ -26,6 +26,7 @@ const DEFENSE: Resource[] = [
   { to: '/compliance', name: 'Compliance (NIST 800-53)', icon: ShieldPlus, what: 'NIST SP 800-53 Rev 5 controls mapped to the ATT&CK techniques they mitigate (Center for Threat-Informed Defense).', when: 'Roll a CVE’s techniques up to the controls that counter them.' },
   { to: '/owasp', name: 'OWASP Top 10', icon: BookOpen, what: 'OWASP’s Top 10 risk lists across web, API, mobile, LLM/GenAI, CI/CD and Kubernetes, each risk with examples, impact, prevention and mapped CWEs.', when: 'Frame application risk for developers and reviews.' },
   { to: '/asvs', name: 'OWASP ASVS', icon: ClipboardCheck, what: 'The Application Security Verification Standard v5 — 345 requirements by chapter, tagged L1/L2/L3.', when: 'Build a verification checklist to design and test against.' },
+  { to: '/opencre', name: 'OpenCRE', icon: Network, what: 'OWASP Common Requirement Enumeration — security topics cross-referenced to where they are covered across standards (ASVS, CWE, NIST, Cheat Sheets, WSTG, ISO 27001 …).', when: 'Jump from one topic to the matching section of every standard.' },
 ]
 
 function ResourceCard({ r }: { r: Resource }) {

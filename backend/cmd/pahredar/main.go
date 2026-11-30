@@ -169,6 +169,7 @@ func syncTasks(cfg config.Config, store *db.Store, bootstrap bool) ([]syncer.Tas
 		syncer.Task{Name: syncer.SourceCWE, Interval: cfg.Intervals.CWE, Fn: enrich.SyncCWE},
 		syncer.Task{Name: syncer.SourceD3fend, Interval: 7 * cfg.Intervals.Context, Fn: enrich.SyncD3fend},
 		syncer.Task{Name: syncer.SourceASVS, Interval: 7 * cfg.Intervals.Context, Fn: enrich.SyncASVS},
+		syncer.Task{Name: syncer.SourceOpenCRE, Interval: 7 * cfg.Intervals.Context, Fn: enrich.SyncOpenCRE},
 		syncer.Task{Name: syncer.SourceFeeds, Interval: cfg.Intervals.Feeds, Fn: enrich.SyncFeeds},
 		syncer.Task{Name: syncer.SourceStats, Interval: cfg.Intervals.Stats, Fn: enrich.RefreshStats},
 	)

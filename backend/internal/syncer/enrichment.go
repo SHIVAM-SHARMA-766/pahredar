@@ -15,6 +15,7 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/epss"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/opencre"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/exploits"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/kev"
 )
@@ -24,8 +25,9 @@ const (
 	SourceEPSS  = "epss"
 	SourceStats  = "stats"
 	SourceCWE    = "cwe"
-	SourceD3fend = "d3fend"
-	SourceASVS   = "asvs"
+	SourceD3fend  = "d3fend"
+	SourceASVS    = "asvs"
+	SourceOpenCRE = "opencre"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -176,6 +178,26 @@ func (e *Enrichment) SyncASVS(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceASVS, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncOpenCRE crawls OpenCRE and stores the topics that carry standard links.
+func (e *Enrichment) SyncOpenCRE(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceOpenCRE, e.snapshotPlan(SourceOpenCRE), func(ctx context.Context, run *Run) error {
+		topics, err := opencre.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		rows := make([]db.OpenCRERow, len(topics))
+		for i, t := range topics {
+			std, _ := json.Marshal(t.Standards)
+			rows[i] = db.OpenCRERow{ID: t.ID, Name: t.Name, Group: t.Group, Standards: std}
+		}
+		run.Inserted, run.Updated, run.Deleted, err = e.store.ReplaceOpenCRE(ctx, rows)
+		if err != nil {
+			return err
+		}
+		return e.store.SetSyncCursor(ctx, SourceOpenCRE, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

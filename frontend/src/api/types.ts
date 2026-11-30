@@ -292,6 +292,14 @@ export interface AttackDomainTechniqueDetail {
   sub_techniques: AttackDomainTechnique[]
 }
 
+// OpenCreTopic is an OpenCRE security topic and the standards that cover it.
+export interface OpenCreTopic {
+  id: string
+  name: string
+  group: string
+  standards: { name: string; section?: string; hyperlink?: string }[]
+}
+
 // ControlRef is a NIST 800-53 control id + name.
 export interface ControlRef {
   id: string

@@ -10,6 +10,7 @@ import {
   Package,
   ShieldPlus,
   Library,
+  Network,
   Boxes,
   Building2,
   Bug,
@@ -106,6 +107,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
       { to: '/attack', label: 'MITRE ATT&CK', icon: Grid3x3, active: (l) => l.pathname.startsWith('/attack') },
       { to: '/d3fend', label: 'MITRE D3FEND', icon: ShieldCheck, active: (l) => l.pathname.startsWith('/d3fend') },
       { to: '/compliance', label: 'Compliance (800-53)', icon: ShieldPlus, active: (l) => l.pathname.startsWith('/compliance') },
+      { to: '/opencre', label: 'OpenCRE', icon: Network, active: (l) => l.pathname.startsWith('/opencre') },
     ],
   },
   {

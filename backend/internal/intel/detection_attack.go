@@ -70,3 +70,29 @@ func (s *Service) cveAttack(w http.ResponseWriter, r *http.Request) {
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"mappings": orEmpty(mappings), "capec": orEmpty(patterns), "controls": orEmpty(controls)})
 }
+
+// cveLibrary maps a CVE onto the knowledge base: CWE → CAPEC → ATT&CK
+// (CTID's direct mapping plus techniques reached via CAPEC) → D3FEND, CAR and
+// NIST 800-53, with the OpenCRE topics covering its CWEs.
+func (s *Service) cveLibrary(w http.ResponseWriter, r *http.Request) {
+	id := strings.ToUpper(r.PathValue("id"))
+	if !cverecord.IDPattern.MatchString(id) {
+		platform.WriteError(w, http.StatusBadRequest, "id must look like CVE-2024-12345")
+		return
+	}
+	d, err := s.Store.GetCVE(r.Context(), id)
+	if errors.Is(err, db.ErrNotFound) {
+		platform.WriteError(w, http.StatusNotFound, "CVE not found")
+		return
+	}
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	lib, err := s.Store.CVELibrary(r.Context(), id, d.CWEIDs)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, lib)
+}

@@ -71,6 +71,8 @@ type CVESummary struct {
 	// SSVCExploitation is CISA's SSVC "Exploitation" decision (none, poc,
 	// active), when CISA has assessed the CVE.
 	SSVCExploitation *string `json:"ssvc_exploitation"`
+	// CWEIDs are the weaknesses the CVE is classified under.
+	CWEIDs []string `json:"cwe_ids"`
 }
 
 // Display columns computed for the page's rows only (see ListCVEs).
@@ -242,7 +244,7 @@ func (s *Store) ListCVEs(ctx context.Context, p ListCVEParams) ([]CVESummary, in
 		SELECT cve.id, state, assigner, title, left(description, %d), severity, severity_source,
 		       cvss_v4_score, cvss_v3_score, cvss_v2_score, date_published, date_updated,
 		       kev.cve_id IS NOT NULL, kev.date_added, kev.known_ransomware_use IS NOT DISTINCT FROM 'Known',
-		       epss.score, epss.percentile, %s, %s, %s
+		       epss.score, epss.percentile, %s, %s, %s, cve.cwe_ids
 		FROM unnest(ARRAY(%s)) WITH ORDINALITY AS page(id, ord)
 		JOIN cve ON cve.id = page.id
 		LEFT JOIN kev ON kev.cve_id = cve.id

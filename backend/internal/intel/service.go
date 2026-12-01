@@ -34,6 +34,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/cves/{id}/related", s.relatedCVEs)
 	mux.HandleFunc("GET /api/v1/cves/{id}/detection", s.cveDetection)
 	mux.HandleFunc("GET /api/v1/cves/{id}/attack", s.cveAttack)
+	mux.HandleFunc("GET /api/v1/cves/{id}/library", s.cveLibrary)
 	mux.HandleFunc("GET /api/v1/stats/dashboard", s.dashboard)
 	mux.HandleFunc("GET /api/v1/stats/series", s.series)
 	mux.HandleFunc("GET /api/v1/cwes", s.cwes)

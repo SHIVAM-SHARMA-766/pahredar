@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Link } from 'react-router'
 import type { CveSummary } from '../api/types'
 import { fmtDate, fmtEpss } from '../lib/format'
-import { bestScore, severityText } from '../lib/severity'
+import { bestScore, severityFill, severityText } from '../lib/severity'
 import { ExploitTag, RansomwareTag, Tag } from './ui'
 
 export type SortKey = 'published' | 'kev_added' | 'epss' | 'cvss'
@@ -58,7 +58,7 @@ function CveCards({ items, sort }: { items: CveSummary[]; sort: SortState }) {
             <li key={c.id}>
               <Link to={`/cves/${c.id}`} className="block rounded-lg py-3 transition-colors active:bg-white/[0.03]">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[13px] font-semibold text-cyan-300">{c.id}</span>
+                  <span className="font-mono text-[13px] font-semibold text-amber-300">{c.id}</span>
                   {score != null && <span className={`text-sm font-semibold tabular-nums ${severityText[c.severity]}`}>{score.toFixed(1)}</span>}
                   {c.kev && <Tag tone="red">KEV</Tag>}
                   {c.ransomware && <RansomwareTag />}
@@ -70,6 +70,7 @@ function CveCards({ items, sort }: { items: CveSummary[]; sort: SortState }) {
                   <span>{fmtDate(c.date_published)}</span>
                   {c.epss_score != null && <span>EPSS {fmtEpss(c.epss_score)}</span>}
                   {c.ssvc_exploitation && <Tag tone={ssvcTone[c.ssvc_exploitation] ?? 'zinc'}>SSVC {c.ssvc_exploitation}</Tag>}
+                  <CweLinks ids={c.cwe_ids} plain />
                 </div>
               </Link>
             </li>
@@ -80,71 +81,78 @@ function CveCards({ items, sort }: { items: CveSummary[]; sort: SortState }) {
   )
 }
 
+function CweLinks({ ids, max = 2, plain }: { ids: string[]; max?: number; plain?: boolean }) {
+  if (!ids?.length) return null
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {ids.slice(0, max).map((w) => plain ? (
+        <span key={w} className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20">{w}</span>
+      ) : (
+        <Link key={w} to={`/cwe/${w}`} onClick={(e) => e.stopPropagation()} title="Weakness (CWE) — open in the Library" className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20 hover:bg-rose-500/20">{w}</Link>
+      ))}
+      {ids.length > max && <span className="text-[11px] text-zinc-500">+{ids.length - max}</span>}
+    </span>
+  )
+}
+
 function CveRows({ items, sort }: { items: CveSummary[]; sort: SortState }) {
   return (
     <div className="hidden overflow-x-auto md:block">
-      <table className="w-full min-w-[1000px] table-fixed text-sm">
+      <table className="w-full min-w-[960px] table-fixed text-sm">
         <colgroup>
-          <col className="w-36" />
+          <col className="w-44" />
           <col />
-          <col className="w-36" />
-          <col className="w-[5.5rem]" />
-          <col className="w-[6.5rem]" />
-          <col className="w-[6.5rem]" />
-          <col className="w-[4.5rem]" />
-          <col className="w-14" />
-          <col className="w-40" />
+          <col className="w-52" />
+          <col className="w-24" />
+          <col className="w-28" />
         </colgroup>
         <thead>
-          <tr className="border-b border-zinc-700/50 text-left text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-            <th className="py-2.5 pr-3">CVE</th>
-            <th className="py-2.5 pr-3">Title</th>
-            <th className="py-2.5 pr-3">Vendor</th>
-            <th className="py-2.5 pr-3">CISA SSVC</th>
-            <SortHeader label="KEV listed" k="kev_added" sort={sort} />
-            <SortHeader label="Published" k="published" sort={sort} />
+          <tr className="border-b border-zinc-800 bg-zinc-900/60 text-left text-[13px] font-semibold text-zinc-300">
+            <SortHeader label="CVE · CVSS" k="cvss" sort={sort} />
+            <th className="px-3 py-3">Vulnerability</th>
+            <SortHeader label="Signals · KEV" k="kev_added" sort={sort} />
             <SortHeader label="EPSS" k="epss" sort={sort} align="right" />
-            <SortHeader label="CVSS" k="cvss" sort={sort} align="right" />
-            <th className="py-2.5 pl-4">Signals</th>
+            <SortHeader label="Published" k="published" sort={sort} align="right" />
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-zinc-800/70">
           {items.map((c) => {
             const score = bestScore(c)
             const title = c.title ?? c.description
             return (
-              <tr key={c.id} className="group border-b border-zinc-800/40 transition-colors hover:bg-cyan-500/[0.03]">
-                <td className="py-2.5 pr-3 whitespace-nowrap">
-                  <Link to={`/cves/${c.id}`} className="font-mono text-[13px] font-semibold text-cyan-300 transition-colors hover:text-cyan-200">{c.id}</Link>
+              <tr key={c.id} className="group transition-colors hover:bg-amber-500/[0.035]">
+                <td className="relative py-3 pr-3 pl-4 align-top">
+                  <span className="absolute inset-y-2 left-0 w-1 rounded-r" style={{ background: severityFill[c.severity] ?? 'var(--sev-other)' }} />
+                  <Link to={`/cves/${c.id}`} className="block font-mono text-[13px] font-semibold text-amber-300 transition-colors hover:text-amber-200">{c.id}</Link>
+                  <span className={`mt-0.5 inline-flex items-baseline gap-1 text-xs ${score != null ? severityText[c.severity] : 'text-zinc-600'}`}>
+                    <span className="font-semibold tabular-nums">{score != null ? score.toFixed(1) : 'n/a'}</span>
+                    <span className="text-zinc-500 capitalize">{c.severity === 'UNKNOWN' ? 'unscored' : c.severity.toLowerCase()}</span>
+                  </span>
                 </td>
-                <td className="truncate py-2.5 pr-3" title={title ?? undefined}>
-                  {c.state === 'REJECTED' ? (
-                    <span className="text-zinc-500">Rejected · {c.description}</span>
-                  ) : title ? (
-                    <span className={`${c.title ? 'text-zinc-200' : 'text-zinc-400'} group-hover:text-zinc-100`}>{title}</span>
-                  ) : (
-                    <span className="text-zinc-600 italic">no title filed</span>
-                  )}
-                </td>
-                <td className="truncate py-2.5 pr-3 text-zinc-400" title={c.vendor ?? undefined}>{c.vendor ?? muted}</td>
-                <td className="py-2.5 pr-3">
-                  {c.ssvc_exploitation ? <Tag tone={ssvcTone[c.ssvc_exploitation] ?? 'zinc'}>{c.ssvc_exploitation}</Tag> : muted}
-                </td>
-                <td className="py-2.5 pr-3 tabular-nums text-zinc-400">{c.kev_date_added ? fmtDate(c.kev_date_added) : muted}</td>
-                <td className="py-2.5 pr-3 tabular-nums text-zinc-400">{fmtDate(c.date_published)}</td>
-                <td className="py-2.5 pr-3 text-right tabular-nums text-zinc-400" title={c.epss_percentile != null ? `${(c.epss_percentile * 100).toFixed(1)}th percentile` : undefined}>
-                  {c.epss_score != null ? fmtEpss(c.epss_score) : muted}
-                </td>
-                <td className={`py-2.5 pr-1 text-right font-semibold tabular-nums ${score != null ? severityText[c.severity] : ''}`} title={c.severity}>
-                  {score != null ? score.toFixed(1) : muted}
-                </td>
-                <td className="py-2.5 pl-4">
-                  <div className="flex gap-1">
-                    {c.ransomware && <RansomwareTag />}
-                    {c.has_exploit && <ExploitTag />}
-                    {!c.ransomware && !c.has_exploit && <span className="text-zinc-700">none yet</span>}
+                <td className="min-w-0 px-3 py-3 align-top">
+                  <Link to={`/cves/${c.id}`} className="block truncate" title={title ?? undefined}>
+                    {c.state === 'REJECTED' ? <span className="text-zinc-500">Rejected · {c.description}</span>
+                      : title ? <span className={`${c.title ? 'text-zinc-100' : 'text-zinc-300'} group-hover:text-white`}>{title}</span>
+                        : <span className="text-zinc-600 italic">no title filed</span>}
+                  </Link>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-zinc-500">
+                    {c.vendor && <span className="max-w-[14rem] truncate text-zinc-400" title={c.vendor}>{c.vendor}</span>}
+                    <CweLinks ids={c.cwe_ids} />
                   </div>
                 </td>
+                <td className="px-3 py-3 align-top">
+                  <div className="flex flex-wrap gap-1">
+                    {c.kev && <span title={c.kev_date_added ? `In CISA KEV since ${fmtDate(c.kev_date_added)}` : 'In CISA KEV'}><Tag tone="red">KEV{c.kev_date_added && <span className="ml-1 font-normal opacity-80">{fmtDate(c.kev_date_added)}</span>}</Tag></span>}
+                    {c.ransomware && <RansomwareTag />}
+                    {c.has_exploit && <ExploitTag />}
+                    {c.ssvc_exploitation && c.ssvc_exploitation !== 'none' && <Tag tone={ssvcTone[c.ssvc_exploitation] ?? 'zinc'}>SSVC {c.ssvc_exploitation}</Tag>}
+                    {!c.kev && !c.ransomware && !c.has_exploit && (!c.ssvc_exploitation || c.ssvc_exploitation === 'none') && <span className="text-xs text-zinc-600">—</span>}
+                  </div>
+                </td>
+                <td className="px-3 py-3 text-right align-top text-zinc-300 tabular-nums" title={c.epss_percentile != null ? `${(c.epss_percentile * 100).toFixed(1)}th percentile` : undefined}>
+                  {c.epss_score != null ? fmtEpss(c.epss_score) : muted}
+                </td>
+                <td className="px-3 py-3 text-right align-top text-zinc-400 tabular-nums">{fmtDate(c.date_published)}</td>
               </tr>
             )
           })}
@@ -158,10 +166,10 @@ function SortHeader({ label, k, sort, align }: { label: string; k: SortKey; sort
   const active = sort.sort === k
   const Arrow = sort.desc ? ArrowDown : ArrowUp
   return (
-    <th className={`py-2.5 pr-3 ${align === 'right' ? 'text-right' : ''}`} aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : undefined}>
+    <th className={`px-3 py-3 first:pl-4 ${align === 'right' ? 'text-right' : ''}`} aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : undefined}>
       <button
         onClick={() => sort.onSort(k)}
-        className={`inline-flex items-center gap-1 uppercase transition-colors hover:text-zinc-200 ${active ? 'text-cyan-300' : ''}`}
+        className={`inline-flex items-center gap-1 transition-colors hover:text-white ${active ? 'text-amber-300' : ''}`}
         title={`Sort by ${label.toLowerCase()}`}
       >
         {label}

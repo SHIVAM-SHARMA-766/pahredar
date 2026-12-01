@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowUp, ExternalLink, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react'
+import { AlertTriangle, ArrowUp, Bomb, BookOpen, Bug, CalendarDays, CodeXml, Crosshair, ExternalLink, Gauge as Gauge2, LayoutDashboard, Link2, Newspaper, Package, Radar, RotateCcw, ShieldAlert, ShieldCheck, ShieldQuestion, SlidersHorizontal, TrendingUp, Wrench } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '../api/client'
@@ -11,7 +12,11 @@ import { DetectionCard, useDetection } from '../components/DetectionCard'
 import { NotYetPublished, useArticles } from '../components/FeedCards'
 import { ReportsCard } from '../components/ReportsCard'
 import { ThreatIntelCard } from '../components/ThreatIntelCard'
-import { Breadcrumbs, Card, ErrorBox, ExploitTag, KevTag, RansomwareTag, SeverityBadge, Spinner, Tag } from '../components/ui'
+import { ErrorPanel, IconTile, Loading } from '../components/AttackKit'
+import { CveLibraryTab } from '../components/CveLibrary'
+import { CveShell } from '../components/KbShells'
+import { TONE, type Tone } from '../lib/attack'
+import { Card, ExploitTag, KevTag, RansomwareTag, SeverityBadge, Tag } from '../components/ui'
 import { parseVector } from '../lib/cvss'
 import { fmtDate, fmtEpss, fmtPercentile, productPath, vendorPath } from '../lib/format'
 import { readOrigin } from '../lib/origin'
@@ -19,45 +24,47 @@ import { severityLabel, severityText } from '../lib/severity'
 import { Gauge } from '../components/Gauge'
 import { describeVersions, fixedVersions } from '../lib/versions'
 
-const link = 'text-cyan-300 hover:text-cyan-200'
+const link = 'text-amber-300 hover:text-amber-200'
 
 export function CveDetailPage() {
   const { id = '' } = useParams()
   const query = useQuery({ queryKey: ['cve', id], queryFn: () => api.getCve(id) })
-  // The first crumb is the list page the user came from, with its filters.
-  const crumbs = <Breadcrumbs items={[readOrigin() ?? { label: 'CVE explorer', to: '/cves' }, { label: id.toUpperCase() }]} />
+  // The first crumb is the list page the user came from, with its filters;
+  // the shell's root crumb already leads to the explorer itself.
+  const origin = readOrigin()
+  const fromExplorer = !origin || origin.to === '/cves' || origin.to.startsWith('/cves?')
+  const crumbs = [...(fromExplorer ? [] : [origin]), { label: id.toUpperCase() }]
+  const url = `https://www.cve.org/CVERecord?id=${id.toUpperCase()}`
 
-  if (query.isPending) return <>{crumbs}<Spinner /></>
+  if (query.isPending) return <CveShell title={id.toUpperCase()} crumbs={crumbs} url={url}><Loading /></CveShell>
   if (query.isError) {
-    return <>{crumbs}{query.error instanceof ApiError && query.error.status === 404 ? <NotYetPublished id={id.toUpperCase()} /> : <ErrorBox error={query.error} />}</>
+    return <CveShell title={id.toUpperCase()} crumbs={crumbs} url={url}>{query.error instanceof ApiError && query.error.status === 404 ? <NotYetPublished id={id.toUpperCase()} /> : <ErrorPanel error={query.error} />}</CveShell>
   }
   const c = query.data
 
   return (
-    <div className="space-y-6">
-      <div>
-        {crumbs}
-        <Header c={c} />
-      </div>
+    <CveShell title="Vulnerability record" subtitle="The CVE record enriched with NVD, CISA KEV, EPSS, public exploits, detections — and mapped into the Library." crumbs={crumbs} url={url}>
+      <Header c={c} />
       {c.state !== 'REJECTED' && <AssessmentBanner c={c} />}
       <KeyFacts c={c} />
       <CveTabs c={c} />
-    </div>
+    </CveShell>
   )
 }
 
-type TabKey = 'overview' | 'detection' | 'attack' | 'remediation' | 'exploits' | 'intel' | 'technical' | 'history' | 'references'
+type TabKey = 'overview' | 'library' | 'detection' | 'attack' | 'remediation' | 'exploits' | 'intel' | 'technical' | 'history' | 'references'
 
-const TABS: [TabKey, string][] = [
-  ['overview', 'Overview'],
-  ['detection', 'Detection'],
-  ['attack', 'ATT&CK'],
-  ['remediation', 'Remediation'],
-  ['exploits', 'Exploits'],
-  ['intel', 'Reports & news'],
-  ['technical', 'CVSS & affected'],
-  ['history', 'History'],
-  ['references', 'References'],
+const TABS: [TabKey, string, LucideIcon][] = [
+  ['overview', 'Overview', LayoutDashboard],
+  ['library', 'Library', BookOpen],
+  ['detection', 'Detection', Radar],
+  ['attack', 'ATT&CK', Crosshair],
+  ['remediation', 'Remediation', Wrench],
+  ['exploits', 'Exploits', Bomb],
+  ['intel', 'Reports & news', Newspaper],
+  ['technical', 'CVSS & affected', SlidersHorizontal],
+  ['history', 'History', RotateCcw],
+  ['references', 'References', Link2],
 ]
 
 // Overview holds the basics; each other tab covers one area in depth and
@@ -95,15 +102,18 @@ function CveTabs({ c }: { c: CveDetail }) {
         {stuck && <StuckIdentity c={c} />}
         {/* Tabs scroll sideways on narrow screens; the scrollbar is hidden
             and vertical overflow clipped so no stray scrollbar appears. */}
-        <nav className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto overflow-y-hidden">
-          {TABS.map(([k, label]) => (
+        <nav role="tablist" className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto overflow-y-hidden">
+          {TABS.map(([k, label, Icon]) => (
             <button
               key={k}
+              role="tab"
+              aria-selected={tab === k}
               onClick={() => open(k)}
-              className={`border-b-2 px-3 py-2.5 text-sm whitespace-nowrap ${tab === k ? 'border-cyan-400 text-zinc-100' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
+              className={`my-2 flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-amber-500/15 font-medium text-white ring-1 ring-amber-400/50' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'}`}
             >
+              <Icon className={`h-4 w-4 ${tab === k ? 'text-amber-400' : 'text-zinc-500'}`} />
               {label}
-              {counts[k] ? <span className="ml-1.5 text-xs text-zinc-500">{counts[k]}</span> : null}
+              {counts[k] ? <span className="rounded-full bg-zinc-800 px-1.5 text-[11px] text-zinc-400 tabular-nums">{counts[k]}</span> : null}
             </button>
           ))}
         </nav>
@@ -170,6 +180,7 @@ function CveTabs({ c }: { c: CveDetail }) {
           </div>
         </div>
       )}
+      {tab === 'library' && <CveLibraryTab id={c.id} />}
       {tab === 'detection' && <DetectionCard c={c} />}
       {tab === 'attack' && <AttackCard c={c} />}
       {tab === 'history' && <HistoryCard id={c.id} />}
@@ -290,29 +301,72 @@ function StuckIdentity({ c }: { c: CveDetail }) {
   )
 }
 
+const sevTone: Record<string, Tone> = { CRITICAL: 'red', HIGH: 'orange', MEDIUM: 'amber', LOW: 'sky' }
+
+// Header: the CVE's identity card — status badges, aliases, dates, and links
+// into the vendors, products and weaknesses it belongs to.
 function Header({ c }: { c: CveDetail }) {
   const best = c.cvss.v4 ?? c.cvss.v3 ?? c.cvss.v2
+  const tone = c.state === 'REJECTED' ? 'zinc' : sevTone[c.severity] ?? 'zinc'
+  const products = [...new Map(c.affected.filter((a) => a.vendor && a.product).map((a) => [`${a.vendor}/${a.product}`, a])).values()]
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="font-mono text-2xl font-bold text-white">{c.id}</h1>
-        {c.state === 'REJECTED' ? <Tag>Rejected</Tag> : <SeverityBadge severity={c.severity} score={best?.score} />}
-        {c.kev && <KevTag />}
-        {c.kev?.known_ransomware_use === 'Known' && <RansomwareTag />}
-        {c.euvd && !c.kev && <Tag tone="red" title="Listed as exploited in ENISA's EU Vulnerability Database">EUVD exploited</Tag>}
-        {c.vulncheck && !c.kev && !c.euvd && <Tag tone="red" title="Listed in VulnCheck KEV: exploitation reported publicly or seen by VulnCheck's canaries">VulnCheck KEV</Tag>}
-        {c.vulncheck?.ransomware && c.kev?.known_ransomware_use !== 'Known' && <RansomwareTag />}
-        {c.has_exploit && <ExploitTag />}
+    <section className="relative overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/80 to-zinc-950 p-5">
+      <span className={`absolute inset-y-0 left-0 w-1 ${TONE[tone].bar}`} />
+      <div className="flex flex-col gap-5 sm:flex-row">
+        <IconTile icon={Bug} tone={tone} size="xl" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-mono text-2xl font-bold tracking-tight text-white">{c.id}</h1>
+            {c.state === 'REJECTED' ? <Tag>Rejected</Tag> : <SeverityBadge severity={c.severity} score={best?.score} />}
+            {c.kev && <KevTag />}
+            {c.kev?.known_ransomware_use === 'Known' && <RansomwareTag />}
+            {c.euvd && !c.kev && <Tag tone="red" title="Listed as exploited in ENISA's EU Vulnerability Database">EUVD exploited</Tag>}
+            {c.vulncheck && !c.kev && !c.euvd && <Tag tone="red" title="Listed in VulnCheck KEV: exploitation reported publicly or seen by VulnCheck's canaries">VulnCheck KEV</Tag>}
+            {c.vulncheck?.ransomware && c.kev?.known_ransomware_use !== 'Known' && <RansomwareTag />}
+            {c.has_exploit && <ExploitTag />}
+          </div>
+          {c.title && <p className="mt-1.5 text-lg text-zinc-100">{c.title}</p>}
+          {c.aliases.length > 0 && (
+            <p className="mt-1 text-sm text-zinc-400">Also known as {c.aliases.map((a, i) => <span key={a}>{i > 0 && ', '}<span className="font-medium text-zinc-200">{a}</span></span>)}</p>
+          )}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
+            <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" />Published <span className="text-zinc-300">{fmtDate(c.date_published)}</span></span>
+            <span>Updated <span className="text-zinc-300">{fmtDate(c.date_updated)}</span></span>
+            {c.assigner && <span>CNA <span className="text-zinc-300">{c.assigner}</span></span>}
+          </p>
+          {(products.length > 0 || c.cwes.length > 0) && (
+            <div className="mt-4 grid gap-3 border-t border-zinc-800/70 pt-4 md:grid-cols-2">
+              {products.length > 0 && (
+                <div className="min-w-0">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase"><Package className="h-3.5 w-3.5 text-amber-400" />Affects</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {products.slice(0, 6).map((a) => (
+                      <span key={`${a.vendor}/${a.product}`} className="inline-flex items-center overflow-hidden rounded-full text-xs ring-1 ring-zinc-700">
+                        <Link to={vendorPath(a.vendor)} className="bg-zinc-800/80 px-2 py-0.5 text-zinc-400 hover:text-white">{a.vendor_label || a.vendor}</Link>
+                        <Link to={productPath(a.vendor, a.product)} className="bg-amber-500/10 px-2 py-0.5 font-medium text-amber-200 hover:bg-amber-500/20">{a.product_label || a.product}</Link>
+                      </span>
+                    ))}
+                    {products.length > 6 && <span className="self-center text-xs text-zinc-500">+{products.length - 6} more</span>}
+                  </div>
+                </div>
+              )}
+              {c.cwes.length > 0 && (
+                <div className="min-w-0">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase"><Bug className="h-3.5 w-3.5 text-rose-400" />Weakness</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {c.cwes.map((w) => (
+                      <Link key={w.id} to={`/cwe/${w.id}`} title={w.name ?? undefined} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs text-rose-200 ring-1 ring-rose-500/25 hover:bg-rose-500/20">
+                        <span className="font-mono font-semibold whitespace-nowrap">{w.id}</span>{w.name && <span className="truncate text-rose-200/70">{w.name}</span>}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      {c.aliases.length > 0 && (
-        <p className="mt-1 text-sm text-zinc-400">Also known as {c.aliases.map((a, i) => <span key={a}>{i > 0 && ', '}<span className="font-medium text-zinc-200">{a}</span></span>)}</p>
-      )}
-      {c.title && <p className="mt-1 text-lg text-zinc-100">{c.title}</p>}
-      <p className="mt-1 text-sm text-zinc-500">
-        Published {fmtDate(c.date_published)} · Updated {fmtDate(c.date_updated)}
-        {c.assigner && <> · CNA {c.assigner}</>}
-      </p>
-    </div>
+    </section>
   )
 }
 
@@ -399,20 +453,23 @@ function KeyFacts({ c }: { c: CveDetail }) {
   const best = c.cvss.v4 ?? c.cvss.v3 ?? c.cvss.v2
   const pocs = c.exploits.filter((e) => e.source === 'github').length
   const modules = c.exploits.filter((e) => e.source !== 'github' && e.source !== 'trickest').length
-  const facts: [string, ReactNode][] = [
-    ['CVSS', best ? <span className={severityText[c.severity]}>{best.score.toFixed(1)} <span className="text-xs text-zinc-500">v{best.version}</span></span> : '—'],
-    ['EPSS', c.epss ? <>{fmtEpss(c.epss.score)} <span className="text-xs text-zinc-500">{fmtPercentile(c.epss.percentile)}</span></> : '—'],
-    ['CISA KEV', c.kev ? <>since {fmtDate(c.kev.date_added)}</> : 'not listed'],
-    ['Exploit modules', modules || '—'],
-    ['GitHub PoCs', pocs || '—'],
-    ['Affected products', c.affected.length || '—'],
+  const facts: [string, ReactNode, LucideIcon, Tone][] = [
+    ['CVSS', best ? <span className={severityText[c.severity]}>{best.score.toFixed(1)} <span className="text-xs text-zinc-500">v{best.version}</span></span> : '—', Gauge2, sevTone[c.severity] ?? 'zinc'],
+    ['EPSS', c.epss ? <span title={`${fmtPercentile(c.epss.percentile)} of all CVEs`}>{fmtEpss(c.epss.score)}</span> : '—', TrendingUp, 'orange'],
+    [c.kev ? 'In CISA KEV since' : 'CISA KEV', c.kev ? fmtDate(c.kev.date_added) : <span className="text-zinc-500">not listed</span>, AlertTriangle, c.kev ? 'red' : 'zinc'],
+    ['Exploit modules', modules || '—', Bomb, 'rose'],
+    ['GitHub PoCs', pocs || '—', CodeXml, 'violet'],
+    ['Products', c.affected.length || '—', Package, 'amber'],
   ]
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-800 bg-zinc-800 sm:grid-cols-3 lg:grid-cols-6">
-      {facts.map(([label, value]) => (
-        <div key={label} className="bg-zinc-900 px-4 py-3">
-          <div className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{label}</div>
-          <div className="mt-1 text-lg font-semibold text-zinc-100">{value}</div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      {facts.map(([label, value, Icon, tone]) => (
+        <div key={label} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3.5">
+          <IconTile icon={Icon} tone={tone} size="sm" />
+          <div className="min-w-0">
+            <div className="truncate text-base font-semibold text-zinc-100">{value}</div>
+            <div className="truncate text-[11px] tracking-wide text-zinc-500 uppercase">{label}</div>
+          </div>
         </div>
       ))}
     </div>

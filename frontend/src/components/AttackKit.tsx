@@ -37,13 +37,14 @@ const BRANDS = {
   nist: { name: 'NIST', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
   opencre: { name: 'OpenCRE', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
   kb: { name: 'KB', word: 'text-violet-400', art: { main: '#8b5cf6', light: '#a78bfa', pale: '#c4b5fd' } },
+  vuln: { name: 'CVE', word: 'text-amber-400', art: { main: '#f59e0b', light: '#fbbf24', pale: '#fde68a' } },
 } as const
 
 // MitreShell is the frame every knowledge-base page sits in (MITRE frameworks
 // and OWASP): banner, section nav (with an optional switch on its right) and
 // breadcrumbs.
-export function MitreShell({ brand = 'mitre', brandName, mark, framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
-  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
+export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
+  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
   nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
 }) {
   const b = BRANDS[brand]
@@ -51,7 +52,7 @@ export function MitreShell({ brand = 'mitre', brandName, mark, framework, title,
     <div className="space-y-5">
       <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
         <div className="relative px-5 py-6 sm:px-7">
-          <HeroArt {...b.art} />
+          {art === 'radar' ? <RadarArt {...b.art} /> : <HeroArt {...b.art} />}
           {framework && (
             <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
               {FRAMEWORKS.map((f) => (
@@ -206,6 +207,43 @@ function HeroArt({ main, light, pale }: { main: string; light: string; pale: str
         </g>
       ))}
       <rect width="640" height="200" fill="url(#atk-fade)" />
+    </svg>
+  )
+}
+
+// Radar sweep for the vulnerability-intelligence pages: concentric rings, a
+// sweeping beam and a few contacts, drawn from fixed values.
+const BLIPS: [number, number, number][] = [[470, 60, 4], [540, 120, 3], [430, 140, 2.5], [585, 70, 3.5], [500, 30, 2], [610, 150, 2.5]]
+
+function RadarArt({ main, light, pale }: { main: string; light: string; pale: string }) {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-[640px] max-w-[70%] opacity-90" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <radialGradient id="vr-glow" cx="80%" cy="50%" r="55%">
+          <stop offset="0%" stopColor={main} stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="vr-beam" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stopColor={main} stopOpacity="0" />
+          <stop offset="100%" stopColor={light} stopOpacity="0.45" />
+        </linearGradient>
+        <linearGradient id="vr-fade" x1="0" x2="1">
+          <stop offset="0%" stopColor="#09090b" stopOpacity="1" />
+          <stop offset="40%" stopColor="#09090b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="200" fill="url(#vr-glow)" />
+      {[40, 80, 120, 160, 200].map((r) => <circle key={r} cx="520" cy="100" r={r} fill="none" stroke={main} strokeOpacity={0.22 - r / 1400} />)}
+      <line x1="300" y1="100" x2="640" y2="100" stroke={main} strokeOpacity="0.12" />
+      <line x1="520" y1="0" x2="520" y2="200" stroke={main} strokeOpacity="0.12" />
+      <path d="M520 100 L700 30 A190 190 0 0 1 700 100 Z" fill="url(#vr-beam)" />
+      {BLIPS.map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r * 2.4} fill={main} fillOpacity="0.15" />
+          <circle cx={x} cy={y} r={r} fill={pale} />
+        </g>
+      ))}
+      <rect width="640" height="200" fill="url(#vr-fade)" />
     </svg>
   )
 }

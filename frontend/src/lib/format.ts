@@ -46,7 +46,7 @@ export function duration(startIso: string, endIso: string | null): string {
 }
 
 export function vendorPath(vendor: string): string {
-  return `/vendors/${encodeURIComponent(vendor)}`
+  return `/cves/vendors/${encodeURIComponent(vendor)}`
 }
 
 export function productPath(vendor: string, product: string): string {

@@ -25,6 +25,7 @@ import type {
   Channel,
   Client,
   CveDetail,
+  CveLibrary,
   EscalationPolicy,
   EscalationStep,
   EasmSummary,
@@ -109,6 +110,7 @@ export const api = {
   listCves: (params: URLSearchParams) => request<CveList>(`/api/v1/cves?${params}`),
   cveFacets: (params: URLSearchParams) => request<CveFacets>(`/api/v1/cves/facets?${params}`),
   getCve: (id: string) => request<CveDetail>(`/api/v1/cves/${enc(id)}`),
+  getCveLibrary: (id: string) => request<CveLibrary>(`/api/v1/cves/${enc(id)}/library`),
   getCveReports: (id: string, sources: string[]) =>
     request<CveReports>(`/api/v1/cves/${enc(id)}/reports?${new URLSearchParams({ sources: sources.join(',') })}`),
   getAttack: (id: string) => request<{ mappings: AttackMapping[]; capec: CapecPattern[]; controls: ControlRef[] }>(`/api/v1/cves/${enc(id)}/attack`),

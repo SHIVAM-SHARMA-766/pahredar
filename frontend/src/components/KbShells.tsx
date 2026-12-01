@@ -1,4 +1,4 @@
-import { Activity, BookOpen, ClipboardCheck, FileText, FlaskConical, Grid3x3, House, Layers, Library, ListOrdered, ListTree, Network, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
+import { Activity, BookOpen, Bug, Building2, ClipboardCheck, FileText, FlaskConical, Grid3x3, House, Layers, Library, ListOrdered, ListTree, Network, Package, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
 import { useFrameworks } from '../lib/standards'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
@@ -176,6 +176,37 @@ export function KbHubShell({ title, subtitle, children }: ShellProps) {
         { to: '/compliance', label: 'Standards', icon: Scale, active: false },
       ]}
       root={{ label: 'Library', to: '/kb' }}
+    >
+      {children}
+    </MitreShell>
+  )
+}
+
+// CveShell frames the vulnerability-intelligence pages: the CVE explorer,
+// CVE details, and the vendors and products CVEs affect.
+export function CveShell({ title, subtitle, url, crumbs, children }: ShellProps) {
+  const { pathname } = useLocation()
+  const section = pathname.startsWith('/cves/vendors') ? (pathname.includes('/products/') ? 'products' : 'vendors')
+    : pathname.startsWith('/cves/products') ? 'products' : 'cves'
+  return (
+    <MitreShell
+      brand="vuln"
+      art="radar"
+      mark={
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/30 sm:h-16 sm:w-16">
+          <Bug className="h-8 w-8 text-amber-400" />
+        </span>
+      }
+      title={title}
+      subtitle={subtitle}
+      url={url ?? 'https://www.cve.org/'}
+      nav={[
+        { to: '/cves', label: 'CVE Explorer', icon: Bug, active: section === 'cves' },
+        { to: '/cves/vendors', label: 'Vendors', icon: Building2, active: section === 'vendors' },
+        { to: '/cves/products', label: 'Products', icon: Package, active: section === 'products' },
+      ]}
+      root={{ label: 'CVE Explorer', to: '/cves' }}
+      crumbs={crumbs}
     >
       {children}
     </MitreShell>

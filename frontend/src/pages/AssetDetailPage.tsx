@@ -8,7 +8,7 @@ import { Dependencies } from '../components/Dependencies'
 import { Gauge } from '../components/Gauge'
 import { Breadcrumbs, Card, ErrorBox, Spinner, Tag } from '../components/ui'
 import { useAuth } from '../lib/auth'
-import { relativeTime } from '../lib/format'
+import { productPath, relativeTime } from '../lib/format'
 import { useOrigin } from '../lib/origin'
 
 // Asset detail: the asset-centric view — its latest scan's posture, the tech
@@ -150,7 +150,7 @@ function TechRow({ t }: { t: ScanTech }) {
       </div>
       {t.cves && (
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-          <Link to={`/vendors/${t.cves.vendor}/products/${t.cves.product}`} className="text-cyan-300 hover:text-cyan-200">{t.cves.total} CVEs for {t.cves.product}</Link>
+          <Link to={productPath(t.cves.vendor, t.cves.product)} className="text-cyan-300 hover:text-cyan-200">{t.cves.total} CVEs for {t.cves.product}</Link>
           {t.cves.kev > 0 && <Tag tone="red">{t.cves.kev} in KEV</Tag>}
           {t.cves.critical > 0 && <span className="text-zinc-500">{t.cves.critical} critical</span>}
           <span className="flex flex-wrap gap-1">

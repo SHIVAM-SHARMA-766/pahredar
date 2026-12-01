@@ -73,6 +73,13 @@ const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
 
 // The ATT&CK explorer serves three matrices from one set of pages; each page
 // reads its domain from the route prefix.
+// Vendors and products moved into the CVE explorer.
+function LegacyVendors() {
+  const { pathname, search } = useLocation()
+  if (pathname === '/vendors') return <Navigate to={new URLSearchParams(search).get('tab') === 'products' ? '/cves/products' : '/cves/vendors'} replace />
+  return <Navigate to={`/cves${pathname}`} replace />
+}
+
 // The ATT&CK-mapped 800-53 pages became part of the full 800-53 framework.
 function Legacy80053() {
   const { id } = useParams()
@@ -118,9 +125,13 @@ const router = createBrowserRouter([
       { index: true, element: page(<DashboardPage />) },
       { path: 'cves', element: <CveListPage /> },
       { path: 'cves/:id', element: page(<CveDetailPage />) },
-      { path: 'vendors', element: page(<VendorsPage />) },
-      { path: 'vendors/:vendor', element: page(<VendorPage />) },
-      { path: 'vendors/:vendor/products/:product', element: page(<ProductPage />) },
+      { path: 'cves/vendors', element: page(<VendorsPage tab="vendors" />) },
+      { path: 'cves/products', element: page(<VendorsPage tab="products" />) },
+      { path: 'cves/vendors/:vendor', element: page(<VendorPage />) },
+      { path: 'cves/vendors/:vendor/products/:product', element: page(<ProductPage />) },
+      { path: 'vendors', element: <LegacyVendors /> },
+      { path: 'vendors/:vendor', element: <LegacyVendors /> },
+      { path: 'vendors/:vendor/products/:product', element: <LegacyVendors /> },
       { path: 'news', element: page(<NewsPage />) },
       { path: 'threats', element: page(<ThreatsPage />) },
       { path: 'advisories', element: page(<AdvisoriesPage />) },

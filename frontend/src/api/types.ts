@@ -25,6 +25,7 @@ export interface CveSummary {
   has_exploit: boolean
   vendor: string | null
   ssvc_exploitation: string | null
+  cwe_ids: string[]
 }
 
 export interface CveList {
@@ -1425,4 +1426,18 @@ export interface FrameworkControlDetail {
   children: FrameworkControl[]
   referred_by: { framework: string; id: string; title: string }[]
   techniques: { id: string; name: string }[]
+}
+
+// CveLibrary is what a CVE connects to in the knowledge base: CWE → CAPEC →
+// ATT&CK (direct CTID mapping or via CAPEC) → D3FEND / CAR / NIST 800-53,
+// plus OpenCRE topics covering the CWEs.
+export interface CveLibLink { id: string; name: string; group?: string; count: number }
+export interface CveLibrary {
+  cwes: { id: string; name: string; abstraction?: string; cve_count: number }[]
+  capec: { id: string; name: string; severity: string | null; likelihood: string | null; via_cwe: string[]; techniques: string[] }[]
+  techniques: { id: string; name: string; tactics: string[]; direct: boolean; mapping_types: string[]; via_capec: string[] }[]
+  d3fend: CveLibLink[]
+  car: CveLibLink[]
+  controls: CveLibLink[]
+  standards: OpenCreTopic[]
 }

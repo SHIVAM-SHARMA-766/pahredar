@@ -55,16 +55,16 @@ var Registry = []Meta{
 		Description: "Baseline cybersecurity performance goals for critical infrastructure, each with the ATT&CK techniques it addresses."},
 	{ID: "iso-27001", Name: "ISO/IEC 27001:2022 Annex A", Short: "ISO 27001", Publisher: "ISO/IEC", Version: "2022", Kind: "summary",
 		URL: "https://www.iso.org/standard/27001", Notice: summaryNotice,
-		Description: "The 93 information-security controls of Annex A, grouped into organisational, people, physical and technological themes."},
+		Description: "The management-system clauses (4–10) and the 93 Annex A controls, each with implementation steps, audit evidence and common gaps."},
 	{ID: "pci-dss", Name: "PCI DSS v4.0", Short: "PCI DSS", Publisher: "PCI SSC", Version: "4.0", Kind: "summary",
 		URL: "https://www.pcisecuritystandards.org/document_library/", Notice: summaryNotice,
-		Description: "The twelve requirements for protecting payment card data, with their second-level requirements."},
+		Description: "The twelve requirements for protecting payment card data and their second-level requirements, with implementation steps and what assessors review."},
 	{ID: "soc2", Name: "SOC 2 Trust Services Criteria", Short: "SOC 2", Publisher: "AICPA", Version: "2017 (rev. 2022)", Kind: "summary",
 		URL: "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services", Notice: summaryNotice,
-		Description: "Common Criteria for security plus availability, confidentiality, processing integrity and privacy."},
+		Description: "Common Criteria for security plus availability, confidentiality, processing integrity and privacy, with points of focus and typical evidence."},
 	{ID: "cis-controls", Name: "CIS Critical Security Controls v8", Short: "CIS", Publisher: "Center for Internet Security", Version: "8.1", Kind: "summary",
 		URL: "https://www.cisecurity.org/controls", Notice: summaryNotice,
-		Description: "Eighteen prioritised controls for defending against the most common attacks."},
+		Description: "Eighteen prioritised controls and their safeguards, tagged by implementation group (IG1–IG3)."},
 }
 
 // Control is one framework entry, ready to store.

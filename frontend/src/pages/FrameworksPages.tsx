@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, BarChart3, BookOpen, FileText, FolderTree, GitBranch, Grid3x3, Info, Layers, Lightbulb, Link2, ListChecks, Network, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, BarChart3, BookOpen, ClipboardCheck, FileText, FolderTree, GitBranch, Grid3x3, Info, Layers, Lightbulb, Link2, ListChecks, ListOrdered, Network, ShieldCheck, Target } from 'lucide-react'
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -78,6 +78,10 @@ function ControlTags({ fw, c }: { fw: string; c: FrameworkControl }) {
   for (const t of attrList(a.control_type)) tags.push({ label: t, tone: 'sky' })
   if (a.new_in_2022) tags.push({ label: 'New in 2022', tone: 'emerald' })
   if (a.focus) tags.push({ label: String(a.focus), tone: 'violet' })
+  const ig = attrList(a.ig)
+  if (ig.length) tags.push({ label: `${ig[0]}+`, tone: ig[0] === 'IG1' ? 'emerald' : ig[0] === 'IG2' ? 'amber' : 'red' })
+  if (a.security_function) tags.push({ label: String(a.security_function), tone: 'violet' })
+  if (a.asset_type) tags.push({ label: String(a.asset_type), tone: 'zinc' })
   if (fw === 'soc2' && a.category && c.kind === 'family') tags.push({ label: String(a.category), tone: 'fuchsia' })
   if (tags.length === 0) return null
   return <span className="flex flex-wrap gap-1">{tags.map((t) => <Chip key={t.label} tone={t.tone}>{t.label}</Chip>)}</span>
@@ -272,7 +276,7 @@ const STATEMENT_TITLE: Record<string, string> = {
 }
 const GUIDANCE_TITLE: Record<string, string> = { 'nist-800-53': 'Discussion', 'nist-800-171': 'Discussion', 'cisa-cpg': 'Risk addressed' }
 const PRACTICE_TITLE: Record<string, string> = { 'nist-ssdf': 'Implementation examples' }
-const CHILDREN_TITLE: Record<string, string> = { 'nist-800-53': 'Control enhancements', 'nist-ssdf': 'Tasks', 'pci-dss': 'Requirements' }
+const CHILDREN_TITLE: Record<string, string> = { 'nist-800-53': 'Control enhancements', 'nist-ssdf': 'Tasks', 'pci-dss': 'Requirements', 'cis-controls': 'Safeguards' }
 
 export function FrameworkControlPage() {
   const { fw = '', id = '' } = useParams()
@@ -310,6 +314,8 @@ export function FrameworkControlPage() {
     ...(a.complexity ? [['Complexity', String(a.complexity)] as [string, string]] : []),
     ...(a.category ? [['Category', String(a.category)] as [string, string]] : []),
     ...(attrList(a.control_type).length ? [['Control type', attrList(a.control_type).join(', ')] as [string, string]] : []),
+    ...(attrList(a.ig).length ? [['Implementation groups', attrList(a.ig).join(', ')] as [string, string]] : []),
+    ...(a.applies_to ? [['Applies to', String(a.applies_to)] as [string, string]] : []),
   ]
   const crossRefs = (c.refs ?? []).filter((r) => r.framework !== 'attack')
 
@@ -339,7 +345,39 @@ export function FrameworkControlPage() {
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="min-w-0 space-y-5">
             <Panel title={STATEMENT_TITLE[fw] ?? (meta?.kind === 'summary' ? 'Summary' : 'Statement')} icon={FileText}><Statement text={c.statement} /></Panel>
+            {Boolean(a.objective) && (
+              <div className="flex items-start gap-3 rounded-xl border border-l-4 border-zinc-800 border-l-sky-500 bg-sky-500/[0.04] px-5 py-4">
+                <Target className="mt-0.5 h-5 w-5 shrink-0 text-sky-400" />
+                <div><div className="text-sm font-semibold text-zinc-100">Why it matters</div><p className="mt-0.5 text-sm text-zinc-300">{String(a.objective)}</p></div>
+              </div>
+            )}
             {c.guidance && <Panel title={GUIDANCE_TITLE[fw] ?? 'Guidance'} icon={Info}><p className="text-sm leading-relaxed whitespace-pre-line text-zinc-300">{c.guidance}</p></Panel>}
+            {attrList(a.points_of_focus).length > 0 && (
+              <Panel title="Points of focus" icon={ListChecks}>
+                <ul className="space-y-2">{attrList(a.points_of_focus).map((x, i) => <li key={i} className="flex gap-3 text-sm text-zinc-300"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />{x}</li>)}</ul>
+              </Panel>
+            )}
+            {attrList(a.implementation).length > 0 && (
+              <Panel title="How to implement" icon={ListOrdered}>
+                <ol className="space-y-2.5">{attrList(a.implementation).map((x, i) => (
+                  <li key={i} className="flex gap-3 text-sm text-zinc-300"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/40">{i + 1}</span><span className="pt-0.5">{x}</span></li>
+                ))}</ol>
+              </Panel>
+            )}
+            {(attrList(a.evidence).length > 0 || attrList(a.pitfalls).length > 0) && (
+              <div className="grid gap-5 lg:grid-cols-2">
+                {attrList(a.evidence).length > 0 && (
+                  <Panel title="Evidence auditors ask for" icon={ClipboardCheck}>
+                    <ul className="space-y-2">{attrList(a.evidence).map((x, i) => <li key={i} className="flex gap-3 text-sm text-zinc-300"><ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />{x}</li>)}</ul>
+                  </Panel>
+                )}
+                {attrList(a.pitfalls).length > 0 && (
+                  <Panel title="Common gaps" icon={AlertTriangle}>
+                    <ul className="space-y-2">{attrList(a.pitfalls).map((x, i) => <li key={i} className="flex gap-3 text-sm text-zinc-300"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />{x}</li>)}</ul>
+                  </Panel>
+                )}
+              </div>
+            )}
             {(c.practice?.length ?? 0) > 0 && (
               <Panel title={PRACTICE_TITLE[fw] ?? 'In practice'} icon={Lightbulb}>
                 <ul className="space-y-2">{c.practice!.map((x, i) => <li key={i} className="flex gap-3 text-sm text-zinc-300"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />{x}</li>)}</ul>

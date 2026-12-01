@@ -93,5 +93,5 @@ export function refLink(framework: string | undefined, id: string): string | nul
 
 export const KIND_LABEL: Record<string, string> = {
   family: 'Family', control: 'Control', enhancement: 'Enhancement', requirement: 'Requirement', practice: 'Practice',
-  task: 'Task', goal: 'Goal', criterion: 'Criterion',
+  task: 'Task', goal: 'Goal', criterion: 'Criterion', clause: 'Clause', safeguard: 'Safeguard',
 }

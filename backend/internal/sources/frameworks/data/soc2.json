@@ -15,60 +15,166 @@
       "parent": "CC1",
       "kind": "criterion",
       "title": "Integrity and ethical values",
-      "summary": "Leadership makes clear that honest, ethical behaviour is expected and acts on breaches of that expectation.",
-      "practice": [
-        "Code of conduct acknowledged by staff at hire and yearly",
-        "Documented process for handling misconduct reports",
-        "Background checks for new hires"
-      ]
+      "summary": "Leadership sets the expectation that people act honestly and ethically, writes those expectations down, and follows through when they are broken. The tone at the top is visible in how the company actually hires, rewards and disciplines.",
+      "attrs": {
+        "objective": "Controls only work when people believe integrity matters more than shortcuts.",
+        "points_of_focus": [
+          "Whether a written code of conduct exists and covers security and confidentiality",
+          "How staff and contractors confirm they have read and accept it",
+          "How suspected misconduct can be reported, including anonymously",
+          "Whether breaches lead to consistent, documented consequences",
+          "Whether leaders model the expected behaviour"
+        ],
+        "implementation": [
+          "Code of conduct and acceptable-use policy",
+          "Signed acknowledgement at hire and annually",
+          "Whistleblower or ethics reporting channel",
+          "Disciplinary policy applied to policy violations"
+        ],
+        "evidence": [
+          "Code of conduct document with version history",
+          "Acknowledgement records for a sample of employees",
+          "Log or summary of ethics reports and outcomes",
+          "HR records of disciplinary actions tied to violations"
+        ],
+        "pitfalls": [
+          "New hires missing signed acknowledgements",
+          "Contractors excluded from the code of conduct",
+          "No evidence the reporting channel was ever tested or used"
+        ]
+      }
     },
     {
       "id": "CC1.2",
       "parent": "CC1",
       "kind": "criterion",
       "title": "Independent board oversight",
-      "summary": "A governing body that is separate from day-to-day management keeps watch over how controls are designed and run.",
-      "practice": [
-        "Board or committee charter covering security and risk",
-        "Minutes showing security topics reviewed",
-        "Members with relevant expertise"
-      ]
+      "summary": "A board or equivalent group that is independent of day-to-day management oversees how internal controls are designed and how well they operate. It receives regular information and challenges management where needed.",
+      "attrs": {
+        "objective": "Independent oversight keeps management accountable for security and risk.",
+        "points_of_focus": [
+          "Who provides oversight and how independent they are from operations",
+          "How often oversight meetings happen and what security topics are covered",
+          "Whether overseers have enough expertise to question security decisions",
+          "How oversight conclusions turn into actions"
+        ],
+        "implementation": [
+          "Board, advisory board or audit committee charter",
+          "Regular security and risk briefings to the oversight body",
+          "Documented review of audit results and major incidents",
+          "Defined escalation path from security lead to the board"
+        ],
+        "evidence": [
+          "Board or committee meeting minutes mentioning security",
+          "Oversight charter or terms of reference",
+          "Security reports or dashboards presented to the board",
+          "Tracking of actions raised by the board"
+        ],
+        "pitfalls": [
+          "Small startups with no independent oversight body",
+          "Minutes that never mention security or risk",
+          "Oversight meetings skipped during the audit period"
+        ]
+      }
     },
     {
       "id": "CC1.3",
       "parent": "CC1",
       "kind": "criterion",
       "title": "Structure, reporting lines and authority",
-      "summary": "Management sets up the organisational structure, who reports to whom, and who has authority to make which decisions.",
-      "practice": [
-        "Current org chart",
-        "Role descriptions with security responsibilities",
-        "Delegation-of-authority matrix"
-      ]
+      "summary": "Management sets up an organisational structure with clear reporting lines, roles and decision rights so that control objectives can be met. Who owns security, who approves what, and who reports to whom is written down.",
+      "attrs": {
+        "objective": "Unclear ownership is one of the most common reasons controls quietly stop working.",
+        "points_of_focus": [
+          "Whether an org chart exists and is kept current",
+          "Whether security and compliance ownership is assigned to named roles",
+          "How authority to approve access, changes and spending is defined",
+          "Whether responsibilities of third parties are spelled out"
+        ],
+        "implementation": [
+          "Maintained org chart",
+          "Role descriptions that include security responsibilities",
+          "RACI or ownership matrix for key controls",
+          "Delegation of authority for approvals"
+        ],
+        "evidence": [
+          "Current org chart",
+          "Job descriptions with security duties",
+          "Control ownership matrix",
+          "Approval policy listing who may approve what"
+        ],
+        "pitfalls": [
+          "Org chart out of date after reorganisations",
+          "Security owner named but no backup or deputy",
+          "Approvals performed by people without the documented authority"
+        ]
+      }
     },
     {
       "id": "CC1.4",
       "parent": "CC1",
       "kind": "criterion",
       "title": "Attracting and keeping competent people",
-      "summary": "The organisation hires, trains and retains people with the skills needed to meet its objectives.",
-      "practice": [
-        "Hiring criteria tied to role requirements",
-        "Security awareness and role training records",
-        "Performance reviews"
-      ]
+      "summary": "The company hires, develops and keeps people with the skills needed to run its controls. Background checks, onboarding, training and performance reviews support that commitment.",
+      "attrs": {
+        "objective": "Controls depend on competent people; skills gaps turn into control failures.",
+        "points_of_focus": [
+          "How candidates are screened before joining",
+          "Whether security awareness training happens at hire and periodically",
+          "Whether role-specific skills are identified and developed",
+          "How performance reviews account for control responsibilities",
+          "How succession for key roles is handled"
+        ],
+        "implementation": [
+          "Background checks where legally allowed",
+          "Security awareness training at onboarding and annually",
+          "Role-specific training for engineers and admins",
+          "Annual performance reviews"
+        ],
+        "evidence": [
+          "Background check completion records for sampled hires",
+          "Training completion reports",
+          "Onboarding checklists",
+          "Performance review completion evidence"
+        ],
+        "pitfalls": [
+          "Training overdue for part of the workforce",
+          "Background checks skipped for contractors or rehires",
+          "No record that reviews actually took place"
+        ]
+      }
     },
     {
       "id": "CC1.5",
       "parent": "CC1",
       "kind": "criterion",
       "title": "Accountability for control responsibilities",
-      "summary": "People are held responsible for the internal-control duties assigned to them.",
-      "practice": [
-        "Control owners named for key controls",
-        "Performance goals that include control duties",
-        "Disciplinary policy for policy violations"
-      ]
+      "summary": "People are held responsible for the controls they own. Expectations are part of their role, measured, and connected to consequences or incentives.",
+      "attrs": {
+        "objective": "Accountability makes sure control duties are performed even when no one is watching.",
+        "points_of_focus": [
+          "Whether control owners know and accept their responsibilities",
+          "How control performance is measured or reviewed",
+          "Whether performance goals or incentives create pressure to bypass controls",
+          "How repeated control failures are handled"
+        ],
+        "implementation": [
+          "Control owners documented in a control register",
+          "Periodic review of control performance with owners",
+          "Security objectives included in relevant performance goals",
+          "Corrective action process for repeated failures"
+        ],
+        "evidence": [
+          "Control register with owners",
+          "Records of control-owner reviews",
+          "Performance goals referencing security duties",
+          "Corrective action logs"
+        ],
+        "pitfalls": [
+          "Owners listed for controls they are unaware of",
+          "No follow-up when controls repeatedly fail"
+        ]
+      }
     },
     {
       "id": "CC2",
@@ -84,36 +190,96 @@
       "parent": "CC2",
       "kind": "criterion",
       "title": "Quality information for controls",
-      "summary": "The organisation gathers and uses relevant, reliable information to keep its controls working.",
-      "practice": [
-        "Inventory of systems and data flows",
-        "Logging and monitoring that feeds control reviews",
-        "Data-quality checks on reports used by controls"
-      ]
+      "summary": "The company gathers and produces relevant, accurate and timely information so that its controls can work. This includes knowing what systems, data and data flows exist.",
+      "attrs": {
+        "objective": "You cannot protect or monitor what you do not know exists.",
+        "points_of_focus": [
+          "Whether system and data inventories exist and are current",
+          "How information used by controls is checked for completeness and accuracy",
+          "Whether data flows and boundaries of the system are documented",
+          "How logs and reports feeding controls are generated and protected"
+        ],
+        "implementation": [
+          "Asset and data inventory",
+          "System description and data-flow diagrams",
+          "Validation of reports used in control reviews",
+          "Centralised logging"
+        ],
+        "evidence": [
+          "Asset inventory export",
+          "Network and data-flow diagrams",
+          "System description document",
+          "Evidence that report parameters were checked"
+        ],
+        "pitfalls": [
+          "Inventory missing cloud resources or SaaS tools",
+          "Reports used in access reviews pulled without verifying completeness"
+        ]
+      }
     },
     {
       "id": "CC2.2",
       "parent": "CC2",
       "kind": "criterion",
       "title": "Internal communication",
-      "summary": "Objectives and control responsibilities are explained to staff, with channels to raise concerns.",
-      "practice": [
-        "Published security policies on the intranet",
-        "Onboarding and periodic policy communications",
-        "Internal whistleblower or reporting channel"
-      ]
+      "summary": "Information needed to support controls is shared inside the company, including responsibilities and how to raise concerns. Staff know the policies that apply to them and where to report problems.",
+      "attrs": {
+        "objective": "Internal communication turns policies on paper into behaviour.",
+        "points_of_focus": [
+          "How policies are published and made accessible to staff",
+          "How security responsibilities are communicated to each role",
+          "Whether staff know how to report incidents and concerns",
+          "How important changes to policies or systems are announced"
+        ],
+        "implementation": [
+          "Central policy portal",
+          "Security onboarding and periodic awareness messages",
+          "Documented incident-reporting channel",
+          "Change announcements for significant system updates"
+        ],
+        "evidence": [
+          "Policy portal screenshots and access lists",
+          "Awareness communications",
+          "Incident reporting instructions",
+          "Internal announcements of changes"
+        ],
+        "pitfalls": [
+          "Policies stored where many staff cannot reach them",
+          "Staff unable to explain how to report a security incident"
+        ]
+      }
     },
     {
       "id": "CC2.3",
       "parent": "CC2",
       "kind": "criterion",
       "title": "External communication",
-      "summary": "The organisation shares what matters with customers, vendors, regulators and others, and gives them a way to report issues.",
-      "practice": [
-        "Customer-facing system description and commitments",
-        "Published security contact or reporting page",
-        "Contracts stating security obligations"
-      ]
+      "summary": "The company communicates with customers, partners, regulators and other outside parties about matters that affect its controls. Commitments, system descriptions and ways to report issues are made available.",
+      "attrs": {
+        "objective": "Customers and partners need to know what you promise and how to reach you when something goes wrong.",
+        "points_of_focus": [
+          "Whether security commitments are communicated in contracts or terms",
+          "Whether customers have a way to report incidents or vulnerabilities",
+          "How changes affecting customers are communicated",
+          "How communication with regulators and vendors is managed"
+        ],
+        "implementation": [
+          "Published terms, privacy policy and security page",
+          "Customer support and security contact channels",
+          "Status page and incident notifications",
+          "Vulnerability disclosure policy or security.txt"
+        ],
+        "evidence": [
+          "Customer contracts or MSA security sections",
+          "Public security page and status page",
+          "Examples of customer notifications",
+          "Vulnerability disclosure policy"
+        ],
+        "pitfalls": [
+          "No defined way for outsiders to report security issues",
+          "Customer-impacting changes not communicated"
+        ]
+      }
     },
     {
       "id": "CC3",
@@ -129,48 +295,128 @@
       "parent": "CC3",
       "kind": "criterion",
       "title": "Clear objectives",
-      "summary": "Objectives are stated clearly enough that risks to them can be identified and judged.",
-      "practice": [
-        "Documented service commitments and system requirements",
-        "Security objectives in policy",
-        "Objectives reviewed by management"
-      ]
+      "summary": "The company sets objectives clearly enough that risks to achieving them can be identified. Security, availability and compliance goals connect to what has been promised to customers.",
+      "attrs": {
+        "objective": "Risk assessment needs clear objectives to measure risk against.",
+        "points_of_focus": [
+          "Whether service commitments and system requirements are documented",
+          "Whether objectives cover operations, reporting and compliance",
+          "How objectives reflect legal and contractual obligations",
+          "Whether risk tolerances are defined"
+        ],
+        "implementation": [
+          "Documented service commitments and SLAs",
+          "Security objectives in the security program charter",
+          "Inventory of legal and contractual obligations",
+          "Defined risk appetite or tolerance"
+        ],
+        "evidence": [
+          "Security program charter or objectives",
+          "SLA and commitment documents",
+          "Compliance obligation register",
+          "Risk appetite statement"
+        ],
+        "pitfalls": [
+          "Objectives too vague to assess risk against",
+          "Contractual commitments not reflected in internal objectives"
+        ]
+      }
     },
     {
       "id": "CC3.2",
       "parent": "CC3",
       "kind": "criterion",
       "title": "Identifying and analysing risk",
-      "summary": "Risks to objectives are found and analysed to decide how they should be handled.",
-      "practice": [
-        "Periodic risk assessment with likelihood and impact",
-        "Risk register with owners",
-        "Vendor and third-party risk reviews"
-      ]
+      "summary": "The company identifies risks to its objectives across the whole system and analyses how likely and severe they are, then decides how to respond. This is done regularly, not once.",
+      "attrs": {
+        "objective": "A structured risk assessment focuses limited effort on the risks that matter most.",
+        "points_of_focus": [
+          "Whether risk assessments happen at least annually",
+          "Whether threats, vulnerabilities and vendors are considered",
+          "How likelihood and impact are scored",
+          "Whether risk owners and responses are assigned",
+          "Whether risks from technology and business changes are included"
+        ],
+        "implementation": [
+          "Annual risk assessment with a documented methodology",
+          "Risk register with owners and treatment plans",
+          "Threat modelling for key systems",
+          "Vendor risk inputs into the register"
+        ],
+        "evidence": [
+          "Risk assessment report",
+          "Risk register with scoring and owners",
+          "Treatment plans and status",
+          "Methodology document"
+        ],
+        "pitfalls": [
+          "Risk register not updated during the period",
+          "Risks identified but no treatment decision recorded",
+          "Assessment limited to IT and missing business processes"
+        ]
+      }
     },
     {
       "id": "CC3.3",
       "parent": "CC3",
       "kind": "criterion",
       "title": "Considering fraud",
-      "summary": "The possibility of fraud is explicitly weighed when assessing risk.",
-      "practice": [
-        "Fraud scenarios in the risk assessment",
-        "Segregation of duties analysis",
-        "Review of incentives and pressures"
-      ]
+      "summary": "When assessing risk, the company thinks about how fraud could happen, including misuse of access, manipulation of data and pressure to hit targets. Fraud scenarios feed into control design.",
+      "attrs": {
+        "objective": "Fraud often exploits gaps that ordinary risk assessments overlook.",
+        "points_of_focus": [
+          "Whether fraud scenarios are part of the risk assessment",
+          "How incentives and pressures that could motivate fraud are considered",
+          "Whether privileged access and segregation of duties are reviewed for misuse",
+          "How anti-fraud controls are monitored"
+        ],
+        "implementation": [
+          "Fraud risk section in the risk assessment",
+          "Segregation of duties for financial and production access",
+          "Monitoring of privileged activity",
+          "Approval workflows for sensitive actions"
+        ],
+        "evidence": [
+          "Risk assessment showing fraud considerations",
+          "Segregation-of-duties matrix",
+          "Privileged activity monitoring reports"
+        ],
+        "pitfalls": [
+          "Fraud not mentioned anywhere in the risk assessment",
+          "Single person able to change and approve sensitive transactions"
+        ]
+      }
     },
     {
       "id": "CC3.4",
       "parent": "CC3",
       "kind": "criterion",
       "title": "Assessing significant change",
-      "summary": "Changes that could affect controls — in the business, technology or leadership — are identified and assessed.",
-      "practice": [
-        "Change-triggered risk reviews",
-        "Assessment of new vendors or products before launch",
-        "Leadership updates reflected in risk register"
-      ]
+      "summary": "The company identifies and assesses changes that could significantly affect its controls, such as new products, acquisitions, leadership changes or new technology. Controls are adjusted as needed.",
+      "attrs": {
+        "objective": "Big changes often break controls that worked before.",
+        "points_of_focus": [
+          "How significant internal and external changes are identified",
+          "Whether new vendors, systems or markets trigger a risk review",
+          "How leadership or organisational changes are evaluated",
+          "Whether regulatory changes are tracked"
+        ],
+        "implementation": [
+          "Change-triggered risk reviews",
+          "New-vendor and new-system security reviews",
+          "Regulatory monitoring",
+          "Leadership review of major business changes"
+        ],
+        "evidence": [
+          "Risk reviews tied to significant changes",
+          "Security review records for new systems",
+          "Regulatory update log"
+        ],
+        "pitfalls": [
+          "Major migration or acquisition with no risk review",
+          "New regulations affecting the business not assessed"
+        ]
+      }
     },
     {
       "id": "CC4",
@@ -186,24 +432,63 @@
       "parent": "CC4",
       "kind": "criterion",
       "title": "Ongoing and periodic evaluations",
-      "summary": "Controls are evaluated, continuously or on a schedule, to confirm they are in place and effective.",
-      "practice": [
-        "Internal audits or control self-assessments",
-        "Automated compliance monitoring",
-        "Penetration tests and vulnerability scans"
-      ]
+      "summary": "The company checks, continuously and periodically, whether its controls are present and working. This can include automated monitoring, internal audits, and independent assessments.",
+      "attrs": {
+        "objective": "Controls degrade over time unless someone checks them.",
+        "points_of_focus": [
+          "Whether a mix of ongoing and periodic evaluations is used",
+          "Whether evaluators are objective and competent",
+          "How the scope and frequency of evaluations are set",
+          "Whether results are documented"
+        ],
+        "implementation": [
+          "Continuous compliance monitoring tooling",
+          "Internal audits or control self-assessments",
+          "Annual penetration test",
+          "Third-party audits"
+        ],
+        "evidence": [
+          "Monitoring dashboards and alerts",
+          "Internal audit reports",
+          "Penetration test report",
+          "Control testing workpapers"
+        ],
+        "pitfalls": [
+          "Monitoring set up but nobody reviews the results",
+          "Evaluations performed by the same person who operates the control"
+        ]
+      }
     },
     {
       "id": "CC4.2",
       "parent": "CC4",
       "kind": "criterion",
       "title": "Reporting and fixing deficiencies",
-      "summary": "Control weaknesses are reported promptly to those who can act and are tracked to resolution.",
-      "practice": [
-        "Issue tracker for audit findings",
-        "Remediation plans with owners and dates",
-        "Escalation of significant gaps to leadership"
-      ]
+      "summary": "Control weaknesses are reported promptly to the people responsible for fixing them, including senior management or the board when serious. Fixes are tracked to completion.",
+      "attrs": {
+        "objective": "Finding a weakness only helps if it actually gets fixed.",
+        "points_of_focus": [
+          "How deficiencies are communicated and to whom",
+          "Whether severity determines escalation",
+          "How remediation is tracked and verified",
+          "Whether overdue items are escalated"
+        ],
+        "implementation": [
+          "Issue tracker for control deficiencies",
+          "Severity-based escalation rules",
+          "Remediation owners and due dates",
+          "Management review of open findings"
+        ],
+        "evidence": [
+          "Deficiency log with owners and dates",
+          "Escalation emails or meeting notes",
+          "Evidence of verified remediation"
+        ],
+        "pitfalls": [
+          "Pen-test findings left open past their due date",
+          "Findings closed without evidence of a fix"
+        ]
+      }
     },
     {
       "id": "CC5",
@@ -219,36 +504,94 @@
       "parent": "CC5",
       "kind": "criterion",
       "title": "Choosing controls that reduce risk",
-      "summary": "Controls are selected and built to bring risks down to acceptable levels.",
-      "practice": [
-        "Control matrix mapped to risks",
-        "Segregation of duties in key processes",
-        "Mix of preventive and detective controls"
-      ]
+      "summary": "The company picks and builds control activities that bring identified risks down to acceptable levels. Controls are matched to risks and integrated with the risk assessment.",
+      "attrs": {
+        "objective": "Controls should exist because of a risk, not just because a template listed them.",
+        "points_of_focus": [
+          "Whether controls map back to identified risks",
+          "Whether a mix of preventive and detective controls is used",
+          "How segregation of duties is considered",
+          "Whether controls cover all relevant locations and systems"
+        ],
+        "implementation": [
+          "Risk-to-control mapping",
+          "Combination of automated and manual controls",
+          "Segregation of duties in key processes",
+          "Control design reviews"
+        ],
+        "evidence": [
+          "Risk and control matrix",
+          "Control design documentation",
+          "Segregation-of-duties analysis"
+        ],
+        "pitfalls": [
+          "High risks without any mapped control",
+          "Controls designed without considering segregation of duties"
+        ]
+      }
     },
     {
       "id": "CC5.2",
       "parent": "CC5",
       "kind": "criterion",
       "title": "General technology controls",
-      "summary": "Controls over the technology itself are selected and built to support objectives.",
-      "practice": [
-        "Access, change and backup controls for infrastructure",
-        "Secure configuration baselines",
-        "Controls covering cloud providers"
-      ]
+      "summary": "The company chooses and develops general controls over technology, covering infrastructure, security management, and how technology is acquired, built and maintained.",
+      "attrs": {
+        "objective": "Reliable technology controls underpin almost every other control.",
+        "points_of_focus": [
+          "Whether infrastructure controls cover networks, servers and cloud",
+          "Whether security management processes are defined",
+          "How technology acquisition and development are controlled",
+          "Whether these controls are applied consistently"
+        ],
+        "implementation": [
+          "Hardened configuration baselines",
+          "Infrastructure-as-code with review",
+          "Secure development lifecycle",
+          "Patch management"
+        ],
+        "evidence": [
+          "Configuration baselines and drift reports",
+          "IaC repository with review history",
+          "SDLC policy",
+          "Patch compliance reports"
+        ],
+        "pitfalls": [
+          "Manual changes in cloud consoles bypassing IaC",
+          "Baselines defined but not enforced"
+        ]
+      }
     },
     {
       "id": "CC5.3",
       "parent": "CC5",
       "kind": "criterion",
       "title": "Policies and procedures put into practice",
-      "summary": "Controls are defined in policy and carried out through documented procedures.",
-      "practice": [
-        "Approved security policy set with review dates",
-        "Procedures for recurring control tasks",
-        "Evidence that procedures are followed"
-      ]
+      "summary": "Control activities are put into practice through written policies that say what should happen and procedures that say how. Policies are reviewed and staff follow them.",
+      "attrs": {
+        "objective": "Policies set expectations; procedures make them repeatable.",
+        "points_of_focus": [
+          "Whether policies exist for key control areas",
+          "Whether policies are approved and reviewed on a schedule",
+          "Whether procedures explain how to carry out policies",
+          "Whether responsibility for executing procedures is assigned"
+        ],
+        "implementation": [
+          "Policy set covering security, access, change, incident, vendor",
+          "Annual policy review and approval",
+          "Runbooks and standard operating procedures",
+          "Policy exceptions process"
+        ],
+        "evidence": [
+          "Approved policies with review dates",
+          "Procedures and runbooks",
+          "Exception register"
+        ],
+        "pitfalls": [
+          "Policies not reviewed within the stated period",
+          "Practice differing from what the policy says"
+        ]
+      }
     },
     {
       "id": "CC6",
@@ -264,96 +607,254 @@
       "parent": "CC6",
       "kind": "criterion",
       "title": "Access security architecture",
-      "summary": "Software, infrastructure and architecture are set up to protect information from unauthorised access.",
-      "practice": [
-        "Central identity provider with MFA",
-        "Network segmentation",
-        "Encryption of sensitive data at rest"
-      ]
+      "summary": "The company uses logical access security software, infrastructure and architecture to protect information assets. This includes identity management, authentication, encryption and network design.",
+      "attrs": {
+        "objective": "A sound access architecture is the foundation for keeping intruders out of data.",
+        "points_of_focus": [
+          "Whether an inventory of information assets exists",
+          "How users are identified and authenticated, including MFA",
+          "Whether access is restricted through network and system design",
+          "How encryption and keys protect data at rest",
+          "Whether privileged access is separately controlled"
+        ],
+        "implementation": [
+          "Single sign-on with MFA",
+          "Centralised identity provider",
+          "Encryption at rest with managed keys",
+          "Network segmentation",
+          "Privileged access management"
+        ],
+        "evidence": [
+          "IdP configuration showing MFA enforcement",
+          "Encryption settings for databases and storage",
+          "Network architecture diagrams",
+          "Key management configuration"
+        ],
+        "pitfalls": [
+          "MFA not enforced for some admin or legacy accounts",
+          "Shared accounts without individual accountability",
+          "Encryption missing on backups or snapshots"
+        ]
+      }
     },
     {
       "id": "CC6.2",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Granting and registering access",
-      "summary": "New users are authorised and registered before they get credentials, and access is removed when no longer needed.",
-      "practice": [
-        "Access request and approval workflow",
-        "Unique user IDs",
-        "Timely deprovisioning on leave"
-      ]
+      "summary": "Before access is granted, users are registered and authorised through a defined process. Access is removed when it is no longer needed, for example when someone leaves.",
+      "attrs": {
+        "objective": "Access should only exist when someone approved it and still needs it.",
+        "points_of_focus": [
+          "Whether access requests require documented approval",
+          "How identities are verified before accounts are created",
+          "How quickly access is removed on termination",
+          "Whether non-human accounts are tracked"
+        ],
+        "implementation": [
+          "Ticketed access request and approval workflow",
+          "HR-driven onboarding and offboarding",
+          "Deprovisioning within a defined timeframe",
+          "Service account inventory"
+        ],
+        "evidence": [
+          "Access request tickets with approvals",
+          "Termination list compared with account disable dates",
+          "Service account register"
+        ],
+        "pitfalls": [
+          "Terminated users still active days after leaving",
+          "Access granted with no approval record"
+        ]
+      }
     },
     {
       "id": "CC6.3",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Role-based and least-privilege access",
-      "summary": "Access is granted, changed and removed based on role and need, keeping privileges minimal.",
-      "practice": [
-        "Role-based access definitions",
-        "Quarterly access reviews",
-        "Restricted admin accounts"
-      ]
+      "summary": "Access is given based on roles and the principle of least privilege, and changed or removed as roles change. Access is reviewed periodically.",
+      "attrs": {
+        "objective": "Least privilege limits the damage any single account can do.",
+        "points_of_focus": [
+          "Whether roles define what access each job needs",
+          "How access is changed when people move roles",
+          "Whether periodic user access reviews happen",
+          "Whether incompatible duties are separated"
+        ],
+        "implementation": [
+          "Role-based access groups",
+          "Quarterly user access reviews",
+          "Access changes on role transfer",
+          "Segregation of duties rules"
+        ],
+        "evidence": [
+          "Role definitions",
+          "Completed access review records with sign-off",
+          "Transfer tickets with access changes"
+        ],
+        "pitfalls": [
+          "Access reviews rubber-stamped without changes",
+          "Access accumulating after role changes",
+          "Review population incomplete"
+        ]
+      }
     },
     {
       "id": "CC6.4",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Physical access",
-      "summary": "Physical access to facilities and protected assets is limited to authorised people.",
-      "practice": [
-        "Badge access with logs",
-        "Visitor sign-in and escort",
-        "Reliance on data-centre provider reports"
-      ]
+      "summary": "Physical access to facilities and protected assets such as data centres and offices is restricted to authorised people. For cloud-hosted systems this is often inherited from the provider.",
+      "attrs": {
+        "objective": "Physical access can bypass every logical control.",
+        "points_of_focus": [
+          "Who may enter facilities housing systems or data",
+          "How physical access is granted, reviewed and revoked",
+          "Whether visitors are logged and escorted",
+          "How reliance on cloud providers' physical controls is handled"
+        ],
+        "implementation": [
+          "Badge access for offices",
+          "Visitor log and escort policy",
+          "Periodic physical access reviews",
+          "Review of cloud provider SOC reports"
+        ],
+        "evidence": [
+          "Badge access lists and reviews",
+          "Visitor logs",
+          "Cloud provider SOC 2 report and review notes"
+        ],
+        "pitfalls": [
+          "Former employees still holding active badges",
+          "Cloud provider reports not reviewed"
+        ]
+      }
     },
     {
       "id": "CC6.5",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Secure disposal of assets",
-      "summary": "Data and devices are disposed of in a way that prevents recovery of information.",
-      "practice": [
-        "Media sanitisation or destruction records",
-        "Asset return at offboarding",
-        "Disposal certificates from vendors"
-      ]
+      "summary": "When assets are retired, data on them is securely destroyed so it cannot be recovered. Physical and logical disposal is controlled.",
+      "attrs": {
+        "objective": "Old hardware and storage are a quiet but common source of data leaks.",
+        "points_of_focus": [
+          "How devices and media are wiped or destroyed",
+          "Whether disposal is documented",
+          "Whether cloud data deletion is handled",
+          "Who is authorised to dispose of assets"
+        ],
+        "implementation": [
+          "Device wipe procedures",
+          "Certified destruction vendor",
+          "Asset disposal log",
+          "Cloud resource deletion procedures"
+        ],
+        "evidence": [
+          "Certificates of destruction",
+          "Asset disposal records",
+          "Device wipe logs from MDM"
+        ],
+        "pitfalls": [
+          "Laptops reissued without a documented wipe",
+          "No record of destroyed media"
+        ]
+      }
     },
     {
       "id": "CC6.6",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Protection from outside threats",
-      "summary": "Measures guard against threats coming from outside the system boundary.",
-      "practice": [
-        "Firewalls and web application firewall",
-        "Hardened public endpoints",
-        "Intrusion detection at the perimeter"
-      ]
+      "summary": "The company protects its systems against threats from outside its boundaries, such as attacks over the internet. Perimeter controls and secure remote access are in place.",
+      "attrs": {
+        "objective": "Internet-facing systems are attacked constantly.",
+        "points_of_focus": [
+          "How external connections to the system are restricted",
+          "Whether firewalls, WAFs or security groups are configured",
+          "How remote access is secured",
+          "Whether external attack surface is monitored"
+        ],
+        "implementation": [
+          "Firewalls and cloud security groups",
+          "Web application firewall",
+          "VPN or zero-trust access for admins",
+          "External vulnerability scanning"
+        ],
+        "evidence": [
+          "Firewall and security group rules",
+          "WAF configuration",
+          "Remote access configuration",
+          "External scan results"
+        ],
+        "pitfalls": [
+          "Overly broad inbound rules such as 0.0.0.0/0 on admin ports",
+          "Unmonitored internet-facing services"
+        ]
+      }
     },
     {
       "id": "CC6.7",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Protecting data in transit and movement",
-      "summary": "Movement of information is restricted and protected, including over networks and on removable media.",
-      "practice": [
-        "TLS for all external traffic",
-        "Data loss prevention rules",
-        "Encrypted laptops and controls on USB media"
-      ]
+      "summary": "Data being transmitted, moved or removed is protected, whether over networks, on removable media or through integrations. Transfers are restricted to authorised users and processes.",
+      "attrs": {
+        "objective": "Data is often most exposed while it is moving.",
+        "points_of_focus": [
+          "Whether encryption protects data in transit",
+          "How removable media and data export are controlled",
+          "Whether data-loss prevention measures exist",
+          "How transfers to third parties are authorised"
+        ],
+        "implementation": [
+          "TLS for all external and internal traffic",
+          "Endpoint controls on USB and data export",
+          "DLP for email or SaaS",
+          "Approved secure file transfer"
+        ],
+        "evidence": [
+          "TLS configuration scans",
+          "MDM/endpoint policy settings",
+          "DLP rule configuration"
+        ],
+        "pitfalls": [
+          "Old TLS versions still enabled",
+          "Unrestricted exports of customer data"
+        ]
+      }
     },
     {
       "id": "CC6.8",
       "parent": "CC6",
       "kind": "criterion",
       "title": "Stopping malicious and unauthorised software",
-      "summary": "Controls prevent or detect unauthorised or malicious software.",
-      "practice": [
-        "Endpoint protection / EDR",
-        "Application allow-listing or install restrictions",
-        "File integrity monitoring"
-      ]
+      "summary": "The company prevents or detects unauthorised and malicious software on its systems. This includes anti-malware tools and limiting who can install software.",
+      "attrs": {
+        "objective": "Malware is a leading way attackers gain a foothold.",
+        "points_of_focus": [
+          "Whether endpoint protection runs on all devices and servers",
+          "How software installation is restricted",
+          "Whether software integrity is checked",
+          "How detections are reviewed"
+        ],
+        "implementation": [
+          "EDR or anti-malware on endpoints and servers",
+          "Restricted admin rights on laptops",
+          "Allow-listing or MDM-controlled software",
+          "Image and dependency scanning"
+        ],
+        "evidence": [
+          "EDR coverage report",
+          "MDM software policies",
+          "Container and dependency scan results"
+        ],
+        "pitfalls": [
+          "Devices missing the EDR agent",
+          "Developers with unrestricted local admin and no monitoring"
+        ]
+      }
     },
     {
       "id": "CC7",
@@ -369,60 +870,157 @@
       "parent": "CC7",
       "kind": "criterion",
       "title": "Detecting configuration changes and vulnerabilities",
-      "summary": "Monitoring finds configuration changes and newly discovered weaknesses that could create risk.",
-      "practice": [
-        "Vulnerability scanning with remediation SLAs",
-        "Configuration drift detection",
-        "Patch management records"
-      ]
+      "summary": "The company uses detection and monitoring to spot configuration changes and new vulnerabilities that could weaken security. Findings are triaged and fixed.",
+      "attrs": {
+        "objective": "Vulnerabilities and drift creep in continuously and must be found quickly.",
+        "points_of_focus": [
+          "Whether vulnerability scanning covers infrastructure and applications",
+          "How configuration drift is detected",
+          "Whether remediation timelines are defined by severity",
+          "How new threat intelligence is considered"
+        ],
+        "implementation": [
+          "Authenticated vulnerability scanning",
+          "Cloud security posture management",
+          "Patch SLAs by severity",
+          "Dependency scanning in CI"
+        ],
+        "evidence": [
+          "Scan reports",
+          "Remediation tickets with timestamps",
+          "CSPM findings and status",
+          "Vulnerability management policy"
+        ],
+        "pitfalls": [
+          "Critical vulnerabilities exceeding SLA",
+          "Scanning not covering all production assets"
+        ]
+      }
     },
     {
       "id": "CC7.2",
       "parent": "CC7",
       "kind": "criterion",
       "title": "Monitoring for anomalies",
-      "summary": "Systems are monitored for unusual activity that may signal an attack, error or failure.",
-      "practice": [
-        "Centralised logging / SIEM with alerts",
-        "Alert triage procedures",
-        "Review of security events"
-      ]
+      "summary": "System components are monitored for anomalies that could indicate malicious acts, natural disasters or errors. Events are analysed to decide if they are security events.",
+      "attrs": {
+        "objective": "Early detection limits how much damage an incident can cause.",
+        "points_of_focus": [
+          "Whether logs from key systems are centrally collected",
+          "Whether alerting rules exist for suspicious activity",
+          "Who reviews alerts and how fast",
+          "Whether log integrity and retention are protected"
+        ],
+        "implementation": [
+          "SIEM or central log platform",
+          "Alerting on authentication and privilege anomalies",
+          "On-call alert review",
+          "Log retention policy"
+        ],
+        "evidence": [
+          "Log source inventory",
+          "Alert rule configuration",
+          "Examples of alert triage tickets",
+          "Retention settings"
+        ],
+        "pitfalls": [
+          "Logs collected but no alerts configured",
+          "Critical systems not sending logs"
+        ]
+      }
     },
     {
       "id": "CC7.3",
       "parent": "CC7",
       "kind": "criterion",
       "title": "Evaluating security events",
-      "summary": "Detected events are analysed to decide whether they are incidents that need a response.",
-      "practice": [
-        "Incident classification criteria",
-        "Triage records",
-        "On-call escalation"
-      ]
+      "summary": "Security events are evaluated to decide whether they are incidents that could prevent the company from meeting its objectives. Triage follows a defined process.",
+      "attrs": {
+        "objective": "Not every alert is an incident; consistent triage decides which ones are.",
+        "points_of_focus": [
+          "Whether criteria define what counts as an incident",
+          "How events are triaged and documented",
+          "Who decides on escalation",
+          "Whether triage outcomes are recorded"
+        ],
+        "implementation": [
+          "Incident classification criteria",
+          "Triage runbooks",
+          "Ticketing for security events",
+          "Defined escalation authority"
+        ],
+        "evidence": [
+          "Incident response policy with severity definitions",
+          "Security event tickets with triage notes"
+        ],
+        "pitfalls": [
+          "Events closed without documented rationale",
+          "No clear owner for declaring incidents"
+        ]
+      }
     },
     {
       "id": "CC7.4",
       "parent": "CC7",
       "kind": "criterion",
       "title": "Responding to incidents",
-      "summary": "Confirmed incidents are handled through a defined plan to contain, fix and communicate.",
-      "practice": [
-        "Documented incident response plan",
-        "Incident tickets with timeline",
-        "Post-incident reviews"
-      ]
+      "summary": "The company responds to identified incidents with a defined program to understand, contain, fix and communicate. Roles and steps are planned in advance.",
+      "attrs": {
+        "objective": "A rehearsed response reduces confusion and impact when incidents happen.",
+        "points_of_focus": [
+          "Whether an incident response plan exists and is approved",
+          "Whether roles and communication paths are defined",
+          "How containment and eradication are performed",
+          "Whether the plan is tested",
+          "How customers and regulators are notified"
+        ],
+        "implementation": [
+          "Incident response plan",
+          "Annual tabletop exercise",
+          "Incident communication templates",
+          "Incident tickets with timeline"
+        ],
+        "evidence": [
+          "IR plan",
+          "Tabletop exercise report",
+          "Incident records and post-mortems",
+          "Notification examples"
+        ],
+        "pitfalls": [
+          "Plan never tested during the period",
+          "Incidents handled ad hoc outside the documented process"
+        ]
+      }
     },
     {
       "id": "CC7.5",
       "parent": "CC7",
       "kind": "criterion",
       "title": "Recovering from incidents",
-      "summary": "Activities to restore normal operations after an incident are identified and carried out.",
-      "practice": [
-        "Recovery runbooks",
-        "Backup restore tests",
-        "Lessons-learned actions tracked"
-      ]
+      "summary": "After an incident, the company recovers affected systems, restores normal operations and learns lessons to prevent recurrence.",
+      "attrs": {
+        "objective": "Recovery and lessons learned turn incidents into improvements.",
+        "points_of_focus": [
+          "How systems are restored after incidents",
+          "Whether root cause analysis is performed",
+          "How lessons learned lead to changes",
+          "Whether recovery is verified"
+        ],
+        "implementation": [
+          "Post-incident reviews",
+          "Root cause and corrective action tracking",
+          "Recovery runbooks",
+          "Updates to controls after incidents"
+        ],
+        "evidence": [
+          "Post-mortem documents",
+          "Corrective action tickets",
+          "Evidence of verified restoration"
+        ],
+        "pitfalls": [
+          "Post-mortems written but action items never completed"
+        ]
+      }
     },
     {
       "id": "CC8",
@@ -438,12 +1036,35 @@
       "parent": "CC8",
       "kind": "criterion",
       "title": "Controlled changes",
-      "summary": "Changes to infrastructure, data and software are authorised, designed, tested, approved and recorded before release.",
-      "practice": [
-        "Pull requests with peer review",
-        "Separate test and production environments",
-        "Change tickets with approval and rollback plan"
-      ]
+      "summary": "Changes to infrastructure, data, software and procedures are authorised, designed, tested, approved and implemented in a controlled way. Emergency changes are handled with appropriate safeguards.",
+      "attrs": {
+        "objective": "Uncontrolled changes are a major cause of outages and security gaps.",
+        "points_of_focus": [
+          "Whether changes are tracked from request to deployment",
+          "Whether peer review and approval happen before production",
+          "Whether testing occurs in non-production environments",
+          "How emergency changes are documented and reviewed later",
+          "Whether developers can push to production unreviewed"
+        ],
+        "implementation": [
+          "Pull requests with required reviews",
+          "CI/CD with automated tests",
+          "Separate staging environment",
+          "Emergency change procedure with retrospective approval",
+          "Branch protection"
+        ],
+        "evidence": [
+          "Sample of changes with tickets, reviews and test results",
+          "Branch protection settings",
+          "Deployment logs",
+          "Emergency change records"
+        ],
+        "pitfalls": [
+          "Self-approved merges",
+          "Direct production changes outside the pipeline",
+          "Emergency changes never reviewed afterwards"
+        ]
+      }
     },
     {
       "id": "CC9",
@@ -459,24 +1080,66 @@
       "parent": "CC9",
       "kind": "criterion",
       "title": "Planning for business disruption",
-      "summary": "Activities are in place to reduce the impact of events that could disrupt the business.",
-      "practice": [
-        "Business continuity plan",
-        "Cyber insurance review",
-        "Redundancy for critical services"
-      ]
+      "summary": "The company identifies and prepares for risks of business disruption, including through continuity planning and insurance where appropriate.",
+      "attrs": {
+        "objective": "Disruptions are inevitable; preparation decides how long they last.",
+        "points_of_focus": [
+          "Whether business impact analysis has been performed",
+          "Whether continuity plans exist for critical processes",
+          "Whether cyber insurance or other risk transfer is considered",
+          "Whether plans are tested"
+        ],
+        "implementation": [
+          "Business continuity plan",
+          "Business impact analysis",
+          "Cyber insurance",
+          "Continuity exercises"
+        ],
+        "evidence": [
+          "BCP document",
+          "BIA results",
+          "Insurance certificate",
+          "Exercise reports"
+        ],
+        "pitfalls": [
+          "BCP not tested",
+          "Critical vendors not considered in continuity planning"
+        ]
+      }
     },
     {
       "id": "CC9.2",
       "parent": "CC9",
       "kind": "criterion",
       "title": "Vendor and partner risk",
-      "summary": "Risks from vendors and business partners are assessed and managed.",
-      "practice": [
-        "Vendor security questionnaires or reports",
-        "Contract security clauses",
-        "Periodic review of critical vendors"
-      ]
+      "summary": "The company assesses and manages risks from vendors and business partners that affect its system. Vendors are vetted before onboarding and monitored over time.",
+      "attrs": {
+        "objective": "Your security is only as strong as the vendors who touch your data.",
+        "points_of_focus": [
+          "Whether a vendor inventory exists with risk ratings",
+          "How vendors are assessed before onboarding",
+          "Whether security requirements appear in contracts",
+          "How vendors are reviewed periodically",
+          "How vendor offboarding is handled"
+        ],
+        "implementation": [
+          "Vendor inventory and risk tiering",
+          "Security questionnaires or SOC report reviews",
+          "Contract clauses for security and breach notice",
+          "Annual review of critical vendors"
+        ],
+        "evidence": [
+          "Vendor list with risk tiers",
+          "Completed vendor assessments",
+          "Reviewed vendor SOC reports",
+          "Contract excerpts"
+        ],
+        "pitfalls": [
+          "Critical vendors without any review",
+          "Vendor SOC reports collected but never read",
+          "Complementary user entity controls ignored"
+        ]
+      }
     },
     {
       "id": "A1",
@@ -492,36 +1155,93 @@
       "parent": "A1",
       "kind": "criterion",
       "title": "Capacity management",
-      "summary": "Current capacity and usage are tracked so demand can be met.",
-      "practice": [
-        "Capacity dashboards and thresholds",
-        "Autoscaling configuration",
-        "Periodic capacity planning"
-      ]
+      "summary": "The company monitors and plans capacity so that systems can meet availability commitments as demand changes.",
+      "attrs": {
+        "objective": "Running out of capacity is a predictable cause of outages.",
+        "points_of_focus": [
+          "Whether capacity and performance are monitored",
+          "How growth forecasts feed capacity planning",
+          "Whether auto-scaling or headroom targets exist",
+          "How capacity alerts are handled"
+        ],
+        "implementation": [
+          "Infrastructure monitoring dashboards",
+          "Auto-scaling policies",
+          "Capacity planning reviews",
+          "Alerting on resource thresholds"
+        ],
+        "evidence": [
+          "Monitoring dashboards",
+          "Scaling configuration",
+          "Capacity review notes"
+        ],
+        "pitfalls": [
+          "No alerts before resources are exhausted",
+          "Capacity planning never documented"
+        ]
+      }
     },
     {
       "id": "A1.2",
       "parent": "A1",
       "kind": "criterion",
       "title": "Resilience and backups",
-      "summary": "Environmental protections, backups and recovery infrastructure are put in place and maintained.",
-      "practice": [
-        "Automated backups with retention",
-        "Multi-zone or multi-region deployment",
-        "Power and environmental controls via provider"
-      ]
+      "summary": "Environmental protections, backups and recovery infrastructure are designed, implemented and maintained to meet availability objectives.",
+      "attrs": {
+        "objective": "Backups and redundancy keep the service running through failures.",
+        "points_of_focus": [
+          "Whether backups run on schedule and are monitored",
+          "Whether backups are stored separately and protected",
+          "Whether redundancy exists across zones or regions",
+          "Whether recovery objectives are defined"
+        ],
+        "implementation": [
+          "Automated backups with monitoring",
+          "Multi-AZ or multi-region deployment",
+          "Defined RTO and RPO",
+          "Immutable or offsite backup copies"
+        ],
+        "evidence": [
+          "Backup configuration and job logs",
+          "Architecture showing redundancy",
+          "RTO/RPO documentation"
+        ],
+        "pitfalls": [
+          "Backup failures unnoticed",
+          "Backups stored in the same account and region as production"
+        ]
+      }
     },
     {
       "id": "A1.3",
       "parent": "A1",
       "kind": "criterion",
       "title": "Testing recovery",
-      "summary": "Recovery plans are tested to confirm systems can be restored.",
-      "practice": [
-        "Annual disaster-recovery test",
-        "Backup restore evidence",
-        "RTO/RPO results compared to targets"
-      ]
+      "summary": "Recovery plans and procedures are tested to confirm the company can restore systems and meet its recovery objectives.",
+      "attrs": {
+        "objective": "An untested backup is only a hope.",
+        "points_of_focus": [
+          "Whether restore tests are performed periodically",
+          "Whether disaster recovery plans are exercised",
+          "Whether test results are compared with recovery objectives",
+          "How issues found in tests are fixed"
+        ],
+        "implementation": [
+          "Periodic restore tests",
+          "Annual DR exercise",
+          "Documented test results",
+          "Remediation of test findings"
+        ],
+        "evidence": [
+          "Restore test records",
+          "DR test report",
+          "Follow-up tickets"
+        ],
+        "pitfalls": [
+          "Restore never tested during the period",
+          "DR plan referencing systems that no longer exist"
+        ]
+      }
     },
     {
       "id": "C1",
@@ -537,24 +1257,63 @@
       "parent": "C1",
       "kind": "criterion",
       "title": "Identifying and protecting confidential information",
-      "summary": "Confidential information is identified and kept protected.",
-      "practice": [
-        "Data classification policy",
-        "Access limited to classified data",
-        "Encryption of confidential data"
-      ]
+      "summary": "Confidential information is identified, classified and protected according to commitments and requirements throughout its lifecycle.",
+      "attrs": {
+        "objective": "Data must be identified before it can be protected appropriately.",
+        "points_of_focus": [
+          "Whether a data classification scheme exists",
+          "Whether confidential data locations are known",
+          "How access to confidential data is restricted",
+          "Whether confidentiality commitments are documented"
+        ],
+        "implementation": [
+          "Data classification policy",
+          "Data inventory with sensitivity labels",
+          "Access restrictions on confidential stores",
+          "NDAs with staff and vendors"
+        ],
+        "evidence": [
+          "Classification policy",
+          "Data inventory",
+          "Access lists for sensitive data",
+          "Signed NDAs"
+        ],
+        "pitfalls": [
+          "Confidential data copied to unmanaged locations",
+          "Classification defined but not applied"
+        ]
+      }
     },
     {
       "id": "C1.2",
       "parent": "C1",
       "kind": "criterion",
       "title": "Disposing of confidential information",
-      "summary": "Confidential information is disposed of when it is no longer needed.",
-      "practice": [
-        "Retention schedule",
-        "Deletion procedures and logs",
-        "Customer data deletion on contract end"
-      ]
+      "summary": "Confidential information is disposed of securely once it is no longer needed or retention periods end.",
+      "attrs": {
+        "objective": "Keeping data longer than needed increases exposure.",
+        "points_of_focus": [
+          "Whether retention periods are defined",
+          "How deletion is performed and verified",
+          "Whether customer data is deleted on contract end",
+          "Whether disposal is documented"
+        ],
+        "implementation": [
+          "Retention schedule",
+          "Automated deletion jobs",
+          "Customer offboarding data deletion",
+          "Disposal records"
+        ],
+        "evidence": [
+          "Retention policy",
+          "Deletion job logs",
+          "Customer deletion confirmations"
+        ],
+        "pitfalls": [
+          "Data kept indefinitely despite policy",
+          "No proof of deletion after customer exit"
+        ]
+      }
     },
     {
       "id": "PI1",
@@ -570,60 +1329,137 @@
       "parent": "PI1",
       "kind": "criterion",
       "title": "Defining processing requirements",
-      "summary": "Information about what the processing must achieve is defined and communicated.",
-      "practice": [
-        "Documented data definitions and specs",
-        "Product specifications shared with customers",
-        "Processing objectives"
-      ]
+      "summary": "The company defines and communicates the requirements for its processing, including data definitions and specifications, so outputs can be complete and accurate.",
+      "attrs": {
+        "objective": "Processing can only be correct if correct is clearly defined.",
+        "points_of_focus": [
+          "Whether data definitions and specifications are documented",
+          "Whether processing requirements are communicated to users",
+          "How requirements changes are managed"
+        ],
+        "implementation": [
+          "Product and API specifications",
+          "Data dictionaries",
+          "Documented processing rules"
+        ],
+        "evidence": [
+          "Specifications and data dictionaries",
+          "Customer-facing documentation"
+        ],
+        "pitfalls": [
+          "Undocumented processing logic known only to a few engineers"
+        ]
+      }
     },
     {
       "id": "PI1.2",
       "parent": "PI1",
       "kind": "criterion",
       "title": "Input controls",
-      "summary": "Inputs are checked so that processing starts from complete and accurate data.",
-      "practice": [
-        "Input validation rules",
-        "Rejection and error queues",
-        "Reconciliation of received data"
-      ]
+      "summary": "Inputs to the system are checked for completeness and accuracy so that processing starts from good data.",
+      "attrs": {
+        "objective": "Bad input produces bad output.",
+        "points_of_focus": [
+          "Whether input validation rules exist",
+          "How rejected inputs are handled",
+          "Whether input completeness is reconciled"
+        ],
+        "implementation": [
+          "Schema validation at APIs",
+          "Error queues for rejected records",
+          "Input reconciliation reports"
+        ],
+        "evidence": [
+          "Validation code and configuration",
+          "Error handling logs",
+          "Reconciliation reports"
+        ],
+        "pitfalls": [
+          "Silent dropping of invalid records"
+        ]
+      }
     },
     {
       "id": "PI1.3",
       "parent": "PI1",
       "kind": "criterion",
       "title": "Processing controls",
-      "summary": "Processing is controlled so that results are complete, accurate and timely.",
-      "practice": [
-        "Automated job monitoring",
-        "Error handling and retries",
-        "Processing reconciliations"
-      ]
+      "summary": "Processing is performed completely, accurately and on time according to specifications, with errors detected and corrected.",
+      "attrs": {
+        "objective": "Errors during processing can corrupt results customers rely on.",
+        "points_of_focus": [
+          "Whether job monitoring detects failed or late processing",
+          "How processing errors are corrected",
+          "Whether automated tests verify processing logic"
+        ],
+        "implementation": [
+          "Job scheduling with failure alerts",
+          "Automated tests for processing logic",
+          "Error correction procedures"
+        ],
+        "evidence": [
+          "Job monitoring records",
+          "Test results",
+          "Incident tickets for processing errors"
+        ],
+        "pitfalls": [
+          "Failed batch jobs unnoticed for days"
+        ]
+      }
     },
     {
       "id": "PI1.4",
       "parent": "PI1",
       "kind": "criterion",
       "title": "Output controls",
-      "summary": "Outputs are delivered completely, accurately and only to intended recipients.",
-      "practice": [
-        "Output reconciliation",
-        "Delivery confirmations",
-        "Restricted distribution of reports"
-      ]
+      "summary": "Outputs are complete, accurate and delivered only to intended recipients in a timely way.",
+      "attrs": {
+        "objective": "Customers act on outputs, so they must be right and reach the right people.",
+        "points_of_focus": [
+          "Whether outputs are reviewed or reconciled",
+          "How outputs are delivered securely",
+          "Whether output errors are corrected and communicated"
+        ],
+        "implementation": [
+          "Output reconciliation",
+          "Access controls on reports and exports",
+          "Delivery monitoring"
+        ],
+        "evidence": [
+          "Reconciliation evidence",
+          "Delivery logs"
+        ],
+        "pitfalls": [
+          "Reports sent to the wrong customer"
+        ]
+      }
     },
     {
       "id": "PI1.5",
       "parent": "PI1",
       "kind": "criterion",
       "title": "Storing inputs and outputs",
-      "summary": "Stored inputs, items in process and outputs are kept complete and accurate.",
-      "practice": [
-        "Database integrity checks",
-        "Versioned storage",
-        "Retention controls"
-      ]
+      "summary": "Inputs, items in processing and outputs are stored completely and accurately, and protected according to requirements.",
+      "attrs": {
+        "objective": "Stored records support traceability and recovery.",
+        "points_of_focus": [
+          "How stored data is protected from unauthorised change",
+          "Whether retention requirements are met",
+          "Whether records can be traced from input to output"
+        ],
+        "implementation": [
+          "Database integrity controls",
+          "Retention settings",
+          "Audit trails"
+        ],
+        "evidence": [
+          "Retention configuration",
+          "Audit trail samples"
+        ],
+        "pitfalls": [
+          "Records modifiable without audit trail"
+        ]
+      }
     },
     {
       "id": "P",
@@ -639,72 +1475,160 @@
       "parent": "P",
       "kind": "criterion",
       "title": "Privacy notice",
-      "summary": "People are told how their personal information will be collected, used, kept and shared.",
-      "practice": [
-        "Published privacy notice",
-        "Notice updates communicated",
-        "Notice reviewed by legal"
-      ]
+      "summary": "The company tells people, in a clear notice, how it collects, uses, retains, discloses and disposes of their personal information.",
+      "attrs": {
+        "objective": "Transparency is the starting point for privacy trust.",
+        "points_of_focus": [
+          "Whether a privacy notice is published and current",
+          "Whether the notice covers all processing purposes",
+          "How notice changes are communicated"
+        ],
+        "implementation": [
+          "Published privacy policy",
+          "Notice review process",
+          "In-product privacy disclosures"
+        ],
+        "evidence": [
+          "Privacy policy with version history",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Notice not updated after new processing began"
+        ]
+      }
     },
     {
       "id": "P2.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Choice and consent",
-      "summary": "People are given choices about their personal information and consent is captured where needed.",
-      "practice": [
-        "Consent records",
-        "Opt-out mechanisms",
-        "Cookie consent management"
-      ]
+      "summary": "People are given choices about how their personal information is collected and used, and consent is obtained and recorded where required.",
+      "attrs": {
+        "objective": "Respecting choice is central to lawful, trusted data use.",
+        "points_of_focus": [
+          "Whether consent is captured where required",
+          "How consent and withdrawals are recorded",
+          "Whether choices are honoured downstream"
+        ],
+        "implementation": [
+          "Consent management platform",
+          "Preference centre",
+          "Consent logs"
+        ],
+        "evidence": [
+          "Consent records",
+          "Preference centre screenshots"
+        ],
+        "pitfalls": [
+          "Opt-outs not propagated to marketing tools"
+        ]
+      }
     },
     {
       "id": "P3.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Collecting only what is needed",
-      "summary": "Personal information is collected only for the stated purposes.",
-      "practice": [
-        "Data minimisation review",
-        "Forms limited to required fields",
-        "Purpose documented per data element"
-      ]
+      "summary": "Personal information is collected only for the purposes described in the notice and limited to what is needed.",
+      "attrs": {
+        "objective": "Collecting less reduces risk and obligations.",
+        "points_of_focus": [
+          "Whether data collected matches stated purposes",
+          "How new data collection is reviewed",
+          "Whether data minimisation is applied"
+        ],
+        "implementation": [
+          "Privacy reviews for new features",
+          "Data minimisation guidelines",
+          "Data inventory linked to purposes"
+        ],
+        "evidence": [
+          "Privacy review records",
+          "Data inventory"
+        ],
+        "pitfalls": [
+          "Collecting fields with no defined purpose"
+        ]
+      }
     },
     {
       "id": "P3.2",
       "parent": "P",
       "kind": "criterion",
       "title": "Explicit consent for sensitive data",
-      "summary": "Explicit consent is obtained when the type of data or law requires it.",
-      "practice": [
-        "Explicit consent flows for sensitive data",
-        "Consent logs",
-        "Legal review of requirements"
-      ]
+      "summary": "When sensitive or explicitly-consented personal information is collected, the company gets clear consent and records it.",
+      "attrs": {
+        "objective": "Sensitive data needs stronger safeguards and explicit permission.",
+        "points_of_focus": [
+          "Whether sensitive data categories are identified",
+          "How explicit consent is obtained",
+          "Whether consent records are kept"
+        ],
+        "implementation": [
+          "Explicit consent flows",
+          "Sensitive data register",
+          "Consent audit logs"
+        ],
+        "evidence": [
+          "Consent screenshots and logs"
+        ],
+        "pitfalls": [
+          "Sensitive data collected under general consent"
+        ]
+      }
     },
     {
       "id": "P4.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Using data for stated purposes",
-      "summary": "Personal information is used only for the purposes people were told about.",
-      "practice": [
-        "Purpose limitation controls",
-        "Review of new uses",
-        "Access limited by purpose"
-      ]
+      "summary": "Personal information is used only for the purposes described in the notice and agreed by the individual.",
+      "attrs": {
+        "objective": "Purpose limitation stops data being repurposed without permission.",
+        "points_of_focus": [
+          "Whether uses are checked against stated purposes",
+          "How new uses are approved",
+          "Whether access is limited by purpose"
+        ],
+        "implementation": [
+          "Purpose-based access controls",
+          "Privacy review of new uses"
+        ],
+        "evidence": [
+          "Privacy reviews",
+          "Access lists"
+        ],
+        "pitfalls": [
+          "Analytics use beyond the notice"
+        ]
+      }
     },
     {
       "id": "P4.2",
       "parent": "P",
       "kind": "criterion",
       "title": "Retention",
-      "summary": "Personal information is kept only as long as needed.",
-      "practice": [
-        "Retention schedule for personal data",
-        "Automated expiry",
-        "Retention exceptions approved"
-      ]
+      "summary": "Personal information is kept only as long as needed for its purposes and as required by law.",
+      "attrs": {
+        "objective": "Over-retention increases breach impact.",
+        "points_of_focus": [
+          "Whether retention periods are defined per data type",
+          "Whether retention is enforced",
+          "How legal holds are handled"
+        ],
+        "implementation": [
+          "Retention schedule",
+          "Automated deletion",
+          "Legal hold process"
+        ],
+        "evidence": [
+          "Retention schedule",
+          "Deletion logs"
+        ],
+        "pitfalls": [
+          "Retention policy exists but nothing is deleted"
+        ]
+      }
     },
     {
       "id": "P4.3",
@@ -712,143 +1636,300 @@
       "kind": "criterion",
       "title": "Secure disposal",
       "summary": "Personal information is securely disposed of when no longer needed.",
-      "practice": [
-        "Deletion jobs with logs",
-        "Media sanitisation",
-        "Disposal verification"
-      ]
+      "attrs": {
+        "objective": "Proper disposal closes the data lifecycle.",
+        "points_of_focus": [
+          "How deletion is performed across systems and backups",
+          "Whether disposal is verified"
+        ],
+        "implementation": [
+          "Deletion procedures",
+          "Backup expiry",
+          "Disposal logs"
+        ],
+        "evidence": [
+          "Deletion records"
+        ],
+        "pitfalls": [
+          "Data deleted from app but kept in backups indefinitely"
+        ]
+      }
     },
     {
       "id": "P5.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Access by individuals",
-      "summary": "People can see and get a copy of their personal information.",
-      "practice": [
-        "Data subject access request process",
-        "Identity verification for requests",
-        "Response time tracking"
-      ]
+      "summary": "People can request access to their personal information and receive it within defined timeframes after identity verification.",
+      "attrs": {
+        "objective": "Access rights let individuals see what is held about them.",
+        "points_of_focus": [
+          "How access requests are received and verified",
+          "Whether response timelines are met",
+          "Whether responses are complete"
+        ],
+        "implementation": [
+          "Data subject request process",
+          "Identity verification steps",
+          "Request tracking"
+        ],
+        "evidence": [
+          "DSR log with dates",
+          "Sample responses"
+        ],
+        "pitfalls": [
+          "Requests answered late or incompletely"
+        ]
+      }
     },
     {
       "id": "P5.2",
       "parent": "P",
       "kind": "criterion",
       "title": "Correcting personal information",
-      "summary": "People can ask for their information to be corrected, and requests are handled.",
-      "practice": [
-        "Correction request workflow",
-        "Updates propagated to downstream systems",
-        "Records of denied requests and reasons"
-      ]
+      "summary": "People can ask for their personal information to be corrected, and the company corrects it and informs others where needed.",
+      "attrs": {
+        "objective": "Accurate data protects individuals from wrong decisions.",
+        "points_of_focus": [
+          "How correction requests are handled",
+          "Whether corrections propagate to third parties"
+        ],
+        "implementation": [
+          "Correction workflow",
+          "Third-party update process"
+        ],
+        "evidence": [
+          "Correction request records"
+        ],
+        "pitfalls": [
+          "Corrections not passed to processors"
+        ]
+      }
     },
     {
       "id": "P6.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Disclosure to third parties",
-      "summary": "Personal information is shared with third parties only as people were told and agreed.",
-      "practice": [
-        "Inventory of processors and recipients",
-        "Data processing agreements",
-        "Disclosure approvals"
-      ]
+      "summary": "Personal information is disclosed to third parties only for the purposes in the notice and with consent where required.",
+      "attrs": {
+        "objective": "Uncontrolled sharing is a major privacy risk.",
+        "points_of_focus": [
+          "Whether third-party disclosures are inventoried",
+          "Whether disclosures match stated purposes",
+          "How new sharing is approved"
+        ],
+        "implementation": [
+          "Subprocessor list",
+          "Data processing agreements",
+          "Approval of new data sharing"
+        ],
+        "evidence": [
+          "Subprocessor list",
+          "DPAs"
+        ],
+        "pitfalls": [
+          "Undisclosed subprocessors"
+        ]
+      }
     },
     {
       "id": "P6.2",
       "parent": "P",
       "kind": "criterion",
       "title": "Recording authorised disclosures",
-      "summary": "Authorised disclosures of personal information are recorded.",
-      "practice": [
-        "Disclosure logs",
-        "Audit trail of data exports",
-        "Periodic review of logs"
-      ]
+      "summary": "Authorised disclosures of personal information are recorded so the company knows what was shared, with whom and why.",
+      "attrs": {
+        "objective": "Records of sharing support accountability and requests.",
+        "points_of_focus": [
+          "Whether disclosures are logged",
+          "Whether logs are complete and retained"
+        ],
+        "implementation": [
+          "Disclosure logs",
+          "Data sharing register"
+        ],
+        "evidence": [
+          "Disclosure records"
+        ],
+        "pitfalls": [
+          "No record of what was shared with partners"
+        ]
+      }
     },
     {
       "id": "P6.3",
       "parent": "P",
       "kind": "criterion",
       "title": "Recording unauthorised disclosures",
-      "summary": "Unauthorised disclosures, including breaches, are recorded.",
-      "practice": [
-        "Breach register",
-        "Incident records involving personal data",
-        "Root-cause notes"
-      ]
+      "summary": "Unauthorised disclosures, such as breaches, are recorded and evaluated.",
+      "attrs": {
+        "objective": "Knowing what leaked is required to respond and notify.",
+        "points_of_focus": [
+          "How unauthorised disclosures are identified and logged",
+          "Whether they are assessed for impact"
+        ],
+        "implementation": [
+          "Privacy incident log",
+          "Breach assessment procedure"
+        ],
+        "evidence": [
+          "Incident records"
+        ],
+        "pitfalls": [
+          "Minor privacy incidents never logged"
+        ]
+      }
     },
     {
       "id": "P6.4",
       "parent": "P",
       "kind": "criterion",
       "title": "Third-party commitments",
-      "summary": "Vendors handling personal information commit to protecting it and are checked.",
-      "practice": [
-        "Contract privacy clauses",
-        "Vendor privacy assessments",
-        "Sub-processor reviews"
-      ]
+      "summary": "Third parties receiving personal information commit to protecting it, and their compliance is checked.",
+      "attrs": {
+        "objective": "Vendors must protect data as well as you do.",
+        "points_of_focus": [
+          "Whether contracts include privacy obligations",
+          "How vendor compliance is monitored"
+        ],
+        "implementation": [
+          "DPAs with privacy terms",
+          "Vendor privacy assessments"
+        ],
+        "evidence": [
+          "Signed DPAs",
+          "Vendor reviews"
+        ],
+        "pitfalls": [
+          "Vendors processing personal data without DPAs"
+        ]
+      }
     },
     {
       "id": "P6.5",
       "parent": "P",
       "kind": "criterion",
       "title": "Third-party breach notification",
-      "summary": "Vendors are required to report unauthorised disclosures to the organisation.",
-      "practice": [
-        "Breach-notice clauses in contracts",
-        "Vendor incident contacts",
-        "Tracking of vendor notifications"
-      ]
+      "summary": "Third parties are required to tell the company about breaches involving personal information it shared with them.",
+      "attrs": {
+        "objective": "Timely vendor notice enables timely response.",
+        "points_of_focus": [
+          "Whether contracts require breach notification",
+          "Whether notification timelines are defined"
+        ],
+        "implementation": [
+          "Breach notification clauses",
+          "Vendor incident contacts"
+        ],
+        "evidence": [
+          "Contract excerpts"
+        ],
+        "pitfalls": [
+          "No notification timeline in vendor contracts"
+        ]
+      }
     },
     {
       "id": "P6.6",
       "parent": "P",
       "kind": "criterion",
       "title": "Notifying affected people",
-      "summary": "Affected people and authorities are notified of breaches where required.",
-      "practice": [
-        "Breach notification procedure",
-        "Templates for notices",
-        "Regulatory timeline tracking"
-      ]
+      "summary": "The company notifies affected individuals and regulators about breaches of personal information as required.",
+      "attrs": {
+        "objective": "Notification obligations carry legal deadlines.",
+        "points_of_focus": [
+          "Whether notification requirements are known by jurisdiction",
+          "Whether templates and decision processes exist"
+        ],
+        "implementation": [
+          "Breach notification procedure",
+          "Notification templates",
+          "Legal review"
+        ],
+        "evidence": [
+          "Procedure document",
+          "Notification examples"
+        ],
+        "pitfalls": [
+          "Missing regulator deadlines"
+        ]
+      }
     },
     {
       "id": "P6.7",
       "parent": "P",
       "kind": "criterion",
       "title": "Accounting of disclosures",
-      "summary": "People can learn what personal information was shared and with whom.",
-      "practice": [
-        "Process to report disclosures to individuals",
-        "Disclosure records by person",
-        "Response tracking"
-      ]
+      "summary": "People can obtain an account of the personal information held about them and disclosures made, where required.",
+      "attrs": {
+        "objective": "Individuals may need to know who received their data.",
+        "points_of_focus": [
+          "Whether disclosure history can be produced per individual",
+          "How such requests are fulfilled"
+        ],
+        "implementation": [
+          "Disclosure tracking per data subject",
+          "Request process"
+        ],
+        "evidence": [
+          "Sample accounting responses"
+        ],
+        "pitfalls": [
+          "Unable to reconstruct who received an individual's data"
+        ]
+      }
     },
     {
       "id": "P7.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Data quality",
-      "summary": "Personal information is kept accurate, complete and relevant.",
-      "practice": [
-        "Data accuracy checks",
-        "Self-service profile updates",
-        "Periodic data quality reviews"
-      ]
+      "summary": "Personal information is kept accurate, complete and relevant for its purposes.",
+      "attrs": {
+        "objective": "Poor data quality harms individuals and decisions.",
+        "points_of_focus": [
+          "How data accuracy is maintained",
+          "Whether individuals can update their details"
+        ],
+        "implementation": [
+          "Self-service profile updates",
+          "Data quality checks"
+        ],
+        "evidence": [
+          "Data quality reports"
+        ],
+        "pitfalls": [
+          "Stale personal data used for decisions"
+        ]
+      }
     },
     {
       "id": "P8.1",
       "parent": "P",
       "kind": "criterion",
       "title": "Privacy inquiries and complaints",
-      "summary": "There is a way to raise privacy questions and complaints, and they are resolved.",
-      "practice": [
-        "Privacy contact channel",
-        "Complaint tracking",
-        "Escalation and resolution records"
-      ]
+      "summary": "The company handles privacy questions, complaints and disputes through a defined process and monitors compliance with its privacy commitments.",
+      "attrs": {
+        "objective": "A clear complaint path builds trust and surfaces problems.",
+        "points_of_focus": [
+          "Whether a privacy contact is published",
+          "How complaints are tracked and resolved",
+          "Whether privacy compliance is monitored"
+        ],
+        "implementation": [
+          "Privacy contact and DPO",
+          "Complaint tracking",
+          "Periodic privacy compliance reviews"
+        ],
+        "evidence": [
+          "Complaint log",
+          "Privacy review reports"
+        ],
+        "pitfalls": [
+          "Complaints handled informally with no record"
+        ]
+      }
     }
   ]
 }

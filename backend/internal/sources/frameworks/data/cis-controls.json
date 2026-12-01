@@ -5,288 +5,4020 @@
       "id": "1",
       "kind": "control",
       "title": "Inventory and Control of Enterprise Assets",
-      "summary": "Know every device that connects to your environment — laptops, servers, phones, network gear, cloud instances and IoT. You cannot patch, monitor or defend hardware you do not know exists, and unknown devices are a favourite foothold for attackers.",
-      "practice": [
-        "Keep one authoritative list of devices with owner, location and purpose",
-        "Discover devices automatically (DHCP logs, network scans, cloud APIs) and reconcile against the list",
-        "Quarantine or remove devices that are not on the approved list",
-        "Review the inventory on a fixed schedule, at least twice a year"
-      ],
+      "summary": "Keep an accurate, current list of every device that touches your environment — laptops, servers, network gear, IoT, cloud instances — and act on anything that shows up uninvited. You cannot defend, patch or monitor hardware you do not know exists.",
       "attrs": {
         "focus": "Identify",
-        "ig1_starting_point": "Build a simple spreadsheet of every device the organisation owns and update it whenever something is bought or retired."
+        "objective": "Know exactly which devices exist so every other control has a complete target list.",
+        "ig1_starting_point": "Build a single spreadsheet or CMDB of all devices with owner and location, and review it monthly.",
+        "implementation": [
+          "Pick one system of record for device inventory",
+          "Feed it from MDM, DHCP, cloud APIs and network scans",
+          "Assign an owner to every device record",
+          "Set a cadence to review and reconcile the list"
+        ],
+        "evidence": [
+          "Exported asset inventory with owners and last-seen dates",
+          "Discovery tool scan reports",
+          "Tickets showing unknown devices being quarantined or removed"
+        ],
+        "pitfalls": [
+          "Cloud and remote devices missing from an on-prem-only inventory",
+          "Inventory exists but nobody acts on unknown devices"
+        ]
+      }
+    },
+    {
+      "id": "1.1",
+      "parent": "1",
+      "kind": "safeguard",
+      "title": "Detailed asset inventory",
+      "summary": "Record every enterprise device with enough detail — owner, location, network address, purpose — to manage and protect it, and keep that record current.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Identify",
+        "implementation": [
+          "Define required fields per device",
+          "Review and update at least twice a year"
+        ],
+        "evidence": [
+          "Inventory export",
+          "Review sign-off record"
+        ]
+      }
+    },
+    {
+      "id": "1.2",
+      "parent": "1",
+      "kind": "safeguard",
+      "title": "Handle unauthorized assets",
+      "summary": "Have a defined, regular routine for dealing with devices that are not in the approved inventory — remove, isolate or formally approve them.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Respond",
+        "implementation": [
+          "Write a short procedure for unknown devices",
+          "Run it on a fixed schedule"
+        ],
+        "evidence": [
+          "Procedure document",
+          "Tickets for handled unknown devices"
+        ]
+      }
+    },
+    {
+      "id": "1.3",
+      "parent": "1",
+      "kind": "safeguard",
+      "title": "Active discovery tool",
+      "summary": "Run a scanner that probes the network on a schedule to find devices, and compare what it finds against the inventory.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Detect",
+        "implementation": [
+          "Schedule regular network discovery scans",
+          "Reconcile results with the inventory"
+        ],
+        "evidence": [
+          "Scan schedule configuration",
+          "Reconciliation reports"
+        ]
+      }
+    },
+    {
+      "id": "1.4",
+      "parent": "1",
+      "kind": "safeguard",
+      "title": "DHCP logging for inventory",
+      "summary": "Use DHCP server logs, or an IP address management tool, to spot new devices and keep the inventory up to date.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Identify",
+        "implementation": [
+          "Enable DHCP logging on all scopes",
+          "Feed new leases into the inventory process"
+        ],
+        "evidence": [
+          "DHCP log retention settings",
+          "Inventory updates sourced from DHCP"
+        ]
+      }
+    },
+    {
+      "id": "1.5",
+      "parent": "1",
+      "kind": "safeguard",
+      "title": "Passive asset discovery",
+      "summary": "Watch network traffic passively to identify devices that active scans might miss, and update the inventory from it.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Detect",
+        "implementation": [
+          "Deploy a passive monitoring sensor on key segments",
+          "Review newly seen devices weekly"
+        ],
+        "evidence": [
+          "Sensor deployment record",
+          "Passive discovery findings"
+        ]
       }
     },
     {
       "id": "2",
       "kind": "control",
       "title": "Inventory and Control of Software Assets",
-      "summary": "Track the software installed and running across your devices, and allow only what the business actually needs. Unapproved or forgotten software widens the attack surface and often goes unpatched.",
-      "practice": [
-        "Record installed software with version, publisher and business justification",
-        "Remove or block software that is unsupported by its vendor or not authorised",
-        "Use allowlisting so only approved programs and scripts can execute",
-        "Re-check the software inventory regularly against what is actually installed"
-      ],
+      "summary": "Know which software and versions run across your devices, keep only what is approved and still supported, and stop everything else from installing or running. Unknown and unsupported software is a common way in for attackers.",
       "attrs": {
         "focus": "Identify",
-        "ig1_starting_point": "List the applications each team uses and uninstall anything nobody can justify or the vendor no longer supports."
+        "objective": "Make sure only approved, supported software runs, so vulnerable or malicious programs have nowhere to hide.",
+        "ig1_starting_point": "List the applications installed on each device class and remove anything that is unneeded or out of vendor support.",
+        "implementation": [
+          "Collect installed-software data from endpoints and servers",
+          "Maintain an approved software list with owners",
+          "Track vendor support and end-of-life dates",
+          "Move toward allowlisting on high-risk systems"
+        ],
+        "evidence": [
+          "Software inventory report",
+          "Approved software list",
+          "Exceptions register for unsupported software"
+        ],
+        "pitfalls": [
+          "Browser extensions and scripts ignored",
+          "End-of-life software kept without a documented exception"
+        ]
+      }
+    },
+    {
+      "id": "2.1",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Software inventory",
+      "summary": "Keep a detailed list of licensed and installed software — name, publisher, version, business purpose — and review it at least twice a year.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Identify",
+        "implementation": [
+          "Gather installed-software data from all devices",
+          "Record purpose and owner for each title"
+        ],
+        "evidence": [
+          "Software inventory export",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "2.2",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Supported software only",
+      "summary": "Confirm that approved software still receives vendor updates; anything unsupported is flagged and either replaced or covered by a documented exception with compensating controls.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Identify",
+        "implementation": [
+          "Track end-of-support dates",
+          "Record exceptions with mitigations"
+        ],
+        "evidence": [
+          "End-of-life tracking sheet",
+          "Exception approvals"
+        ]
+      }
+    },
+    {
+      "id": "2.3",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Handle unauthorized software",
+      "summary": "Remove software that is not approved, or formally approve it, on a regular schedule.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Respond",
+        "implementation": [
+          "Compare installed software with the approved list monthly",
+          "Raise removal tickets"
+        ],
+        "evidence": [
+          "Removal tickets",
+          "Monthly comparison report"
+        ]
+      }
+    },
+    {
+      "id": "2.4",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Automated software inventory",
+      "summary": "Use tooling to discover and record installed software automatically instead of relying on manual lists.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Detect",
+        "implementation": [
+          "Deploy an agent or management tool that reports installed software",
+          "Schedule automatic refreshes"
+        ],
+        "evidence": [
+          "Tool configuration",
+          "Automatically generated inventory"
+        ]
+      }
+    },
+    {
+      "id": "2.5",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Application allowlisting",
+      "summary": "Use technical controls so that only approved applications can execute on enterprise devices.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Start allowlisting in audit mode",
+          "Enforce on high-risk systems first"
+        ],
+        "evidence": [
+          "Allowlisting policy",
+          "Blocked-execution logs"
+        ]
+      }
+    },
+    {
+      "id": "2.6",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Library allowlisting",
+      "summary": "Restrict which software libraries, such as DLLs and shared objects, can be loaded so untrusted code cannot ride in.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Define trusted library paths and signers",
+          "Block loading from user-writable locations"
+        ],
+        "evidence": [
+          "Library control policy",
+          "Block events"
+        ]
+      }
+    },
+    {
+      "id": "2.7",
+      "parent": "2",
+      "kind": "safeguard",
+      "title": "Script allowlisting",
+      "summary": "Allow only approved, ideally signed, scripts to run, and block ad-hoc script execution elsewhere.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Require script signing where supported",
+          "Restrict interpreters for standard users"
+        ],
+        "evidence": [
+          "Script execution policy",
+          "Signed script catalogue"
+        ]
       }
     },
     {
       "id": "3",
       "kind": "control",
       "title": "Data Protection",
-      "summary": "Find out what sensitive data you hold, where it lives and who can reach it, then protect it in proportion to its value. Good data handling limits the damage when another defence fails.",
-      "practice": [
-        "Classify data by sensitivity and map where each class is stored and processed",
-        "Encrypt sensitive data on laptops, removable media, and in transit",
-        "Restrict access to sensitive data to the people and systems that need it",
-        "Securely delete data once its retention period ends"
-      ],
+      "summary": "Know what sensitive data you hold, where it lives and flows, who can reach it, and protect it with encryption, retention limits and safe disposal. Data is usually what attackers are after.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Write down which systems hold customer or financial data and turn on full-disk encryption on every laptop."
+        "objective": "Limit how much sensitive data can be lost, and make stolen data useless where possible.",
+        "ig1_starting_point": "Write down which sensitive data you keep and where, restrict access to it, and turn on full-disk encryption for laptops.",
+        "implementation": [
+          "Define a data handling process and classification levels",
+          "Build and maintain a data inventory",
+          "Apply access controls, encryption and retention rules",
+          "Dispose of data and media securely"
+        ],
+        "evidence": [
+          "Data inventory and classification policy",
+          "Encryption status reports",
+          "Retention schedule and disposal certificates"
+        ],
+        "pitfalls": [
+          "Data inventories that skip SaaS and cloud storage",
+          "Encryption at rest enabled but keys poorly protected"
+        ]
+      }
+    },
+    {
+      "id": "3.1",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data management process",
+      "summary": "Document how the organisation handles data — sensitivity, ownership, retention and disposal — and revisit it yearly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Identify",
+        "implementation": [
+          "Write the data management process",
+          "Assign data owners"
+        ],
+        "evidence": [
+          "Approved data management document",
+          "Annual review record"
+        ]
+      }
+    },
+    {
+      "id": "3.2",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data inventory",
+      "summary": "Maintain a list of sensitive data stores and what they contain, and update it at least yearly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Identify",
+        "implementation": [
+          "Catalogue systems holding sensitive data",
+          "Record owner and sensitivity per store"
+        ],
+        "evidence": [
+          "Data inventory",
+          "Update log"
+        ]
+      }
+    },
+    {
+      "id": "3.3",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data access permissions",
+      "summary": "Set file system, database and application permissions so people only reach the data their role needs.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Review permissions on sensitive stores",
+          "Remove broad or inherited access"
+        ],
+        "evidence": [
+          "Access control lists",
+          "Permission review results"
+        ]
+      }
+    },
+    {
+      "id": "3.4",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data retention",
+      "summary": "Keep data only as long as required, with minimum and maximum retention periods defined and enforced.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Define retention per data type",
+          "Automate deletion where possible"
+        ],
+        "evidence": [
+          "Retention schedule",
+          "Deletion job records"
+        ]
+      }
+    },
+    {
+      "id": "3.5",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Secure data disposal",
+      "summary": "Destroy data and storage media in a way that suits the data's sensitivity, so it cannot be recovered.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Choose wipe or destruction methods by sensitivity",
+          "Track disposed media"
+        ],
+        "evidence": [
+          "Disposal certificates",
+          "Media disposal log"
+        ]
+      }
+    },
+    {
+      "id": "3.6",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Encrypt end-user devices",
+      "summary": "Turn on full-disk encryption for laptops, desktops and mobile devices that hold sensitive data.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enforce disk encryption via device management",
+          "Escrow recovery keys centrally"
+        ],
+        "evidence": [
+          "Encryption compliance report",
+          "Key escrow configuration"
+        ]
+      }
+    },
+    {
+      "id": "3.7",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data classification scheme",
+      "summary": "Define labels such as public, internal, confidential and restricted, apply them to data, and review the scheme yearly.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Identify",
+        "implementation": [
+          "Publish classification levels with examples",
+          "Label key data stores"
+        ],
+        "evidence": [
+          "Classification policy",
+          "Labelled data inventory"
+        ]
+      }
+    },
+    {
+      "id": "3.8",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data flow documentation",
+      "summary": "Map how sensitive data moves between systems, including to third parties, and keep that map current.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Identify",
+        "implementation": [
+          "Diagram data flows for key systems",
+          "Include external transfers"
+        ],
+        "evidence": [
+          "Data flow diagrams",
+          "Review dates"
+        ]
+      }
+    },
+    {
+      "id": "3.9",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Encrypt removable media",
+      "summary": "Require encryption for data copied to USB drives and other removable media.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Enforce encryption on removable storage",
+          "Block unencrypted media where feasible"
+        ],
+        "evidence": [
+          "Removable media policy",
+          "Enforcement settings"
+        ]
+      }
+    },
+    {
+      "id": "3.10",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Encrypt data in transit",
+      "summary": "Protect sensitive data moving across networks with strong encryption such as current TLS or SSH.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Disable legacy protocols",
+          "Enforce TLS on internal and external services"
+        ],
+        "evidence": [
+          "TLS configuration scans",
+          "Protocol policy"
+        ]
+      }
+    },
+    {
+      "id": "3.11",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Encrypt data at rest",
+      "summary": "Encrypt sensitive data stored on servers, databases and cloud storage, with keys managed separately.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable storage or database encryption",
+          "Manage keys in a dedicated service"
+        ],
+        "evidence": [
+          "Encryption settings",
+          "Key management records"
+        ]
+      }
+    },
+    {
+      "id": "3.12",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Segment data by sensitivity",
+      "summary": "Keep systems that process sensitive data apart from less trusted systems so a compromise elsewhere does not reach them.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Place sensitive systems in separate network zones",
+          "Restrict traffic between zones"
+        ],
+        "evidence": [
+          "Network zone diagram",
+          "Firewall rules between zones"
+        ]
+      }
+    },
+    {
+      "id": "3.13",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Data loss prevention",
+      "summary": "Deploy tooling that spots sensitive data leaving through email, web, endpoints or cloud and blocks or alerts on it.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Define detection rules for key data types",
+          "Start in monitor mode, then block"
+        ],
+        "evidence": [
+          "DLP policy set",
+          "DLP incident reports"
+        ]
+      }
+    },
+    {
+      "id": "3.14",
+      "parent": "3",
+      "kind": "safeguard",
+      "title": "Log access to sensitive data",
+      "summary": "Record who reads, changes or deletes sensitive data so misuse can be detected and investigated.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Detect",
+        "implementation": [
+          "Enable access auditing on sensitive stores",
+          "Send the logs to central monitoring"
+        ],
+        "evidence": [
+          "Audit configuration",
+          "Sample access logs"
+        ]
       }
     },
     {
       "id": "4",
       "kind": "control",
       "title": "Secure Configuration of Enterprise Assets and Software",
-      "summary": "Out-of-the-box settings favour convenience over safety. Define hardened baselines for operating systems, applications and network devices, apply them consistently, and keep them from drifting over time.",
-      "practice": [
-        "Adopt a hardening baseline (e.g. a vendor or community benchmark) for each platform",
-        "Change default passwords and disable unused services, ports and accounts",
-        "Enforce automatic screen locks and host firewalls on endpoints",
-        "Manage configuration as code or via central tooling and detect drift"
-      ],
+      "summary": "Start every device and application from a hardened baseline instead of vendor defaults, and keep it that way. Default settings favour convenience and leave doors open.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Change every default password, turn on host firewalls and set devices to lock automatically after a short idle period."
+        "objective": "Shrink the attack surface by removing insecure defaults and unnecessary features.",
+        "ig1_starting_point": "Adopt a published hardening baseline for your main operating systems and apply it to new builds.",
+        "implementation": [
+          "Choose hardening baselines per platform",
+          "Bake them into images and templates",
+          "Detect and correct configuration drift",
+          "Manage devices over secure channels only"
+        ],
+        "evidence": [
+          "Approved configuration baselines",
+          "Compliance scan results",
+          "Change records for deviations"
+        ],
+        "pitfalls": [
+          "Baselines applied at build time but drift never checked",
+          "Network devices and cloud services left out"
+        ]
+      }
+    },
+    {
+      "id": "4.1",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Secure configuration process",
+      "summary": "Document and maintain hardened configurations for devices and software, and review them yearly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Select baselines per platform",
+          "Record and approve deviations"
+        ],
+        "evidence": [
+          "Configuration standard",
+          "Annual review record"
+        ]
+      }
+    },
+    {
+      "id": "4.2",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Network device configuration",
+      "summary": "Keep a documented, hardened configuration standard for routers, switches, firewalls and similar gear.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Define a network device baseline",
+          "Back up and review device configs"
+        ],
+        "evidence": [
+          "Network baseline document",
+          "Config backups"
+        ]
+      }
+    },
+    {
+      "id": "4.3",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Automatic session locking",
+      "summary": "Lock idle sessions automatically after a short period — around fifteen minutes on computers and two on mobile devices.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Set screen-lock policy centrally",
+          "Verify on a sample of devices"
+        ],
+        "evidence": [
+          "Policy setting export",
+          "Spot-check results"
+        ]
+      }
+    },
+    {
+      "id": "4.4",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Server firewalls",
+      "summary": "Run and manage a firewall on servers, allowing only the traffic each server actually needs.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable host firewalls with default deny",
+          "Document allowed services"
+        ],
+        "evidence": [
+          "Firewall rule sets",
+          "Server compliance report"
+        ]
+      }
+    },
+    {
+      "id": "4.5",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "End-user device firewalls",
+      "summary": "Enable a host firewall on laptops and desktops that blocks inbound traffic by default.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enforce firewall settings via device management",
+          "Monitor for disabled firewalls"
+        ],
+        "evidence": [
+          "Policy configuration",
+          "Compliance report"
+        ]
+      }
+    },
+    {
+      "id": "4.6",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Secure device management",
+      "summary": "Administer devices and software only through encrypted, authenticated channels and version-controlled configuration.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Disable telnet and plain HTTP management",
+          "Use configuration-as-code where possible"
+        ],
+        "evidence": [
+          "Management protocol settings",
+          "Configuration repository"
+        ]
+      }
+    },
+    {
+      "id": "4.7",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Default accounts",
+      "summary": "Disable, rename or re-credential default and vendor accounts such as root, admin and preinstalled vendor logins.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Inventory default accounts on each platform",
+          "Change or disable them at build"
+        ],
+        "evidence": [
+          "Build checklist",
+          "Account review results"
+        ]
+      }
+    },
+    {
+      "id": "4.8",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Remove unnecessary services",
+      "summary": "Uninstall or disable services, ports and features that the system does not need.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Review running services per role",
+          "Disable what is unused"
+        ],
+        "evidence": [
+          "Service baseline",
+          "Hardening scan results"
+        ]
+      }
+    },
+    {
+      "id": "4.9",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Trusted DNS servers",
+      "summary": "Point devices at DNS resolvers the organisation controls or trusts, so lookups cannot be quietly redirected.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Configure DNS via DHCP or policy",
+          "Block outbound DNS to other resolvers"
+        ],
+        "evidence": [
+          "DNS configuration",
+          "Egress rules"
+        ]
+      }
+    },
+    {
+      "id": "4.10",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Lockout on portable devices",
+      "summary": "Lock or wipe laptops and phones after repeated failed unlock attempts.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Respond",
+        "implementation": [
+          "Set failed-attempt thresholds in device management",
+          "Test on sample devices"
+        ],
+        "evidence": [
+          "Device policy",
+          "Test results"
+        ]
+      }
+    },
+    {
+      "id": "4.11",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Remote wipe",
+      "summary": "Be able to remotely erase enterprise data from lost or stolen portable devices.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enrol portable devices in management",
+          "Document the wipe procedure"
+        ],
+        "evidence": [
+          "Enrolment report",
+          "Wipe procedure"
+        ]
+      }
+    },
+    {
+      "id": "4.12",
+      "parent": "4",
+      "kind": "safeguard",
+      "title": "Separate mobile workspaces",
+      "summary": "Keep enterprise apps and data in a separate container or profile on mobile devices.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Use work profiles or managed containers",
+          "Restrict data sharing between profiles"
+        ],
+        "evidence": [
+          "Mobile policy",
+          "Container configuration"
+        ]
       }
     },
     {
       "id": "5",
       "kind": "control",
       "title": "Account Management",
-      "summary": "Manage the full lifecycle of user, administrator and service accounts so that every account belongs to a known person or purpose. Stale, shared and over-privileged accounts are one of the most common routes to a breach.",
-      "practice": [
-        "Maintain an inventory of all accounts, including service and admin accounts",
-        "Use unique passwords per account and separate admin accounts from daily-use ones",
-        "Disable accounts promptly when people leave or roles change",
-        "Review dormant accounts on a schedule and remove what is unused"
-      ],
+      "summary": "Track every user, admin and service account, give each person unique credentials, and close accounts promptly when they are no longer needed. Stolen or forgotten accounts are a favourite foothold.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "List all accounts, delete those for former staff and give administrators a separate account for privileged tasks."
+        "objective": "Make sure every account is known, owned, needed and protected.",
+        "ig1_starting_point": "List all accounts in your main directory and cloud services and disable any that belong to former staff.",
+        "implementation": [
+          "Inventory user, admin and service accounts",
+          "Enforce unique, strong credentials",
+          "Separate everyday and administrative accounts",
+          "Review and disable dormant accounts"
+        ],
+        "evidence": [
+          "Account inventory",
+          "Dormant account reports",
+          "Admin account list with owners"
+        ],
+        "pitfalls": [
+          "SaaS accounts outside the central directory",
+          "Shared admin passwords"
+        ]
+      }
+    },
+    {
+      "id": "5.1",
+      "parent": "5",
+      "kind": "safeguard",
+      "title": "Account inventory",
+      "summary": "Keep a list of all accounts with owner, start date and department, and check it regularly against HR records.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Export accounts from each identity source",
+          "Reconcile with HR data quarterly"
+        ],
+        "evidence": [
+          "Account inventory",
+          "Reconciliation record"
+        ]
+      }
+    },
+    {
+      "id": "5.2",
+      "parent": "5",
+      "kind": "safeguard",
+      "title": "Unique passwords",
+      "summary": "Use a different password for every account, with longer passwords where MFA is not available.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Set password length policy",
+          "Provide a password manager"
+        ],
+        "evidence": [
+          "Password policy",
+          "Password manager rollout record"
+        ]
+      }
+    },
+    {
+      "id": "5.3",
+      "parent": "5",
+      "kind": "safeguard",
+      "title": "Disable dormant accounts",
+      "summary": "Disable or remove accounts that have not been used for a defined period, such as 45 days.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Respond",
+        "implementation": [
+          "Report inactive accounts automatically",
+          "Disable after review"
+        ],
+        "evidence": [
+          "Inactive account report",
+          "Disable tickets"
+        ]
+      }
+    },
+    {
+      "id": "5.4",
+      "parent": "5",
+      "kind": "safeguard",
+      "title": "Dedicated admin accounts",
+      "summary": "Give administrative rights only to separate admin accounts, and do daily work such as email and browsing with standard accounts.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Create separate admin identities",
+          "Remove admin rights from daily accounts"
+        ],
+        "evidence": [
+          "Admin account list",
+          "Privilege review"
+        ]
+      }
+    },
+    {
+      "id": "5.5",
+      "parent": "5",
+      "kind": "safeguard",
+      "title": "Service account inventory",
+      "summary": "List service and system accounts with their owner, purpose and review date.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Discover service accounts across systems",
+          "Assign owners and review quarterly"
+        ],
+        "evidence": [
+          "Service account register",
+          "Review notes"
+        ]
+      }
+    },
+    {
+      "id": "5.6",
+      "parent": "5",
+      "kind": "safeguard",
+      "title": "Centralised account management",
+      "summary": "Manage accounts through a central directory or identity service instead of separately on each system.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Connect applications to the central directory",
+          "Retire local accounts where possible"
+        ],
+        "evidence": [
+          "Directory integration list",
+          "Local account report"
+        ]
       }
     },
     {
       "id": "6",
       "kind": "control",
       "title": "Access Control Management",
-      "summary": "Decide who may access what, grant only the minimum needed, and require strong authentication — especially for remote and privileged access. Strong access control turns a stolen password into a dead end rather than a breach.",
-      "practice": [
-        "Define a documented process for granting and revoking access",
-        "Require multi-factor authentication for remote access, email and admin accounts",
-        "Apply least privilege and role-based access",
-        "Centralise authentication (e.g. single sign-on) where possible"
-      ],
+      "summary": "Grant, change and remove access through a defined process, require multi-factor authentication where it matters most, and base permissions on roles. Good access control limits what a stolen account can do.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Turn on multi-factor authentication for email, VPN and every administrator account."
+        "objective": "Ensure people get the access they need — and no more — for no longer than needed.",
+        "ig1_starting_point": "Turn on MFA for email, remote access and admin consoles, and write down how access is granted and removed.",
+        "implementation": [
+          "Define access request, approval and removal steps",
+          "Enforce MFA on external, remote and admin access",
+          "Centralise authentication through SSO",
+          "Move to role-based access and review it"
+        ],
+        "evidence": [
+          "Access request and removal tickets",
+          "MFA coverage report",
+          "Role definitions and access reviews"
+        ],
+        "pitfalls": [
+          "MFA on SSO but not on legacy or admin interfaces",
+          "Leavers' access removed slowly"
+        ]
+      }
+    },
+    {
+      "id": "6.1",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "Access granting process",
+      "summary": "Use a documented process to approve and grant access when people join or change roles.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Require manager approval for new access",
+          "Record grants in tickets"
+        ],
+        "evidence": [
+          "Access request procedure",
+          "Approved tickets"
+        ]
+      }
+    },
+    {
+      "id": "6.2",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "Access revocation process",
+      "summary": "Remove access promptly when people leave or change roles, preferably by disabling rather than deleting accounts.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Trigger revocation from HR leaver events",
+          "Verify removal across systems"
+        ],
+        "evidence": [
+          "Leaver checklist",
+          "Revocation tickets"
+        ]
+      }
+    },
+    {
+      "id": "6.3",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "MFA for external apps",
+      "summary": "Require multi-factor authentication for internet-facing applications that support it.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Enforce MFA in SSO for external apps",
+          "Track apps without MFA"
+        ],
+        "evidence": [
+          "MFA policy",
+          "Coverage report"
+        ]
+      }
+    },
+    {
+      "id": "6.4",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "MFA for remote access",
+      "summary": "Require multi-factor authentication for VPN and other remote network access.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable MFA on the VPN or ZTNA gateway",
+          "Block password-only remote logins"
+        ],
+        "evidence": [
+          "Remote access configuration",
+          "Login logs showing MFA"
+        ]
+      }
+    },
+    {
+      "id": "6.5",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "MFA for admin access",
+      "summary": "Require multi-factor authentication for all administrative access, on-premises and in the cloud.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Enforce MFA on admin roles",
+          "Monitor admin logins without MFA"
+        ],
+        "evidence": [
+          "Admin MFA policy",
+          "Exception list"
+        ]
+      }
+    },
+    {
+      "id": "6.6",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "Authentication systems inventory",
+      "summary": "Keep a list of the identity, authentication and authorisation systems in use, including third-party ones.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Catalogue identity providers and auth systems",
+          "Review yearly"
+        ],
+        "evidence": [
+          "Auth systems inventory",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "6.7",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "Centralised access control",
+      "summary": "Route authentication and authorisation through a directory or SSO provider where possible.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Integrate applications with SSO",
+          "Track non-integrated apps"
+        ],
+        "evidence": [
+          "SSO application list",
+          "Integration roadmap"
+        ]
+      }
+    },
+    {
+      "id": "6.8",
+      "parent": "6",
+      "kind": "safeguard",
+      "title": "Role-based access control",
+      "summary": "Define roles with the access each needs, assign people to roles, and review the roles regularly.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Model roles per function",
+          "Run periodic access reviews"
+        ],
+        "evidence": [
+          "Role catalogue",
+          "Access review results"
+        ]
       }
     },
     {
       "id": "7",
       "kind": "control",
       "title": "Continuous Vulnerability Management",
-      "summary": "Keep finding and fixing weaknesses in your systems instead of patching only after an incident. Attackers move quickly once a flaw is public, so the gap between disclosure and fix matters.",
-      "practice": [
-        "Run authenticated vulnerability scans on internal and external systems regularly",
-        "Patch operating systems and applications automatically where possible",
-        "Prioritise fixes by exploitability and exposure (e.g. known-exploited lists)",
-        "Track remediation against agreed timelines"
-      ],
+      "summary": "Continuously find, prioritise and fix vulnerabilities across your systems and software, with patching automated where possible. Attackers exploit known flaws quickly after disclosure.",
       "attrs": {
         "focus": "Identify",
-        "ig1_starting_point": "Enable automatic updates for operating systems and common applications and check monthly that they are applying."
+        "objective": "Close known weaknesses before attackers can use them.",
+        "ig1_starting_point": "Turn on automatic updates for operating systems and common applications, and track anything that cannot be patched.",
+        "implementation": [
+          "Define a vulnerability management and remediation process",
+          "Automate OS and application patching",
+          "Scan internal and external assets regularly",
+          "Track remediation against severity-based timelines"
+        ],
+        "evidence": [
+          "Vulnerability management procedure",
+          "Patch compliance reports",
+          "Scan results and remediation tickets"
+        ],
+        "pitfalls": [
+          "Scanning without a remediation workflow",
+          "Third-party applications left unpatched"
+        ]
+      }
+    },
+    {
+      "id": "7.1",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "Vulnerability management process",
+      "summary": "Document how vulnerabilities are found, rated and handled, and review the process yearly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Write the process with roles",
+          "Define severity-based deadlines"
+        ],
+        "evidence": [
+          "Process document",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "7.2",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "Remediation process",
+      "summary": "Use a risk-based approach and deadlines to fix vulnerabilities, with regular review of progress.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Respond",
+        "implementation": [
+          "Set fix timelines by severity",
+          "Report overdue items monthly"
+        ],
+        "evidence": [
+          "Remediation SLA",
+          "Overdue report"
+        ]
+      }
+    },
+    {
+      "id": "7.3",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "Automated OS patching",
+      "summary": "Apply operating system updates automatically on a regular schedule.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Configure automatic OS updates",
+          "Monitor patch compliance"
+        ],
+        "evidence": [
+          "Patch policy",
+          "Compliance dashboard"
+        ]
+      }
+    },
+    {
+      "id": "7.4",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "Automated application patching",
+      "summary": "Keep applications updated automatically on a regular schedule.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Use a patch tool for common applications",
+          "Report unpatched titles"
+        ],
+        "evidence": [
+          "Patch tool configuration",
+          "Application patch report"
+        ]
+      }
+    },
+    {
+      "id": "7.5",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "Internal vulnerability scanning",
+      "summary": "Scan internal systems for vulnerabilities on a regular schedule, using authenticated scans where possible.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Identify",
+        "implementation": [
+          "Schedule recurring internal scans",
+          "Use credentials for deeper results"
+        ],
+        "evidence": [
+          "Scan schedule",
+          "Scan reports"
+        ]
+      }
+    },
+    {
+      "id": "7.6",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "External vulnerability scanning",
+      "summary": "Scan internet-facing systems for vulnerabilities at least monthly.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Identify",
+        "implementation": [
+          "Maintain a list of external assets",
+          "Scan them on a schedule"
+        ],
+        "evidence": [
+          "External asset list",
+          "External scan reports"
+        ]
+      }
+    },
+    {
+      "id": "7.7",
+      "parent": "7",
+      "kind": "safeguard",
+      "title": "Fix detected vulnerabilities",
+      "summary": "Remediate findings from scans and other sources through the defined process and verify the fixes.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Respond",
+        "implementation": [
+          "Ticket findings automatically",
+          "Rescan to confirm fixes"
+        ],
+        "evidence": [
+          "Remediation tickets",
+          "Verification scans"
+        ]
       }
     },
     {
       "id": "8",
       "kind": "control",
       "title": "Audit Log Management",
-      "summary": "Collect, keep and review logs so you can spot an attack in progress and reconstruct what happened afterwards. Without logs, many intrusions are never detected and investigations stall.",
-      "practice": [
-        "Enable logging on systems, applications and network devices",
-        "Synchronise clocks so events can be correlated",
-        "Centralise logs and retain them for an agreed period",
-        "Review logs or alerts regularly for suspicious activity"
-      ],
+      "summary": "Collect, protect, retain and review the logs needed to spot attacks and investigate them afterwards. Without logs, many intrusions go unnoticed and cannot be reconstructed.",
       "attrs": {
         "focus": "Detect",
-        "ig1_starting_point": "Make sure logging is switched on for key systems and that logs are kept long enough to investigate an incident."
+        "objective": "Have the evidence needed to detect, understand and recover from an attack.",
+        "ig1_starting_point": "Make sure logging is on for key systems and that logs are kept long enough to investigate an incident.",
+        "implementation": [
+          "Define what to log and how long to keep it",
+          "Collect logs centrally with synchronised time",
+          "Add detailed sources such as DNS, URL and command-line logs",
+          "Review logs or alerts regularly"
+        ],
+        "evidence": [
+          "Logging policy",
+          "Log source inventory",
+          "Retention settings and review records"
+        ],
+        "pitfalls": [
+          "Logs collected but never reviewed",
+          "Cloud and SaaS logs not ingested"
+        ]
+      }
+    },
+    {
+      "id": "8.1",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Log management process",
+      "summary": "Document which events are logged, where logs go, how long they are kept and who reviews them.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Write the logging standard",
+          "Review it yearly"
+        ],
+        "evidence": [
+          "Logging standard",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "8.2",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Collect audit logs",
+      "summary": "Turn on audit logging across enterprise systems according to the logging process.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Enable logging on servers, endpoints and network devices",
+          "Verify each source is producing logs"
+        ],
+        "evidence": [
+          "Log source list",
+          "Sample logs"
+        ]
+      }
+    },
+    {
+      "id": "8.3",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Log storage capacity",
+      "summary": "Provide enough storage that logs are not lost or overwritten before they are needed.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Size log storage for retention needs",
+          "Alert on low capacity"
+        ],
+        "evidence": [
+          "Storage sizing",
+          "Capacity alerts"
+        ]
+      }
+    },
+    {
+      "id": "8.4",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Time synchronisation",
+      "summary": "Synchronise clocks across systems to a common, trusted time source so events can be correlated.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Configure NTP on all systems",
+          "Monitor time drift"
+        ],
+        "evidence": [
+          "NTP configuration",
+          "Drift checks"
+        ]
+      }
+    },
+    {
+      "id": "8.5",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Detailed audit logs",
+      "summary": "Capture rich detail — source, date, user, timestamp, addresses — for sensitive systems.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Raise log verbosity on sensitive systems",
+          "Confirm required fields are present"
+        ],
+        "evidence": [
+          "Logging configuration",
+          "Field coverage check"
+        ]
+      }
+    },
+    {
+      "id": "8.6",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "DNS query logs",
+      "summary": "Log DNS queries where possible to spot malicious domains and data exfiltration.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Enable DNS query logging on resolvers",
+          "Forward to central logging"
+        ],
+        "evidence": [
+          "DNS logging settings",
+          "Sample queries"
+        ]
+      }
+    },
+    {
+      "id": "8.7",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "URL request logs",
+      "summary": "Log web requests from enterprise devices to support detection and investigation.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Log through a proxy or secure web gateway",
+          "Retain with other security logs"
+        ],
+        "evidence": [
+          "Proxy logging configuration",
+          "Sample URL logs"
+        ]
+      }
+    },
+    {
+      "id": "8.8",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Command-line logs",
+      "summary": "Record commands run in shells and scripting tools such as PowerShell and bash.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Detect",
+        "implementation": [
+          "Enable command-line and script logging",
+          "Forward to central logging"
+        ],
+        "evidence": [
+          "Endpoint logging policy",
+          "Sample command logs"
+        ]
+      }
+    },
+    {
+      "id": "8.9",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Centralised logs",
+      "summary": "Bring logs together in a central platform for analysis and correlation.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Ship logs to a SIEM or log platform",
+          "Track sources that stop reporting"
+        ],
+        "evidence": [
+          "Central log architecture",
+          "Source health report"
+        ]
+      }
+    },
+    {
+      "id": "8.10",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Log retention",
+      "summary": "Keep audit logs for at least about 90 days, or longer where rules require.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Set retention per log type",
+          "Archive older logs securely"
+        ],
+        "evidence": [
+          "Retention configuration",
+          "Archive records"
+        ]
+      }
+    },
+    {
+      "id": "8.11",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Log reviews",
+      "summary": "Review logs or alerts on a regular schedule to spot anomalies and threats.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Define review cadence and owners",
+          "Record findings"
+        ],
+        "evidence": [
+          "Review schedule",
+          "Review notes"
+        ]
+      }
+    },
+    {
+      "id": "8.12",
+      "parent": "8",
+      "kind": "safeguard",
+      "title": "Service provider logs",
+      "summary": "Collect relevant logs from service providers, such as SaaS audit and authentication events.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Detect",
+        "implementation": [
+          "Identify provider log sources",
+          "Ingest them centrally"
+        ],
+        "evidence": [
+          "Provider log inventory",
+          "Ingestion configuration"
+        ]
       }
     },
     {
       "id": "9",
       "kind": "control",
       "title": "Email and Web Browser Protections",
-      "summary": "Email and the browser are where most users meet attackers, through phishing links, malicious attachments and drive-by downloads. Hardening both channels removes a large share of everyday risk.",
-      "practice": [
-        "Use only supported, up-to-date browsers and email clients",
-        "Filter malicious URLs and block risky file types at the mail gateway",
-        "Publish SPF, DKIM and DMARC to reduce spoofing of your domains",
-        "Restrict unnecessary browser extensions and plugins"
-      ],
+      "summary": "Harden email and web browsing, the two most common ways attackers reach people. Filter malicious content, authenticate email, and keep browsers and clients current.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Keep browsers updated, enable DNS-based filtering and set up SPF, DKIM and DMARC for your email domain."
+        "objective": "Reduce the chance that a click or an email leads to a compromise.",
+        "ig1_starting_point": "Keep browsers and email clients up to date and use a DNS filtering service that blocks known malicious sites.",
+        "implementation": [
+          "Standardise on supported browsers and email clients",
+          "Filter DNS and web traffic",
+          "Publish SPF, DKIM and DMARC",
+          "Block dangerous attachments and extensions"
+        ],
+        "evidence": [
+          "Browser and client version report",
+          "DNS/web filter policy",
+          "DMARC record and reports"
+        ],
+        "pitfalls": [
+          "DMARC published at p=none forever",
+          "Unmanaged browser extensions"
+        ]
+      }
+    },
+    {
+      "id": "9.1",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "Supported browsers and email clients",
+      "summary": "Allow only current, vendor-supported browsers and email clients on enterprise devices.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Define approved browsers",
+          "Auto-update them"
+        ],
+        "evidence": [
+          "Approved browser list",
+          "Version report"
+        ]
+      }
+    },
+    {
+      "id": "9.2",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "DNS filtering",
+      "summary": "Use a DNS filtering service to block access to known malicious domains.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Point resolvers at a filtering service",
+          "Review blocked-domain reports"
+        ],
+        "evidence": [
+          "DNS filtering configuration",
+          "Block reports"
+        ]
+      }
+    },
+    {
+      "id": "9.3",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "URL filtering",
+      "summary": "Filter web traffic by category and reputation to block risky or unwanted sites.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Configure category filtering",
+          "Apply to remote users too"
+        ],
+        "evidence": [
+          "Web filter policy",
+          "Block logs"
+        ]
+      }
+    },
+    {
+      "id": "9.4",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "Restrict browser and email extensions",
+      "summary": "Block or remove unapproved browser and email client add-ons.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Allowlist approved extensions",
+          "Remove others centrally"
+        ],
+        "evidence": [
+          "Extension policy",
+          "Extension inventory"
+        ]
+      }
+    },
+    {
+      "id": "9.5",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "Email authentication (DMARC)",
+      "summary": "Publish SPF, DKIM and a DMARC policy so others can reject mail spoofing your domains.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Publish SPF and DKIM",
+          "Move DMARC toward quarantine or reject"
+        ],
+        "evidence": [
+          "DNS records",
+          "DMARC aggregate reports"
+        ]
+      }
+    },
+    {
+      "id": "9.6",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "Block unnecessary file types",
+      "summary": "Block attachment types the business does not need, such as executables and scripts.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Define blocked file types",
+          "Apply at the email gateway"
+        ],
+        "evidence": [
+          "Gateway policy",
+          "Blocked attachment logs"
+        ]
+      }
+    },
+    {
+      "id": "9.7",
+      "parent": "9",
+      "kind": "safeguard",
+      "title": "Email server anti-malware",
+      "summary": "Scan email for malware with sandboxing or similar protections at the mail gateway or server.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable attachment sandboxing",
+          "Review detections"
+        ],
+        "evidence": [
+          "Gateway protection settings",
+          "Detection reports"
+        ]
       }
     },
     {
       "id": "10",
       "kind": "control",
       "title": "Malware Defenses",
-      "summary": "Stop malicious software from installing, running or spreading on your devices. Layered anti-malware is a basic safety net against both commodity and targeted threats.",
-      "practice": [
-        "Deploy anti-malware or EDR on all endpoints and keep signatures current",
-        "Manage protection centrally and alert on detections",
-        "Disable autorun for removable media",
-        "Enable OS exploit-mitigation features"
-      ],
+      "summary": "Stop malicious software from installing, running or spreading, using managed anti-malware, exploit protection and safe handling of removable media.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Install and centrally manage anti-malware on every endpoint with automatic updates turned on."
+        "objective": "Block common malware and contain what gets through.",
+        "ig1_starting_point": "Install anti-malware on all endpoints with automatic updates, and turn off autorun for USB drives.",
+        "implementation": [
+          "Deploy managed anti-malware everywhere",
+          "Keep signatures and engines updated",
+          "Enable exploit protection features",
+          "Add behaviour-based detection"
+        ],
+        "evidence": [
+          "Anti-malware coverage report",
+          "Update status",
+          "Detection and response records"
+        ],
+        "pitfalls": [
+          "Servers or Linux hosts excluded",
+          "Alerts not monitored"
+        ]
+      }
+    },
+    {
+      "id": "10.1",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Anti-malware software",
+      "summary": "Install and maintain anti-malware on all enterprise devices that support it.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Deploy agents via management tools",
+          "Track devices without protection"
+        ],
+        "evidence": [
+          "Coverage report",
+          "Exception list"
+        ]
+      }
+    },
+    {
+      "id": "10.2",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Automatic signature updates",
+      "summary": "Update anti-malware signatures and engines automatically.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable automatic updates",
+          "Alert on stale definitions"
+        ],
+        "evidence": [
+          "Update policy",
+          "Definition age report"
+        ]
+      }
+    },
+    {
+      "id": "10.3",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Disable autorun",
+      "summary": "Turn off autorun and autoplay for removable media.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Set policy to disable autorun",
+          "Verify on sample devices"
+        ],
+        "evidence": [
+          "Policy setting",
+          "Spot-check results"
+        ]
+      }
+    },
+    {
+      "id": "10.4",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Scan removable media",
+      "summary": "Scan removable media automatically when it is connected.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Detect",
+        "implementation": [
+          "Enable on-insert scanning",
+          "Log scan results"
+        ],
+        "evidence": [
+          "Scan policy",
+          "Scan logs"
+        ]
+      }
+    },
+    {
+      "id": "10.5",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Anti-exploitation features",
+      "summary": "Turn on operating system exploit protections such as DEP, ASLR and similar features.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable platform exploit protection",
+          "Test critical apps for compatibility"
+        ],
+        "evidence": [
+          "Exploit protection policy",
+          "Compatibility notes"
+        ]
+      }
+    },
+    {
+      "id": "10.6",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Central anti-malware management",
+      "summary": "Manage anti-malware from a central console for consistent policy and visibility.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Use a central management console",
+          "Enforce standard policies"
+        ],
+        "evidence": [
+          "Console configuration",
+          "Policy compliance"
+        ]
+      }
+    },
+    {
+      "id": "10.7",
+      "parent": "10",
+      "kind": "safeguard",
+      "title": "Behaviour-based detection",
+      "summary": "Use behaviour-based anti-malware or EDR to catch threats that signatures miss.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Detect",
+        "implementation": [
+          "Deploy EDR on endpoints and servers",
+          "Route alerts to responders"
+        ],
+        "evidence": [
+          "EDR coverage",
+          "Alert handling records"
+        ]
       }
     },
     {
       "id": "11",
       "kind": "control",
       "title": "Data Recovery",
-      "summary": "Back up important data and prove you can restore it, so ransomware, hardware failure or mistakes do not become disasters. A backup that has never been restored is only an assumption.",
-      "practice": [
-        "Define what must be backed up and how often",
-        "Keep at least one backup copy isolated or offline from production",
-        "Protect backups with access control and encryption",
-        "Test restores on a schedule"
-      ],
+      "summary": "Back up important data automatically, protect and isolate the backups, and prove you can restore them. Recoverable backups turn ransomware from a catastrophe into an inconvenience.",
       "attrs": {
         "focus": "Recover",
-        "ig1_starting_point": "Back up critical data automatically, keep one copy offline, and test a restore at least quarterly."
+        "objective": "Restore critical data and systems to a trusted state after an incident.",
+        "ig1_starting_point": "Back up critical systems automatically, keep one copy offline or isolated, and test a restore.",
+        "implementation": [
+          "Define scope, frequency and priorities for recovery",
+          "Automate backups",
+          "Protect and isolate backup copies",
+          "Test restores regularly"
+        ],
+        "evidence": [
+          "Backup policy and schedule",
+          "Backup job reports",
+          "Restore test records"
+        ],
+        "pitfalls": [
+          "Backups reachable with the same admin credentials attackers steal",
+          "Restores never tested"
+        ]
+      }
+    },
+    {
+      "id": "11.1",
+      "parent": "11",
+      "kind": "safeguard",
+      "title": "Data recovery process",
+      "summary": "Document what is backed up, how often, and in what order systems are restored, and review it yearly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Recover",
+        "implementation": [
+          "Define recovery priorities",
+          "Document restore steps"
+        ],
+        "evidence": [
+          "Recovery process document",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "11.2",
+      "parent": "11",
+      "kind": "safeguard",
+      "title": "Automated backups",
+      "summary": "Run backups automatically on a schedule that fits how critical and how changeable the data is.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Recover",
+        "implementation": [
+          "Configure backup jobs for in-scope systems",
+          "Monitor failures"
+        ],
+        "evidence": [
+          "Backup schedules",
+          "Job reports"
+        ]
+      }
+    },
+    {
+      "id": "11.3",
+      "parent": "11",
+      "kind": "safeguard",
+      "title": "Protect recovery data",
+      "summary": "Secure backups with the same care as the original data, including encryption and access controls.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Encrypt backups",
+          "Restrict backup admin access"
+        ],
+        "evidence": [
+          "Backup encryption settings",
+          "Access list"
+        ]
+      }
+    },
+    {
+      "id": "11.4",
+      "parent": "11",
+      "kind": "safeguard",
+      "title": "Isolated backup copy",
+      "summary": "Keep at least one backup copy offline, immutable or otherwise isolated from the production environment.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Recover",
+        "implementation": [
+          "Use offline or immutable storage",
+          "Separate credentials for backup storage"
+        ],
+        "evidence": [
+          "Isolation design",
+          "Immutability settings"
+        ]
+      }
+    },
+    {
+      "id": "11.5",
+      "parent": "11",
+      "kind": "safeguard",
+      "title": "Test recovery",
+      "summary": "Test restoring data on a sample of in-scope systems at least quarterly.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Recover",
+        "implementation": [
+          "Schedule restore tests",
+          "Record time to restore and issues"
+        ],
+        "evidence": [
+          "Restore test reports",
+          "Issue follow-ups"
+        ]
       }
     },
     {
       "id": "12",
       "kind": "control",
       "title": "Network Infrastructure Management",
-      "summary": "Keep routers, switches, firewalls and wireless gear securely configured, patched and documented. A weak network device can expose everything behind it.",
-      "practice": [
-        "Keep network device firmware supported and up to date",
-        "Maintain current network architecture diagrams",
-        "Manage network devices over dedicated, secured management channels",
-        "Use secure protocols for administration"
-      ],
+      "summary": "Keep routers, switches, firewalls and wireless gear current, securely configured and securely administered, and design the network so it is hard to move through.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Update firmware on routers and firewalls and replace any device the vendor no longer supports."
+        "objective": "Prevent attackers from exploiting or abusing network devices and flat networks.",
+        "ig1_starting_point": "Patch or replace out-of-date network devices and change their default credentials.",
+        "implementation": [
+          "Keep network device firmware current",
+          "Design and document a segmented architecture",
+          "Administer devices over secure protocols with central AAA",
+          "Require VPN plus authentication for remote devices"
+        ],
+        "evidence": [
+          "Network device firmware report",
+          "Architecture diagrams",
+          "AAA and management protocol settings"
+        ],
+        "pitfalls": [
+          "End-of-life network devices kept in service",
+          "Diagrams that no longer match reality"
+        ]
+      }
+    },
+    {
+      "id": "12.1",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Up-to-date network infrastructure",
+      "summary": "Run supported firmware and software versions on network devices and update them promptly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Track network device versions",
+          "Schedule firmware updates"
+        ],
+        "evidence": [
+          "Version report",
+          "Update records"
+        ]
+      }
+    },
+    {
+      "id": "12.2",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Secure network architecture",
+      "summary": "Design and maintain a network with segmentation, least privilege and availability in mind.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Define zones and trust boundaries",
+          "Review the design yearly"
+        ],
+        "evidence": [
+          "Architecture standard",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "12.3",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Secure network device management",
+      "summary": "Manage network infrastructure through version-controlled configurations and secure protocols.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Store configs in version control",
+          "Use secure management protocols"
+        ],
+        "evidence": [
+          "Config repository",
+          "Protocol settings"
+        ]
+      }
+    },
+    {
+      "id": "12.4",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Network diagrams",
+      "summary": "Keep current architecture diagrams and related documentation.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Documentation",
+        "security_function": "Identify",
+        "implementation": [
+          "Maintain logical and physical diagrams",
+          "Update after changes"
+        ],
+        "evidence": [
+          "Network diagrams",
+          "Change log"
+        ]
+      }
+    },
+    {
+      "id": "12.5",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Central network AAA",
+      "summary": "Authenticate, authorise and audit network device administration centrally, for example with RADIUS or TACACS+.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Integrate devices with central AAA",
+          "Restrict local fallback accounts"
+        ],
+        "evidence": [
+          "AAA configuration",
+          "Local account list"
+        ]
+      }
+    },
+    {
+      "id": "12.6",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Secure network protocols",
+      "summary": "Use secure management and wireless protocols, such as SSH, HTTPS and WPA2/WPA3 Enterprise.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Disable insecure protocols",
+          "Use enterprise Wi-Fi authentication"
+        ],
+        "evidence": [
+          "Protocol configuration",
+          "Wireless settings"
+        ]
+      }
+    },
+    {
+      "id": "12.7",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "VPN and AAA for remote devices",
+      "summary": "Require remote devices to connect through the enterprise VPN or equivalent with authentication before reaching internal resources.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enforce VPN or ZTNA for internal access",
+          "Require MFA at connection"
+        ],
+        "evidence": [
+          "Remote access policy",
+          "Connection logs"
+        ]
+      }
+    },
+    {
+      "id": "12.8",
+      "parent": "12",
+      "kind": "safeguard",
+      "title": "Dedicated admin workstations",
+      "summary": "Do administrative work from dedicated, hardened machines separated from everyday browsing and email.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Provide privileged access workstations",
+          "Block internet browsing on them"
+        ],
+        "evidence": [
+          "Admin workstation build",
+          "Usage policy"
+        ]
       }
     },
     {
       "id": "13",
       "kind": "control",
       "title": "Network Monitoring and Defense",
-      "summary": "Watch network traffic for signs of attack and be able to act on what you see. Monitoring catches intrusions that slip past preventive controls.",
-      "practice": [
-        "Centralise security alerting from network and host sources",
-        "Deploy intrusion detection or prevention where traffic is concentrated",
-        "Segment networks to limit lateral movement",
-        "Filter traffic between segments and to the internet"
-      ],
+      "summary": "Watch network and host activity for signs of attack, filter traffic between segments, and respond to what you see. Detection limits how long an attacker can operate unseen.",
       "attrs": {
         "focus": "Detect",
-        "ig1_starting_point": "Separate guest and business networks and make sure firewall alerts are actually reviewed."
+        "objective": "Detect and stop attacks moving across the network.",
+        "ig1_starting_point": "Smaller organisations usually start here once IG1 is in place — begin with central alerting from existing tools.",
+        "implementation": [
+          "Centralise security alerts",
+          "Deploy host and network intrusion detection",
+          "Filter traffic between segments",
+          "Collect flow logs and tune alerts"
+        ],
+        "evidence": [
+          "Alerting architecture",
+          "IDS/IPS coverage",
+          "Segment filtering rules and tuning records"
+        ],
+        "pitfalls": [
+          "Alert overload with no tuning",
+          "East-west traffic not monitored"
+        ]
+      }
+    },
+    {
+      "id": "13.1",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Central security alerting",
+      "summary": "Bring security alerts from across the environment into one place for triage.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Forward alerts to a SIEM or SOAR",
+          "Define triage ownership"
+        ],
+        "evidence": [
+          "Alert sources list",
+          "Triage procedure"
+        ]
+      }
+    },
+    {
+      "id": "13.2",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Host-based intrusion detection",
+      "summary": "Run host-based intrusion detection on enterprise devices where suitable.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Detect",
+        "implementation": [
+          "Deploy HIDS or EDR detection",
+          "Review host alerts"
+        ],
+        "evidence": [
+          "Deployment coverage",
+          "Alert samples"
+        ]
+      }
+    },
+    {
+      "id": "13.3",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Network intrusion detection",
+      "summary": "Monitor network traffic for malicious activity with intrusion detection.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Place sensors at key network points",
+          "Keep signatures current"
+        ],
+        "evidence": [
+          "Sensor placement",
+          "Detection reports"
+        ]
+      }
+    },
+    {
+      "id": "13.4",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Filter traffic between segments",
+      "summary": "Control traffic between network segments, allowing only what is needed.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Define inter-segment rules",
+          "Review rules periodically"
+        ],
+        "evidence": [
+          "Firewall rules",
+          "Rule review records"
+        ]
+      }
+    },
+    {
+      "id": "13.5",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Remote asset access control",
+      "summary": "Check that remote devices meet security requirements, such as current patches and protection, before granting access.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Use device posture checks",
+          "Deny non-compliant devices"
+        ],
+        "evidence": [
+          "Posture policy",
+          "Denied connection logs"
+        ]
+      }
+    },
+    {
+      "id": "13.6",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Network flow logs",
+      "summary": "Collect flow logs from network devices to support detection and investigation.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Enable NetFlow or cloud flow logs",
+          "Retain centrally"
+        ],
+        "evidence": [
+          "Flow log configuration",
+          "Sample flows"
+        ]
+      }
+    },
+    {
+      "id": "13.7",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Host-based intrusion prevention",
+      "summary": "Use host-based prevention to block malicious activity on endpoints automatically.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable prevention mode in EDR/HIPS",
+          "Monitor for false positives"
+        ],
+        "evidence": [
+          "Prevention policy",
+          "Block events"
+        ]
+      }
+    },
+    {
+      "id": "13.8",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Network intrusion prevention",
+      "summary": "Block malicious network traffic inline with intrusion prevention.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Deploy IPS at key boundaries",
+          "Tune to reduce false positives"
+        ],
+        "evidence": [
+          "IPS configuration",
+          "Block logs"
+        ]
+      }
+    },
+    {
+      "id": "13.9",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Port-level access control",
+      "summary": "Authenticate devices before they get network access at the port level, for example with 802.1X.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Devices",
+        "security_function": "Protect",
+        "implementation": [
+          "Enable network access control",
+          "Handle non-supporting devices separately"
+        ],
+        "evidence": [
+          "NAC configuration",
+          "Exception list"
+        ]
+      }
+    },
+    {
+      "id": "13.10",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Application-layer filtering",
+      "summary": "Filter traffic at the application layer with proxies, next-generation firewalls or gateways.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Inspect key application traffic",
+          "Block risky application behaviour"
+        ],
+        "evidence": [
+          "Filtering policy",
+          "Inspection logs"
+        ]
+      }
+    },
+    {
+      "id": "13.11",
+      "parent": "13",
+      "kind": "safeguard",
+      "title": "Tune alert thresholds",
+      "summary": "Adjust security alert thresholds regularly so real threats stand out from noise.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Detect",
+        "implementation": [
+          "Review false positives monthly",
+          "Adjust rules and thresholds"
+        ],
+        "evidence": [
+          "Tuning log",
+          "Alert quality metrics"
+        ]
       }
     },
     {
       "id": "14",
       "kind": "control",
       "title": "Security Awareness and Skills Training",
-      "summary": "Help people recognise and report threats such as phishing and social engineering, and handle data safely. Staff who know what to look for become an early-warning system.",
-      "practice": [
-        "Run an ongoing awareness programme, not a one-off session",
-        "Teach staff to recognise phishing and social engineering",
-        "Make reporting suspicious activity simple and blame-free",
-        "Give role-specific training to admins and developers"
-      ],
+      "summary": "Teach the workforce to recognise and report threats and to handle data and credentials safely, with extra training for roles that need it. People are both a target and a sensor.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Give all staff a short yearly briefing on phishing and a clear way to report suspicious messages."
+        "objective": "Make staff harder to trick and quicker to report problems.",
+        "ig1_starting_point": "Run short annual security training covering phishing, passwords and how to report incidents.",
+        "implementation": [
+          "Set up an awareness programme with yearly training",
+          "Cover social engineering, authentication and data handling",
+          "Teach how to report incidents and missing updates",
+          "Add role-specific training"
+        ],
+        "evidence": [
+          "Training programme plan",
+          "Completion records",
+          "Phishing simulation results"
+        ],
+        "pitfalls": [
+          "One-time training with no refresh",
+          "No easy way to report suspicious messages"
+        ]
+      }
+    },
+    {
+      "id": "14.1",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Awareness programme",
+      "summary": "Run a security awareness programme with training at hire and at least yearly, and update its content.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Plan yearly training",
+          "Track completion"
+        ],
+        "evidence": [
+          "Programme plan",
+          "Completion report"
+        ]
+      }
+    },
+    {
+      "id": "14.2",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Social engineering training",
+      "summary": "Train staff to recognise phishing, pretexting and similar manipulation.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Include phishing examples",
+          "Run simulations"
+        ],
+        "evidence": [
+          "Training content",
+          "Simulation results"
+        ]
+      }
+    },
+    {
+      "id": "14.3",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Authentication practices",
+      "summary": "Teach good authentication habits, such as MFA, password managers and credential care.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Cover MFA and passwords in training",
+          "Promote the password manager"
+        ],
+        "evidence": [
+          "Training module",
+          "Completion records"
+        ]
+      }
+    },
+    {
+      "id": "14.4",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Data handling",
+      "summary": "Teach how to identify, store, share and dispose of sensitive data correctly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Explain classification levels",
+          "Show approved sharing methods"
+        ],
+        "evidence": [
+          "Training module",
+          "Completion records"
+        ]
+      }
+    },
+    {
+      "id": "14.5",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Accidental data exposure",
+      "summary": "Explain common causes of unintentional data leaks, such as misdelivered email and lost devices.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Share real-world examples",
+          "Explain what to do after a mistake"
+        ],
+        "evidence": [
+          "Training content",
+          "Completion records"
+        ]
+      }
+    },
+    {
+      "id": "14.6",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Recognise and report incidents",
+      "summary": "Teach staff how to spot signs of an incident and how to report it quickly.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Publish the reporting channel",
+          "Encourage early reporting"
+        ],
+        "evidence": [
+          "Reporting guidance",
+          "Report volume metrics"
+        ]
+      }
+    },
+    {
+      "id": "14.7",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Report missing updates",
+      "summary": "Teach staff to notice and report devices or apps that are not updating.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Explain update prompts",
+          "Give a reporting route"
+        ],
+        "evidence": [
+          "Training content",
+          "Related help-desk tickets"
+        ]
+      }
+    },
+    {
+      "id": "14.8",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Insecure networks",
+      "summary": "Teach the risks of public or insecure networks and how to work safely on them.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Cover public Wi-Fi risks",
+          "Require VPN use away from the office"
+        ],
+        "evidence": [
+          "Training content",
+          "Remote work guidance"
+        ]
+      }
+    },
+    {
+      "id": "14.9",
+      "parent": "14",
+      "kind": "safeguard",
+      "title": "Role-specific training",
+      "summary": "Provide extra security training for roles with elevated risk, such as admins, developers and finance.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Identify high-risk roles",
+          "Deliver targeted training"
+        ],
+        "evidence": [
+          "Role training plan",
+          "Completion records"
+        ]
       }
     },
     {
       "id": "15",
       "kind": "control",
       "title": "Service Provider Management",
-      "summary": "Assess and oversee the third parties that handle your data or run your systems. Suppliers often have privileged access, so their weaknesses can become yours.",
-      "practice": [
-        "Keep an inventory of service providers and the data each one handles",
-        "Classify providers by risk and set security requirements in contracts",
-        "Review high-risk providers periodically",
-        "Revoke access and data when a relationship ends"
-      ],
+      "summary": "Know which third parties handle your data or systems, judge how much risk each carries, and set, check and end security expectations with them. A supplier breach can become your breach.",
       "attrs": {
         "focus": "Identify",
-        "ig1_starting_point": "List every provider that holds your data or accesses your systems, with a named contact for each."
+        "objective": "Keep third-party risk visible and contractually managed.",
+        "ig1_starting_point": "List every service provider with access to your data or systems and note a contact for each.",
+        "implementation": [
+          "Inventory service providers",
+          "Classify them by data and access",
+          "Put security requirements into contracts",
+          "Assess, monitor and securely offboard providers"
+        ],
+        "evidence": [
+          "Service provider inventory",
+          "Provider risk classifications",
+          "Contract security clauses and assessment records"
+        ],
+        "pitfalls": [
+          "SaaS tools adopted without review",
+          "Offboarding leaves provider access in place"
+        ]
+      }
+    },
+    {
+      "id": "15.1",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Service provider inventory",
+      "summary": "Keep a list of service providers with their classification and an enterprise contact for each.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Collect providers from procurement and finance",
+          "Record contacts and services"
+        ],
+        "evidence": [
+          "Provider inventory",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "15.2",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Provider management policy",
+      "summary": "Define how providers are classified, assessed, monitored and offboarded.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Documentation",
+        "security_function": "Identify",
+        "implementation": [
+          "Write the provider management policy",
+          "Review yearly"
+        ],
+        "evidence": [
+          "Policy document",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "15.3",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Classify providers",
+      "summary": "Rate providers by the sensitivity of data and level of access they have.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Define classification criteria",
+          "Classify each provider"
+        ],
+        "evidence": [
+          "Classification criteria",
+          "Classified inventory"
+        ]
+      }
+    },
+    {
+      "id": "15.4",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Security requirements in contracts",
+      "summary": "Include security requirements, such as breach notification and data handling, in provider contracts.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Protect",
+        "implementation": [
+          "Use standard security clauses",
+          "Review contracts at renewal"
+        ],
+        "evidence": [
+          "Contract templates",
+          "Signed agreements"
+        ]
+      }
+    },
+    {
+      "id": "15.5",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Assess providers",
+      "summary": "Assess providers against your requirements, scaled to their classification.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Use questionnaires or reports such as SOC 2",
+          "Record findings"
+        ],
+        "evidence": [
+          "Assessment results",
+          "Follow-up actions"
+        ]
+      }
+    },
+    {
+      "id": "15.6",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Monitor providers",
+      "summary": "Monitor providers over time for changes in security posture, incidents or compliance.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Detect",
+        "implementation": [
+          "Track provider incidents and reports",
+          "Reassess on change"
+        ],
+        "evidence": [
+          "Monitoring records",
+          "Reassessment notes"
+        ]
+      }
+    },
+    {
+      "id": "15.7",
+      "parent": "15",
+      "kind": "safeguard",
+      "title": "Decommission providers securely",
+      "summary": "End provider relationships securely, removing access and confirming data return or deletion.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Data",
+        "security_function": "Protect",
+        "implementation": [
+          "Use an offboarding checklist",
+          "Obtain deletion confirmation"
+        ],
+        "evidence": [
+          "Offboarding checklist",
+          "Deletion certificates"
+        ]
       }
     },
     {
       "id": "16",
       "kind": "control",
       "title": "Application Software Security",
-      "summary": "Build security into software you develop or acquire, from design through deployment. Fixing flaws before release is far cheaper than responding to an exploited vulnerability.",
-      "practice": [
-        "Follow a secure development process with security requirements and design review",
-        "Track and update third-party components",
-        "Use static and dynamic testing in the build pipeline",
-        "Have a process to receive and fix reported vulnerabilities"
-      ],
+      "summary": "Build and buy software securely: follow a secure development process, manage third-party components, test for flaws, and fix them through a defined process.",
       "attrs": {
         "focus": "Protect",
-        "ig1_starting_point": "Keep libraries and frameworks in your applications updated and have an address where people can report security bugs."
+        "objective": "Prevent, find and fix weaknesses in software you develop or host.",
+        "ig1_starting_point": "Organisations without in-house development can usually defer this control; teams that build software start with a secure development process.",
+        "implementation": [
+          "Adopt a secure development lifecycle",
+          "Track and update third-party components",
+          "Run code checks, testing and threat modelling",
+          "Handle reported vulnerabilities and fix root causes"
+        ],
+        "evidence": [
+          "Secure development policy",
+          "Software component inventory (SBOM)",
+          "Security test results and fix records"
+        ],
+        "pitfalls": [
+          "Open-source dependencies never updated",
+          "Security testing only right before release"
+        ]
+      }
+    },
+    {
+      "id": "16.1",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Secure development process",
+      "summary": "Define and follow a secure application development process covering design, coding, testing and release.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Document the secure SDLC",
+          "Embed security gates in pipelines"
+        ],
+        "evidence": [
+          "SDLC document",
+          "Pipeline gate configuration"
+        ]
+      }
+    },
+    {
+      "id": "16.2",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Vulnerability intake process",
+      "summary": "Provide a way to receive, triage and fix vulnerabilities reported in your software, including from outside researchers.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Publish a reporting channel",
+          "Track reports to resolution"
+        ],
+        "evidence": [
+          "Disclosure policy",
+          "Vulnerability tickets"
+        ]
+      }
+    },
+    {
+      "id": "16.3",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Root cause analysis",
+      "summary": "Look for the underlying cause of vulnerabilities so the same class of flaw is prevented, not just patched.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Review causes of significant flaws",
+          "Feed lessons into standards"
+        ],
+        "evidence": [
+          "Root cause notes",
+          "Updated coding standards"
+        ]
+      }
+    },
+    {
+      "id": "16.4",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Third-party component inventory",
+      "summary": "Keep a list of third-party libraries and components in your applications, such as an SBOM.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Identify",
+        "implementation": [
+          "Generate SBOMs in builds",
+          "Store them per release"
+        ],
+        "evidence": [
+          "SBOM files",
+          "Component inventory"
+        ]
+      }
+    },
+    {
+      "id": "16.5",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Trusted, current components",
+      "summary": "Use trusted, maintained third-party components and keep them updated.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Scan dependencies for known flaws",
+          "Update vulnerable components"
+        ],
+        "evidence": [
+          "Dependency scan results",
+          "Update pull requests"
+        ]
+      }
+    },
+    {
+      "id": "16.6",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Vulnerability severity ratings",
+      "summary": "Use a consistent severity rating to prioritise fixes in application vulnerabilities.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Adopt a rating scheme such as CVSS",
+          "Tie ratings to fix timelines"
+        ],
+        "evidence": [
+          "Rating guidance",
+          "Prioritised backlog"
+        ]
+      }
+    },
+    {
+      "id": "16.7",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Hardened app infrastructure templates",
+      "summary": "Use hardened, standard templates for application servers, databases and containers.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Maintain hardened base images",
+          "Rebuild apps on updated images"
+        ],
+        "evidence": [
+          "Base image definitions",
+          "Image scan results"
+        ]
+      }
+    },
+    {
+      "id": "16.8",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Separate production and non-production",
+      "summary": "Keep development and test environments apart from production, and avoid real sensitive data in non-production.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Separate environments and access",
+          "Mask or synthesise test data"
+        ],
+        "evidence": [
+          "Environment design",
+          "Test data policy"
+        ]
+      }
+    },
+    {
+      "id": "16.9",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Secure coding training",
+      "summary": "Train developers in secure coding for the languages and frameworks they use.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Provide yearly secure coding training",
+          "Track completion"
+        ],
+        "evidence": [
+          "Training plan",
+          "Completion records"
+        ]
+      }
+    },
+    {
+      "id": "16.10",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Secure design principles",
+      "summary": "Apply secure design principles such as least privilege, input validation and secure defaults.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Document design principles",
+          "Check designs in reviews"
+        ],
+        "evidence": [
+          "Design standards",
+          "Design review notes"
+        ]
+      }
+    },
+    {
+      "id": "16.11",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Vetted security components",
+      "summary": "Use proven libraries and platform services for security functions like authentication and cryptography instead of writing your own.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "List approved security libraries",
+          "Block home-grown crypto in reviews"
+        ],
+        "evidence": [
+          "Approved component list",
+          "Review findings"
+        ]
+      }
+    },
+    {
+      "id": "16.12",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Code-level security checks",
+      "summary": "Run static and dynamic analysis to find security flaws in code.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Add SAST and DAST to pipelines",
+          "Triage findings"
+        ],
+        "evidence": [
+          "Scan configuration",
+          "Finding reports"
+        ]
+      }
+    },
+    {
+      "id": "16.13",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Application penetration testing",
+      "summary": "Have applications tested by skilled testers who probe business logic as well as technical flaws.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Test critical apps periodically",
+          "Track findings to closure"
+        ],
+        "evidence": [
+          "Test reports",
+          "Remediation tickets"
+        ]
+      }
+    },
+    {
+      "id": "16.14",
+      "parent": "16",
+      "kind": "safeguard",
+      "title": "Threat modelling",
+      "summary": "Identify likely threats and design weaknesses before code is written.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Software",
+        "security_function": "Protect",
+        "implementation": [
+          "Threat-model new features and systems",
+          "Record mitigations"
+        ],
+        "evidence": [
+          "Threat models",
+          "Mitigation tracking"
+        ]
       }
     },
     {
       "id": "17",
       "kind": "control",
       "title": "Incident Response Management",
-      "summary": "Prepare to detect, contain and recover from security incidents with clear roles and plans. A rehearsed response limits damage, downtime and confusion.",
-      "practice": [
-        "Name who leads and who is contacted during an incident",
-        "Write a response plan covering reporting, escalation and communication",
-        "Keep contact details for external parties (legal, insurers, authorities) current",
-        "Run exercises and hold post-incident reviews"
-      ],
+      "summary": "Prepare people, plans and communication paths so that incidents are reported, handled and learned from quickly. Preparation sets how much damage an incident does.",
       "attrs": {
         "focus": "Respond",
-        "ig1_starting_point": "Write a one-page plan naming who to call and what to do first when something goes wrong."
+        "objective": "Respond to incidents in an organised way that limits harm and speeds recovery.",
+        "ig1_starting_point": "Name an incident lead and a backup, publish how staff report incidents, and keep key contacts handy.",
+        "implementation": [
+          "Name incident handling roles and contacts",
+          "Define how incidents are reported",
+          "Write and exercise a response plan",
+          "Run post-incident reviews"
+        ],
+        "evidence": [
+          "Incident response plan",
+          "Contact list",
+          "Exercise and post-incident review records"
+        ],
+        "pitfalls": [
+          "Plan never exercised",
+          "Contacts out of date when needed"
+        ]
+      }
+    },
+    {
+      "id": "17.1",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident handling lead",
+      "summary": "Name a person, and a backup, responsible for coordinating incident handling.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Respond",
+        "implementation": [
+          "Assign lead and deputy",
+          "Review yearly"
+        ],
+        "evidence": [
+          "Role assignment",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "17.2",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident contacts",
+      "summary": "Keep contact details for parties to inform during incidents — staff, providers, insurers, authorities.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Respond",
+        "implementation": [
+          "Maintain the contact list",
+          "Verify yearly"
+        ],
+        "evidence": [
+          "Contact list",
+          "Verification record"
+        ]
+      }
+    },
+    {
+      "id": "17.3",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident reporting process",
+      "summary": "Document how staff report suspected incidents, including timelines and what to include.",
+      "attrs": {
+        "ig": [
+          "IG1",
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Documentation",
+        "security_function": "Respond",
+        "implementation": [
+          "Publish reporting steps",
+          "Make the channel easy to find"
+        ],
+        "evidence": [
+          "Reporting procedure",
+          "Intranet page"
+        ]
+      }
+    },
+    {
+      "id": "17.4",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident response process",
+      "summary": "Document an incident response process with phases, roles and decision points.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Documentation",
+        "security_function": "Respond",
+        "implementation": [
+          "Write the IR plan",
+          "Review yearly"
+        ],
+        "evidence": [
+          "IR plan",
+          "Review record"
+        ]
+      }
+    },
+    {
+      "id": "17.5",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Key incident roles",
+      "summary": "Assign roles such as legal, communications, IT and management for incident response.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Respond",
+        "implementation": [
+          "Define RACI for incidents",
+          "Brief role holders"
+        ],
+        "evidence": [
+          "Role matrix",
+          "Briefing records"
+        ]
+      }
+    },
+    {
+      "id": "17.6",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident communications",
+      "summary": "Set primary and backup ways to communicate during an incident, including if normal systems are down.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Respond",
+        "implementation": [
+          "Define out-of-band channels",
+          "Test them"
+        ],
+        "evidence": [
+          "Communication plan",
+          "Test results"
+        ]
+      }
+    },
+    {
+      "id": "17.7",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident response exercises",
+      "summary": "Run regular exercises, such as tabletops, to practise the response.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Recover",
+        "implementation": [
+          "Schedule yearly tabletop exercises",
+          "Track lessons"
+        ],
+        "evidence": [
+          "Exercise reports",
+          "Action items"
+        ]
+      }
+    },
+    {
+      "id": "17.8",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Post-incident reviews",
+      "summary": "Review incidents afterwards to learn lessons and improve controls.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Recover",
+        "implementation": [
+          "Hold reviews after significant incidents",
+          "Track follow-up actions"
+        ],
+        "evidence": [
+          "Review reports",
+          "Action tracker"
+        ]
+      }
+    },
+    {
+      "id": "17.9",
+      "parent": "17",
+      "kind": "safeguard",
+      "title": "Incident thresholds",
+      "summary": "Define what separates an event from an incident, and severity levels for response.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Documentation",
+        "security_function": "Recover",
+        "implementation": [
+          "Write incident definitions and severities",
+          "Train responders"
+        ],
+        "evidence": [
+          "Threshold definitions",
+          "Training record"
+        ]
       }
     },
     {
       "id": "18",
       "kind": "control",
       "title": "Penetration Testing",
-      "summary": "Simulate real attacks to find weaknesses that scanners and reviews miss, and confirm your defences work. Testing shows how flaws can be chained into real impact.",
-      "practice": [
-        "Define a testing programme with scope, frequency and rules of engagement",
-        "Test external and internal attack surfaces",
-        "Remediate findings and retest to confirm fixes",
-        "Feed lessons back into controls and detection"
-      ],
+      "summary": "Test your defences the way an attacker would, find gaps that other controls missed, and fix them. Penetration tests validate the whole programme.",
       "attrs": {
         "focus": "Identify",
-        "ig1_starting_point": "Fix the basics in the other controls first; plan an external test once they are in place."
+        "objective": "Prove that controls work in practice and find weaknesses before attackers do.",
+        "ig1_starting_point": "Usually a later step; smaller organisations start once core IG1 controls are in place.",
+        "implementation": [
+          "Define a penetration testing programme and scope",
+          "Test external and internal environments periodically",
+          "Remediate and retest findings",
+          "Validate security measures after tests"
+        ],
+        "evidence": [
+          "Testing programme document",
+          "Penetration test reports",
+          "Remediation and retest evidence"
+        ],
+        "pitfalls": [
+          "Scope too narrow to be meaningful",
+          "Findings not retested after fixes"
+        ]
+      }
+    },
+    {
+      "id": "18.1",
+      "parent": "18",
+      "kind": "safeguard",
+      "title": "Penetration testing programme",
+      "summary": "Set up a testing programme with scope, frequency, rules of engagement and reporting.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Documentation",
+        "security_function": "Identify",
+        "implementation": [
+          "Define scope and cadence",
+          "Agree rules of engagement"
+        ],
+        "evidence": [
+          "Programme document",
+          "Rules of engagement"
+        ]
+      }
+    },
+    {
+      "id": "18.2",
+      "parent": "18",
+      "kind": "safeguard",
+      "title": "External penetration tests",
+      "summary": "Test internet-facing systems at least yearly, including reconnaissance as an attacker would.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Identify",
+        "implementation": [
+          "Commission yearly external tests",
+          "Include discovery of exposed assets"
+        ],
+        "evidence": [
+          "External test reports",
+          "Scope documents"
+        ]
+      }
+    },
+    {
+      "id": "18.3",
+      "parent": "18",
+      "kind": "safeguard",
+      "title": "Remediate test findings",
+      "summary": "Fix penetration test findings according to the remediation process and priorities.",
+      "attrs": {
+        "ig": [
+          "IG2",
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Ticket all findings",
+          "Retest fixes"
+        ],
+        "evidence": [
+          "Remediation tickets",
+          "Retest results"
+        ]
+      }
+    },
+    {
+      "id": "18.4",
+      "parent": "18",
+      "kind": "safeguard",
+      "title": "Validate security measures",
+      "summary": "After tests, adjust detection rules and controls so the techniques used would be caught next time.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Network",
+        "security_function": "Protect",
+        "implementation": [
+          "Map test activity to detections",
+          "Add missing detections"
+        ],
+        "evidence": [
+          "Detection gap analysis",
+          "New rules"
+        ]
+      }
+    },
+    {
+      "id": "18.5",
+      "parent": "18",
+      "kind": "safeguard",
+      "title": "Internal penetration tests",
+      "summary": "Test internal environments at least yearly, including clear-box and opaque-box approaches.",
+      "attrs": {
+        "ig": [
+          "IG3"
+        ],
+        "asset_type": "Users",
+        "security_function": "Identify",
+        "implementation": [
+          "Commission yearly internal tests",
+          "Include assumed-breach scenarios"
+        ],
+        "evidence": [
+          "Internal test reports",
+          "Scope documents"
+        ]
       }
     }
   ]

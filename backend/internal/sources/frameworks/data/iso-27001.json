@@ -2,113 +2,841 @@
   "framework": "iso-27001",
   "controls": [
     {
+      "id": "4",
+      "kind": "family",
+      "title": "Context of the organization",
+      "summary": "Understand the business, the people who care about its security, and draw the boundary of what the ISMS covers."
+    },
+    {
+      "id": "4.1",
+      "parent": "4",
+      "kind": "clause",
+      "title": "Understanding the organization and its context",
+      "summary": "Identify the internal and external factors that shape your security risks — business model, technology, market, regulation and threats. Revisit the picture when the business changes.",
+      "attrs": {
+        "objective": "Security decisions that ignore the real business situation protect the wrong things.",
+        "implementation": [
+          "Run a short workshop listing internal and external issues (e.g. PESTLE/SWOT)",
+          "Record each issue with its likely effect on information security",
+          "Link the issues to the risk register",
+          "Review the list at least annually and after major changes"
+        ],
+        "evidence": [
+          "Context or issues register",
+          "Workshop notes or SWOT/PESTLE analysis",
+          "Evidence of periodic review",
+          "Traceability from issues to risks"
+        ],
+        "pitfalls": [
+          "A generic template copied from the internet that does not describe the actual business",
+          "Issues identified once and never revisited"
+        ]
+      }
+    },
+    {
+      "id": "4.2",
+      "parent": "4",
+      "kind": "clause",
+      "title": "Understanding the needs and expectations of interested parties",
+      "summary": "List the groups that have a stake in your security — customers, regulators, staff, suppliers, investors — and what each expects from you. Decide which of those expectations become requirements of the ISMS.",
+      "attrs": {
+        "objective": "Missing a customer contract clause or a legal duty is a common route to non-compliance.",
+        "implementation": [
+          "Build an interested-parties register with each party's expectations",
+          "Mark which expectations are mandatory (law, contract) and which are voluntary",
+          "Feed the mandatory ones into the legal and contractual requirements register",
+          "Assign an owner to keep the register current"
+        ],
+        "evidence": [
+          "Interested parties register",
+          "Contracts or customer security questionnaires mapped to requirements",
+          "Legal and regulatory register",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Parties listed without their actual requirements",
+          "Customer contractual security obligations not captured"
+        ]
+      }
+    },
+    {
+      "id": "4.3",
+      "parent": "4",
+      "kind": "clause",
+      "title": "Determining the scope of the information security management system",
+      "summary": "Define exactly which locations, teams, products, systems and data the ISMS covers, and explain any exclusions. The scope must take the context and interested parties into account.",
+      "attrs": {
+        "objective": "An unclear scope leads to audit disputes and to critical systems being left unprotected.",
+        "implementation": [
+          "Draft a scope statement naming business units, sites, services and key systems",
+          "Document interfaces and dependencies with things outside scope (e.g. cloud providers, group IT)",
+          "Justify every exclusion",
+          "Get management approval and publish the scope"
+        ],
+        "evidence": [
+          "Approved scope statement",
+          "Network or system diagrams matching the scope",
+          "List of interfaces and dependencies",
+          "Certificate scope wording consistent with the document"
+        ],
+        "pitfalls": [
+          "Scope so narrow that it excludes the systems customers actually rely on",
+          "Interfaces with out-of-scope parties not described"
+        ]
+      }
+    },
+    {
+      "id": "4.4",
+      "parent": "4",
+      "kind": "clause",
+      "title": "Information security management system",
+      "summary": "Establish, run, maintain and continually improve the ISMS as a set of interacting processes. In practice this means the clauses of the standard are actually operating, not just documented.",
+      "attrs": {
+        "objective": "A paper ISMS that does not run day to day gives false assurance.",
+        "implementation": [
+          "Map the ISMS processes (risk, incidents, audits, reviews, changes) and their owners",
+          "Define inputs, outputs and interactions between processes",
+          "Put the processes on a yearly calendar",
+          "Track that each process produces its expected records"
+        ],
+        "evidence": [
+          "ISMS manual or process map",
+          "Annual ISMS calendar",
+          "Records produced by each process",
+          "Process ownership list"
+        ],
+        "pitfalls": [
+          "Processes defined but with no evidence they ever ran",
+          "No owner for key processes"
+        ]
+      }
+    },
+    {
       "id": "5",
       "kind": "family",
-      "title": "Organizational controls",
-      "summary": "Governance, policy, supplier, incident and compliance arrangements that set how the organization manages information security."
+      "title": "Leadership",
+      "summary": "Senior management owns the ISMS: it sets direction, writes the top-level policy and makes sure people know who does what."
     },
     {
       "id": "5.1",
       "parent": "5",
-      "kind": "control",
-      "title": "Policies for information security",
-      "summary": "Leadership sets an overall security policy plus topic-specific policies, approves them, shares them with the people they apply to and revisits them on a schedule.",
-      "practice": [
-        "A signed top-level security policy plus topic policies (access, backup, acceptable use)",
-        "Annual policy review with change log",
-        "Staff acknowledgement records"
-      ],
+      "kind": "clause",
+      "title": "Leadership and commitment",
+      "summary": "Top management must visibly drive the ISMS: aligning it with business strategy, funding it, communicating why it matters and holding people to it.",
       "attrs": {
-        "control_type": "Preventive"
+        "objective": "Without real management backing, security work stalls and loses resources.",
+        "implementation": [
+          "Name an executive sponsor for the ISMS",
+          "Put security on the leadership meeting agenda",
+          "Approve the ISMS budget and resource plan",
+          "Have leadership communicate the importance of security to all staff"
+        ],
+        "evidence": [
+          "Minutes showing management involvement",
+          "Approved budget or resource plan",
+          "Management communications about security",
+          "Management review records"
+        ],
+        "pitfalls": [
+          "Management interaction limited to signing documents",
+          "Security never discussed at leadership level"
+        ]
       }
     },
     {
       "id": "5.2",
       "parent": "5",
-      "kind": "control",
-      "title": "Information security roles and responsibilities",
-      "summary": "Security duties are assigned to named roles so everyone knows who owns which part of protecting information.",
-      "practice": [
-        "RACI matrix for security activities",
-        "Named asset and risk owners",
-        "Role descriptions that include security duties"
-      ],
+      "kind": "clause",
+      "title": "Policy",
+      "summary": "Leadership sets a top-level information security policy that fits the organisation, includes or frames security objectives, commits to meeting requirements and to continual improvement, and is shared with staff and relevant parties.",
       "attrs": {
-        "control_type": "Preventive"
+        "objective": "The policy anchors every other security decision and sets expectations for staff.",
+        "implementation": [
+          "Write a concise top-level policy with commitments and objective framework",
+          "Have top management approve and sign it",
+          "Publish it on the intranet and include it in onboarding",
+          "Review it at planned intervals"
+        ],
+        "evidence": [
+          "Signed and dated policy",
+          "Evidence of communication (intranet, onboarding records)",
+          "Review history",
+          "Staff acknowledgements"
+        ],
+        "pitfalls": [
+          "Policy not approved by top management",
+          "Policy outdated or contradicting actual practice"
+        ]
       }
     },
     {
       "id": "5.3",
       "parent": "5",
+      "kind": "clause",
+      "title": "Organizational roles, responsibilities and authorities",
+      "summary": "Assign and communicate who is responsible for the ISMS conforming to the standard and for reporting its performance to top management, along with other security roles.",
+      "attrs": {
+        "objective": "Unassigned responsibilities mean tasks fall through the cracks.",
+        "implementation": [
+          "Define an ISMS owner/manager role",
+          "Document security responsibilities in a RACI",
+          "Include security duties in job descriptions",
+          "Communicate roles to the organisation"
+        ],
+        "evidence": [
+          "Appointment letter or role description for the ISMS lead",
+          "RACI matrix",
+          "Job descriptions with security duties",
+          "Organisation chart"
+        ],
+        "pitfalls": [
+          "Responsibilities documented but people unaware of them",
+          "No clear reporting line to top management"
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "kind": "family",
+      "title": "Planning",
+      "summary": "Decide what could go wrong, what you will do about it, and what measurable security goals you are working towards."
+    },
+    {
+      "id": "6.1",
+      "parent": "6",
+      "kind": "clause",
+      "title": "Actions to address risks and opportunities",
+      "summary": "Plan how you deal with risks to the ISMS achieving its goals. Define a repeatable information security risk assessment method, assess risks against it, choose treatments, compare the chosen controls with Annex A, and record the result in a Statement of Applicability and a risk treatment plan approved by risk owners.",
+      "attrs": {
+        "objective": "Risk-based control selection is the core of ISO 27001; without it controls are arbitrary.",
+        "implementation": [
+          "Define a risk methodology with criteria for likelihood, impact and acceptance",
+          "Identify risks per asset, process or scenario and assign risk owners",
+          "Choose treatment options and controls for each risk above appetite",
+          "Produce a Statement of Applicability justifying inclusion/exclusion of all 93 Annex A controls",
+          "Get risk owners to approve the treatment plan and accept residual risk"
+        ],
+        "evidence": [
+          "Risk assessment methodology",
+          "Risk register with owners and ratings",
+          "Statement of Applicability",
+          "Risk treatment plan",
+          "Residual risk acceptance records"
+        ],
+        "pitfalls": [
+          "SoA justifications that are copy-pasted or missing",
+          "Risks with no owner or no treatment decision",
+          "Risk assessment not repeatable by someone else"
+        ]
+      }
+    },
+    {
+      "id": "6.2",
+      "parent": "6",
+      "kind": "clause",
+      "title": "Information security objectives and planning to achieve them",
+      "summary": "Set measurable security objectives at relevant levels, consistent with the policy, and plan what will be done, by whom, with what resources and by when to reach them.",
+      "attrs": {
+        "objective": "Measurable objectives show whether the ISMS is actually improving security.",
+        "implementation": [
+          "Define 4-8 measurable objectives (e.g. patch SLA compliance, phishing click rate)",
+          "Assign an owner, target and deadline to each",
+          "Track progress monthly or quarterly",
+          "Report results in management review"
+        ],
+        "evidence": [
+          "Objectives register with targets and owners",
+          "Metrics dashboards or reports",
+          "Action plans for each objective",
+          "Management review minutes covering objectives"
+        ],
+        "pitfalls": [
+          "Objectives that cannot be measured",
+          "Objectives set but never tracked"
+        ]
+      }
+    },
+    {
+      "id": "6.3",
+      "parent": "6",
+      "kind": "clause",
+      "title": "Planning of changes",
+      "summary": "When the ISMS itself needs to change, do it in a planned way — considering purpose, consequences, resources and responsibilities — rather than ad hoc.",
+      "attrs": {
+        "objective": "Unplanned changes to the ISMS can silently break controls or scope.",
+        "implementation": [
+          "Define how ISMS changes (scope, policy, process, tooling) are proposed and approved",
+          "Assess impact on risks, controls and resources before changing",
+          "Record changes and communicate them",
+          "Update the SoA and documentation after the change"
+        ],
+        "evidence": [
+          "ISMS change log",
+          "Impact assessments for significant changes",
+          "Updated documents with version history",
+          "Approval records"
+        ],
+        "pitfalls": [
+          "Major restructuring or tool migration with no ISMS impact review",
+          "Documentation not updated after changes"
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "kind": "family",
+      "title": "Support",
+      "summary": "Give the ISMS the people, skills, awareness, communication and documentation it needs to run."
+    },
+    {
+      "id": "7.1",
+      "parent": "7",
+      "kind": "clause",
+      "title": "Resources",
+      "summary": "Provide the people, budget, tools and time needed to establish and run the ISMS.",
+      "attrs": {
+        "objective": "Under-resourced security programmes fail to sustain controls.",
+        "implementation": [
+          "Estimate ISMS resource needs annually",
+          "Secure budget for tools, training and audits",
+          "Allocate time for control owners",
+          "Review resource adequacy in management review"
+        ],
+        "evidence": [
+          "Budget approvals",
+          "Resource plan",
+          "Management review discussion of resources",
+          "Tool and staffing records"
+        ],
+        "pitfalls": [
+          "Security tasks added on top of full workloads with no time allocated",
+          "No budget line for the ISMS"
+        ]
+      }
+    },
+    {
+      "id": "7.2",
+      "parent": "7",
+      "kind": "clause",
+      "title": "Competence",
+      "summary": "Determine the skills people affecting security need, make sure they have them through education, training or experience, act to close gaps and keep evidence.",
+      "attrs": {
+        "objective": "Controls run by people without the right skills are ineffective.",
+        "implementation": [
+          "Define competence requirements for key security roles",
+          "Run a skills gap analysis",
+          "Provide training or hiring to close gaps",
+          "Keep certificates and training records"
+        ],
+        "evidence": [
+          "Competence matrix",
+          "Training records and certificates",
+          "CVs for key roles",
+          "Training plans"
+        ],
+        "pitfalls": [
+          "No competence criteria for the ISMS manager or admins",
+          "Training records missing or incomplete"
+        ]
+      }
+    },
+    {
+      "id": "7.3",
+      "parent": "7",
+      "kind": "clause",
+      "title": "Awareness",
+      "summary": "Everyone working for the organisation should know the security policy, how they contribute to the ISMS and what happens if they do not follow it.",
+      "attrs": {
+        "objective": "Most incidents involve human error; awareness reduces it.",
+        "implementation": [
+          "Include security in onboarding",
+          "Run periodic awareness campaigns and phishing simulations",
+          "Measure awareness through quizzes or simulation results",
+          "Communicate consequences of non-compliance"
+        ],
+        "evidence": [
+          "Awareness programme plan",
+          "Completion records",
+          "Phishing simulation results",
+          "Onboarding materials"
+        ],
+        "pitfalls": [
+          "Awareness only at onboarding, never refreshed",
+          "Contractors excluded from awareness activities"
+        ]
+      }
+    },
+    {
+      "id": "7.4",
+      "parent": "7",
+      "kind": "clause",
+      "title": "Communication",
+      "summary": "Decide what security matters need to be communicated, when, to whom, by whom and how — internally and externally.",
+      "attrs": {
+        "objective": "Clear communication ensures incidents, changes and policies reach the right people.",
+        "implementation": [
+          "Create a communication plan covering topics, audiences, channels and owners",
+          "Define external communication for incidents and regulators",
+          "Use consistent channels (intranet, email, meetings)",
+          "Review the plan annually"
+        ],
+        "evidence": [
+          "Communication plan or matrix",
+          "Examples of security communications",
+          "Incident communication templates",
+          "Review records"
+        ],
+        "pitfalls": [
+          "No defined owner for external incident communication",
+          "Communication plan exists but is not followed"
+        ]
+      }
+    },
+    {
+      "id": "7.5",
+      "parent": "7",
+      "kind": "clause",
+      "title": "Documented information",
+      "summary": "Keep the documents and records the standard and your ISMS need, and control them: creation, approval, versioning, access, retention and disposal.",
+      "attrs": {
+        "objective": "Uncontrolled documents lead to people following outdated procedures.",
+        "implementation": [
+          "Define a document control procedure (naming, versioning, approval)",
+          "Store documents in a controlled repository with access rights",
+          "Set retention periods for records",
+          "Review documents on a schedule"
+        ],
+        "evidence": [
+          "Document control procedure",
+          "Master document list with versions and owners",
+          "Access-controlled repository",
+          "Retention schedule"
+        ],
+        "pitfalls": [
+          "Multiple conflicting versions in circulation",
+          "Records deleted before their retention period"
+        ]
+      }
+    },
+    {
+      "id": "8",
+      "kind": "family",
+      "title": "Operation",
+      "summary": "Run the plans day to day: carry out risk assessments and treatment, and control the processes that deliver security."
+    },
+    {
+      "id": "8.1",
+      "parent": "8",
+      "kind": "clause",
+      "title": "Operational planning and control",
+      "summary": "Plan, implement and control the processes needed to meet security requirements and carry out the risk treatment plan, including control over outsourced processes and changes.",
+      "attrs": {
+        "objective": "Plans only reduce risk once they are executed and controlled.",
+        "implementation": [
+          "Turn the risk treatment plan into tracked tasks with owners",
+          "Define criteria for key security processes",
+          "Control outsourced processes through contracts and monitoring",
+          "Review unintended changes and act on adverse effects"
+        ],
+        "evidence": [
+          "Risk treatment plan progress tracking",
+          "Operational procedures",
+          "Supplier oversight records",
+          "Change records"
+        ],
+        "pitfalls": [
+          "Treatment plan actions overdue with no follow-up",
+          "Outsourced processes with no oversight"
+        ]
+      }
+    },
+    {
+      "id": "8.2",
+      "parent": "8",
+      "kind": "clause",
+      "title": "Information security risk assessment",
+      "summary": "Carry out risk assessments at planned intervals and whenever significant changes occur, using the defined method, and keep the results.",
+      "attrs": {
+        "objective": "Risks change as the business and threats change; stale assessments miss new exposures.",
+        "implementation": [
+          "Schedule the risk assessment at least annually",
+          "Trigger reassessments for major changes (new product, cloud migration, acquisition)",
+          "Use the approved methodology consistently",
+          "Store dated results"
+        ],
+        "evidence": [
+          "Dated risk assessment results",
+          "Triggers for ad hoc reassessments",
+          "Updated risk register",
+          "Approval of results"
+        ],
+        "pitfalls": [
+          "Risk assessment not repeated after major changes",
+          "Results not retained"
+        ]
+      }
+    },
+    {
+      "id": "8.3",
+      "parent": "8",
+      "kind": "clause",
+      "title": "Information security risk treatment",
+      "summary": "Implement the risk treatment plan and keep records of the treatment results.",
+      "attrs": {
+        "objective": "Risk only goes down when the chosen controls are actually implemented.",
+        "implementation": [
+          "Track implementation status of each treatment action",
+          "Verify controls are effective after implementation",
+          "Update residual risk ratings",
+          "Report status to risk owners and management"
+        ],
+        "evidence": [
+          "Treatment plan with status",
+          "Evidence of implemented controls",
+          "Updated residual risk",
+          "Risk owner sign-off"
+        ],
+        "pitfalls": [
+          "Treatment marked complete without verification",
+          "Residual risk never re-rated"
+        ]
+      }
+    },
+    {
+      "id": "9",
+      "kind": "family",
+      "title": "Performance evaluation",
+      "summary": "Check whether the ISMS works, through measurement, internal audits and management review."
+    },
+    {
+      "id": "9.1",
+      "parent": "9",
+      "kind": "clause",
+      "title": "Monitoring, measurement, analysis and evaluation",
+      "summary": "Decide what to measure about security and the ISMS, how and when, who analyses it, and use the results to evaluate performance and effectiveness.",
+      "attrs": {
+        "objective": "Metrics show whether controls work and where to invest.",
+        "implementation": [
+          "Define a metrics catalogue with formulas, sources and frequency",
+          "Automate collection where possible",
+          "Analyse trends and set thresholds",
+          "Report results to management"
+        ],
+        "evidence": [
+          "Metrics catalogue",
+          "Periodic metrics reports",
+          "Analysis and trend commentary",
+          "Actions taken from results"
+        ],
+        "pitfalls": [
+          "Metrics collected but never analysed",
+          "Measuring activity instead of effectiveness"
+        ]
+      }
+    },
+    {
+      "id": "9.2",
+      "parent": "9",
+      "kind": "clause",
+      "title": "Internal audit",
+      "summary": "Run internal audits at planned intervals to check the ISMS meets your own requirements and the standard and is effectively implemented, with an audit programme, objective auditors and reported results.",
+      "attrs": {
+        "objective": "Internal audit finds gaps before customers or certification bodies do.",
+        "implementation": [
+          "Create a risk-based audit programme covering all clauses and applicable controls over the cycle",
+          "Use auditors independent of the area audited",
+          "Record findings with evidence",
+          "Track corrective actions to closure"
+        ],
+        "evidence": [
+          "Internal audit programme",
+          "Audit plans and reports",
+          "Auditor competence evidence",
+          "Nonconformity and corrective action log"
+        ],
+        "pitfalls": [
+          "Auditors auditing their own work",
+          "Audit programme not covering all controls over the certification cycle"
+        ]
+      }
+    },
+    {
+      "id": "9.3",
+      "parent": "9",
+      "kind": "clause",
+      "title": "Management review",
+      "summary": "Top management reviews the ISMS at planned intervals, considering defined inputs — previous actions, changes, performance, feedback, risks, improvement opportunities — and decides on improvements and changes.",
+      "attrs": {
+        "objective": "Management review keeps the ISMS aligned with business priorities and funded.",
+        "implementation": [
+          "Hold management review at least annually",
+          "Use a standard agenda covering all required inputs",
+          "Record decisions and actions",
+          "Track actions to completion"
+        ],
+        "evidence": [
+          "Management review agenda and minutes",
+          "Input reports (metrics, audits, incidents, risks)",
+          "Action log",
+          "Attendance records"
+        ],
+        "pitfalls": [
+          "Required inputs missing from the agenda",
+          "No decisions or actions recorded"
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "kind": "family",
+      "title": "Improvement",
+      "summary": "Fix what is broken, stop it recurring, and keep making the ISMS better over time."
+    },
+    {
+      "id": "10.1",
+      "parent": "10",
+      "kind": "clause",
+      "title": "Continual improvement",
+      "summary": "Keep improving how suitable, adequate and effective the ISMS is.",
+      "attrs": {
+        "objective": "Threats evolve; a static ISMS falls behind.",
+        "implementation": [
+          "Maintain an improvement register fed by audits, incidents, metrics and staff suggestions",
+          "Prioritise improvements by risk and value",
+          "Track delivery of improvements",
+          "Report improvements in management review"
+        ],
+        "evidence": [
+          "Improvement register",
+          "Completed improvement records",
+          "Management review evidence",
+          "Trend data showing improvement"
+        ],
+        "pitfalls": [
+          "Improvement only happens when an auditor raises a finding",
+          "No mechanism for staff suggestions"
+        ]
+      }
+    },
+    {
+      "id": "10.2",
+      "parent": "10",
+      "kind": "clause",
+      "title": "Nonconformity and corrective action",
+      "summary": "When something does not conform, react to correct it, find the root cause, act to stop it recurring, check the action worked, and keep records.",
+      "attrs": {
+        "objective": "Fixing symptoms without root causes leads to repeat findings.",
+        "implementation": [
+          "Log nonconformities from audits, incidents and reviews",
+          "Perform root-cause analysis (e.g. 5 whys)",
+          "Define and implement corrective actions",
+          "Verify effectiveness before closing"
+        ],
+        "evidence": [
+          "Nonconformity register",
+          "Root-cause analyses",
+          "Corrective action plans",
+          "Effectiveness verification records"
+        ],
+        "pitfalls": [
+          "Corrective actions closed without root-cause analysis",
+          "Repeat nonconformities across audits"
+        ]
+      }
+    },
+    {
+      "id": "A.5",
+      "kind": "family",
+      "title": "Organizational controls",
+      "summary": "Governance controls: policies, roles, asset handling, access, suppliers, incidents, continuity and compliance."
+    },
+    {
+      "id": "A.5.1",
+      "parent": "A.5",
+      "kind": "control",
+      "title": "Policies for information security",
+      "summary": "Leadership sets an overall security policy plus topic-specific policies, approves them, shares them with the people they apply to and revisits them on a schedule or after major change.",
+      "attrs": {
+        "objective": "Clear, approved policies give staff and suppliers consistent rules to follow.",
+        "implementation": [
+          "Write a top-level policy and topic policies (access, backup, cryptography, acceptable use)",
+          "Assign an owner to each policy",
+          "Approve and publish policies",
+          "Collect staff acknowledgements",
+          "Review policies at least annually"
+        ],
+        "evidence": [
+          "Approved policy set with versions",
+          "Acknowledgement records",
+          "Policy review log",
+          "Publication evidence"
+        ],
+        "pitfalls": [
+          "Topic policies missing for key areas",
+          "Policies never reviewed after organisational change"
+        ],
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "A.5.2",
+      "parent": "A.5",
+      "kind": "control",
+      "title": "Information security roles and responsibilities",
+      "summary": "Security responsibilities are defined and assigned so everyone knows what they must do, from executives to system owners.",
+      "attrs": {
+        "objective": "Assigned roles prevent gaps and duplicated effort.",
+        "implementation": [
+          "Create a security RACI",
+          "Name owners for assets, risks and controls",
+          "Include security duties in job descriptions",
+          "Communicate assignments"
+        ],
+        "evidence": [
+          "RACI matrix",
+          "Asset and risk owner lists",
+          "Job descriptions",
+          "Appointment letters"
+        ],
+        "pitfalls": [
+          "Owners named who have left the company",
+          "Responsibilities undocumented for cloud services"
+        ],
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "A.5.3",
+      "parent": "A.5",
       "kind": "control",
       "title": "Segregation of duties",
-      "summary": "Conflicting tasks are split between different people so no single person can both perform and approve or conceal a sensitive action.",
-      "practice": [
-        "Developers cannot deploy their own code to production unreviewed",
-        "Payment creation and approval held by different users",
-        "Compensating monitoring where splitting is impractical"
-      ],
+      "summary": "Conflicting duties are split between different people so no single person can both perform and approve sensitive actions without oversight.",
       "attrs": {
+        "objective": "Separation reduces fraud and undetected errors.",
+        "implementation": [
+          "Identify incompatible duty pairs (e.g. develop and deploy, request and approve access)",
+          "Separate them in roles and system permissions",
+          "Use compensating controls (logging, review) where separation is impractical",
+          "Review role assignments periodically"
+        ],
+        "evidence": [
+          "Segregation of duties matrix",
+          "Role and permission design",
+          "Compensating control evidence",
+          "Periodic reviews"
+        ],
+        "pitfalls": [
+          "Small teams with no compensating monitoring",
+          "Admins able to approve their own changes"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.4",
-      "parent": "5",
+      "id": "A.5.4",
+      "parent": "A.5",
       "kind": "control",
       "title": "Management responsibilities",
-      "summary": "Managers actively require their teams to follow security policies and support them in doing so.",
-      "practice": [
-        "Security objectives in manager scorecards",
-        "Managers enforce training completion",
-        "Leadership communications backing the programme"
-      ],
+      "summary": "Managers make sure their staff apply security policies and procedures in daily work and lead by example.",
       "attrs": {
+        "objective": "Line managers are the main enforcement point for everyday security behaviour.",
+        "implementation": [
+          "Brief managers on their security duties",
+          "Include security compliance in performance discussions",
+          "Have managers confirm team training completion",
+          "Escalate non-compliance through management"
+        ],
+        "evidence": [
+          "Manager briefing materials",
+          "Performance review templates",
+          "Training completion reports by team",
+          "Escalation records"
+        ],
+        "pitfalls": [
+          "Managers unaware of their security role",
+          "Non-compliance tolerated by management"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.5",
-      "parent": "5",
+      "id": "A.5.5",
+      "parent": "A.5",
       "kind": "control",
       "title": "Contact with authorities",
-      "summary": "The organization knows which regulators, law enforcement and emergency bodies to contact and keeps those channels current.",
-      "practice": [
-        "Maintained list of regulator and CERT contacts",
-        "Breach-notification procedure naming who calls whom",
-        "Periodic check that contacts are still valid"
-      ],
+      "summary": "Maintain contact details and procedures for reaching relevant authorities — regulators, law enforcement, CERTs — when needed.",
       "attrs": {
+        "objective": "Quick contact with authorities speeds incident handling and legal compliance.",
+        "implementation": [
+          "List relevant authorities with contacts and triggers",
+          "Assign who may contact them",
+          "Embed contacts in incident procedures",
+          "Verify contacts annually"
+        ],
+        "evidence": [
+          "Authorities contact list",
+          "Incident procedure references",
+          "Review evidence",
+          "Records of past contacts"
+        ],
+        "pitfalls": [
+          "Contact list outdated",
+          "Breach notification timelines unknown"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.6",
-      "parent": "5",
+      "id": "A.5.6",
+      "parent": "A.5",
       "kind": "control",
       "title": "Contact with special interest groups",
-      "summary": "Staff stay connected to security communities and forums to learn about threats and good practice.",
-      "practice": [
-        "Membership of an ISAC or industry security group",
-        "Subscriptions to vendor advisories",
-        "Attendance logs for security forums"
-      ],
+      "summary": "Keep in touch with security forums, professional associations and industry groups to learn about threats and good practice.",
       "attrs": {
+        "objective": "Peer groups provide early warning and practical knowledge.",
+        "implementation": [
+          "Join relevant groups (ISACs, local security communities, vendor advisories)",
+          "Assign members to attend and share learnings",
+          "Record useful insights",
+          "Feed insights into risk and threat processes"
+        ],
+        "evidence": [
+          "Memberships list",
+          "Notes from meetings or alerts",
+          "Evidence insights were acted on",
+          "Subscription records"
+        ],
+        "pitfalls": [
+          "Memberships exist but nobody participates",
+          "Information received but not shared internally"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.7",
-      "parent": "5",
+      "id": "A.5.7",
+      "parent": "A.5",
       "kind": "control",
       "title": "Threat intelligence",
-      "summary": "Information about relevant threats is gathered, analysed and turned into actions that improve defences.",
-      "practice": [
-        "Threat feed subscriptions reviewed by the security team",
-        "Threat reports feeding detection rules and risk assessments",
-        "Documented process from intel to action"
-      ],
+      "summary": "Collect and analyse information about threats relevant to the organisation and use it to guide protective, detective and response actions.",
       "attrs": {
+        "objective": "Knowing current threats lets you prioritise defences.",
+        "implementation": [
+          "Select threat intelligence sources (vendor feeds, CERT advisories, ISAC)",
+          "Define what is relevant to your sector and technology",
+          "Analyse and produce actionable outputs (block lists, detections, risk updates)",
+          "Review effectiveness of the intelligence"
+        ],
+        "evidence": [
+          "Threat intelligence sources list",
+          "Analysis reports or briefings",
+          "Actions taken (rules, patches)",
+          "Process description"
+        ],
+        "pitfalls": [
+          "Feeds subscribed but not analysed",
+          "Intelligence not linked to risk assessment"
+        ],
         "control_type": [
           "Preventive",
           "Detective"
@@ -117,167 +845,299 @@
       }
     },
     {
-      "id": "5.8",
-      "parent": "5",
+      "id": "A.5.8",
+      "parent": "A.5",
       "kind": "control",
       "title": "Information security in project management",
-      "summary": "Security requirements and risks are considered in every project from start to finish, whatever the project type.",
-      "practice": [
-        "Security checkpoint in project gating",
-        "Risk assessment template for new projects",
-        "Security sign-off before go-live"
-      ],
+      "summary": "Build security into projects from the start, whatever the project type, with risks and requirements addressed at each phase.",
       "attrs": {
+        "objective": "Fixing security late in a project is expensive and often skipped.",
+        "implementation": [
+          "Add a security checkpoint to the project methodology",
+          "Run a risk assessment at project initiation",
+          "Define security requirements and acceptance criteria",
+          "Sign off security before go-live"
+        ],
+        "evidence": [
+          "Project methodology with security steps",
+          "Project risk assessments",
+          "Security requirements documents",
+          "Go-live sign-offs"
+        ],
+        "pitfalls": [
+          "Security involved only at the end",
+          "Non-IT projects excluded"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.9",
-      "parent": "5",
+      "id": "A.5.9",
+      "parent": "A.5",
       "kind": "control",
       "title": "Inventory of information and other associated assets",
-      "summary": "An up-to-date register of information, systems and related assets exists, each with an accountable owner.",
-      "practice": [
-        "Asset register covering hardware, software, data and cloud services",
-        "Owner field for every asset",
-        "Regular reconciliation against discovery tools"
-      ],
+      "summary": "Keep an inventory of information and related assets (hardware, software, cloud services, data) with owners.",
       "attrs": {
+        "objective": "You cannot protect what you do not know you have.",
+        "implementation": [
+          "Build an asset inventory from CMDB, MDM, cloud and SaaS discovery",
+          "Assign an owner and classification to each asset",
+          "Automate updates where possible",
+          "Reconcile the inventory periodically"
+        ],
+        "evidence": [
+          "Asset inventory with owners",
+          "Discovery tool outputs",
+          "Reconciliation records",
+          "Classification fields"
+        ],
+        "pitfalls": [
+          "SaaS and cloud assets missing",
+          "Inventory out of date"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.10",
-      "parent": "5",
+      "id": "A.5.10",
+      "parent": "A.5",
       "kind": "control",
       "title": "Acceptable use of information and other associated assets",
-      "summary": "Rules for how people may use and handle information and equipment are written down and followed.",
-      "practice": [
-        "Acceptable-use policy signed at onboarding",
-        "Handling rules per classification level",
-        "Monitoring notice for corporate systems"
-      ],
+      "summary": "Define and communicate rules for acceptable use and handling of information and assets.",
       "attrs": {
+        "objective": "Clear rules reduce misuse and data leakage.",
+        "implementation": [
+          "Write an acceptable use policy",
+          "Define handling rules per classification",
+          "Get user acknowledgement",
+          "Monitor and enforce"
+        ],
+        "evidence": [
+          "Acceptable use policy",
+          "Handling procedures",
+          "Acknowledgements",
+          "Enforcement records"
+        ],
+        "pitfalls": [
+          "Rules not covering personal devices or AI tools",
+          "No acknowledgement from contractors"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.11",
-      "parent": "5",
+      "id": "A.5.11",
+      "parent": "A.5",
       "kind": "control",
       "title": "Return of assets",
-      "summary": "People leaving or changing roles hand back equipment and information belonging to the organization.",
-      "practice": [
-        "Leaver checklist covering laptops, badges and tokens",
-        "Asset return sign-off by IT",
-        "Recovery of data held on personal devices"
-      ],
+      "summary": "People return organisation assets when their employment or contract ends or changes.",
       "attrs": {
+        "objective": "Unreturned devices and data create leakage risk.",
+        "implementation": [
+          "Link offboarding to the asset inventory",
+          "Use a return checklist",
+          "Recover data stored on personal devices",
+          "Escalate unreturned assets"
+        ],
+        "evidence": [
+          "Offboarding checklists",
+          "Asset return records",
+          "Escalation cases",
+          "Inventory updates"
+        ],
+        "pitfalls": [
+          "Assets not tracked per user",
+          "Data on personal devices not addressed"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.12",
-      "parent": "5",
+      "id": "A.5.12",
+      "parent": "A.5",
       "kind": "control",
       "title": "Classification of information",
-      "summary": "Information is categorised by sensitivity and business needs so it can be protected proportionately.",
-      "practice": [
-        "Defined levels such as Public, Internal, Confidential, Restricted",
-        "Classification guidance with examples",
-        "Owners assign classification to data sets"
-      ],
+      "summary": "Classify information according to its sensitivity and the protection it needs.",
       "attrs": {
+        "objective": "Classification drives proportionate protection.",
+        "implementation": [
+          "Define a simple classification scheme (e.g. public, internal, confidential, restricted)",
+          "Assign classification responsibility to owners",
+          "Map handling rules to each level",
+          "Train staff on the scheme"
+        ],
+        "evidence": [
+          "Classification policy",
+          "Classified asset inventory",
+          "Handling rules",
+          "Training records"
+        ],
+        "pitfalls": [
+          "Too many levels for staff to use",
+          "Classification defined but never applied"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.13",
-      "parent": "5",
+      "id": "A.5.13",
+      "parent": "A.5",
       "kind": "control",
       "title": "Labelling of information",
-      "summary": "Information carries visible or metadata labels that reflect its classification.",
-      "practice": [
-        "Document templates with classification headers",
-        "Automatic email and file labelling tools",
-        "Labels on removable media"
-      ],
+      "summary": "Label information according to its classification using practical procedures.",
       "attrs": {
+        "objective": "Labels tell people how to handle information.",
+        "implementation": [
+          "Define labelling methods for documents, emails and systems",
+          "Use automated labelling tools where possible",
+          "Handle exceptions for unlabeled formats",
+          "Check labelling in audits"
+        ],
+        "evidence": [
+          "Labelling procedure",
+          "Tool configuration",
+          "Sample labelled documents",
+          "Audit results"
+        ],
+        "pitfalls": [
+          "Labels not applied to electronic documents",
+          "Labelling not matching classification scheme"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.14",
-      "parent": "5",
+      "id": "A.5.14",
+      "parent": "A.5",
       "kind": "control",
       "title": "Information transfer",
-      "summary": "Rules and safeguards cover sending information to others by any means, electronic or physical.",
-      "practice": [
-        "Encrypted file-sharing platform for external transfers",
-        "Transfer agreements with partners",
-        "Courier procedures for physical media"
-      ],
+      "summary": "Have rules and agreements for transferring information securely within and outside the organisation, by any means.",
       "attrs": {
+        "objective": "Transfers are a common point of data exposure.",
+        "implementation": [
+          "Define approved transfer methods per classification",
+          "Use encryption for sensitive transfers",
+          "Put transfer terms in agreements with third parties",
+          "Train staff on safe sharing"
+        ],
+        "evidence": [
+          "Information transfer policy",
+          "Approved tools list",
+          "Agreements with transfer clauses",
+          "Encryption configuration"
+        ],
+        "pitfalls": [
+          "Unapproved file-sharing tools in use",
+          "Physical media transfers not covered"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.15",
-      "parent": "5",
+      "id": "A.5.15",
+      "parent": "A.5",
       "kind": "control",
       "title": "Access control",
-      "summary": "Who may access what is governed by documented rules based on business need and security requirements.",
-      "practice": [
-        "Access control policy based on least privilege",
-        "Role-based access model",
-        "Access decisions traceable to approvals"
-      ],
+      "summary": "Set rules for physical and logical access based on business need and security requirements.",
       "attrs": {
+        "objective": "Access control limits damage from compromised accounts and insiders.",
+        "implementation": [
+          "Write an access control policy built on least privilege and need-to-know",
+          "Define role-based access models",
+          "Specify approval and review requirements",
+          "Apply to physical and logical access"
+        ],
+        "evidence": [
+          "Access control policy",
+          "Role definitions",
+          "Approval workflows",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Policy not reflected in system configuration",
+          "Shared accounts allowed without control"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.16",
-      "parent": "5",
+      "id": "A.5.16",
+      "parent": "A.5",
       "kind": "control",
       "title": "Identity management",
-      "summary": "Each person, service and device has a managed identity across its whole lifecycle.",
-      "practice": [
-        "Central identity provider",
-        "Unique IDs, no shared accounts without justification",
-        "Joiner-mover-leaver automation"
-      ],
+      "summary": "Manage the full lifecycle of identities — creation, changes and removal.",
       "attrs": {
+        "objective": "Orphaned or duplicate identities are a frequent attack path.",
+        "implementation": [
+          "Use a central identity provider",
+          "Tie identity creation to HR events",
+          "Assign unique IDs and avoid shared accounts",
+          "Disable identities promptly at exit"
+        ],
+        "evidence": [
+          "Identity lifecycle procedure",
+          "IdP configuration",
+          "Joiner/mover/leaver records",
+          "Orphaned account reports"
+        ],
+        "pitfalls": [
+          "Service accounts unmanaged",
+          "Leavers' accounts still active"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.17",
-      "parent": "5",
+      "id": "A.5.17",
+      "parent": "A.5",
       "kind": "control",
       "title": "Authentication information",
-      "summary": "Passwords, keys and other secrets are issued, handled and changed securely, and users know how to protect them.",
-      "practice": [
-        "Password policy and password manager",
-        "Secure delivery of initial credentials",
-        "Secrets kept out of code repositories"
-      ],
+      "summary": "Control how authentication information such as passwords and keys is issued and handled, and guide users on keeping it secret.",
       "attrs": {
+        "objective": "Leaked credentials are the leading cause of breaches.",
+        "implementation": [
+          "Define secure issuance and reset processes",
+          "Enforce password and MFA standards",
+          "Provide a password manager",
+          "Brief users on credential hygiene"
+        ],
+        "evidence": [
+          "Authentication policy",
+          "Password/MFA configuration",
+          "Reset procedure",
+          "User guidance"
+        ],
+        "pitfalls": [
+          "Initial passwords sent in plain email",
+          "Secrets stored in code repositories"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.18",
-      "parent": "5",
+      "id": "A.5.18",
+      "parent": "A.5",
       "kind": "control",
       "title": "Access rights",
-      "summary": "Access is granted, reviewed, adjusted and removed through a controlled process.",
-      "practice": [
-        "Access request and approval workflow",
-        "Quarterly access recertification",
-        "Same-day removal for leavers"
-      ],
+      "summary": "Grant, review, change and remove access rights in line with policy.",
       "attrs": {
+        "objective": "Regular review removes excessive or outdated access.",
+        "implementation": [
+          "Use a ticketed access request with approval",
+          "Review access rights quarterly for critical systems",
+          "Adjust rights on role changes",
+          "Remove access on exit"
+        ],
+        "evidence": [
+          "Access request tickets",
+          "Access review records",
+          "Role change records",
+          "Removal evidence"
+        ],
+        "pitfalls": [
+          "Reviews rubber-stamped",
+          "Privilege creep after role changes"
+        ],
         "control_type": [
           "Preventive",
           "Detective"
@@ -285,62 +1145,110 @@
       }
     },
     {
-      "id": "5.19",
-      "parent": "5",
+      "id": "A.5.19",
+      "parent": "A.5",
       "kind": "control",
       "title": "Information security in supplier relationships",
-      "summary": "Risks from using suppliers are identified and handled through defined processes.",
-      "practice": [
-        "Supplier security risk assessment",
-        "Supplier tiering by criticality",
-        "Security questionnaire at onboarding"
-      ],
+      "summary": "Identify and manage security risks arising from suppliers' products and services.",
       "attrs": {
+        "objective": "Suppliers often hold your data or connect to your systems.",
+        "implementation": [
+          "Maintain a supplier inventory with criticality",
+          "Assess supplier security before onboarding",
+          "Define security requirements per supplier tier",
+          "Reassess periodically"
+        ],
+        "evidence": [
+          "Supplier register",
+          "Due diligence assessments",
+          "Supplier security policy",
+          "Reassessment records"
+        ],
+        "pitfalls": [
+          "Critical suppliers never assessed",
+          "No register of SaaS vendors"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.20",
-      "parent": "5",
+      "id": "A.5.20",
+      "parent": "A.5",
       "kind": "control",
       "title": "Addressing information security within supplier agreements",
-      "summary": "Contracts with suppliers spell out the security obligations each side must meet.",
-      "practice": [
-        "Security clauses and right-to-audit in contracts",
-        "Breach-notification timelines in agreements",
-        "Data-processing terms"
-      ],
+      "summary": "Write the relevant security requirements into agreements with each supplier.",
       "attrs": {
+        "objective": "Contracts make security obligations enforceable.",
+        "implementation": [
+          "Create standard security clauses (confidentiality, breach notification, audit rights)",
+          "Tailor clauses by supplier risk",
+          "Include data processing terms",
+          "Track contract renewals"
+        ],
+        "evidence": [
+          "Contracts with security clauses",
+          "Standard clause library",
+          "Data processing agreements",
+          "Contract register"
+        ],
+        "pitfalls": [
+          "No breach-notification timeframe in contracts",
+          "Legacy contracts never updated"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.21",
-      "parent": "5",
+      "id": "A.5.21",
+      "parent": "A.5",
       "kind": "control",
       "title": "Managing information security in the ICT supply chain",
-      "summary": "Security risks arising from technology products and services further down the supply chain are managed.",
-      "practice": [
-        "Requirements flowed down to sub-suppliers",
-        "Software bill of materials for key products",
-        "Vetting of hardware and software sources"
-      ],
+      "summary": "Manage security risks in the supply chain of ICT products and services, including sub-suppliers and components.",
       "attrs": {
+        "objective": "Compromised components or sub-suppliers can bypass your defences.",
+        "implementation": [
+          "Require suppliers to manage their own sub-suppliers",
+          "Request SBOMs or component information for critical software",
+          "Verify integrity of delivered software",
+          "Monitor supply chain advisories"
+        ],
+        "evidence": [
+          "Supply chain requirements in contracts",
+          "SBOMs or component lists",
+          "Integrity verification records",
+          "Advisory monitoring"
+        ],
+        "pitfalls": [
+          "Fourth-party risk ignored",
+          "No verification of software provenance"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.22",
-      "parent": "5",
+      "id": "A.5.22",
+      "parent": "A.5",
       "kind": "control",
       "title": "Monitoring, review and change management of supplier services",
-      "summary": "Supplier performance and security are checked regularly and changes to their services are assessed.",
-      "practice": [
-        "Periodic supplier reviews and SLA reports",
-        "Review of supplier audit reports such as SOC 2",
-        "Risk reassessment when a supplier changes service"
-      ],
+      "summary": "Monitor supplier security performance and manage changes to supplier services.",
       "attrs": {
+        "objective": "Supplier risk changes over the life of a contract.",
+        "implementation": [
+          "Review supplier reports, certificates and SLAs regularly",
+          "Hold periodic service reviews",
+          "Assess security impact of supplier changes",
+          "Track supplier incidents"
+        ],
+        "evidence": [
+          "Supplier review records",
+          "Certificates/attestations (SOC 2, ISO)",
+          "Change assessments",
+          "Supplier incident log"
+        ],
+        "pitfalls": [
+          "Certificates collected but expired",
+          "No reviews after onboarding"
+        ],
         "control_type": [
           "Preventive",
           "Detective"
@@ -348,108 +1256,192 @@
       }
     },
     {
-      "id": "5.23",
-      "parent": "5",
+      "id": "A.5.23",
+      "parent": "A.5",
       "kind": "control",
       "title": "Information security for use of cloud services",
-      "summary": "Buying, using, managing and leaving cloud services follows defined security requirements.",
-      "practice": [
-        "Cloud usage policy and approved-service list",
-        "Shared-responsibility mapping per provider",
-        "Exit plan for critical cloud services"
-      ],
+      "summary": "Define how cloud services are acquired, used, managed and exited in line with security requirements.",
       "attrs": {
+        "objective": "Misconfigured or unmanaged cloud services cause many data exposures.",
+        "implementation": [
+          "Write a cloud security policy covering selection, shared responsibility and exit",
+          "Maintain an approved cloud services list",
+          "Apply baseline configurations and posture monitoring",
+          "Plan exit and data retrieval"
+        ],
+        "evidence": [
+          "Cloud policy",
+          "Approved services list",
+          "Posture management reports",
+          "Exit plans"
+        ],
+        "pitfalls": [
+          "Shadow SaaS outside the list",
+          "Shared responsibility model not understood"
+        ],
         "control_type": "Preventive",
         "new_in_2022": true
       }
     },
     {
-      "id": "5.24",
-      "parent": "5",
+      "id": "A.5.24",
+      "parent": "A.5",
       "kind": "control",
       "title": "Information security incident management planning and preparation",
-      "summary": "The organization prepares for incidents with defined roles, procedures and communication plans.",
-      "practice": [
-        "Incident response plan with roles",
-        "Contact tree and escalation matrix",
-        "Tabletop exercises"
-      ],
+      "summary": "Plan and prepare for incident management by defining processes, roles and responsibilities.",
       "attrs": {
+        "objective": "Preparation shortens response and limits damage.",
+        "implementation": [
+          "Write an incident response plan with roles and escalation",
+          "Define severity levels",
+          "Prepare contact lists and templates",
+          "Run tabletop exercises"
+        ],
+        "evidence": [
+          "Incident response plan",
+          "Severity matrix",
+          "Exercise reports",
+          "Contact lists"
+        ],
+        "pitfalls": [
+          "Plan never tested",
+          "Roles assigned to people who left"
+        ],
         "control_type": "Corrective"
       }
     },
     {
-      "id": "5.25",
-      "parent": "5",
+      "id": "A.5.25",
+      "parent": "A.5",
       "kind": "control",
       "title": "Assessment and decision on information security events",
-      "summary": "Reported events are triaged to decide whether they are incidents and how serious they are.",
-      "practice": [
-        "Triage criteria and severity scale",
-        "Ticketing for all reported events",
-        "Decision recorded for each event"
-      ],
+      "summary": "Assess security events and decide whether they are incidents.",
       "attrs": {
+        "objective": "Consistent triage stops real incidents being missed or over-escalated.",
+        "implementation": [
+          "Define criteria for classifying events as incidents",
+          "Assign triage responsibility",
+          "Record decisions",
+          "Review classification accuracy"
+        ],
+        "evidence": [
+          "Triage criteria",
+          "Event/incident log with decisions",
+          "On-call schedule",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Events closed without documented reasoning",
+          "No defined triage owner"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "5.26",
-      "parent": "5",
+      "id": "A.5.26",
+      "parent": "A.5",
       "kind": "control",
       "title": "Response to information security incidents",
-      "summary": "Incidents are handled following documented procedures to contain, eradicate and recover.",
-      "practice": [
-        "Playbooks for common incident types",
-        "Incident log with timeline",
-        "Communication to stakeholders per plan"
-      ],
+      "summary": "Respond to incidents according to documented procedures.",
       "attrs": {
+        "objective": "A disciplined response contains incidents faster.",
+        "implementation": [
+          "Follow playbooks for common incident types",
+          "Contain, eradicate and recover",
+          "Communicate with stakeholders as planned",
+          "Document actions taken"
+        ],
+        "evidence": [
+          "Playbooks",
+          "Incident records with timelines",
+          "Communication records",
+          "Post-incident reports"
+        ],
+        "pitfalls": [
+          "Response improvised each time",
+          "Incident timeline not recorded"
+        ],
         "control_type": "Corrective"
       }
     },
     {
-      "id": "5.27",
-      "parent": "5",
+      "id": "A.5.27",
+      "parent": "A.5",
       "kind": "control",
       "title": "Learning from information security incidents",
-      "summary": "Lessons from incidents feed back into improving controls and reducing repeat events.",
-      "practice": [
-        "Post-incident reviews",
-        "Tracked corrective actions",
-        "Trend analysis of incidents"
-      ],
+      "summary": "Use knowledge from incidents to strengthen controls.",
       "attrs": {
+        "objective": "Learning prevents repeat incidents.",
+        "implementation": [
+          "Hold post-incident reviews",
+          "Identify root causes and control gaps",
+          "Feed actions into risk and improvement registers",
+          "Share lessons with relevant teams"
+        ],
+        "evidence": [
+          "Post-incident review reports",
+          "Actions log",
+          "Updated risks/controls",
+          "Communication of lessons"
+        ],
+        "pitfalls": [
+          "Reviews only for major incidents",
+          "Lessons not acted on"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.28",
-      "parent": "5",
+      "id": "A.5.28",
+      "parent": "A.5",
       "kind": "control",
       "title": "Collection of evidence",
-      "summary": "Evidence about security events is identified, gathered and preserved so it stays usable, including for legal purposes.",
-      "practice": [
-        "Forensic acquisition procedure",
-        "Chain-of-custody records",
-        "Log retention supporting investigations"
-      ],
+      "summary": "Identify, collect, acquire and preserve evidence relating to security events in a defensible way.",
       "attrs": {
+        "objective": "Properly preserved evidence supports legal and disciplinary action.",
+        "implementation": [
+          "Define evidence handling procedures with chain of custody",
+          "Train responders in collection",
+          "Use forensic tools and secure storage",
+          "Engage specialists when needed"
+        ],
+        "evidence": [
+          "Evidence handling procedure",
+          "Chain-of-custody forms",
+          "Forensic tooling",
+          "Training records"
+        ],
+        "pitfalls": [
+          "Evidence altered by ad hoc investigation",
+          "No chain of custody"
+        ],
         "control_type": "Corrective"
       }
     },
     {
-      "id": "5.29",
-      "parent": "5",
+      "id": "A.5.29",
+      "parent": "A.5",
       "kind": "control",
       "title": "Information security during disruption",
-      "summary": "Security is maintained at an appropriate level even when the organization is operating under disruption.",
-      "practice": [
-        "Security requirements in continuity plans",
-        "Fallback access controls during outages",
-        "Testing that controls work in recovery sites"
-      ],
+      "summary": "Plan how to keep information security at an appropriate level during disruption.",
       "attrs": {
+        "objective": "Disruptions are when attackers strike and controls get bypassed.",
+        "implementation": [
+          "Include security requirements in continuity plans",
+          "Define fallback security controls",
+          "Test them in continuity exercises",
+          "Review after real disruptions"
+        ],
+        "evidence": [
+          "Continuity plans with security sections",
+          "Exercise reports",
+          "Fallback procedures",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Emergency access left open after the event",
+          "Security omitted from BCP"
+        ],
         "control_type": [
           "Preventive",
           "Corrective"
@@ -457,189 +1449,333 @@
       }
     },
     {
-      "id": "5.30",
-      "parent": "5",
+      "id": "A.5.30",
+      "parent": "A.5",
       "kind": "control",
       "title": "ICT readiness for business continuity",
-      "summary": "Technology services are planned, tested and maintained so they can be restored within business recovery targets.",
-      "practice": [
-        "Defined RTO and RPO per service",
-        "Disaster-recovery tests with results",
-        "Resilient architecture for critical systems"
-      ],
+      "summary": "Plan, implement, maintain and test ICT readiness based on business continuity objectives.",
       "attrs": {
+        "objective": "IT must recover within the times the business needs.",
+        "implementation": [
+          "Derive RTO/RPO from business impact analysis",
+          "Design recovery capabilities to meet them",
+          "Test recovery regularly",
+          "Fix gaps found in tests"
+        ],
+        "evidence": [
+          "Business impact analysis",
+          "ICT continuity plans",
+          "Recovery test results",
+          "Gap remediation"
+        ],
+        "pitfalls": [
+          "RTOs set without testing",
+          "Untested disaster recovery"
+        ],
         "control_type": "Corrective",
         "new_in_2022": true
       }
     },
     {
-      "id": "5.31",
-      "parent": "5",
+      "id": "A.5.31",
+      "parent": "A.5",
       "kind": "control",
       "title": "Legal, statutory, regulatory and contractual requirements",
-      "summary": "Applicable laws, regulations and contract terms relating to security are identified and kept up to date.",
-      "practice": [
-        "Legal and regulatory register",
-        "Owner responsible for tracking changes",
-        "Mapping of requirements to controls"
-      ],
+      "summary": "Identify and keep up to date the legal, regulatory and contractual requirements relevant to security, and how you meet them.",
       "attrs": {
+        "objective": "Unknown obligations become fines and lost contracts.",
+        "implementation": [
+          "Maintain a legal and regulatory register",
+          "Map each requirement to controls",
+          "Monitor for changes",
+          "Assign compliance owners"
+        ],
+        "evidence": [
+          "Legal register",
+          "Mapping to controls",
+          "Change monitoring",
+          "Compliance reviews"
+        ],
+        "pitfalls": [
+          "Register missing sector regulations",
+          "Not updated for new laws"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.32",
-      "parent": "5",
+      "id": "A.5.32",
+      "parent": "A.5",
       "kind": "control",
       "title": "Intellectual property rights",
-      "summary": "The organization respects intellectual property, including software licensing obligations.",
-      "practice": [
-        "Software licence inventory",
-        "Approved-software list",
-        "Process to handle third-party IP correctly"
-      ],
+      "summary": "Protect intellectual property rights, including correct licensing of software.",
       "attrs": {
+        "objective": "Licence breaches carry legal and financial risk.",
+        "implementation": [
+          "Track software licences",
+          "Restrict unauthorised software installation",
+          "Respect third-party IP in materials",
+          "Audit licence compliance"
+        ],
+        "evidence": [
+          "Licence register",
+          "Software installation controls",
+          "Licence audit results",
+          "IP policy"
+        ],
+        "pitfalls": [
+          "Unlicensed software found in audits",
+          "Open-source licence obligations ignored"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.33",
-      "parent": "5",
+      "id": "A.5.33",
+      "parent": "A.5",
       "kind": "control",
       "title": "Protection of records",
-      "summary": "Business records are protected against loss, destruction, falsification and unauthorized access or release.",
-      "practice": [
-        "Records retention schedule",
-        "Write-once or versioned storage for key records",
-        "Access restrictions on records archives"
-      ],
+      "summary": "Protect records from loss, destruction, falsification and unauthorised access or release.",
       "attrs": {
+        "objective": "Records support legal, regulatory and business needs.",
+        "implementation": [
+          "Identify record types and retention periods",
+          "Store records with integrity protection",
+          "Control access",
+          "Dispose of records securely at end of retention"
+        ],
+        "evidence": [
+          "Retention schedule",
+          "Storage controls",
+          "Access logs",
+          "Disposal records"
+        ],
+        "pitfalls": [
+          "Retention periods undefined",
+          "Records kept indefinitely without reason"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.34",
-      "parent": "5",
+      "id": "A.5.34",
+      "parent": "A.5",
       "kind": "control",
       "title": "Privacy and protection of personal identifiable information (PII)",
-      "summary": "Personal data is handled in line with privacy laws, regulations and contractual commitments.",
-      "practice": [
-        "Records of processing activities",
-        "Privacy impact assessments",
-        "Data subject request procedure"
-      ],
+      "summary": "Identify and meet requirements for privacy and protection of personal data.",
       "attrs": {
+        "objective": "Personal data breaches carry heavy legal and reputational cost.",
+        "implementation": [
+          "Map personal data processing (records of processing)",
+          "Apply privacy requirements (lawful basis, minimisation, rights)",
+          "Assign privacy responsibility",
+          "Run privacy impact assessments"
+        ],
+        "evidence": [
+          "Records of processing",
+          "Privacy policy and notices",
+          "DPIAs",
+          "Data subject request logs"
+        ],
+        "pitfalls": [
+          "Personal data in unmanaged systems",
+          "No DPIA for high-risk processing"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "5.35",
-      "parent": "5",
+      "id": "A.5.35",
+      "parent": "A.5",
       "kind": "control",
       "title": "Independent review of information security",
-      "summary": "The security approach and its implementation are reviewed independently at planned intervals or after major changes.",
-      "practice": [
-        "Internal audit or external assessment programme",
-        "Penetration tests by independent testers",
-        "Review findings reported to management"
-      ],
+      "summary": "Have the security approach and its implementation reviewed independently at planned intervals or after significant change.",
       "attrs": {
+        "objective": "Independent eyes find blind spots.",
+        "implementation": [
+          "Plan independent reviews (internal audit, external assessors)",
+          "Ensure reviewers are independent of the area",
+          "Report results to management",
+          "Track actions"
+        ],
+        "evidence": [
+          "Review plans and reports",
+          "Reviewer independence evidence",
+          "Management reporting",
+          "Action tracking"
+        ],
+        "pitfalls": [
+          "Reviews done by the same team that runs controls",
+          "Findings not tracked"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "5.36",
-      "parent": "5",
+      "id": "A.5.36",
+      "parent": "A.5",
       "kind": "control",
       "title": "Compliance with policies, rules and standards for information security",
-      "summary": "Adherence to security policies and standards is checked regularly and gaps are addressed.",
-      "practice": [
-        "Compliance checks and configuration scans",
-        "Manager self-assessments",
-        "Non-conformity tracking"
-      ],
+      "summary": "Regularly check compliance with security policies, rules and standards.",
       "attrs": {
+        "objective": "Policies only work if people follow them.",
+        "implementation": [
+          "Define compliance checks per policy",
+          "Use automated configuration compliance where possible",
+          "Managers review their areas",
+          "Address non-compliance"
+        ],
+        "evidence": [
+          "Compliance check results",
+          "Automated compliance reports",
+          "Remediation records",
+          "Management reviews"
+        ],
+        "pitfalls": [
+          "No routine compliance checking",
+          "Exceptions not documented"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "5.37",
-      "parent": "5",
+      "id": "A.5.37",
+      "parent": "A.5",
       "kind": "control",
       "title": "Documented operating procedures",
-      "summary": "Operating procedures for information processing facilities are written down and available to those who need them.",
-      "practice": [
-        "Runbooks for system operations",
-        "Version-controlled procedure library",
-        "Procedures reviewed after changes"
-      ],
+      "summary": "Document operating procedures for information processing and make them available to the people who need them.",
       "attrs": {
+        "objective": "Documented procedures reduce errors and dependency on individuals.",
+        "implementation": [
+          "Identify activities needing procedures (backups, onboarding, patching)",
+          "Write and approve procedures",
+          "Store them where staff can find them",
+          "Review periodically"
+        ],
+        "evidence": [
+          "Procedure library",
+          "Version and approval history",
+          "Access to procedures",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Procedures exist only in people's heads",
+          "Out-of-date runbooks"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6",
+      "id": "A.6",
       "kind": "family",
       "title": "People controls",
-      "summary": "Measures covering staff before, during and after employment so that people understand and meet their security responsibilities."
+      "summary": "Controls covering people before, during and after employment, including remote work and reporting."
     },
     {
-      "id": "6.1",
-      "parent": "6",
+      "id": "A.6.1",
+      "parent": "A.6",
       "kind": "control",
       "title": "Screening",
-      "summary": "Background checks on candidates are carried out before joining, proportionate to the role, law and risk.",
-      "practice": [
-        "Identity, reference and right-to-work checks",
-        "Enhanced checks for privileged roles",
-        "Re-screening policy where required"
-      ],
+      "summary": "Check the background of candidates before they join, and periodically where appropriate, in proportion to the role's risk and applicable law.",
       "attrs": {
+        "objective": "Screening reduces the risk of hiring people who could misuse access.",
+        "implementation": [
+          "Define screening levels by role sensitivity",
+          "Verify identity, references and qualifications",
+          "Follow local legal limits on checks",
+          "Re-screen for high-risk roles where allowed"
+        ],
+        "evidence": [
+          "Screening policy",
+          "Completed screening records",
+          "Legal review of checks",
+          "Role sensitivity mapping"
+        ],
+        "pitfalls": [
+          "Contractors not screened",
+          "Screening started after access was granted"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6.2",
-      "parent": "6",
+      "id": "A.6.2",
+      "parent": "A.6",
       "kind": "control",
       "title": "Terms and conditions of employment",
-      "summary": "Employment contracts state the employee's and organization's security responsibilities.",
-      "practice": [
-        "Security and confidentiality clauses in contracts",
-        "Policy acceptance as condition of employment",
-        "Responsibilities that continue after leaving"
-      ],
+      "summary": "Employment and contractor agreements state the security responsibilities of both the person and the organisation.",
       "attrs": {
+        "objective": "Contractual terms make security obligations clear and enforceable.",
+        "implementation": [
+          "Add security and confidentiality clauses to contracts",
+          "Reference policies people must follow",
+          "Cover obligations continuing after exit",
+          "Have legal review templates"
+        ],
+        "evidence": [
+          "Contract templates",
+          "Signed contracts",
+          "Legal review records",
+          "Policy references"
+        ],
+        "pitfalls": [
+          "Old contracts lacking security clauses",
+          "Contractor agreements not covering security"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6.3",
-      "parent": "6",
+      "id": "A.6.3",
+      "parent": "A.6",
       "kind": "control",
       "title": "Information security awareness, education and training",
-      "summary": "Staff receive security awareness and role-relevant training, refreshed regularly.",
-      "practice": [
-        "Onboarding security training",
-        "Annual refresher and phishing simulations",
-        "Specialist training for developers and admins"
-      ],
+      "summary": "Staff and relevant third parties get security awareness, education and training suited to their roles, refreshed regularly.",
       "attrs": {
+        "objective": "Trained people make fewer mistakes and spot attacks.",
+        "implementation": [
+          "Run onboarding security training",
+          "Deliver annual refreshers",
+          "Provide role-based training (developers, admins)",
+          "Run phishing simulations and track results"
+        ],
+        "evidence": [
+          "Training plan",
+          "Completion records",
+          "Role-based course materials",
+          "Phishing simulation metrics"
+        ],
+        "pitfalls": [
+          "Completion below target with no follow-up",
+          "No role-specific training for engineers"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6.4",
-      "parent": "6",
+      "id": "A.6.4",
+      "parent": "A.6",
       "kind": "control",
       "title": "Disciplinary process",
-      "summary": "A formal process exists to act on security policy violations.",
-      "practice": [
-        "Documented disciplinary procedure",
-        "Proportionate, fair handling of breaches",
-        "HR and security coordination"
-      ],
+      "summary": "A formal, communicated disciplinary process exists for people who break security policy.",
       "attrs": {
+        "objective": "Consistent consequences deter policy violations.",
+        "implementation": [
+          "Document the disciplinary process with HR",
+          "Communicate it to staff",
+          "Apply it consistently and fairly",
+          "Record cases"
+        ],
+        "evidence": [
+          "Disciplinary procedure",
+          "Communication evidence",
+          "Case records (anonymised)",
+          "HR policy"
+        ],
+        "pitfalls": [
+          "Process exists but never applied",
+          "Inconsistent treatment across teams"
+        ],
         "control_type": [
           "Preventive",
           "Corrective"
@@ -647,375 +1783,663 @@
       }
     },
     {
-      "id": "6.5",
-      "parent": "6",
+      "id": "A.6.5",
+      "parent": "A.6",
       "kind": "control",
       "title": "Responsibilities after termination or change of employment",
-      "summary": "Security duties that remain after someone leaves or changes role are defined and communicated.",
-      "practice": [
-        "Exit interviews reminding of confidentiality",
-        "Access adjusted on role change",
-        "Ongoing NDA obligations"
-      ],
+      "summary": "Security duties that continue after someone leaves or changes role are defined, communicated and enforced.",
       "attrs": {
+        "objective": "Confidentiality obligations should survive employment.",
+        "implementation": [
+          "Remind leavers of ongoing confidentiality duties",
+          "Adjust access on role change",
+          "Conduct exit interviews covering security",
+          "Record acknowledgements"
+        ],
+        "evidence": [
+          "Exit checklist",
+          "Acknowledgement forms",
+          "Access change records",
+          "Exit interview notes"
+        ],
+        "pitfalls": [
+          "Role movers keep old access",
+          "No reminder of obligations at exit"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6.6",
-      "parent": "6",
+      "id": "A.6.6",
+      "parent": "A.6",
       "kind": "control",
       "title": "Confidentiality or non-disclosure agreements",
-      "summary": "Agreements that protect confidential information are in place with staff and external parties and reviewed.",
-      "practice": [
-        "NDA templates for staff, contractors and partners",
-        "Register of signed NDAs",
-        "Periodic review of NDA terms"
-      ],
+      "summary": "Confidentiality or non-disclosure agreements reflecting your needs are identified, documented, reviewed and signed by staff and relevant parties.",
       "attrs": {
+        "objective": "NDAs protect sensitive information shared with people and partners.",
+        "implementation": [
+          "Maintain NDA templates for staff and third parties",
+          "Require signature before sharing sensitive information",
+          "Review templates periodically",
+          "Track signed NDAs"
+        ],
+        "evidence": [
+          "NDA templates",
+          "Signed NDAs",
+          "NDA register",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Information shared before NDA signed",
+          "Templates not legally reviewed"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6.7",
-      "parent": "6",
+      "id": "A.6.7",
+      "parent": "A.6",
       "kind": "control",
       "title": "Remote working",
-      "summary": "Security measures protect information accessed, processed or stored while people work away from the office.",
-      "practice": [
-        "Remote-working policy",
-        "VPN or zero-trust access with MFA",
-        "Guidance on home-office privacy"
-      ],
+      "summary": "Security measures protect information accessed, processed or stored when people work remotely.",
       "attrs": {
+        "objective": "Remote work expands the attack surface beyond the office.",
+        "implementation": [
+          "Write a remote working policy",
+          "Require managed devices, VPN or zero-trust access and MFA",
+          "Guide staff on secure home and public working",
+          "Monitor remote access"
+        ],
+        "evidence": [
+          "Remote working policy",
+          "Device management reports",
+          "Access configuration",
+          "User guidance"
+        ],
+        "pitfalls": [
+          "Personal devices used without controls",
+          "Public Wi-Fi risks not addressed"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "6.8",
-      "parent": "6",
+      "id": "A.6.8",
+      "parent": "A.6",
       "kind": "control",
       "title": "Information security event reporting",
-      "summary": "People have an easy, known way to report observed or suspected security events promptly.",
-      "practice": [
-        "Report-phishing button and security mailbox",
-        "Clear reporting guidance in training",
-        "No-blame reporting culture"
-      ],
+      "summary": "Give people an easy, timely way to report observed or suspected security events.",
       "attrs": {
+        "objective": "Early reports from staff catch incidents sooner.",
+        "implementation": [
+          "Provide a simple reporting channel (email, button, form)",
+          "Publicise it in training",
+          "Acknowledge reports and give feedback",
+          "Track report volume and quality"
+        ],
+        "evidence": [
+          "Reporting procedure",
+          "Reporting channel evidence",
+          "Report log",
+          "Awareness materials"
+        ],
+        "pitfalls": [
+          "Staff do not know how to report",
+          "Reports ignored or not acknowledged"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "7",
+      "id": "A.7",
       "kind": "family",
       "title": "Physical controls",
-      "summary": "Protection of sites, rooms, equipment and media against unauthorized physical access, damage and environmental threats."
+      "summary": "Protection of sites, rooms, equipment and media against physical and environmental threats."
     },
     {
-      "id": "7.1",
-      "parent": "7",
+      "id": "A.7.1",
+      "parent": "A.7",
       "kind": "control",
       "title": "Physical security perimeters",
-      "summary": "Boundaries are defined and used to protect areas containing information and processing facilities.",
-      "practice": [
-        "Fenced sites and locked entry points",
-        "Defined secure zones",
-        "Perimeter condition checks"
-      ],
+      "summary": "Define and use physical perimeters to protect areas holding information and assets.",
       "attrs": {
+        "objective": "Perimeters keep unauthorised people away from sensitive areas.",
+        "implementation": [
+          "Identify areas needing protection",
+          "Define perimeter controls (walls, doors, barriers)",
+          "Match strength to sensitivity",
+          "Inspect perimeters periodically"
+        ],
+        "evidence": [
+          "Site security plan",
+          "Floor plans with zones",
+          "Inspection records",
+          "Perimeter control list"
+        ],
+        "pitfalls": [
+          "Weak points such as unsecured fire exits",
+          "Shared buildings with unclear boundaries"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.2",
-      "parent": "7",
+      "id": "A.7.2",
+      "parent": "A.7",
       "kind": "control",
       "title": "Physical entry",
-      "summary": "Access to secure areas is limited to authorized people through entry controls.",
-      "practice": [
-        "Badge access with logs",
-        "Visitor sign-in and escort",
-        "Prompt removal of leavers' badges"
-      ],
+      "summary": "Protect secure areas with entry controls and access points.",
       "attrs": {
+        "objective": "Entry control prevents unauthorised physical access.",
+        "implementation": [
+          "Use badges or locks for entry",
+          "Register and escort visitors",
+          "Review physical access lists",
+          "Log entries to sensitive areas"
+        ],
+        "evidence": [
+          "Access control system logs",
+          "Visitor logs",
+          "Access list reviews",
+          "Badge issuance records"
+        ],
+        "pitfalls": [
+          "Tailgating not addressed",
+          "Leavers' badges still active"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.3",
-      "parent": "7",
+      "id": "A.7.3",
+      "parent": "A.7",
       "kind": "control",
       "title": "Securing offices, rooms and facilities",
-      "summary": "Offices, rooms and facilities are designed and run to keep information secure.",
-      "practice": [
-        "Locked server and comms rooms",
-        "Discreet signage for sensitive areas",
-        "Screens positioned away from windows"
-      ],
+      "summary": "Design and apply physical security for offices, rooms and facilities.",
       "attrs": {
+        "objective": "Secured rooms protect equipment and documents.",
+        "implementation": [
+          "Lock rooms containing sensitive equipment",
+          "Avoid signage revealing sensitive functions",
+          "Restrict keys",
+          "Review room security"
+        ],
+        "evidence": [
+          "Room security assessments",
+          "Key registers",
+          "Lock configurations",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Server rooms used as storage",
+          "Keys uncontrolled"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.4",
-      "parent": "7",
+      "id": "A.7.4",
+      "parent": "A.7",
       "kind": "control",
       "title": "Physical security monitoring",
-      "summary": "Premises are continuously watched for unauthorized physical access.",
-      "practice": [
-        "CCTV with retained footage",
-        "Intrusion alarms",
-        "Guard patrols or monitoring service"
-      ],
+      "summary": "Continuously monitor premises for unauthorised physical access.",
       "attrs": {
+        "objective": "Monitoring detects and deters physical intrusion.",
+        "implementation": [
+          "Install CCTV and intrusion alarms where appropriate",
+          "Define monitoring and response responsibilities",
+          "Retain footage per policy and law",
+          "Test alarms"
+        ],
+        "evidence": [
+          "CCTV coverage plan",
+          "Alarm test records",
+          "Monitoring procedures",
+          "Retention settings"
+        ],
+        "pitfalls": [
+          "Cameras not monitored or recording",
+          "Retention violating privacy law"
+        ],
         "control_type": "Detective",
         "new_in_2022": true
       }
     },
     {
-      "id": "7.5",
-      "parent": "7",
+      "id": "A.7.5",
+      "parent": "A.7",
       "kind": "control",
       "title": "Protecting against physical and environmental threats",
-      "summary": "Protection is in place against fire, flood, earthquake, unrest and other physical or environmental hazards.",
-      "practice": [
-        "Fire suppression and detection",
-        "Site risk assessment for natural hazards",
-        "Water-leak detection in data rooms"
-      ],
+      "summary": "Design and implement protection against physical and environmental threats such as fire, flood and power loss.",
       "attrs": {
+        "objective": "Environmental events can destroy assets and halt operations.",
+        "implementation": [
+          "Assess environmental risks per site",
+          "Install fire suppression, water detection and climate control",
+          "Maintain and test protective equipment",
+          "Plan responses"
+        ],
+        "evidence": [
+          "Environmental risk assessment",
+          "Maintenance and test records",
+          "Equipment inventory",
+          "Emergency procedures"
+        ],
+        "pitfalls": [
+          "Equipment located under water pipes",
+          "Suppression systems untested"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.6",
-      "parent": "7",
+      "id": "A.7.6",
+      "parent": "A.7",
       "kind": "control",
       "title": "Working in secure areas",
-      "summary": "Rules govern how people behave and work inside secure areas.",
-      "practice": [
-        "No unsupervised third parties in secure areas",
-        "Restrictions on cameras and phones",
-        "Two-person rules where justified"
-      ],
+      "summary": "Define and apply security measures for working in secure areas.",
       "attrs": {
+        "objective": "Rules inside secure areas prevent misuse of access.",
+        "implementation": [
+          "Define rules (no unsupervised visitors, no personal recording devices)",
+          "Brief authorised personnel",
+          "Supervise third-party work",
+          "Check compliance"
+        ],
+        "evidence": [
+          "Secure area rules",
+          "Briefing records",
+          "Supervision logs",
+          "Compliance checks"
+        ],
+        "pitfalls": [
+          "Contractors working unsupervised",
+          "Rules not communicated"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.7",
-      "parent": "7",
+      "id": "A.7.7",
+      "parent": "A.7",
       "kind": "control",
       "title": "Clear desk and clear screen",
-      "summary": "Papers and removable media are put away and screens locked when unattended.",
-      "practice": [
-        "Automatic screen lock",
-        "Lockable storage at desks",
-        "Spot checks of desks"
-      ],
+      "summary": "Set and enforce clear desk rules for papers and media and clear screen rules for devices.",
       "attrs": {
+        "objective": "Unattended documents and screens leak information.",
+        "implementation": [
+          "Publish a clear desk and screen policy",
+          "Enforce automatic screen locks",
+          "Provide lockable storage and shredding",
+          "Run spot checks"
+        ],
+        "evidence": [
+          "Policy",
+          "Screen lock configuration",
+          "Spot check results",
+          "Storage provision"
+        ],
+        "pitfalls": [
+          "Sensitive printouts left on printers",
+          "Screen lock timeouts too long"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.8",
-      "parent": "7",
+      "id": "A.7.8",
+      "parent": "A.7",
       "kind": "control",
       "title": "Equipment siting and protection",
-      "summary": "Equipment is placed and protected to reduce environmental risks and unauthorized access.",
-      "practice": [
-        "Racks in controlled rooms",
-        "Equipment away from water pipes and heat",
-        "Cable locks for exposed devices"
-      ],
+      "summary": "Site and protect equipment securely.",
       "attrs": {
+        "objective": "Proper placement reduces theft, damage and overlooking.",
+        "implementation": [
+          "Place equipment away from public view and hazards",
+          "Secure equipment physically where needed",
+          "Control food and drink near equipment",
+          "Review siting"
+        ],
+        "evidence": [
+          "Equipment siting guidelines",
+          "Site inspections",
+          "Physical locks inventory",
+          "Photos or checklists"
+        ],
+        "pitfalls": [
+          "Screens visible from public areas",
+          "Network gear in unlocked cupboards"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.9",
-      "parent": "7",
+      "id": "A.7.9",
+      "parent": "A.7",
       "kind": "control",
       "title": "Security of assets off-premises",
-      "summary": "Devices and information taken off-site are protected against loss and misuse.",
-      "practice": [
-        "Full-disk encryption on laptops",
-        "Rules for leaving devices unattended",
-        "Remote wipe capability"
-      ],
+      "summary": "Protect assets used or stored outside the organisation's premises.",
       "attrs": {
+        "objective": "Devices taken off-site face theft and loss.",
+        "implementation": [
+          "Encrypt portable devices",
+          "Define rules for taking equipment off-site",
+          "Track assets issued to individuals",
+          "Enable remote wipe"
+        ],
+        "evidence": [
+          "Off-site asset policy",
+          "Encryption reports",
+          "Asset assignment records",
+          "MDM configuration"
+        ],
+        "pitfalls": [
+          "Unencrypted laptops",
+          "No record of who holds which device"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.10",
-      "parent": "7",
+      "id": "A.7.10",
+      "parent": "A.7",
       "kind": "control",
       "title": "Storage media",
-      "summary": "Storage media are managed through their lifecycle of acquisition, use, transport and disposal.",
-      "practice": [
-        "Media inventory",
-        "Encrypted removable media",
-        "Restrictions on USB storage"
-      ],
+      "summary": "Manage storage media through acquisition, use, transport and disposal according to classification and handling rules.",
       "attrs": {
+        "objective": "Media can carry sensitive data out of controlled environments.",
+        "implementation": [
+          "Control use of removable media",
+          "Encrypt sensitive media",
+          "Protect media in transit",
+          "Securely destroy media at end of life"
+        ],
+        "evidence": [
+          "Media handling procedure",
+          "Removable media controls",
+          "Transport records",
+          "Destruction certificates"
+        ],
+        "pitfalls": [
+          "USB storage unrestricted",
+          "Media disposed without wiping"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.11",
-      "parent": "7",
+      "id": "A.7.11",
+      "parent": "A.7",
       "kind": "control",
       "title": "Supporting utilities",
-      "summary": "Facilities are protected against failures of power, cooling and other supporting utilities.",
-      "practice": [
-        "UPS and generator",
-        "Redundant cooling",
-        "Utility maintenance and testing"
-      ],
+      "summary": "Protect processing facilities from failures of supporting utilities such as power and cooling.",
       "attrs": {
+        "objective": "Utility failures cause outages and damage.",
+        "implementation": [
+          "Provide UPS and generator capacity where needed",
+          "Monitor utilities",
+          "Maintain and test backup power",
+          "Plan for extended outages"
+        ],
+        "evidence": [
+          "Utility design documents",
+          "UPS/generator test records",
+          "Monitoring alerts",
+          "Maintenance contracts"
+        ],
+        "pitfalls": [
+          "UPS batteries never tested",
+          "Single power feed to critical systems"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.12",
-      "parent": "7",
+      "id": "A.7.12",
+      "parent": "A.7",
       "kind": "control",
       "title": "Cabling security",
-      "summary": "Power and data cables are protected against interception, interference and damage.",
-      "practice": [
-        "Cables in conduits or locked risers",
-        "Labelled patch panels",
-        "Separation of power and data runs"
-      ],
+      "summary": "Protect power, data and supporting cables from interception, interference and damage.",
       "attrs": {
+        "objective": "Damaged or tapped cables disrupt services or leak data.",
+        "implementation": [
+          "Route cables through protected paths",
+          "Separate power and data cables",
+          "Label and document cabling",
+          "Restrict access to patch panels"
+        ],
+        "evidence": [
+          "Cabling diagrams",
+          "Inspection records",
+          "Access controls for comms rooms",
+          "Labelling evidence"
+        ],
+        "pitfalls": [
+          "Exposed cabling in public areas",
+          "Undocumented cabling"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.13",
-      "parent": "7",
+      "id": "A.7.13",
+      "parent": "A.7",
       "kind": "control",
       "title": "Equipment maintenance",
-      "summary": "Equipment is maintained properly so it stays available and secure.",
-      "practice": [
-        "Maintenance schedule from manufacturer guidance",
-        "Authorized maintainers only",
-        "Data protection when equipment leaves for repair"
-      ],
+      "summary": "Maintain equipment correctly to keep information available, intact and confidential.",
       "attrs": {
+        "objective": "Poorly maintained equipment fails and can leak data during servicing.",
+        "implementation": [
+          "Follow manufacturer maintenance schedules",
+          "Use authorised maintenance personnel",
+          "Supervise or sanitise before external repair",
+          "Record maintenance"
+        ],
+        "evidence": [
+          "Maintenance schedules",
+          "Maintenance logs",
+          "Supplier agreements",
+          "Sanitisation records"
+        ],
+        "pitfalls": [
+          "Devices sent for repair with data intact",
+          "Maintenance not recorded"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "7.14",
-      "parent": "7",
+      "id": "A.7.14",
+      "parent": "A.7",
       "kind": "control",
       "title": "Secure disposal or re-use of equipment",
-      "summary": "Data and licensed software are removed or destroyed before equipment is disposed of or reused.",
-      "practice": [
-        "Certified data wiping or shredding",
-        "Disposal certificates from vendors",
-        "Disposal register"
-      ],
+      "summary": "Verify that storage on equipment is securely wiped or destroyed before disposal or re-use.",
       "attrs": {
+        "objective": "Disposed devices are a common source of data leaks.",
+        "implementation": [
+          "Define approved wiping and destruction methods",
+          "Use certified disposal vendors",
+          "Record serial numbers and certificates",
+          "Verify wiping on re-used devices"
+        ],
+        "evidence": [
+          "Disposal procedure",
+          "Destruction certificates",
+          "Asset disposal log",
+          "Vendor agreements"
+        ],
+        "pitfalls": [
+          "Devices sold without wiping",
+          "No certificates from disposal vendor"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8",
+      "id": "A.8",
       "kind": "family",
       "title": "Technological controls",
-      "summary": "Technical safeguards for endpoints, identities, networks, software development and operations that protect systems and data."
+      "summary": "Technical controls for endpoints, access, operations, networks, cryptography and secure development."
     },
     {
-      "id": "8.1",
-      "parent": "8",
+      "id": "A.8.1",
+      "parent": "A.8",
       "kind": "control",
       "title": "User endpoint devices",
-      "summary": "Information on and accessed through user devices such as laptops and phones is protected.",
-      "practice": [
-        "Mobile device management enrolment",
-        "Baseline hardening and encryption",
-        "Rules for personal devices"
-      ],
+      "summary": "Protect information stored on, processed by or accessible through user endpoint devices such as laptops and phones.",
       "attrs": {
+        "objective": "Endpoints are the most targeted entry point.",
+        "implementation": [
+          "Enrol devices in management (MDM/UEM)",
+          "Enforce encryption, screen lock and OS updates",
+          "Deploy endpoint protection",
+          "Define BYOD rules"
+        ],
+        "evidence": [
+          "Device management reports",
+          "Encryption and patch compliance",
+          "EDR coverage reports",
+          "BYOD policy"
+        ],
+        "pitfalls": [
+          "Unmanaged devices accessing company data",
+          "Compliance reports not reviewed"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.2",
-      "parent": "8",
+      "id": "A.8.2",
+      "parent": "A.8",
       "kind": "control",
       "title": "Privileged access rights",
-      "summary": "Powerful access is tightly restricted, granted on need and closely managed.",
-      "practice": [
-        "Separate admin accounts",
-        "Just-in-time privileged access",
-        "Privileged session logging"
-      ],
+      "summary": "Restrict and manage the allocation and use of privileged access rights.",
       "attrs": {
+        "objective": "Privileged accounts give attackers full control.",
+        "implementation": [
+          "Inventory privileged accounts",
+          "Grant privileges just-in-time where possible",
+          "Use separate admin accounts with MFA",
+          "Log and review privileged activity"
+        ],
+        "evidence": [
+          "Privileged account inventory",
+          "PAM tool configuration",
+          "Privileged access reviews",
+          "Activity logs"
+        ],
+        "pitfalls": [
+          "Daily work done with admin accounts",
+          "Too many standing admins"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.3",
-      "parent": "8",
+      "id": "A.8.3",
+      "parent": "A.8",
       "kind": "control",
       "title": "Information access restriction",
-      "summary": "Access to information and application functions is limited according to the access control rules.",
-      "practice": [
-        "Role-based permissions in applications",
-        "Data-level access restrictions",
-        "Default-deny configuration"
-      ],
+      "summary": "Restrict access to information and application functions according to the access control policy.",
       "attrs": {
+        "objective": "Fine-grained restrictions limit the impact of compromised accounts.",
+        "implementation": [
+          "Implement role-based permissions in applications",
+          "Restrict access to sensitive data sets",
+          "Prevent anonymous access to sensitive resources",
+          "Test permissions"
+        ],
+        "evidence": [
+          "Role/permission configurations",
+          "Access test results",
+          "Data access logs",
+          "Application security settings"
+        ],
+        "pitfalls": [
+          "Broad 'everyone' permissions on shares",
+          "Public cloud storage buckets"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.4",
-      "parent": "8",
+      "id": "A.8.4",
+      "parent": "A.8",
       "kind": "control",
       "title": "Access to source code",
-      "summary": "Read and write access to source code, development tools and libraries is controlled.",
-      "practice": [
-        "Repository permissions by team",
-        "Protected branches",
-        "Audit of repository access"
-      ],
+      "summary": "Manage read and write access to source code, development tools and software libraries.",
       "attrs": {
+        "objective": "Source code access enables tampering and secret theft.",
+        "implementation": [
+          "Control repository permissions by team",
+          "Require reviewed pull requests for protected branches",
+          "Scan for secrets in code",
+          "Log repository access"
+        ],
+        "evidence": [
+          "Repository permission settings",
+          "Branch protection rules",
+          "Secret scanning results",
+          "Access logs"
+        ],
+        "pitfalls": [
+          "Everyone has admin on repositories",
+          "Secrets committed to code"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.5",
-      "parent": "8",
+      "id": "A.8.5",
+      "parent": "A.8",
       "kind": "control",
       "title": "Secure authentication",
-      "summary": "Authentication methods are strong enough for the sensitivity of the systems and data involved.",
-      "practice": [
-        "MFA for remote and privileged access",
-        "Account lockout and rate limiting",
-        "Phishing-resistant methods for high-risk users"
-      ],
+      "summary": "Implement secure authentication technologies and procedures based on access restrictions and policy.",
       "attrs": {
+        "objective": "Strong authentication blocks credential-based attacks.",
+        "implementation": [
+          "Enforce MFA, especially for remote and privileged access",
+          "Use SSO for applications",
+          "Lock out or throttle repeated failures",
+          "Protect authentication logs"
+        ],
+        "evidence": [
+          "MFA coverage reports",
+          "SSO configuration",
+          "Lockout settings",
+          "Authentication logs"
+        ],
+        "pitfalls": [
+          "Legacy apps without MFA",
+          "MFA bypass exceptions undocumented"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.6",
-      "parent": "8",
+      "id": "A.8.6",
+      "parent": "A.8",
       "kind": "control",
       "title": "Capacity management",
-      "summary": "Resource usage is monitored and adjusted to meet current and expected demand.",
-      "practice": [
-        "Capacity dashboards and alerts",
-        "Forecasting for growth",
-        "Auto-scaling where suitable"
-      ],
+      "summary": "Monitor and adjust resource use against current and expected capacity needs.",
       "attrs": {
+        "objective": "Capacity problems cause outages and loss of availability.",
+        "implementation": [
+          "Monitor CPU, storage, network and licence usage",
+          "Set alert thresholds",
+          "Forecast growth",
+          "Plan capacity changes"
+        ],
+        "evidence": [
+          "Monitoring dashboards",
+          "Capacity plans",
+          "Alert configurations",
+          "Incident records for capacity"
+        ],
+        "pitfalls": [
+          "Storage filling unnoticed",
+          "No forecasting"
+        ],
         "control_type": [
           "Preventive",
           "Detective"
@@ -1023,17 +2447,29 @@
       }
     },
     {
-      "id": "8.7",
-      "parent": "8",
+      "id": "A.8.7",
+      "parent": "A.8",
       "kind": "control",
       "title": "Protection against malware",
-      "summary": "Defences against malware are in place and supported by user awareness.",
-      "practice": [
-        "EDR or anti-malware on endpoints and servers",
-        "Email attachment scanning",
-        "User training on malicious files"
-      ],
+      "summary": "Protect against malware with technical measures supported by user awareness.",
       "attrs": {
+        "objective": "Malware is a primary means of compromise and ransomware.",
+        "implementation": [
+          "Deploy anti-malware/EDR on all supported endpoints and servers",
+          "Keep signatures and engines current",
+          "Block risky file types and macros",
+          "Train users to recognise malicious content"
+        ],
+        "evidence": [
+          "EDR coverage and health reports",
+          "Detection and response logs",
+          "Email filtering configuration",
+          "Awareness records"
+        ],
+        "pitfalls": [
+          "Servers excluded from protection",
+          "Alerts not investigated"
+        ],
         "control_type": [
           "Preventive",
           "Detective",
@@ -1042,17 +2478,29 @@
       }
     },
     {
-      "id": "8.8",
-      "parent": "8",
+      "id": "A.8.8",
+      "parent": "A.8",
       "kind": "control",
       "title": "Management of technical vulnerabilities",
-      "summary": "Vulnerability information is gathered, exposure is assessed and fixes are applied in good time.",
-      "practice": [
-        "Regular vulnerability scanning",
-        "Patch SLAs by severity",
-        "Tracking of exceptions and compensating controls"
-      ],
+      "summary": "Get information about technical vulnerabilities, evaluate your exposure and take appropriate action in good time.",
       "attrs": {
+        "objective": "Unpatched vulnerabilities are among the most exploited weaknesses.",
+        "implementation": [
+          "Scan systems and applications regularly",
+          "Prioritise by severity and exploitability",
+          "Patch within defined SLAs",
+          "Track exceptions with compensating controls"
+        ],
+        "evidence": [
+          "Vulnerability scan reports",
+          "Patch SLA metrics",
+          "Exception register",
+          "Remediation tickets"
+        ],
+        "pitfalls": [
+          "Scanning not covering cloud and containers",
+          "Critical vulnerabilities past SLA"
+        ],
         "control_type": [
           "Preventive",
           "Corrective"
@@ -1060,65 +2508,113 @@
       }
     },
     {
-      "id": "8.9",
-      "parent": "8",
+      "id": "A.8.9",
+      "parent": "A.8",
       "kind": "control",
       "title": "Configuration management",
-      "summary": "Secure configurations for hardware, software, services and networks are defined, applied, monitored and reviewed.",
-      "practice": [
-        "Hardening baselines such as CIS-style benchmarks",
-        "Infrastructure as code with review",
-        "Configuration drift detection"
-      ],
+      "summary": "Establish, document, implement, monitor and review security configurations of hardware, software, services and networks.",
       "attrs": {
+        "objective": "Insecure defaults and configuration drift create easy openings.",
+        "implementation": [
+          "Define hardened baselines (e.g. based on CIS benchmarks)",
+          "Apply baselines with automation",
+          "Detect configuration drift",
+          "Review and update baselines"
+        ],
+        "evidence": [
+          "Baseline documents",
+          "Configuration management tool outputs",
+          "Drift reports",
+          "Change records"
+        ],
+        "pitfalls": [
+          "Default passwords left in place",
+          "Drift not monitored"
+        ],
         "control_type": "Preventive",
         "new_in_2022": true
       }
     },
     {
-      "id": "8.10",
-      "parent": "8",
+      "id": "A.8.10",
+      "parent": "A.8",
       "kind": "control",
       "title": "Information deletion",
-      "summary": "Information that is no longer needed is deleted from systems, devices and services.",
-      "practice": [
-        "Retention-based deletion jobs",
-        "Verified deletion by service providers",
-        "Deletion records for sensitive data"
-      ],
+      "summary": "Delete information in systems, devices and storage when it is no longer required.",
       "attrs": {
+        "objective": "Keeping data longer than needed increases breach impact and legal risk.",
+        "implementation": [
+          "Define retention periods by data type",
+          "Automate deletion where possible",
+          "Verify deletion with providers",
+          "Record deletion activities"
+        ],
+        "evidence": [
+          "Retention and deletion policy",
+          "Deletion job configurations",
+          "Provider deletion confirmations",
+          "Deletion logs"
+        ],
+        "pitfalls": [
+          "Backups retaining data indefinitely",
+          "No deletion in SaaS tools"
+        ],
         "control_type": "Preventive",
         "new_in_2022": true
       }
     },
     {
-      "id": "8.11",
-      "parent": "8",
+      "id": "A.8.11",
+      "parent": "A.8",
       "kind": "control",
       "title": "Data masking",
-      "summary": "Sensitive data is masked, pseudonymised or anonymised where full values are not required.",
-      "practice": [
-        "Masked data in test environments",
-        "Partial display of card or ID numbers",
-        "Pseudonymised analytics datasets"
-      ],
+      "summary": "Use data masking according to access policy and business needs, taking legal requirements into account.",
       "attrs": {
+        "objective": "Masking limits exposure of sensitive data to those who do not need it.",
+        "implementation": [
+          "Identify fields needing masking (e.g. card numbers, IDs)",
+          "Apply masking, pseudonymisation or tokenisation",
+          "Use masked data in non-production",
+          "Review masking rules"
+        ],
+        "evidence": [
+          "Masking standard",
+          "Configuration of masking tools",
+          "Non-production data samples",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Production data copied into test",
+          "Masking reversible by many users"
+        ],
         "control_type": "Preventive",
         "new_in_2022": true
       }
     },
     {
-      "id": "8.12",
-      "parent": "8",
+      "id": "A.8.12",
+      "parent": "A.8",
       "kind": "control",
       "title": "Data leakage prevention",
-      "summary": "Measures detect and stop unauthorized disclosure or extraction of sensitive information.",
-      "practice": [
-        "DLP rules on email and cloud storage",
-        "Blocking uploads to unapproved services",
-        "Alerts on bulk data exports"
-      ],
+      "summary": "Apply data leakage prevention measures to systems, networks and devices handling sensitive information.",
       "attrs": {
+        "objective": "DLP reduces accidental and malicious data exfiltration.",
+        "implementation": [
+          "Identify sensitive data and leakage channels",
+          "Deploy DLP rules on email, endpoint and cloud",
+          "Monitor and investigate alerts",
+          "Tune rules to reduce noise"
+        ],
+        "evidence": [
+          "DLP policy and rules",
+          "DLP alert logs",
+          "Investigation records",
+          "Coverage reports"
+        ],
+        "pitfalls": [
+          "DLP in monitor-only mode forever",
+          "Cloud channels not covered"
+        ],
         "control_type": [
           "Preventive",
           "Detective"
@@ -1127,275 +2623,491 @@
       }
     },
     {
-      "id": "8.13",
-      "parent": "8",
+      "id": "A.8.13",
+      "parent": "A.8",
       "kind": "control",
       "title": "Information backup",
-      "summary": "Backups of information, software and systems are taken and tested according to an agreed approach.",
-      "practice": [
-        "Backup schedule meeting RPOs",
-        "Offline or immutable copies",
-        "Regular restore tests"
-      ],
+      "summary": "Keep and regularly test backups of information, software and systems according to an agreed backup policy.",
       "attrs": {
+        "objective": "Tested backups are the last line of defence against ransomware and failure.",
+        "implementation": [
+          "Define backup scope, frequency and retention",
+          "Keep at least one offline or immutable copy",
+          "Test restores regularly",
+          "Monitor backup job success"
+        ],
+        "evidence": [
+          "Backup policy",
+          "Backup job reports",
+          "Restore test records",
+          "Immutable storage configuration"
+        ],
+        "pitfalls": [
+          "Restores never tested",
+          "Backups reachable with the same admin credentials"
+        ],
         "control_type": "Corrective"
       }
     },
     {
-      "id": "8.14",
-      "parent": "8",
+      "id": "A.8.14",
+      "parent": "A.8",
       "kind": "control",
       "title": "Redundancy of information processing facilities",
-      "summary": "Enough redundancy is built in to meet availability requirements.",
-      "practice": [
-        "Clustered or multi-zone deployment",
-        "Redundant network links",
-        "Failover testing"
-      ],
+      "summary": "Provide enough redundancy in information processing facilities to meet availability requirements.",
       "attrs": {
+        "objective": "Single points of failure cause outages.",
+        "implementation": [
+          "Identify critical systems and availability targets",
+          "Design redundancy (clusters, multi-zone)",
+          "Test failover",
+          "Review redundancy after changes"
+        ],
+        "evidence": [
+          "Architecture diagrams",
+          "Failover test results",
+          "Availability targets",
+          "Monitoring reports"
+        ],
+        "pitfalls": [
+          "Failover never tested",
+          "Hidden single points of failure such as DNS"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.15",
-      "parent": "8",
+      "id": "A.8.15",
+      "parent": "A.8",
       "kind": "control",
       "title": "Logging",
-      "summary": "Logs of activities, exceptions, faults and other relevant events are produced, kept, protected and analysed.",
-      "practice": [
-        "Central log platform",
-        "Tamper-resistant log storage",
-        "Defined retention periods"
-      ],
+      "summary": "Produce, store, protect and analyse logs of activities, exceptions, faults and relevant events.",
       "attrs": {
+        "objective": "Logs are essential to detect and investigate incidents.",
+        "implementation": [
+          "Define which events to log per system",
+          "Centralise logs (e.g. SIEM)",
+          "Protect logs from tampering",
+          "Retain logs per policy"
+        ],
+        "evidence": [
+          "Logging standard",
+          "SIEM source list",
+          "Log integrity controls",
+          "Retention settings"
+        ],
+        "pitfalls": [
+          "Critical systems not sending logs",
+          "Logs deletable by admins"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "8.16",
-      "parent": "8",
+      "id": "A.8.16",
+      "parent": "A.8",
       "kind": "control",
       "title": "Monitoring activities",
-      "summary": "Networks, systems and applications are watched for unusual behaviour, with action taken on potential incidents.",
-      "practice": [
-        "SIEM correlation rules",
-        "Alert triage process",
-        "Baselines of normal behaviour"
-      ],
+      "summary": "Monitor networks, systems and applications for anomalous behaviour and act on potential incidents.",
       "attrs": {
+        "objective": "Monitoring turns logs into detection.",
+        "implementation": [
+          "Define use cases and detection rules",
+          "Set baselines of normal behaviour",
+          "Staff or outsource monitoring",
+          "Escalate alerts to incident response"
+        ],
+        "evidence": [
+          "Detection rule inventory",
+          "Alert handling records",
+          "Monitoring coverage",
+          "SOC reports"
+        ],
+        "pitfalls": [
+          "Alerts unreviewed outside office hours",
+          "Detection rules never tuned"
+        ],
         "control_type": "Detective",
         "new_in_2022": true
       }
     },
     {
-      "id": "8.17",
-      "parent": "8",
+      "id": "A.8.17",
+      "parent": "A.8",
       "kind": "control",
       "title": "Clock synchronization",
-      "summary": "System clocks are synchronized to approved time sources so events can be correlated.",
-      "practice": [
-        "NTP from trusted sources",
-        "Monitoring for clock drift",
-        "Consistent time zones in logs"
-      ],
+      "summary": "Synchronise system clocks to approved time sources.",
       "attrs": {
+        "objective": "Consistent time is needed to correlate events in investigations.",
+        "implementation": [
+          "Configure NTP from trusted sources",
+          "Apply to all systems and devices",
+          "Monitor time drift",
+          "Document time sources"
+        ],
+        "evidence": [
+          "NTP configuration",
+          "Drift monitoring",
+          "Time source documentation",
+          "Sample log timestamps"
+        ],
+        "pitfalls": [
+          "Devices with incorrect time",
+          "Mixed time zones in logs without normalisation"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "8.18",
-      "parent": "8",
+      "id": "A.8.18",
+      "parent": "A.8",
       "kind": "control",
       "title": "Use of privileged utility programs",
-      "summary": "Utilities that can bypass system or application controls are restricted and tightly controlled.",
-      "practice": [
-        "Allow-listing of admin tools",
-        "Restricting utilities to admin accounts",
-        "Logging use of powerful tools"
-      ],
+      "summary": "Restrict and tightly control utility programs that can override system and application controls.",
       "attrs": {
+        "objective": "Powerful utilities can bypass security controls.",
+        "implementation": [
+          "Inventory privileged utilities",
+          "Restrict their use to authorised admins",
+          "Log their use",
+          "Remove unnecessary utilities"
+        ],
+        "evidence": [
+          "Utility inventory",
+          "Access restrictions",
+          "Usage logs",
+          "Application allow-listing"
+        ],
+        "pitfalls": [
+          "Admin tools available to all users",
+          "Utility use not logged"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.19",
-      "parent": "8",
+      "id": "A.8.19",
+      "parent": "A.8",
       "kind": "control",
       "title": "Installation of software on operational systems",
-      "summary": "Installing software on production systems is controlled through defined procedures.",
-      "practice": [
-        "Approved software catalogue",
-        "Users without local install rights",
-        "Change control for production installs"
-      ],
+      "summary": "Use procedures and measures to manage software installation on operational systems securely.",
       "attrs": {
+        "objective": "Uncontrolled installation introduces malware and instability.",
+        "implementation": [
+          "Restrict installation rights",
+          "Use approved software catalogues",
+          "Test software before production",
+          "Record installations"
+        ],
+        "evidence": [
+          "Software installation policy",
+          "Approved software list",
+          "Installation logs",
+          "Change records"
+        ],
+        "pitfalls": [
+          "Users with local admin installing anything",
+          "No approved catalogue"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.20",
-      "parent": "8",
+      "id": "A.8.20",
+      "parent": "A.8",
       "kind": "control",
       "title": "Networks security",
-      "summary": "Networks and network devices are secured, managed and controlled to protect information in systems and applications.",
-      "practice": [
-        "Firewall and router hardening",
-        "Network device management on separate plane",
-        "Regular rule reviews"
-      ],
+      "summary": "Secure, manage and control networks and network devices to protect information in systems and applications.",
       "attrs": {
+        "objective": "Network controls limit attacker movement and exposure.",
+        "implementation": [
+          "Document network architecture",
+          "Harden and patch network devices",
+          "Restrict management access",
+          "Monitor network traffic"
+        ],
+        "evidence": [
+          "Network diagrams",
+          "Device configurations",
+          "Firewall rule reviews",
+          "Monitoring records"
+        ],
+        "pitfalls": [
+          "Outdated diagrams",
+          "Firewall rules never reviewed"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.21",
-      "parent": "8",
+      "id": "A.8.21",
+      "parent": "A.8",
       "kind": "control",
       "title": "Security of network services",
-      "summary": "Security features, service levels and requirements of network services are identified and monitored.",
-      "practice": [
-        "Security requirements in network service contracts",
-        "Monitoring of provider performance",
-        "Encryption for managed WAN links"
-      ],
+      "summary": "Identify, implement and monitor security mechanisms, service levels and requirements of network services.",
       "attrs": {
+        "objective": "Network service providers must meet security needs too.",
+        "implementation": [
+          "Define security requirements for network services (ISP, SD-WAN, VPN)",
+          "Include them in agreements",
+          "Monitor service performance",
+          "Review periodically"
+        ],
+        "evidence": [
+          "Service agreements",
+          "Security requirements",
+          "Monitoring reports",
+          "Review records"
+        ],
+        "pitfalls": [
+          "Network services with no security terms",
+          "Provider performance unmonitored"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.22",
-      "parent": "8",
+      "id": "A.8.22",
+      "parent": "A.8",
       "kind": "control",
       "title": "Segregation of networks",
-      "summary": "Groups of services, users and systems are separated into distinct network segments.",
-      "practice": [
-        "VLANs or subnets by trust level",
-        "Separate guest and corporate Wi-Fi",
-        "Isolated production and test networks"
-      ],
+      "summary": "Separate groups of services, users and systems in the organisation's networks.",
       "attrs": {
+        "objective": "Segmentation contains breaches and limits lateral movement.",
+        "implementation": [
+          "Define network zones by trust level",
+          "Separate guest, user, server and production networks",
+          "Restrict traffic between zones",
+          "Test segmentation"
+        ],
+        "evidence": [
+          "Segmentation design",
+          "Firewall/VLAN configurations",
+          "Segmentation test results",
+          "Zone documentation"
+        ],
+        "pitfalls": [
+          "Flat networks",
+          "Exceptions that defeat segmentation"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.23",
-      "parent": "8",
+      "id": "A.8.23",
+      "parent": "A.8",
       "kind": "control",
       "title": "Web filtering",
-      "summary": "Access to external websites is managed to reduce exposure to malicious content.",
-      "practice": [
-        "DNS or proxy filtering of malicious categories",
-        "Blocking newly registered domains",
-        "Logging of web access"
-      ],
+      "summary": "Manage access to external websites to reduce exposure to malicious content.",
       "attrs": {
+        "objective": "Blocking risky sites prevents many malware infections.",
+        "implementation": [
+          "Deploy web filtering via proxy or DNS",
+          "Block malicious and high-risk categories",
+          "Handle exceptions",
+          "Review filtering reports"
+        ],
+        "evidence": [
+          "Web filtering configuration",
+          "Blocked category list",
+          "Exception records",
+          "Reports"
+        ],
+        "pitfalls": [
+          "Filtering not applied to remote users",
+          "Exceptions granted permanently"
+        ],
         "control_type": "Preventive",
         "new_in_2022": true
       }
     },
     {
-      "id": "8.24",
-      "parent": "8",
+      "id": "A.8.24",
+      "parent": "A.8",
       "kind": "control",
       "title": "Use of cryptography",
-      "summary": "Rules for effective use of cryptography, including key management, are defined and applied.",
-      "practice": [
-        "Cryptography standard listing approved algorithms",
-        "Key management system or HSM",
-        "Key rotation and revocation procedures"
-      ],
+      "summary": "Define and apply rules for effective use of cryptography, including key management.",
       "attrs": {
+        "objective": "Correct cryptography protects confidentiality and integrity.",
+        "implementation": [
+          "Write a cryptography policy (approved algorithms, key lengths)",
+          "Encrypt data at rest and in transit",
+          "Manage keys through their lifecycle",
+          "Review for deprecated algorithms"
+        ],
+        "evidence": [
+          "Cryptography policy",
+          "Encryption configurations",
+          "Key management procedures",
+          "TLS scan results"
+        ],
+        "pitfalls": [
+          "Weak protocols still enabled",
+          "Keys stored alongside encrypted data"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.25",
-      "parent": "8",
+      "id": "A.8.25",
+      "parent": "A.8",
       "kind": "control",
       "title": "Secure development life cycle",
-      "summary": "Security is built into every stage of software and system development.",
-      "practice": [
-        "Secure SDLC policy",
-        "Threat modelling in design",
-        "Security gates in the pipeline"
-      ],
+      "summary": "Set and apply rules for secure development of software and systems.",
       "attrs": {
+        "objective": "Building security in is cheaper than fixing it later.",
+        "implementation": [
+          "Define a secure development lifecycle",
+          "Include threat modelling and security reviews",
+          "Use security tooling in CI/CD",
+          "Train developers"
+        ],
+        "evidence": [
+          "SDLC documentation",
+          "Threat models",
+          "CI/CD security tool results",
+          "Developer training records"
+        ],
+        "pitfalls": [
+          "SDLC on paper only",
+          "Security tools in pipeline but failures ignored"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.26",
-      "parent": "8",
+      "id": "A.8.26",
+      "parent": "A.8",
       "kind": "control",
       "title": "Application security requirements",
-      "summary": "Security requirements are identified, specified and approved when building or buying applications.",
-      "practice": [
-        "Security requirements in user stories",
-        "Use of a standard such as ASVS",
-        "Requirements checked at acceptance"
-      ],
+      "summary": "Identify, specify and approve security requirements when developing or acquiring applications.",
       "attrs": {
+        "objective": "Requirements ensure applications meet security needs from the start.",
+        "implementation": [
+          "Use security requirement checklists (e.g. ASVS)",
+          "Include requirements in user stories and RFPs",
+          "Approve requirements with security",
+          "Verify them in testing"
+        ],
+        "evidence": [
+          "Security requirements documents",
+          "RFP/contract clauses",
+          "Approval records",
+          "Test evidence"
+        ],
+        "pitfalls": [
+          "Requirements missing for purchased software",
+          "Requirements not tested"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.27",
-      "parent": "8",
+      "id": "A.8.27",
+      "parent": "A.8",
       "kind": "control",
       "title": "Secure system architecture and engineering principles",
-      "summary": "Principles for designing secure systems are set, documented and applied.",
-      "practice": [
-        "Documented secure-design principles",
-        "Defence in depth and least privilege in designs",
-        "Architecture reviews"
-      ],
+      "summary": "Establish, document and apply principles for engineering secure systems in all development work.",
       "attrs": {
+        "objective": "Sound architecture principles prevent classes of weaknesses.",
+        "implementation": [
+          "Define principles (defence in depth, least privilege, zero trust, secure defaults)",
+          "Apply them in architecture reviews",
+          "Document reference architectures",
+          "Review principles periodically"
+        ],
+        "evidence": [
+          "Security architecture principles",
+          "Architecture review records",
+          "Reference designs",
+          "Review history"
+        ],
+        "pitfalls": [
+          "Principles not used in design reviews",
+          "No architecture review step"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.28",
-      "parent": "8",
+      "id": "A.8.28",
+      "parent": "A.8",
       "kind": "control",
       "title": "Secure coding",
-      "summary": "Secure coding practices are applied when developing software.",
-      "practice": [
-        "Secure coding guidelines",
-        "SAST and dependency scanning",
-        "Peer code review with security focus"
-      ],
+      "summary": "Apply secure coding principles to software development.",
       "attrs": {
+        "objective": "Secure coding prevents common vulnerabilities such as injection.",
+        "implementation": [
+          "Adopt secure coding standards per language",
+          "Use static analysis and dependency scanning",
+          "Require peer code review",
+          "Train developers on common flaws"
+        ],
+        "evidence": [
+          "Coding standards",
+          "SAST/SCA results",
+          "Code review records",
+          "Training records"
+        ],
+        "pitfalls": [
+          "Scanner findings not triaged",
+          "Third-party libraries unmanaged"
+        ],
         "control_type": "Preventive",
         "new_in_2022": true
       }
     },
     {
-      "id": "8.29",
-      "parent": "8",
+      "id": "A.8.29",
+      "parent": "A.8",
       "kind": "control",
       "title": "Security testing in development and acceptance",
-      "summary": "Security testing is planned and carried out during development and before acceptance.",
-      "practice": [
-        "Automated security tests in CI",
-        "Penetration testing before major releases",
-        "Acceptance criteria including security tests"
-      ],
+      "summary": "Define and carry out security testing during development and before acceptance.",
       "attrs": {
+        "objective": "Testing finds vulnerabilities before attackers do.",
+        "implementation": [
+          "Plan security tests for each release",
+          "Run DAST, penetration tests or reviews based on risk",
+          "Fix findings before go-live",
+          "Record acceptance decisions"
+        ],
+        "evidence": [
+          "Security test plans",
+          "Test reports",
+          "Remediation records",
+          "Acceptance sign-offs"
+        ],
+        "pitfalls": [
+          "Releases shipped with open critical findings",
+          "No testing for minor releases"
+        ],
         "control_type": "Detective"
       }
     },
     {
-      "id": "8.30",
-      "parent": "8",
+      "id": "A.8.30",
+      "parent": "A.8",
       "kind": "control",
       "title": "Outsourced development",
-      "summary": "Development done by external parties is directed, monitored and reviewed.",
-      "practice": [
-        "Secure development terms in contracts",
-        "Code review of supplier deliverables",
-        "Supplier security testing evidence"
-      ],
+      "summary": "Direct, monitor and review outsourced system development activities.",
       "attrs": {
+        "objective": "Outsourced developers can introduce vulnerabilities and IP risks.",
+        "implementation": [
+          "Include security requirements in development contracts",
+          "Review code and deliverables",
+          "Require secure development practices from vendors",
+          "Retain rights to test and audit"
+        ],
+        "evidence": [
+          "Development contracts",
+          "Code review evidence",
+          "Vendor security attestations",
+          "Test results"
+        ],
+        "pitfalls": [
+          "Outsourced code accepted without review",
+          "No IP or escrow terms"
+        ],
         "control_type": [
           "Preventive",
           "Detective"
@@ -1403,62 +3115,110 @@
       }
     },
     {
-      "id": "8.31",
-      "parent": "8",
+      "id": "A.8.31",
+      "parent": "A.8",
       "kind": "control",
       "title": "Separation of development, test and production environments",
-      "summary": "Development, testing and production environments are kept apart and secured.",
-      "practice": [
-        "Separate accounts or subscriptions per environment",
-        "No production data in dev without masking",
-        "Restricted production access for developers"
-      ],
+      "summary": "Separate and secure development, testing and production environments.",
       "attrs": {
+        "objective": "Mixing environments risks accidental changes and data exposure.",
+        "implementation": [
+          "Use separate accounts or subscriptions per environment",
+          "Restrict production access",
+          "Control promotion between environments",
+          "Avoid production data in test"
+        ],
+        "evidence": [
+          "Environment architecture",
+          "Access controls per environment",
+          "Deployment pipeline",
+          "Data handling rules"
+        ],
+        "pitfalls": [
+          "Developers with routine production access",
+          "Shared credentials across environments"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.32",
-      "parent": "8",
+      "id": "A.8.32",
+      "parent": "A.8",
       "kind": "control",
       "title": "Change management",
-      "summary": "Changes to systems and facilities go through a controlled change process.",
-      "practice": [
-        "Change requests with risk assessment and approval",
-        "Rollback plans",
-        "Post-change verification"
-      ],
+      "summary": "Subject changes to information processing facilities and systems to change management procedures.",
       "attrs": {
+        "objective": "Uncontrolled changes cause outages and security gaps.",
+        "implementation": [
+          "Define a change process with risk assessment and approval",
+          "Test changes before deployment",
+          "Plan rollback",
+          "Record and review changes"
+        ],
+        "evidence": [
+          "Change management procedure",
+          "Change tickets",
+          "Approval records",
+          "Post-implementation reviews"
+        ],
+        "pitfalls": [
+          "Emergency changes never reviewed after",
+          "Changes deployed outside the process"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.33",
-      "parent": "8",
+      "id": "A.8.33",
+      "parent": "A.8",
       "kind": "control",
       "title": "Test information",
-      "summary": "Data used for testing is chosen carefully, protected and managed.",
-      "practice": [
-        "Synthetic or masked test data",
-        "Approval to use production data",
-        "Removal of test data after use"
-      ],
+      "summary": "Select, protect and manage information used for testing appropriately.",
       "attrs": {
+        "objective": "Test data often contains real sensitive information.",
+        "implementation": [
+          "Prefer synthetic or masked test data",
+          "Approve any use of production data",
+          "Protect test data like production",
+          "Delete test data after use"
+        ],
+        "evidence": [
+          "Test data procedure",
+          "Approvals",
+          "Masking evidence",
+          "Deletion records"
+        ],
+        "pitfalls": [
+          "Full production copies in test",
+          "Test environments less protected"
+        ],
         "control_type": "Preventive"
       }
     },
     {
-      "id": "8.34",
-      "parent": "8",
+      "id": "A.8.34",
+      "parent": "A.8",
       "kind": "control",
       "title": "Protection of information systems during audit testing",
-      "summary": "Audit and assurance testing on live systems is planned and agreed so it does not disrupt operations.",
-      "practice": [
-        "Agreed scope and timing with system owners",
-        "Read-only access for auditors",
-        "Monitoring during audit activities"
-      ],
+      "summary": "Plan and agree audit tests and other assurance activities involving operational systems to minimise disruption.",
       "attrs": {
+        "objective": "Audits and testing can disrupt or expose live systems.",
+        "implementation": [
+          "Agree scope and timing of audit tests with system owners",
+          "Use read-only access where possible",
+          "Monitor audit activities",
+          "Remove audit access afterwards"
+        ],
+        "evidence": [
+          "Audit test plans",
+          "Access approvals",
+          "Activity logs",
+          "Access removal records"
+        ],
+        "pitfalls": [
+          "Auditors given standing admin access",
+          "Testing during peak hours"
+        ],
         "control_type": "Preventive"
       }
     }

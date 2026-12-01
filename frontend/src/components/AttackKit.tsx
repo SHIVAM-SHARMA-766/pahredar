@@ -40,6 +40,7 @@ const BRANDS = {
   vuln: { name: 'CVE', word: 'text-amber-400', art: { main: '#f59e0b', light: '#fbbf24', pale: '#fde68a' } },
   threat: { name: 'Threat intel', word: 'text-rose-400', art: { main: '#f43f5e', light: '#fb7185', pale: '#fda4af' } },
   news: { name: 'News', word: 'text-blue-400', art: { main: '#3b82f6', light: '#60a5fa', pale: '#93c5fd' } },
+  command: { name: 'Pahredar', word: 'text-cyan-400', art: { main: '#06b6d4', light: '#22d3ee', pale: '#a5f3fc' } },
   advisory: { name: 'Advisories', word: 'text-teal-400', art: { main: '#14b8a6', light: '#2dd4bf', pale: '#99f6e4' } },
 } as const
 
@@ -47,7 +48,7 @@ const BRANDS = {
 // and OWASP): banner, section nav (with an optional switch on its right) and
 // breadcrumbs.
 export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
-  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar' | 'broadcast' | 'shield'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
+  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar' | 'broadcast' | 'shield' | 'pulse'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
   nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
 }) {
   const b = BRANDS[brand]
@@ -55,7 +56,7 @@ export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', fr
     <div className="space-y-5">
       <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
         <div className="relative px-5 py-6 sm:px-7">
-          {art === 'radar' ? <RadarArt {...b.art} /> : art === 'broadcast' ? <BroadcastArt {...b.art} /> : art === 'shield' ? <ShieldArt {...b.art} /> : <HeroArt {...b.art} />}
+          {art === 'radar' ? <RadarArt {...b.art} /> : art === 'broadcast' ? <BroadcastArt {...b.art} /> : art === 'shield' ? <ShieldArt {...b.art} /> : art === 'pulse' ? <PulseArt {...b.art} /> : <HeroArt {...b.art} />}
           {framework && (
             <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
               {FRAMEWORKS.map((f) => (
@@ -324,6 +325,45 @@ function ShieldArt({ main, light, pale }: { main: string; light: string; pale: s
       <path d="M510 40 L560 56 L560 102 C560 132 538 152 510 164 C482 152 460 132 460 102 L460 56 Z" fill="#09090b" fillOpacity="0.75" stroke={light} strokeOpacity="0.7" strokeWidth="1.5" />
       <path d="M470 104 L490 104 L498 88 L508 122 L518 96 L524 104 L550 104" fill="none" stroke={pale} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
       <rect width="640" height="200" fill="url(#sh-fade)" />
+    </svg>
+  )
+}
+
+// Pulse for the dashboard: a dotted grid of module nodes joined to a hub,
+// with a heartbeat line running through it.
+const MODULES: [number, number, string][] = [[380, 46, '#f59e0b'], [450, 150, '#f43f5e'], [600, 40, '#3b82f6'], [610, 160, '#14b8a6'], [330, 120, '#8b5cf6']]
+
+function PulseArt({ main, light, pale }: { main: string; light: string; pale: string }) {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-[640px] max-w-[70%] opacity-90" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <radialGradient id="pl-glow" cx="80%" cy="50%" r="55%">
+          <stop offset="0%" stopColor={main} stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="pl-line" x1="0" x2="1">
+          <stop offset="0%" stopColor={main} stopOpacity="0" />
+          <stop offset="60%" stopColor={light} stopOpacity="0.9" />
+          <stop offset="100%" stopColor={pale} stopOpacity="0.5" />
+        </linearGradient>
+        <linearGradient id="pl-fade" x1="0" x2="1">
+          <stop offset="0%" stopColor="#09090b" stopOpacity="1" />
+          <stop offset="42%" stopColor="#09090b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="200" fill="url(#pl-glow)" />
+      {Array.from({ length: 13 }, (_, c) => Array.from({ length: 6 }, (_, r) => <circle key={`${c}-${r}`} cx={300 + c * 28} cy={18 + r * 33} r="1" fill={main} fillOpacity="0.28" />))}
+      {MODULES.map(([x, y, color], i) => (
+        <g key={i}>
+          <line x1={x} y1={y} x2={520} y2={100} stroke={color} strokeOpacity="0.28" strokeDasharray="2 4" />
+          <circle cx={x} cy={y} r="9" fill={color} fillOpacity="0.14" stroke={color} strokeOpacity="0.5" />
+          <circle cx={x} cy={y} r="2.5" fill={color} />
+        </g>
+      ))}
+      <circle cx="520" cy="100" r="22" fill={main} fillOpacity="0.1" stroke={light} strokeOpacity="0.5" />
+      <circle cx="520" cy="100" r="5" fill={pale} />
+      <path d="M300 100 L420 100 L436 100 L446 70 L458 132 L470 84 L480 108 L488 100 L640 100" fill="none" stroke="url(#pl-line)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <rect width="640" height="200" fill="url(#pl-fade)" />
     </svg>
   )
 }

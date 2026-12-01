@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Bell, Boxes, ShieldAlert } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { TONE } from '../lib/attack'
+import type { Tone } from '../lib/attack'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { Incident } from '../api/types'
@@ -27,15 +29,12 @@ export function MonitoringStrip() {
   // Until the first asset exists, this is a one-line nudge, not a wall of zeros.
   if (assets.isSuccess && assets.data.items.length === 0) {
     return (
-      <Link
-        to="/inventory"
-        className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-zinc-800 bg-zinc-900/50 px-5 py-4 text-sm hover:border-cyan-400/30 hover:bg-zinc-900"
-      >
-        <span className="flex items-center gap-2 text-zinc-300">
-          <Boxes className="h-4 w-4 text-cyan-300" />
-          Track your assets to be alerted when a known-exploited CVE affects one of them.
+      <Link to="/inventory" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-cyan-500/30 bg-cyan-500/[0.04] px-5 py-4 text-sm hover:bg-cyan-500/[0.07]">
+        <span className="flex items-center gap-2.5 text-zinc-300">
+          <Boxes className="h-5 w-5 text-cyan-300" />
+          Track your assets to be alerted when a known-exploited CVE or a threat indicator touches one of them.
         </span>
-        <span className="shrink-0 text-cyan-300">Add an asset →</span>
+        <span className="shrink-0 font-medium text-cyan-300">Add an asset →</span>
       </Link>
     )
   }
@@ -47,45 +46,42 @@ export function MonitoringStrip() {
   const feed = (recent.data?.items ?? []).filter((i) => i.status !== 'resolved').slice(0, 4)
 
   return (
-    <div className="grid gap-px overflow-hidden rounded-lg border border-zinc-800 bg-zinc-800 lg:grid-cols-[repeat(3,minmax(0,1fr))_2fr]">
-      <StatTile to="/inventory" icon={<Boxes className="h-4 w-4 text-zinc-400" />} label="Assets tracked" value={total} />
-      <StatTile
-        to="/inventory"
-        icon={<ShieldAlert className={`h-4 w-4 ${atRisk > 0 ? 'text-red-300' : 'text-zinc-400'}`} />}
-        label="With KEV exposure"
-        value={atRisk}
-        tone={atRisk > 0 ? 'bad' : undefined}
-      />
-      <StatTile
-        to="/incidents"
-        icon={<Bell className={`h-4 w-4 ${unreadCount > 0 ? 'text-cyan-300' : 'text-zinc-400'}`} />}
-        label="Unread incidents"
-        value={unreadCount}
-        tone={unreadCount > 0 ? 'alert' : undefined}
-      />
-      <div className="flex min-w-0 flex-col bg-zinc-900 px-5 py-3">
-        <div className="mb-1 flex items-center justify-between">
-          <span className="text-xs font-medium text-zinc-400">Open incidents</span>
-          <Link to="/incidents" className="text-xs text-cyan-300 hover:text-cyan-200">View all →</Link>
-        </div>
-        {feed.length === 0 ? (
-          <p className="flex flex-1 items-center text-xs text-zinc-500">No open incidents — your tracked assets are clear.</p>
-        ) : (
-          <ul className="divide-y divide-zinc-800/70 text-sm">
-            {feed.map((i) => <IncidentLine key={i.id} inc={i} />)}
-          </ul>
-        )}
+    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+      <div className="flex items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3">
+        <ShieldAlert className="h-[18px] w-[18px] text-cyan-400" />
+        <h2 className="text-[15px] font-semibold text-zinc-100">Your posture</h2>
+        <span className="text-xs text-zinc-500">what you run, and what is at risk</span>
       </div>
-    </div>
+      <div className="grid gap-px bg-zinc-800/70 lg:grid-cols-[repeat(3,minmax(0,1fr))_2fr]">
+        <StatTile to="/inventory" icon={Boxes} tone="cyan" label="Assets tracked" value={total} />
+        <StatTile to="/inventory" icon={ShieldAlert} tone={atRisk > 0 ? 'red' : 'zinc'} label="With KEV exposure" value={atRisk} />
+        <StatTile to="/incidents" icon={Bell} tone={unreadCount > 0 ? 'amber' : 'zinc'} label="Unread incidents" value={unreadCount} />
+        <div className="flex min-w-0 flex-col bg-zinc-950/60 px-5 py-3">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-xs font-medium text-zinc-400">Open incidents</span>
+            <Link to="/incidents" className="text-xs text-cyan-300 hover:text-cyan-200">View all →</Link>
+          </div>
+          {feed.length === 0 ? (
+            <p className="flex flex-1 items-center text-xs text-zinc-500">No open incidents — your tracked assets are clear.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-800/70 text-sm">
+              {feed.map((i) => <IncidentLine key={i.id} inc={i} />)}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }
 
-function StatTile({ to, icon, label, value, tone }: { to: string; icon: ReactNode; label: string; value: number; tone?: 'bad' | 'alert' }) {
-  const valueColor = tone === 'bad' ? 'text-red-300' : tone === 'alert' ? 'text-cyan-200' : 'text-white'
+function StatTile({ to, icon: Icon, label, value, tone }: { to: string; icon: LucideIcon; label: string; value: number; tone: Tone }) {
   return (
-    <Link to={to} className="block bg-zinc-900 px-5 py-4 transition-colors hover:bg-zinc-800/70">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">{icon}{label}</div>
-      <div className={`mt-1 text-2xl font-semibold tabular-nums ${valueColor}`}>{value}</div>
+    <Link to={to} className="flex items-center gap-3.5 bg-zinc-950/60 px-5 py-4 transition-colors hover:bg-zinc-900">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${TONE[tone].tile}`}><Icon className={`h-5 w-5 ${TONE[tone].text}`} /></span>
+      <span>
+        <span className={`block text-2xl font-bold tabular-nums ${tone === 'zinc' || tone === 'cyan' ? 'text-white' : TONE[tone].text}`}>{value}</span>
+        <span className="block text-xs text-zinc-500">{label}</span>
+      </span>
     </Link>
   )
 }

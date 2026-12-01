@@ -170,10 +170,10 @@ export function MetricWidget({ params, setParams }: { params: URLSearchParams; s
 
   const seg = (active: boolean) =>
     `px-2.5 py-1 text-xs ${active ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'}`
-  const select = 'rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:border-cyan-400/40 focus:outline-none'
+  const select = 'rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:border-amber-400/40 focus:outline-none'
 
   return (
-    <section className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-900">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-zinc-800 px-4 py-2.5">
         <select className={`${select} text-sm font-medium`} value={metric} onChange={(e) => set({ metric: e.target.value })} aria-label="Metric">

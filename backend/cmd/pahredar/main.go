@@ -278,6 +278,20 @@ func serve(ctx context.Context, cfg config.Config) error {
 		}
 		tasks, runner := syncTasks(cfg, store, false)
 		sched = syncer.NewScheduler(tasks...)
+		// Apply admins' stored schedule overrides (interval, pause).
+		if stored, err := store.SyncSchedules(ctx); err != nil {
+			slog.Warn("load sync schedules", "err", err)
+		} else {
+			for _, sc := range stored {
+				iv := time.Duration(0)
+				if sc.IntervalSeconds != nil {
+					iv = time.Duration(*sc.IntervalSeconds) * time.Second
+				}
+				if err := sched.SetSchedule(sc.Source, syncer.Schedule{Interval: iv, Paused: sc.Paused}); err != nil {
+					slog.Warn("stale sync schedule", "source", sc.Source, "err", err)
+				}
+			}
+		}
 		runner.OnChange(func(source string) {
 			if slices.Contains(syncer.StatsInputs, source) {
 				sched.Trigger(syncer.SourceStats)

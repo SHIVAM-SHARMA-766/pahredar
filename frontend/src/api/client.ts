@@ -188,6 +188,9 @@ export const api = {
     request<ProductDetail>(`/api/v1/vendors/${enc(vendor)}/products/${enc(product)}`),
   syncStatus: () => request<SyncStatus>('/api/v1/sync/status'),
   syncSources: () => request<{ scheduler_enabled: boolean; sources: SourceHealth[] }>('/api/v1/sync/sources'),
+  setSyncSchedule: (source: string, intervalSeconds: number, paused: boolean) =>
+    request<{ source: string }>(`/api/v1/sync/${enc(source)}/schedule`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interval_seconds: intervalSeconds, paused }) }),
+  resetSync: (source: string) => request<{ status: string }>(`/api/v1/sync/${enc(source)}/reset`, { method: 'POST' }),
   triggerSync: (source: string) =>
     request<{ status: string; source: string }>(`/api/v1/sync/${enc(source)}`, { method: 'POST' }),
 

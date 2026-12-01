@@ -520,9 +520,23 @@ export interface SyncStatus {
 export interface SourceHealth {
   source: string
   last_success_at: string | null
-  interval_seconds: number
+  interval_seconds: number // effective
+  default_seconds: number // built-in
+  paused: boolean
+  schedule_by?: string
+  schedule_at?: string
   records: number | null
   runs: SyncRun[] // newest first, up to 20
+  plan?: SourcePlan
+}
+
+// What a source's sync does (backend syncer.Plans).
+export interface SourcePlan {
+  mode: 'incremental' | 'snapshot' | 'derived'
+  steps: { method: string; url: string; what: string }[]
+  writes: string[]
+  needs?: string
+  notes?: string
 }
 
 export interface SeverityMix {

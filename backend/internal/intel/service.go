@@ -83,4 +83,6 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/sync/status", platform.Guard(platform.RoleViewer, s.syncStatus))
 	mux.HandleFunc("GET /api/v1/sync/sources", platform.Guard(platform.RoleViewer, s.syncSources))
 	mux.HandleFunc("POST /api/v1/sync/{source}", platform.Guard(platform.RoleAdmin, s.triggerSync))
+	mux.HandleFunc("PUT /api/v1/sync/{source}/schedule", platform.Guard(platform.RoleAdmin, s.setSchedule))
+	mux.HandleFunc("POST /api/v1/sync/{source}/reset", platform.Guard(platform.RoleAdmin, s.resetSource))
 }

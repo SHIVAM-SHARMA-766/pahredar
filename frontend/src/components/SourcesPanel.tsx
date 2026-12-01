@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Clock, Database, ExternalLink, Loader2, PauseCircle, Play, RefreshCw, XCircle } from 'lucide-react'
+import { AlertTriangle, CalendarClock, Check, CheckCircle2, Clock, CodeXml, Copy, Database, ExternalLink, ListOrdered, Loader2, Pause, PauseCircle, Play, RotateCcw, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { SourceHealth, SyncRun } from '../api/types'
@@ -66,13 +67,14 @@ export const GROUP_LABEL: Record<SourceGroup, string> = {
   feeds: 'News & advisory feeds', kb: 'Knowledge bases', standards: 'Standards & mappings', derived: 'Derived data',
 }
 
-export type Health = 'healthy' | 'running' | 'stale' | 'failing' | 'never' | 'manual'
+export type Health = 'healthy' | 'running' | 'stale' | 'failing' | 'never' | 'manual' | 'paused'
 
 // health judges a source by its last run and how long since it last
 // succeeded, measured against its schedule.
 export function health(s: SourceHealth): Health {
   const last = s.runs[0]
   if (last?.status === 'running') return 'running'
+  if (s.paused) return 'paused'
   if (last?.status === 'failed') return 'failing'
   if (!s.last_success_at) return s.interval_seconds ? 'never' : 'manual'
   if (s.interval_seconds) {
@@ -89,6 +91,7 @@ const HEALTH: Record<Health, { label: string; tone: Tone; icon: LucideIcon }> = 
   failing: { label: 'Failing', tone: 'red', icon: XCircle },
   never: { label: 'Not run yet', tone: 'zinc', icon: PauseCircle },
   manual: { label: 'Manual', tone: 'zinc', icon: PauseCircle },
+  paused: { label: 'Paused', tone: 'violet', icon: PauseCircle },
 }
 
 export function useSources() {
@@ -118,7 +121,7 @@ export function SourcesPanel({ groups, title = 'Data sources', intro }: { groups
           <p className="text-xs text-zinc-500">{intro ?? 'Where this section’s data comes from, how fresh each source is against its schedule, and its last 20 runs.'}{!q.data.scheduler_enabled && ' The scheduler is off (SYNC_ENABLED=false); run syncs with the CLI.'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {(['healthy', 'running', 'stale', 'failing', 'never'] as Health[]).filter((h) => counts[h]).map((h) => {
+          {(['healthy', 'running', 'paused', 'stale', 'failing', 'never'] as Health[]).filter((h) => counts[h]).map((h) => {
             const m = HEALTH[h]
             return <span key={h} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${TONE[m.tone].pill}`}><m.icon className="h-3.5 w-3.5" />{counts[h]} {m.label.toLowerCase()}</span>
           })}
@@ -138,47 +141,46 @@ export function SourcesPanel({ groups, title = 'Data sources', intro }: { groups
   )
 }
 
+const PRESETS: [number, string][] = [[900, '15 min'], [1800, '30 min'], [3600, '1 hour'], [10800, '3 hours'], [21600, '6 hours'], [43200, '12 hours'], [86400, 'Daily'], [604800, 'Weekly']]
+
 function SourceCard({ s }: { s: SourceHealth }) {
   const meta = SOURCE_META[s.source] ?? { label: s.source, group: 'derived' as SourceGroup, blurb: '', unit: '' }
   const h = health(s)
   const hm = HEALTH[h]
   const { can } = useAuth()
+  const admin = can('admin')
   const qc = useQueryClient()
-  const [open, setOpen] = useState(false)
-  const trigger = useMutation({
-    mutationFn: () => api.triggerSync(s.source),
-    onSettled: () => setTimeout(() => qc.invalidateQueries({ queryKey: ['sync-sources'] }), 1500),
-  })
+  const [tab, setTab] = useState<'' | 'runs' | 'query' | 'schedule'>('')
+  const refresh = () => setTimeout(() => qc.invalidateQueries({ queryKey: ['sync-sources'] }), 1200)
+  const trigger = useMutation({ mutationFn: () => api.triggerSync(s.source), onSettled: refresh })
+  const reset = useMutation({ mutationFn: () => api.resetSync(s.source), onSettled: refresh })
+  const pause = useMutation({ mutationFn: (p: boolean) => api.setSyncSchedule(s.source, s.interval_seconds !== s.default_seconds ? s.interval_seconds : 0, p), onSettled: refresh })
   const done = s.runs.filter((r) => r.status !== 'running')
   const ok = done.filter((r) => r.status === 'success').length
   const rate = done.length ? Math.round((ok / done.length) * 100) : null
   const avg = done.length ? done.reduce((n, r) => n + (r.finished_at ? new Date(r.finished_at).getTime() - new Date(r.started_at).getTime() : 0), 0) / done.length / 1000 : 0
   const last = s.runs[0]
-  const next = s.last_success_at && s.interval_seconds ? new Date(new Date(s.last_success_at).getTime() + s.interval_seconds * 1000) : null
+  const next = !s.paused && s.last_success_at && s.interval_seconds ? new Date(new Date(s.last_success_at).getTime() + s.interval_seconds * 1000) : null
+  const scheduled = s.interval_seconds > 0
   return (
-    <article className={`flex flex-col overflow-hidden rounded-xl border bg-zinc-900/40 ${h === 'failing' ? 'border-red-500/40' : h === 'stale' ? 'border-amber-500/30' : 'border-zinc-800'}`}>
+    <article className={`flex flex-col overflow-hidden rounded-xl border bg-zinc-900/40 ${h === 'failing' ? 'border-red-500/40' : h === 'stale' ? 'border-amber-500/30' : h === 'paused' ? 'border-violet-500/30' : 'border-zinc-800'}`}>
       <div className="flex items-start gap-3 px-4 pt-4">
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ${TONE[hm.tone].tile}`}><hm.icon className={`h-4 w-4 ${TONE[hm.tone].text} ${h === 'running' ? 'animate-spin' : ''}`} /></span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-sm font-semibold text-zinc-100">{meta.label}</h4>
             <span className={`rounded-full px-2 py-px text-[11px] font-medium ring-1 ring-inset ${TONE[hm.tone].pill}`}>{hm.label}</span>
+            {s.plan && <span className="rounded bg-zinc-800 px-1.5 py-px text-[10px] text-zinc-400 uppercase">{s.plan.mode}</span>}
             {meta.url && <a href={meta.url} target="_blank" rel="noreferrer" title="Upstream source" className="text-zinc-600 hover:text-zinc-300"><ExternalLink className="h-3.5 w-3.5" /></a>}
           </div>
           <p className="mt-0.5 line-clamp-2 text-xs text-zinc-500">{meta.blurb}</p>
         </div>
-        {can('admin') && (
-          <button onClick={() => trigger.mutate()} disabled={trigger.isPending || h === 'running'} title="Run this source now"
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs text-sky-300 ring-1 ring-sky-500/30 hover:bg-sky-500/10 disabled:opacity-40">
-            {trigger.isSuccess ? <RefreshCw className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{trigger.isSuccess ? 'Queued' : 'Sync now'}
-          </button>
-        )}
       </div>
 
       <dl className="mt-3 grid grid-cols-3 gap-px border-y border-zinc-800/70 bg-zinc-800/60 text-center">
         <Stat label={meta.unit || 'records'} value={s.records != null ? fmtNumber(s.records) : '—'} />
         <Stat label="last success" value={s.last_success_at ? relativeTime(s.last_success_at) : 'never'} title={s.last_success_at ? fmtDateTime(s.last_success_at) : undefined} />
-        <Stat label={every(s.interval_seconds)} value={next ? (next.getTime() < Date.now() ? 'due' : relativeIn(next)) : '—'} title={next ? `Next run around ${fmtDateTime(next.toISOString())}` : undefined} />
+        <Stat label={s.paused ? 'paused' : every(s.interval_seconds)} value={s.paused ? '—' : next ? (next.getTime() < Date.now() ? 'due' : relativeIn(next)) : '—'} title={next ? `Next run around ${fmtDateTime(next.toISOString())}` : undefined} />
       </dl>
 
       <div className="flex items-end gap-3 px-4 pt-3">
@@ -188,29 +190,125 @@ function SourceCard({ s }: { s: SourceHealth }) {
           {done.length > 0 && <div>avg {avg < 60 ? `${Math.round(avg)}s` : `${Math.round(avg / 60)}m`}</div>}
         </div>
       </div>
+      {last && <p className="px-4 pt-1.5 text-[11px] text-zinc-500">Last run {relativeTime(last.started_at)} · {last.kind === 'bootstrap' ? 'full' : 'update'} · {last.status}{last.finished_at && ` in ${duration(last.started_at, last.finished_at)}`} · +{fmtNumber(last.inserted)} ~{fmtNumber(last.updated)}{last.deleted ? ` −${fmtNumber(last.deleted)}` : ''}</p>}
+      {last?.error && <p className="mx-4 mt-1.5 flex gap-1.5 rounded-md bg-red-500/[0.07] px-2 py-1.5 text-[11px] break-words text-red-200 ring-1 ring-red-500/20"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{last.error}</p>}
 
-      <div className="mt-auto px-4 pt-2 pb-3">
-        {last ? (
-          <button onClick={() => setOpen(!open)} className="w-full text-left text-[11px] text-zinc-500 hover:text-zinc-300">
-            Last run {relativeTime(last.started_at)} · {last.status}{last.finished_at && ` in ${duration(last.started_at, last.finished_at)}`} · +{fmtNumber(last.inserted)} ~{fmtNumber(last.updated)}{last.deleted ? ` −${fmtNumber(last.deleted)}` : ''} {open ? '▴' : '▾'}
+      {/* Detail tabs */}
+      <div className="mt-3 flex border-t border-zinc-800/70 text-[11px]">
+        {([['runs', 'Runs', ListOrdered], ['query', 'Query', CodeXml], ['schedule', 'Schedule', CalendarClock]] as const).map(([k, label, Icon]) => (
+          <button key={k} onClick={() => setTab(tab === k ? '' : k)} className={`flex flex-1 items-center justify-center gap-1.5 py-2 transition-colors ${tab === k ? 'bg-zinc-800/70 font-medium text-white' : 'text-zinc-500 hover:bg-zinc-800/40 hover:text-zinc-200'}`}>
+            <Icon className="h-3.5 w-3.5" />{label}
           </button>
-        ) : <span className="text-[11px] text-zinc-600">No runs recorded.</span>}
-        {last?.error && <p className="mt-1.5 flex gap-1.5 rounded-md bg-red-500/[0.07] px-2 py-1.5 text-[11px] break-words text-red-200 ring-1 ring-red-500/20"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{last.error}</p>}
-        {open && s.runs.length > 0 && (
-          <ul className="mt-2 max-h-48 space-y-0.5 overflow-y-auto text-[11px]">
-            {s.runs.map((r) => (
-              <li key={r.id} className="flex items-center gap-2 text-zinc-500">
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${r.status === 'success' ? 'bg-emerald-400' : r.status === 'failed' ? 'bg-red-400' : 'bg-sky-400'}`} />
-                <span className="w-32 shrink-0 tabular-nums">{fmtDateTime(r.started_at)}</span>
-                <span className="w-14 shrink-0">{r.kind === 'bootstrap' ? 'full' : 'update'}</span>
-                <span className="shrink-0 tabular-nums">{r.finished_at ? duration(r.started_at, r.finished_at) : '…'}</span>
-                <span className="ml-auto tabular-nums">+{fmtNumber(r.inserted)} ~{fmtNumber(r.updated)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        ))}
       </div>
+
+      {tab === 'runs' && (
+        <div className="border-t border-zinc-800/70 px-4 py-3">
+          {s.runs.length === 0 ? <p className="text-[11px] text-zinc-600">No runs recorded.</p> : (
+            <ul className="max-h-56 space-y-1 overflow-y-auto text-[11px]">
+              {s.runs.map((r) => (
+                <li key={r.id} className="text-zinc-500">
+                  <div className="flex items-center gap-2">
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${r.status === 'success' ? 'bg-emerald-400' : r.status === 'failed' ? 'bg-red-400' : 'bg-sky-400'}`} />
+                    <span className="w-32 shrink-0 tabular-nums">{fmtDateTime(r.started_at)}</span>
+                    <span className="w-12 shrink-0">{r.kind === 'bootstrap' ? 'full' : 'update'}</span>
+                    <span className="shrink-0 tabular-nums">{r.finished_at ? duration(r.started_at, r.finished_at) : '…'}</span>
+                    <span className="ml-auto tabular-nums">+{fmtNumber(r.inserted)} ~{fmtNumber(r.updated)}{r.deleted ? ` −${fmtNumber(r.deleted)}` : ''}</span>
+                  </div>
+                  {r.error && <div className="ml-3.5 truncate text-red-300/80" title={r.error}>{r.error}</div>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {tab === 'query' && (
+        <div className="space-y-3 border-t border-zinc-800/70 px-4 py-3 text-[11px]">
+          {!s.plan ? <p className="text-zinc-600">No description for this source.</p> : (
+            <>
+              <div className="text-zinc-400">
+                {s.plan.mode === 'incremental' ? 'Incremental: reads only what changed since the stored cursor; a full run re-reads everything.' : s.plan.mode === 'snapshot' ? 'Snapshot: fetches the whole upstream set each run and replaces what is stored.' : 'Derived: computed from data already in Pahredar.'}
+              </div>
+              <ol className="space-y-2">
+                {s.plan.steps.map((st, i) => (
+                  <li key={i} className="rounded-md bg-zinc-950/60 p-2 ring-1 ring-zinc-800">
+                    <div className="flex items-start gap-2">
+                      <span className={`shrink-0 rounded px-1.5 py-px font-mono text-[10px] font-bold ${st.method === 'GET' ? 'bg-emerald-500/15 text-emerald-300' : st.method === 'POST' ? 'bg-amber-500/15 text-amber-300' : 'bg-violet-500/15 text-violet-300'}`}>{st.method}</span>
+                      {st.url && <code className="min-w-0 flex-1 font-mono break-all text-zinc-300">{st.url}</code>}
+                      {st.url.startsWith('http') && <CopyText text={st.url} />}
+                    </div>
+                    <div className="mt-1 text-zinc-500">{st.what}</div>
+                  </li>
+                ))}
+              </ol>
+              <div><span className="text-zinc-500">Writes </span>{s.plan.writes.map((w) => <code key={w} className="mr-1 rounded bg-zinc-800 px-1 py-px font-mono text-zinc-300">{w}</code>)}</div>
+              {s.plan.needs && <div className="text-amber-300/80">Needs {s.plan.needs}</div>}
+              {s.plan.notes && <div className="text-zinc-500">{s.plan.notes}</div>}
+            </>
+          )}
+        </div>
+      )}
+
+      {tab === 'schedule' && <ScheduleTab s={s} admin={admin} scheduled={scheduled} onSaved={refresh} />}
+
+      {admin && (
+        <div className="flex flex-wrap gap-1.5 border-t border-zinc-800/70 px-4 py-2.5">
+          <ActionBtn onClick={() => trigger.mutate()} disabled={trigger.isPending || h === 'running' || !scheduled} icon={Play} tone="sky">{trigger.isSuccess ? 'Queued' : 'Sync now'}</ActionBtn>
+          {s.plan?.mode !== 'derived' && <ActionBtn onClick={() => { if (confirm(`Full re-sync of ${meta.label}? It re-reads everything from upstream and can take a while.`)) reset.mutate() }} disabled={reset.isPending || h === 'running' || !scheduled} icon={RotateCcw} tone="amber">{reset.isSuccess ? 'Queued' : 'Full re-sync'}</ActionBtn>}
+          {scheduled && <ActionBtn onClick={() => pause.mutate(!s.paused)} disabled={pause.isPending} icon={s.paused ? Play : Pause} tone="violet">{s.paused ? 'Resume' : 'Pause'}</ActionBtn>}
+        </div>
+      )}
     </article>
+  )
+}
+
+function ActionBtn({ onClick, disabled, icon: Icon, tone, children }: { onClick: () => void; disabled?: boolean; icon: LucideIcon; tone: Tone; children: ReactNode }) {
+  return (
+    <button onClick={onClick} disabled={disabled} className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs ring-1 ring-inset transition-colors disabled:opacity-40 ${TONE[tone].pill} hover:brightness-125`}>
+      <Icon className="h-3.5 w-3.5" />{children}
+    </button>
+  )
+}
+
+function CopyText({ text }: { text: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <button onClick={() => navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200) }).catch(() => {})} title="Copy URL" className="shrink-0 text-zinc-600 hover:text-zinc-200">
+      {done ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+    </button>
+  )
+}
+
+// ScheduleTab: how often the source runs automatically; admins can change
+// the interval or pause it (stored, survives restarts).
+function ScheduleTab({ s, admin, scheduled, onSaved }: { s: SourceHealth; admin: boolean; scheduled: boolean; onSaved: () => void }) {
+  const custom = s.interval_seconds !== s.default_seconds
+  const [iv, setIv] = useState<number>(custom ? s.interval_seconds : 0)
+  const [paused, setPaused] = useState(s.paused)
+  const save = useMutation({ mutationFn: () => api.setSyncSchedule(s.source, iv, paused), onSuccess: onSaved })
+  if (!scheduled) return <div className="border-t border-zinc-800/70 px-4 py-3 text-[11px] text-zinc-500">Not scheduled — this source runs only from the command line.</div>
+  const options: [number, string][] = [[0, `Default · ${every(s.default_seconds)}`], ...PRESETS.filter(([v]) => v !== s.default_seconds)]
+  if (custom && !options.some(([v]) => v === s.interval_seconds)) options.push([s.interval_seconds, every(s.interval_seconds)])
+  return (
+    <div className="space-y-3 border-t border-zinc-800/70 px-4 py-3 text-[11px]">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-zinc-500">
+        <dt>Runs automatically</dt><dd className="text-zinc-200">{s.paused ? 'paused' : every(s.interval_seconds)}</dd>
+        <dt>Built-in schedule</dt><dd className="text-zinc-300">{every(s.default_seconds)}</dd>
+        <dt>Retries after a failure</dt><dd className="text-zinc-300">5 min, doubling, up to the interval</dd>
+        {s.schedule_at && <><dt>Changed</dt><dd className="text-zinc-300">{relativeTime(s.schedule_at)}{s.schedule_by && ` by ${s.schedule_by}`}</dd></>}
+      </dl>
+      {admin ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <select value={iv} onChange={(e) => setIv(Number(e.target.value))} className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:outline-none">
+            {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          <label className="inline-flex items-center gap-1.5 text-xs text-zinc-300"><input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} className="accent-violet-500" />Paused</label>
+          <button onClick={() => save.mutate()} disabled={save.isPending || (iv === (custom ? s.interval_seconds : 0) && paused === s.paused)} className="ml-auto rounded-md bg-sky-500/15 px-3 py-1 text-xs font-medium text-sky-200 ring-1 ring-sky-500/30 hover:bg-sky-500/25 disabled:opacity-40">{save.isSuccess ? 'Saved' : 'Save'}</button>
+          {save.isError && <span className="w-full text-red-300">{(save.error as Error).message}</span>}
+        </div>
+      ) : <p className="text-zinc-600">Only admins can change the schedule.</p>}
+    </div>
   )
 }
 

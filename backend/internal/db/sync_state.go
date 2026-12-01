@@ -189,3 +189,41 @@ func (s *Store) SourceRecords(ctx context.Context) map[string]int64 {
 	}
 	return out
 }
+
+// SyncSchedule is a stored schedule override for a source.
+type SyncSchedule struct {
+	Source          string
+	IntervalSeconds *int
+	Paused          bool
+	UpdatedAt       time.Time
+	UpdatedBy       string
+}
+
+func (s *Store) SyncSchedules(ctx context.Context) ([]SyncSchedule, error) {
+	rows, err := s.pool.Query(ctx, `SELECT source, interval_seconds, paused, updated_at, updated_by FROM sync_schedule`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[SyncSchedule])
+}
+
+// SaveSyncSchedule stores (or, with no interval and not paused, removes) a
+// source's schedule override.
+func (s *Store) SaveSyncSchedule(ctx context.Context, source string, intervalSeconds *int, paused bool, by string) error {
+	if intervalSeconds == nil && !paused {
+		_, err := s.pool.Exec(ctx, `DELETE FROM sync_schedule WHERE source = $1`, source)
+		return err
+	}
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO sync_schedule (source, interval_seconds, paused, updated_at, updated_by) VALUES ($1, $2, $3, now(), $4)
+		ON CONFLICT (source) DO UPDATE SET interval_seconds = EXCLUDED.interval_seconds, paused = EXCLUDED.paused, updated_at = now(), updated_by = EXCLUDED.updated_by`,
+		source, intervalSeconds, paused, by)
+	return err
+}
+
+// ClearSyncCursor forgets a source's cursor so its next run is a full
+// (bootstrap) run; last_success_at is kept.
+func (s *Store) ClearSyncCursor(ctx context.Context, source string) error {
+	_, err := s.pool.Exec(ctx, `UPDATE sync_state SET cursor = NULL WHERE source = $1`, source)
+	return err
+}

@@ -80,3 +80,35 @@ func TestNormalizeTFIOC(t *testing.T) {
 		}
 	}
 }
+
+func TestParseURLhaus(t *testing.T) {
+	body := []byte(`{"query_status":"ok","urls":[
+	  {"id":4084828,"urlhaus_reference":"https://urlhaus.abuse.ch/url/1/","url":"http://1.2.3.4/x.sh","url_status":"online","host":"1.2.3.4","date_added":"2024-06-01 10:00:00 UTC","threat":"malware_download","blacklists":{"spamhaus_dbl":"not listed","surbl":"listed"},"reporter":"r","tags":["elf","github","VSCode","Mozi"]},
+	  {"url":""}
+	]}`)
+	got := parseURLhaus(body)
+	if len(got) != 1 {
+		t.Fatalf("want 1, got %d", len(got))
+	}
+	u := got[0]
+	if u.Type != "url" || u.Malware != "Mozi" || u.ThreatType != "payload_delivery" || u.Detail["url_status"] != "online" || u.FirstSeen == nil {
+		t.Errorf("urlhaus = %+v", u)
+	}
+	if bl, _ := u.Detail["blacklists"].([]string); len(bl) != 1 {
+		t.Errorf("blacklists = %v", u.Detail["blacklists"])
+	}
+}
+
+func TestParseBazaar(t *testing.T) {
+	body := []byte(`{"query_status":"ok","data":[
+	  {"sha256_hash":"aa","md5_hash":"bb","file_name":"inv.exe","file_size":1024,"file_type":"exe","signature":"AgentTesla","first_seen":"2024-06-01 10:00:00","tags":["exe"]},
+	  {"sha256_hash":"cc","signature":null,"tags":["dll","Remcos"]}
+	]}`)
+	got := parseBazaar(body)
+	if len(got) != 2 || got[0].Malware != "AgentTesla" || got[0].Detail["file_type"] != "exe" || got[0].Detail["file_size"] != 1024 {
+		t.Fatalf("bazaar = %+v", got)
+	}
+	if got[1].Malware != "Remcos" {
+		t.Errorf("family from tags = %q", got[1].Malware)
+	}
+}

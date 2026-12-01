@@ -27,6 +27,7 @@ const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default:
 const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ default: m.ClientsPage })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
+const ThreatTypePage = lazy(() => import('./pages/ThreatTypePage').then((m) => ({ default: m.ThreatTypePage })))
 const ThreatDetailPage = lazy(() => import('./pages/ThreatDetailPage').then((m) => ({ default: m.ThreatDetailPage })))
 const AdvisoriesPage = lazy(() => import('./pages/AdvisoriesPage').then((m) => ({ default: m.AdvisoriesPage })))
 const OwaspPage = lazy(() => import('./pages/OwaspPage').then((m) => ({ default: m.OwaspPage })))
@@ -135,6 +136,7 @@ const router = createBrowserRouter([
       { path: 'vendors/:vendor/products/:product', element: <LegacyVendors /> },
       { path: 'news', element: page(<NewsPage />) },
       { path: 'threats', element: page(<ThreatsPage />) },
+      ...(['ip', 'domain', 'url', 'hash'] as const).map((t) => ({ path: `threats/${t}`, element: page(<ThreatTypePage type={t} />) })),
       { path: 'threats/:id', element: page(<ThreatDetailPage />) },
       { path: 'advisories', element: page(<AdvisoriesPage />) },
       { path: 'kb', element: page(<KnowledgeBasePage />) },

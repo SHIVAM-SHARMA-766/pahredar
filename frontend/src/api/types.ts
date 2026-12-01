@@ -1219,6 +1219,20 @@ export interface IOC {
   detail?: Record<string, unknown>
 }
 
+export interface IOCFacets {
+  total: number
+  new_24h: number
+  new_7d: number
+  high_confidence: number
+  last_synced: string | null
+  daily: { name: string; count: number }[]
+  malware: { name: string; count: number }[]
+  threat_types: { name: string; count: number }[]
+  sources: { name: string; count: number }[]
+  groups: { key: string; label: string; items: { name: string; count: number }[] }[]
+  types?: { type: string; count: number; new_7d: number; malware: { name: string; count: number }[] }[]
+}
+
 export interface IOCDetail extends IOC {
   other_sources: IOC[]
   same_malware: IOC[]

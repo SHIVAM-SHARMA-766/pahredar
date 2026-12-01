@@ -76,6 +76,8 @@ type IOCFilter struct {
 	Query      string // substring of value or malware
 	Malware    string // exact malware family
 	ThreatType string // exact threat type
+	Facet      string // a key of iocFacetExpr (or "tag")
+	FacetValue string
 	Limit      int
 	Offset     int
 }
@@ -97,6 +99,13 @@ func (s *Store) ListIOCs(ctx context.Context, f IOCFilter) ([]IOC, int, error) {
 	if f.ThreatType != "" {
 		add("threat_type = $"+strconv.Itoa(len(args)+1), f.ThreatType)
 	}
+	if f.Facet != "" && f.FacetValue != "" {
+		if f.Facet == "tag" {
+			add("EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(detail->'tags') = 'array' THEN detail->'tags' ELSE '[]' END) t WHERE t = $"+strconv.Itoa(len(args)+1)+")", f.FacetValue)
+		} else if expr, ok := iocFacetExpr[f.Facet]; ok {
+			add(expr+" = $"+strconv.Itoa(len(args)+1), f.FacetValue)
+		}
+	}
 	if f.Query != "" {
 		args = append(args, "%"+strings.ToLower(f.Query)+"%")
 		where = append(where, "(lower(value) LIKE $"+strconv.Itoa(len(args))+" OR lower(malware) LIKE $"+strconv.Itoa(len(args))+")")
@@ -113,7 +122,7 @@ func (s *Store) ListIOCs(ctx context.Context, f IOCFilter) ([]IOC, int, error) {
 	}
 	args = append(args, limit, f.Offset)
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, synced_at
+		SELECT id, type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, synced_at, detail
 		FROM ioc WHERE `+cond+` ORDER BY COALESCE(last_seen, first_seen) DESC NULLS LAST, id DESC
 		LIMIT $`+strconv.Itoa(len(args)-1)+` OFFSET $`+strconv.Itoa(len(args)), args...)
 	if err != nil {
@@ -123,9 +132,11 @@ func (s *Store) ListIOCs(ctx context.Context, f IOCFilter) ([]IOC, int, error) {
 	out := []IOC{}
 	for rows.Next() {
 		var i IOC
-		if err := rows.Scan(&i.ID, &i.Type, &i.Value, &i.Source, &i.ThreatType, &i.Malware, &i.Confidence, &i.Reference, &i.FirstSeen, &i.LastSeen, &i.SyncedAt); err != nil {
+		var detail []byte
+		if err := rows.Scan(&i.ID, &i.Type, &i.Value, &i.Source, &i.ThreatType, &i.Malware, &i.Confidence, &i.Reference, &i.FirstSeen, &i.LastSeen, &i.SyncedAt, &detail); err != nil {
 			return nil, 0, err
 		}
+		_ = json.Unmarshal(detail, &i.Detail)
 		out = append(out, i)
 	}
 	return out, total, rows.Err()
@@ -359,4 +370,131 @@ func (s *Store) GetIOC(ctx context.Context, id int64) (*IOCDetail, error) {
 		d.Assets = append(d.Assets, a)
 	}
 	return &d, rows.Err()
+}
+
+// iocFacetExpr is the SQL for each facet a type page breaks indicators down
+// by; the keys are the only facet names the list filter accepts.
+var iocFacetExpr = map[string]string{
+	"port":       `detail->>'port'`,
+	"country":    `COALESCE(detail->>'country', detail->>'origin_country')`,
+	"asn":        `detail->>'as_name'`,
+	"tld":        `lower(substring(value from '\.([A-Za-z0-9-]+)$'))`,
+	"host":       `lower(split_part(split_part(split_part(value, '://', 2), '/', 1), ':', 1))`,
+	"url_status": `detail->>'url_status'`,
+	"file_type":  `detail->>'file_type'`,
+	"algo":       `CASE length(value) WHEN 32 THEN 'MD5' WHEN 40 THEN 'SHA-1' WHEN 64 THEN 'SHA-256' ELSE 'Other' END`,
+}
+
+var iocTypeFacets = map[string][][2]string{
+	"ip":     {{"port", "Ports"}, {"country", "Countries"}, {"asn", "Networks (ASN)"}, {"tag", "Tags"}},
+	"domain": {{"tld", "Top-level domains"}, {"tag", "Tags"}},
+	"url":    {{"host", "Hosts"}, {"url_status", "Status"}, {"tag", "Tags"}},
+	"hash":   {{"file_type", "File types"}, {"algo", "Hash algorithm"}, {"country", "Submitted from"}, {"tag", "Tags"}},
+}
+
+// IOCFacets is the overview of one indicator type (or all, when typ is "").
+type IOCFacets struct {
+	Total          int             `json:"total"`
+	New24h         int             `json:"new_24h"`
+	New7d          int             `json:"new_7d"`
+	HighConfidence int             `json:"high_confidence"`
+	LastSynced     *time.Time      `json:"last_synced"`
+	Daily          []NamedCount    `json:"daily"`
+	Malware        []NamedCount    `json:"malware"`
+	ThreatTypes    []NamedCount    `json:"threat_types"`
+	Sources        []NamedCount    `json:"sources"`
+	Groups         []IOCFacetGroup `json:"groups"`
+	Types          []IOCTypeSum    `json:"types,omitempty"` // overview only
+}
+
+type IOCFacetGroup struct {
+	Key   string       `json:"key"`
+	Label string       `json:"label"`
+	Items []NamedCount `json:"items"`
+}
+
+type IOCTypeSum struct {
+	Type    string       `json:"type"`
+	Count   int          `json:"count"`
+	New7d   int          `json:"new_7d"`
+	Malware []NamedCount `json:"malware"`
+}
+
+func (s *Store) IOCFacets(ctx context.Context, typ string) (*IOCFacets, error) {
+	out := &IOCFacets{Groups: []IOCFacetGroup{}}
+	where, args := "TRUE", []any{}
+	if typ != "" {
+		where, args = "type = $1", []any{typ}
+	}
+	named := func(q string, a ...any) ([]NamedCount, error) {
+		rows, err := s.pool.Query(ctx, q, a...)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		res := []NamedCount{}
+		for rows.Next() {
+			var c NamedCount
+			if err := rows.Scan(&c.Name, &c.Count); err != nil {
+				return nil, err
+			}
+			res = append(res, c)
+		}
+		return res, rows.Err()
+	}
+	err := s.pool.QueryRow(ctx, `
+		SELECT count(*), count(*) FILTER (WHERE first_seen > now() - interval '24 hours'),
+		       count(*) FILTER (WHERE first_seen > now() - interval '7 days'),
+		       count(*) FILTER (WHERE confidence >= 75), max(synced_at)
+		FROM ioc WHERE `+where, args...).Scan(&out.Total, &out.New24h, &out.New7d, &out.HighConfidence, &out.LastSynced)
+	if err != nil {
+		return nil, err
+	}
+	if out.Daily, err = named(`
+		SELECT to_char(d, 'YYYY-MM-DD'), COALESCE(n, 0)::int
+		FROM generate_series(current_date - 29, current_date, interval '1 day') d
+		LEFT JOIN (SELECT first_seen::date AS day, count(*) AS n FROM ioc WHERE `+where+` AND first_seen >= current_date - 29 GROUP BY 1) c ON c.day = d::date
+		ORDER BY d`, args...); err != nil {
+		return nil, err
+	}
+	if out.Malware, err = named(`SELECT malware, count(*) FROM ioc WHERE `+where+` AND malware <> '' GROUP BY 1 ORDER BY 2 DESC LIMIT 12`, args...); err != nil {
+		return nil, err
+	}
+	if out.ThreatTypes, err = named(`SELECT threat_type, count(*) FROM ioc WHERE `+where+` AND threat_type <> '' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`, args...); err != nil {
+		return nil, err
+	}
+	if out.Sources, err = named(`SELECT source, count(*) FROM ioc WHERE `+where+` GROUP BY 1 ORDER BY 2 DESC`, args...); err != nil {
+		return nil, err
+	}
+	for _, f := range iocTypeFacets[typ] {
+		var items []NamedCount
+		if f[0] == "tag" {
+			items, err = named(`SELECT t, count(*) FROM ioc, jsonb_array_elements_text(CASE WHEN jsonb_typeof(detail->'tags') = 'array' THEN detail->'tags' ELSE '[]' END) t
+				WHERE `+where+` GROUP BY 1 ORDER BY 2 DESC LIMIT 12`, args...)
+		} else {
+			expr := iocFacetExpr[f[0]]
+			items, err = named(`SELECT `+expr+`, count(*) FROM ioc WHERE `+where+` AND `+expr+` IS NOT NULL AND `+expr+` <> '' GROUP BY 1 ORDER BY 2 DESC LIMIT 10`, args...)
+		}
+		if err != nil {
+			return nil, err
+		}
+		out.Groups = append(out.Groups, IOCFacetGroup{Key: f[0], Label: f[1], Items: items})
+	}
+	if typ == "" {
+		rows, err := named(`SELECT type, count(*) FROM ioc GROUP BY 1`)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range rows {
+			t := IOCTypeSum{Type: r.Name, Count: r.Count}
+			if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM ioc WHERE type = $1 AND first_seen > now() - interval '7 days'`, r.Name).Scan(&t.New7d); err != nil {
+				return nil, err
+			}
+			if t.Malware, err = named(`SELECT malware, count(*) FROM ioc WHERE type = $1 AND malware <> '' AND malware NOT LIKE 'Unknown%' GROUP BY 1 ORDER BY 2 DESC LIMIT 3`, r.Name); err != nil {
+				return nil, err
+			}
+			out.Types = append(out.Types, t)
+		}
+	}
+	return out, nil
 }

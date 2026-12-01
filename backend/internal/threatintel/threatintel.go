@@ -20,6 +20,7 @@ func (s *Service) Name() string { return "threatintel" }
 func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/threats", platform.Guard(platform.RoleViewer, s.list))
 	mux.HandleFunc("GET /api/v1/threats/stats", platform.Guard(platform.RoleViewer, s.stats))
+	mux.HandleFunc("GET /api/v1/threats/facets", platform.Guard(platform.RoleViewer, s.facets))
 	mux.HandleFunc("GET /api/v1/threats/{id}", platform.Guard(platform.RoleViewer, s.get))
 }
 
@@ -34,6 +35,8 @@ func (s *Service) list(w http.ResponseWriter, r *http.Request) {
 		Query:      q.Get("q"),
 		Malware:    q.Get("malware"),
 		ThreatType: q.Get("threat_type"),
+		Facet:      q.Get("facet"),
+		FacetValue: q.Get("value"),
 		Limit:      limit,
 		Offset:     offset,
 	})
@@ -76,4 +79,21 @@ func (s *Service) get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	platform.WriteJSON(w, http.StatusOK, d)
+}
+
+// facets returns the overview of one indicator type (?type=), or of all.
+func (s *Service) facets(w http.ResponseWriter, r *http.Request) {
+	typ := r.URL.Query().Get("type")
+	switch typ {
+	case "", "ip", "domain", "url", "hash":
+	default:
+		platform.WriteError(w, http.StatusBadRequest, "unknown type")
+		return
+	}
+	f, err := s.Store.IOCFacets(r.Context(), typ)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, f)
 }

@@ -160,7 +160,7 @@ export function SourcesPanel({ groups, title = 'Data sources', intro, attentionO
         return (
           <div key={g}>
             {groups.length > 1 && <h3 className="mb-2.5 text-[11px] font-semibold tracking-[0.16em] text-zinc-500 uppercase">{GROUP_LABEL[g]}</h3>}
-            <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">{list.map((s) => <SourceCard key={s.source} s={s} />)}</div>
+            <div className="space-y-3">{list.map((s) => <SourceCard key={s.source} s={s} />)}</div>
           </div>
         )
       })}
@@ -193,69 +193,81 @@ function SourceCard({ s }: { s: SourceHealth }) {
   const latest = (s.insight?.latest ?? []).slice(0, 3)
   return (
     <article id={`src-${s.source}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-zinc-900/40 ${h === 'failing' ? 'border-red-500/40' : h === 'stale' ? 'border-amber-500/30' : h === 'paused' ? 'border-violet-500/30' : 'border-zinc-800'}`}>
-      <div className="flex items-start gap-3 px-4 pt-4">
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ${TONE[hm.tone].tile}`}><hm.icon className={`h-4 w-4 ${TONE[hm.tone].text} ${h === 'running' ? 'animate-spin' : ''}`} /></span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="text-sm font-semibold text-zinc-100">{meta.label}</h4>
-            <span className={`rounded-full px-2 py-px text-[11px] font-medium ring-1 ring-inset ${TONE[hm.tone].pill}`}>{hm.label}</span>
-            {s.plan && <span className="rounded bg-zinc-800 px-1.5 py-px text-[10px] text-zinc-400 uppercase">{s.plan.mode}</span>}
-            {meta.url && <a href={meta.url} target="_blank" rel="noreferrer" title="Upstream source" className="text-zinc-600 hover:text-zinc-300"><ExternalLink className="h-3.5 w-3.5" /></a>}
+      <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.1fr)] lg:divide-x lg:divide-zinc-800/70">
+        {/* What the source is, where it stands, what it feeds */}
+        <div className="space-y-3 p-4">
+          <div className="flex items-start gap-3">
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ${TONE[hm.tone].tile}`}><hm.icon className={`h-4 w-4 ${TONE[hm.tone].text} ${h === 'running' ? 'animate-spin' : ''}`} /></span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="text-[15px] font-semibold text-zinc-100">{meta.label}</h4>
+                <span className={`rounded-full px-2 py-px text-[11px] font-medium ring-1 ring-inset ${TONE[hm.tone].pill}`}>{hm.label}</span>
+                {s.plan && <span className="rounded bg-zinc-800 px-1.5 py-px text-[10px] text-zinc-400 uppercase">{s.plan.mode}</span>}
+                {meta.url && <a href={meta.url} target="_blank" rel="noreferrer" title="Upstream source" className="text-zinc-600 hover:text-zinc-300"><ExternalLink className="h-3.5 w-3.5" /></a>}
+              </div>
+              <p className="mt-0.5 text-xs text-zinc-500">{meta.blurb}</p>
+            </div>
           </div>
-          <p className="mt-0.5 line-clamp-2 text-xs text-zinc-500">{meta.blurb}</p>
+          <p className={`rounded-md px-2.5 py-1.5 text-xs ring-1 ring-inset ${TONE[hm.tone].pill}`}>{statusLine(s, h, role)}</p>
+          {role && (
+            <div className="space-y-2 text-[11px]">
+              <div className="flex flex-wrap items-baseline gap-1">
+                <span className="mr-1 text-zinc-500">Adds</span>
+                {role.gives.map((g) => <span key={g} className="rounded bg-zinc-800/80 px-1.5 py-px text-zinc-300">{g}</span>)}
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-zinc-500">Shown on</span>
+                {role.shows.map(([label, to]) => <Link key={to + label} to={to} className="inline-flex items-center gap-0.5 text-sky-300 hover:text-sky-200">{label}<ArrowUpRight className="h-3 w-3" /></Link>)}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* What it holds and how its runs go */}
+        <div className="flex flex-col gap-3 border-t border-zinc-800/70 p-4 lg:border-t-0">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-zinc-800/60 ring-1 ring-zinc-800">
+            <Stat label={meta.unit || 'records'} value={s.records != null ? fmtNumber(s.records) : '—'} strong />
+            {facts.map((f) => <Stat key={f.label} label={f.label} value={fmtNumber(f.value)} />)}
+            {Array.from({ length: Math.max(0, 3 - facts.length) }, (_, i) => i === 0 && s.last_success_at
+              ? <Stat key="fresh" label="last success" value={relativeTime(s.last_success_at)} />
+              : <div key={i} className="bg-zinc-950/60" />)}
+          </dl>
+          <div className="flex items-end gap-3">
+            <RunBars runs={s.runs} />
+            <div className="shrink-0 text-right text-[11px] text-zinc-500">
+              {rate != null && <div><span className={`font-semibold ${rate === 100 ? 'text-emerald-300' : rate >= 80 ? 'text-amber-300' : 'text-red-300'}`}>{rate}%</span> of {done.length} runs ok</div>}
+              {done.length > 0 && <div>avg {avg < 60 ? `${Math.round(avg)}s` : `${Math.round(avg / 60)}m`} · {s.paused ? 'paused' : every(s.interval_seconds)}</div>}
+            </div>
+          </div>
+          {last && <p className="text-[11px] text-zinc-500">Last run {relativeTime(last.started_at)} · {last.kind === 'bootstrap' ? 'full' : 'update'} · {last.status}{last.finished_at && ` in ${duration(last.started_at, last.finished_at)}`} · {changeText(last)}</p>}
+          {last?.error && <p className="flex gap-1.5 rounded-md bg-red-500/[0.07] px-2 py-1.5 text-[11px] break-words text-red-200 ring-1 ring-red-500/20"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{explainError(last.error)}</p>}
+        </div>
+
+        {/* The newest records it brought */}
+        <div className="border-t border-zinc-800/70 p-4 lg:border-t-0">
+          <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">{latestTitle(s.source)}</div>
+          {latest.length > 0 ? (
+            <ul className="divide-y divide-zinc-800/60 overflow-hidden rounded-lg ring-1 ring-zinc-800">
+              {latest.map((r, i) => <LatestRow key={i} r={r} />)}
+            </ul>
+          ) : <p className="rounded-lg px-3 py-4 text-center text-[11px] text-zinc-600 ring-1 ring-zinc-800 ring-inset">{s.records ? 'Reference data — no per-record dates to list.' : 'Nothing synced yet.'}</p>}
         </div>
       </div>
 
-      <p className={`mx-4 mt-3 rounded-md px-2.5 py-1.5 text-xs ring-1 ring-inset ${TONE[hm.tone].pill}`}>{statusLine(s, h, role)}</p>
-
-      {/* What it holds: the total and a few facts about it */}
-      <dl className="mt-3 grid grid-cols-2 gap-px border-y border-zinc-800/70 bg-zinc-800/60 sm:grid-cols-4">
-        <Stat label={meta.unit || 'records'} value={s.records != null ? fmtNumber(s.records) : '—'} strong />
-        {facts.map((f) => <Stat key={f.label} label={f.label} value={fmtNumber(f.value)} />)}
-        {Array.from({ length: Math.max(0, 3 - facts.length) }, (_, i) => i === 0 && !facts.length && s.last_success_at
-          ? <Stat key="fresh" label="last success" value={relativeTime(s.last_success_at)} />
-          : <div key={i} className="bg-zinc-950/60" />)}
-      </dl>
-
-      {role && (
-        <div className="space-y-2 px-4 pt-3 text-[11px]">
-          <div className="flex flex-wrap items-baseline gap-1">
-            <span className="mr-1 text-zinc-500">Adds</span>
-            {role.gives.map((g) => <span key={g} className="rounded bg-zinc-800/80 px-1.5 py-px text-zinc-300">{g}</span>)}
-          </div>
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-zinc-500">Shown on</span>
-            {role.shows.map(([label, to]) => <Link key={to + label} to={to} className="inline-flex items-center gap-0.5 text-sky-300 hover:text-sky-200">{label}<ArrowUpRight className="h-3 w-3" /></Link>)}
-          </div>
-        </div>
-      )}
-
-      {latest.length > 0 && (
-        <div className="px-4 pt-3">
-          <div className="mb-1 text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">{latestTitle(s.source)}</div>
-          <ul className="divide-y divide-zinc-800/60 overflow-hidden rounded-lg ring-1 ring-zinc-800">
-            {latest.map((r, i) => <LatestRow key={i} r={r} />)}
-          </ul>
-        </div>
-      )}
-
-      <div className="flex items-end gap-3 px-4 pt-3">
-        <RunBars runs={s.runs} />
-        <div className="shrink-0 text-right text-[11px] text-zinc-500">
-          {rate != null && <div><span className={`font-semibold ${rate === 100 ? 'text-emerald-300' : rate >= 80 ? 'text-amber-300' : 'text-red-300'}`}>{rate}%</span> of {done.length} runs ok</div>}
-          {done.length > 0 && <div>avg {avg < 60 ? `${Math.round(avg)}s` : `${Math.round(avg / 60)}m`} · {s.paused ? 'paused' : every(s.interval_seconds)}</div>}
-        </div>
-      </div>
-      {last && <p className="px-4 pt-1.5 text-[11px] text-zinc-500">Last run {relativeTime(last.started_at)} · {last.kind === 'bootstrap' ? 'full' : 'update'} · {last.status}{last.finished_at && ` in ${duration(last.started_at, last.finished_at)}`} · {changeText(last)}</p>}
-      {last?.error && <p className="mx-4 mt-1.5 flex gap-1.5 rounded-md bg-red-500/[0.07] px-2 py-1.5 text-[11px] break-words text-red-200 ring-1 ring-red-500/20"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{explainError(last.error)}</p>}
-
-      {/* Detail tabs */}
-      <div className="mt-3 flex border-t border-zinc-800/70 text-[11px]">
+      {/* Detail tabs, with the admin actions on the same bar */}
+      <div className="flex flex-wrap items-center gap-1 border-t border-zinc-800/70 px-2 py-1.5 text-[11px]">
         {([['runs', 'Runs', ListOrdered], ['query', 'Query', CodeXml], ['schedule', 'Schedule', CalendarClock]] as const).map(([k, label, Icon]) => (
-          <button key={k} onClick={() => setTab(tab === k ? '' : k)} className={`flex flex-1 items-center justify-center gap-1.5 py-2 transition-colors ${tab === k ? 'bg-zinc-800/70 font-medium text-white' : 'text-zinc-500 hover:bg-zinc-800/40 hover:text-zinc-200'}`}>
+          <button key={k} onClick={() => setTab(tab === k ? '' : k)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${tab === k ? 'bg-zinc-800 font-medium text-white' : 'text-zinc-500 hover:bg-zinc-800/50 hover:text-zinc-200'}`}>
             <Icon className="h-3.5 w-3.5" />{label}
           </button>
         ))}
+        {admin && (
+          <div className="ml-auto flex flex-wrap gap-1.5 pr-1">
+            <ActionBtn onClick={() => trigger.mutate()} disabled={trigger.isPending || h === 'running' || !scheduled} icon={Play} tone="sky">{trigger.isSuccess ? 'Queued' : 'Sync now'}</ActionBtn>
+            {s.plan?.mode !== 'derived' && <ActionBtn onClick={() => { if (confirm(`Full re-sync of ${meta.label}? It re-reads everything from upstream and can take a while.`)) reset.mutate() }} disabled={reset.isPending || h === 'running' || !scheduled} icon={RotateCcw} tone="amber">{reset.isSuccess ? 'Queued' : 'Full re-sync'}</ActionBtn>}
+            {scheduled && <ActionBtn onClick={() => pause.mutate(!s.paused)} disabled={pause.isPending} icon={s.paused ? Play : Pause} tone="violet">{s.paused ? 'Resume' : 'Pause'}</ActionBtn>}
+          </div>
+        )}
       </div>
 
       {tab === 'runs' && (
@@ -308,13 +320,6 @@ function SourceCard({ s }: { s: SourceHealth }) {
 
       {tab === 'schedule' && <ScheduleTab s={s} admin={admin} scheduled={scheduled} onSaved={refresh} />}
 
-      {admin && (
-        <div className="flex flex-wrap gap-1.5 border-t border-zinc-800/70 px-4 py-2.5">
-          <ActionBtn onClick={() => trigger.mutate()} disabled={trigger.isPending || h === 'running' || !scheduled} icon={Play} tone="sky">{trigger.isSuccess ? 'Queued' : 'Sync now'}</ActionBtn>
-          {s.plan?.mode !== 'derived' && <ActionBtn onClick={() => { if (confirm(`Full re-sync of ${meta.label}? It re-reads everything from upstream and can take a while.`)) reset.mutate() }} disabled={reset.isPending || h === 'running' || !scheduled} icon={RotateCcw} tone="amber">{reset.isSuccess ? 'Queued' : 'Full re-sync'}</ActionBtn>}
-          {scheduled && <ActionBtn onClick={() => pause.mutate(!s.paused)} disabled={pause.isPending} icon={s.paused ? Play : Pause} tone="violet">{s.paused ? 'Resume' : 'Pause'}</ActionBtn>}
-        </div>
-      )}
     </article>
   )
 }

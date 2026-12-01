@@ -16,7 +16,8 @@ import { ErrorPanel, IconTile, Loading } from '../components/AttackKit'
 import { CveLibraryTab } from '../components/CveLibrary'
 import { CveShell } from '../components/KbShells'
 import { TONE, type Tone } from '../lib/attack'
-import { Card, ExploitTag, KevTag, RansomwareTag, SeverityBadge, Tag } from '../components/ui'
+import { ExploitTag, KevTag, RansomwareTag, SeverityBadge, Tag } from '../components/ui'
+import { Card } from '../components/CveCard'
 import { parseVector } from '../lib/cvss'
 import { fmtDate, fmtEpss, fmtPercentile, productPath, vendorPath } from '../lib/format'
 import { readOrigin } from '../lib/origin'
@@ -570,7 +571,7 @@ function CvssCard({ c }: { c: CveDetail }) {
       <div className="mb-3 flex flex-wrap gap-2">
         {effective.map((e, i) => (
           <button key={e.version} onClick={() => setSelected(i)}
-            className={`rounded-md border px-2.5 py-1 text-sm ${i === selected ? 'border-cyan-400/40 bg-cyan-500/10 text-cyan-100' : 'border-zinc-800 text-zinc-400 hover:text-zinc-200'}`}>
+            className={`rounded-md border px-2.5 py-1 text-sm ${i === selected ? 'border-amber-400/40 bg-amber-500/10 text-amber-100' : 'border-zinc-800 text-zinc-400 hover:text-zinc-200'}`}>
             v{e.version} · <span className="font-semibold">{e.score.toFixed(1)}</span> · {providerLabel[e.provider]}
           </button>
         ))}

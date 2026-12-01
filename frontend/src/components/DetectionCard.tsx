@@ -10,9 +10,10 @@ import {
 import {
   activeScans, cveLookups, sigmaCommands, suricataCommands, versionCommand, weaknessHints, windowsChecks, yaraFile, type Command,
 } from '../lib/detection'
-import { Card, Tag } from './ui'
+import { Tag } from './ui'
+import { Card } from './CveCard'
 
-const link = 'text-cyan-300 hover:text-cyan-200'
+const link = 'text-amber-300 hover:text-amber-200'
 
 export function useDetection(id: string) {
   return useQuery({ queryKey: ['detection', id], queryFn: () => api.getDetection(id), staleTime: 10 * 60_000 })
@@ -101,7 +102,7 @@ function SigmaRule({ r }: { r: DetectionRule }) {
                 <a key={t} href={`https://attack.mitre.org/techniques/${t.replace('.', '/')}/`} target="_blank" rel="noreferrer" className={link} onClick={(e) => e.stopPropagation()}>{i > 0 && ', '}{t}</a>
               ))}</span>
             ) : null}
-            <span className="text-cyan-300/80">Show rule and commands</span>
+            <span className="text-amber-300/80">Show rule and commands</span>
           </div>
         </summary>
         <div className="mt-3 space-y-3">
@@ -146,7 +147,7 @@ function RuleDetails({ r, chips, children }: { r: DetectionRule; chips?: ReactNo
             {chips}
           </div>
           {r.meta.description && r.meta.description !== r.title && <p className="mt-0.5 line-clamp-2 text-xs text-zinc-500">{r.meta.description}</p>}
-          <span className="text-xs text-cyan-300/80">Show rule</span>
+          <span className="text-xs text-amber-300/80">Show rule</span>
         </summary>
         <div className="mt-3 space-y-3">
           {children}
@@ -275,7 +276,7 @@ function ScriptBlock({ file, text }: { file: string; text: string }) {
         <CopyButton text={text} />
       </div>
       <details>
-        <summary className="cursor-pointer px-2.5 py-1.5 text-xs text-cyan-300/80 hover:text-cyan-200">Show script</summary>
+        <summary className="cursor-pointer px-2.5 py-1.5 text-xs text-amber-300/80 hover:text-amber-200">Show script</summary>
         <pre className="max-h-80 overflow-auto px-3 pb-3 font-mono text-xs leading-relaxed whitespace-pre text-zinc-300">{text}</pre>
       </details>
     </div>
@@ -364,7 +365,7 @@ function WindowsSection({ id, builds, kbs }: { id: string; builds: { build: stri
       <ScriptBlock file={`pahredar-${id}-windows.ps1`} text={windowsScript(id, builds)} />
       {kbs.length > 0 && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-xs text-cyan-300/80 hover:text-cyan-200">KB articles ({kbs.length})</summary>
+          <summary className="cursor-pointer text-xs text-amber-300/80 hover:text-amber-200">KB articles ({kbs.length})</summary>
           <div className="mt-2"><Commands items={kbs} /></div>
         </details>
       )}
@@ -397,7 +398,7 @@ function LibraryRow({ p }: { p: LibraryPackage }) {
           value={version}
           onChange={(e) => setVersion(e.target.value.slice(0, 40))}
           placeholder="e.g. 1.2.0"
-          className="w-28 rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 font-mono text-xs text-zinc-200 focus:border-cyan-500 focus:outline-none"
+          className="w-28 rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 font-mono text-xs text-zinc-200 focus:border-amber-500 focus:outline-none"
         />
         {verdict === 'affected' && <Tag tone="red">Affected</Tag>}
         {verdict === 'not-affected' && <Tag tone="cyan">Not affected</Tag>}
@@ -519,7 +520,7 @@ export function DetectionCard({ c }: { c: CveDetail }) {
           <input
             value={target}
             onChange={(e) => setTarget(e.target.value.replace(/[^A-Za-z0-9.:/_\-[\]]/g, ''))}
-            className="w-48 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-xs text-zinc-200 focus:border-cyan-500 focus:outline-none"
+            className="w-48 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-xs text-zinc-200 focus:border-amber-500 focus:outline-none"
             placeholder="host, IP, or URL to scan"
           />
         </label>
@@ -556,7 +557,7 @@ export function DetectionCard({ c }: { c: CveDetail }) {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`-mb-px shrink-0 border-b-2 px-3 py-1.5 text-sm whitespace-nowrap ${current === t.key ? 'border-cyan-400 text-zinc-100' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
+            className={`-mb-px shrink-0 border-b-2 px-3 py-1.5 text-sm whitespace-nowrap ${current === t.key ? 'border-amber-400 text-zinc-100' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
           >
             {t.label}
             {t.count !== undefined && <span className={`ml-1.5 text-xs ${t.count ? 'text-zinc-400' : 'text-zinc-600'}`}>{t.count}</span>}

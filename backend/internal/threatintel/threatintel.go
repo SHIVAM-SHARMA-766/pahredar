@@ -27,11 +27,13 @@ func (s *Service) list(w http.ResponseWriter, r *http.Request) {
 	limit := platform.BoundedInt(r, "limit", 100, 1, 500)
 	offset := platform.BoundedInt(r, "offset", 0, 0, 1_000_000)
 	iocs, total, err := s.Store.ListIOCs(r.Context(), db.IOCFilter{
-		Type:   q.Get("type"),
-		Source: q.Get("source"),
-		Query:  q.Get("q"),
-		Limit:  limit,
-		Offset: offset,
+		Type:       q.Get("type"),
+		Source:     q.Get("source"),
+		Query:      q.Get("q"),
+		Malware:    q.Get("malware"),
+		ThreatType: q.Get("threat_type"),
+		Limit:      limit,
+		Offset:     offset,
 	})
 	if err != nil {
 		platform.InternalError(w, r, err)
@@ -47,5 +49,10 @@ func (s *Service) stats(w http.ResponseWriter, r *http.Request) {
 		platform.InternalError(w, r, err)
 		return
 	}
-	platform.WriteJSON(w, http.StatusOK, map[string]any{"total": total, "by_type": byType, "by_source": bySource})
+	ins, err := s.Store.IOCInsights(r.Context())
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"total": total, "by_type": byType, "by_source": bySource, "insights": ins})
 }

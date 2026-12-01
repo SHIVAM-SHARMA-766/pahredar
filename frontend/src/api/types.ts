@@ -1229,6 +1229,15 @@ export interface IOCStats {
   total: number
   by_type: Record<string, number>
   by_source: Record<string, number>
+  insights: {
+    malware: { name: string; count: number; by_type: Record<string, number> }[]
+    threat_types: { name: string; count: number }[]
+    daily: { name: string; count: number }[]
+    new_24h: number
+    new_7d: number
+    high_confidence: number
+    last_synced: string | null
+  }
 }
 
 export interface EasmSummary {

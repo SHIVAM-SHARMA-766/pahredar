@@ -38,6 +38,7 @@ const BRANDS = {
   opencre: { name: 'OpenCRE', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
   kb: { name: 'KB', word: 'text-violet-400', art: { main: '#8b5cf6', light: '#a78bfa', pale: '#c4b5fd' } },
   vuln: { name: 'CVE', word: 'text-amber-400', art: { main: '#f59e0b', light: '#fbbf24', pale: '#fde68a' } },
+  threat: { name: 'Threat intel', word: 'text-rose-400', art: { main: '#f43f5e', light: '#fb7185', pale: '#fda4af' } },
 } as const
 
 // MitreShell is the frame every knowledge-base page sits in (MITRE frameworks

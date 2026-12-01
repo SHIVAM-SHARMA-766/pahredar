@@ -3,7 +3,8 @@ import { ExternalLink } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { api } from '../api/client'
 import type { OsvAdvisory, RedHatReport, ReportStatus, UbuntuReport } from '../api/types'
-import { Card, Spinner, Tag } from './ui'
+import { Spinner, Tag } from './ui'
+import { Card } from './CveCard'
 
 // Third-party write-ups fetched on demand by the backend (GET
 // /cves/{id}/reports) and cached for a week. Coverage is best for
@@ -15,7 +16,7 @@ const SOURCE_LABEL: Partial<Record<ReportStatus['source'], string>> = {
   ubuntu: 'Ubuntu',
 }
 
-const link = 'text-cyan-300 hover:text-cyan-200'
+const link = 'text-amber-300 hover:text-amber-200'
 
 export function ReportsCard({ id }: { id: string }) {
   const query = useQuery({ queryKey: ['reports', id, 'writeups'], queryFn: () => api.getCveReports(id, ['osv', 'redhat', 'ubuntu']), staleTime: 10 * 60_000 })
@@ -44,7 +45,7 @@ export function ReportsCard({ id }: { id: string }) {
             <button
               key={s.source}
               onClick={() => setPicked(s.source)}
-              className={`rounded-md border px-3 py-1.5 text-sm ${tab === s.source ? 'border-cyan-400/40 bg-cyan-500/10 text-cyan-100' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-800'}`}
+              className={`rounded-md border px-3 py-1.5 text-sm ${tab === s.source ? 'border-amber-400/40 bg-amber-500/10 text-amber-100' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-800'}`}
             >
               {SOURCE_LABEL[s.source]}
             </button>

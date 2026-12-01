@@ -8,13 +8,14 @@ import { fmtDate, fmtNumber, productPath } from '../lib/format'
 import { explorerLink } from '../lib/query'
 import { bestScore, severityText } from '../lib/severity'
 import { FeedArticleList, useArticles } from './FeedCards'
-import { Card, ExploitTag, KevTag, Spinner, Tag } from './ui'
+import { ExploitTag, KevTag, Spinner, Tag } from './ui'
+import { Card } from './CveCard'
 
 // Cards on the CVE page that load from the backend's on-demand endpoints
 // (/cves/{id}/reports?sources=… and /cves/{id}/related). Each loads on its
 // own so a slow third party never holds up the rest of the page.
 
-const link = 'text-cyan-300 hover:text-cyan-200'
+const link = 'text-amber-300 hover:text-amber-200'
 const th = 'py-1.5 pr-3 text-left text-[11px] font-semibold tracking-wider text-zinc-500 uppercase'
 
 function Ext({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
@@ -250,7 +251,7 @@ function Group({ g }: { g: RelatedGroup }) {
         {g.items.map((x) => (
           <li key={x.id}>
             <Link to={`/cves/${x.id}`} className="flex items-center gap-3 px-3 py-1.5 text-sm hover:bg-white/[0.02]">
-              <span className="font-mono text-[13px] font-semibold whitespace-nowrap text-cyan-300">{x.id}</span>
+              <span className="font-mono text-[13px] font-semibold whitespace-nowrap text-amber-300">{x.id}</span>
               <span className="min-w-0 flex-1 truncate text-zinc-300">{x.title ?? x.description}</span>
               {x.kev && <KevTag />}
               {x.has_exploit && <ExploitTag />}

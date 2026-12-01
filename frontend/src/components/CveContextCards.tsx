@@ -6,9 +6,10 @@ import { Link as RouterLink } from 'react-router'
 import { api } from '../api/client'
 import type { CapecPattern, CveDetail, DebianStatus, HistoryChange } from '../api/types'
 import { fmtDate } from '../lib/format'
-import { Card, Spinner, Tag } from './ui'
+import { Spinner, Tag } from './ui'
+import { Card } from './CveCard'
 
-const link = 'text-cyan-300 hover:text-cyan-200'
+const link = 'text-amber-300 hover:text-amber-200'
 const label = 'mb-1 text-xs font-semibold tracking-wider text-zinc-500 uppercase'
 
 export function useAttack(id: string) {
@@ -89,7 +90,7 @@ export function AttackCard({ c }: { c: CveDetail }) {
           <p className="mb-2 text-xs text-zinc-500">Controls that mitigate this CVE's mapped ATT&CK techniques (Center for Threat-Informed Defense 800-53 mappings).</p>
           <div className="flex flex-wrap gap-1.5">
             {controls.map((ct) => (
-              <RouterLink key={ct.id} to={`/compliance/frameworks/nist-800-53/${encodeURIComponent(ct.id)}`} title={ct.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200">
+              <RouterLink key={ct.id} to={`/compliance/frameworks/nist-800-53/${encodeURIComponent(ct.id)}`} title={ct.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-amber-200">
                 <span className="font-mono text-emerald-300">{ct.id}</span> {ct.name}
               </RouterLink>
             ))}
@@ -198,7 +199,7 @@ export function HistoryCard({ id }: { id: string }) {
 }
 
 function DiffLine({ line }: { line: string }) {
-  const tone = line.startsWith('+') ? 'bg-emerald-500/10 text-emerald-200' : line.startsWith('-') ? 'bg-red-500/10 text-red-200' : line.startsWith('@@') ? 'text-cyan-300/80' : 'text-zinc-400'
+  const tone = line.startsWith('+') ? 'bg-emerald-500/10 text-emerald-200' : line.startsWith('-') ? 'bg-red-500/10 text-red-200' : line.startsWith('@@') ? 'text-amber-300/80' : 'text-zinc-400'
   return <div className={`px-3 ${tone}`}>{line || ' '}</div>
 }
 

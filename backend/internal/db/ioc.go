@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -64,11 +65,13 @@ func (s *Store) UpsertIOCs(ctx context.Context, iocs []IOC) (inserted, updated i
 
 // IOCFilter narrows an IOC listing.
 type IOCFilter struct {
-	Type   string // ip | domain | url | hash
-	Source string
-	Query  string // substring of value or malware
-	Limit  int
-	Offset int
+	Type       string // ip | domain | url | hash
+	Source     string
+	Query      string // substring of value or malware
+	Malware    string // exact malware family
+	ThreatType string // exact threat type
+	Limit      int
+	Offset     int
 }
 
 // ListIOCs returns indicators newest-seen first, with the total match count.
@@ -81,6 +84,12 @@ func (s *Store) ListIOCs(ctx context.Context, f IOCFilter) ([]IOC, int, error) {
 	}
 	if f.Source != "" {
 		add("source = $"+strconv.Itoa(len(args)+1), f.Source)
+	}
+	if f.Malware != "" {
+		add("malware = $"+strconv.Itoa(len(args)+1), f.Malware)
+	}
+	if f.ThreatType != "" {
+		add("threat_type = $"+strconv.Itoa(len(args)+1), f.ThreatType)
 	}
 	if f.Query != "" {
 		args = append(args, "%"+strings.ToLower(f.Query)+"%")
@@ -99,7 +108,7 @@ func (s *Store) ListIOCs(ctx context.Context, f IOCFilter) ([]IOC, int, error) {
 	args = append(args, limit, f.Offset)
 	rows, err := s.pool.Query(ctx, `
 		SELECT id, type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, synced_at
-		FROM ioc WHERE `+cond+` ORDER BY last_seen DESC NULLS LAST, id DESC
+		FROM ioc WHERE `+cond+` ORDER BY COALESCE(last_seen, first_seen) DESC NULLS LAST, id DESC
 		LIMIT $`+strconv.Itoa(len(args)-1)+` OFFSET $`+strconv.Itoa(len(args)), args...)
 	if err != nil {
 		return nil, 0, err
@@ -156,4 +165,98 @@ func (s *Store) MatchIOC(ctx context.Context, value string) ([]IOC, error) {
 		out = append(out, i)
 	}
 	return out, rows.Err()
+}
+
+// IOCInsights is the threat-intel overview: which malware families and threat
+// types the indicators belong to, how many arrived per day, and how fresh and
+// confident the feed is.
+type IOCInsights struct {
+	Malware        []IOCFamily  `json:"malware"`
+	ThreatTypes    []NamedCount `json:"threat_types"`
+	Daily          []NamedCount `json:"daily"` // name = YYYY-MM-DD, by first_seen, last 30 days
+	New24h         int          `json:"new_24h"`
+	New7d          int          `json:"new_7d"`
+	HighConfidence int          `json:"high_confidence"` // confidence >= 75
+	LastSynced     *time.Time   `json:"last_synced"`
+}
+
+type NamedCount struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
+// IOCFamily is a malware family with its indicator count split by type.
+type IOCFamily struct {
+	Name   string         `json:"name"`
+	Count  int            `json:"count"`
+	ByType map[string]int `json:"by_type"`
+}
+
+func (s *Store) IOCInsights(ctx context.Context) (*IOCInsights, error) {
+	out := &IOCInsights{Malware: []IOCFamily{}, ThreatTypes: []NamedCount{}, Daily: []NamedCount{}}
+	rows, err := s.pool.Query(ctx, `
+		SELECT malware, type, count(*) FROM ioc
+		WHERE malware <> '' AND malware IN (
+			SELECT malware FROM ioc WHERE malware <> '' GROUP BY malware ORDER BY count(*) DESC LIMIT 12)
+		GROUP BY 1, 2`)
+	if err != nil {
+		return nil, err
+	}
+	fam := map[string]*IOCFamily{}
+	order := []string{}
+	for rows.Next() {
+		var m, t string
+		var n int
+		if err := rows.Scan(&m, &t, &n); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		f, ok := fam[m]
+		if !ok {
+			f = &IOCFamily{Name: m, ByType: map[string]int{}}
+			fam[m] = f
+			order = append(order, m)
+		}
+		f.ByType[t] += n
+		f.Count += n
+	}
+	rows.Close()
+	for _, m := range order {
+		out.Malware = append(out.Malware, *fam[m])
+	}
+	sort.Slice(out.Malware, func(i, j int) bool { return out.Malware[i].Count > out.Malware[j].Count })
+
+	named := func(q string) ([]NamedCount, error) {
+		rows, err := s.pool.Query(ctx, q)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		res := []NamedCount{}
+		for rows.Next() {
+			var c NamedCount
+			if err := rows.Scan(&c.Name, &c.Count); err != nil {
+				return nil, err
+			}
+			res = append(res, c)
+		}
+		return res, rows.Err()
+	}
+	if out.ThreatTypes, err = named(`SELECT threat_type, count(*) FROM ioc WHERE threat_type <> '' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`); err != nil {
+		return nil, err
+	}
+	if out.Daily, err = named(`
+		SELECT to_char(d, 'YYYY-MM-DD'), COALESCE(n, 0)::int
+		FROM generate_series(current_date - 29, current_date, interval '1 day') d
+		LEFT JOIN (SELECT first_seen::date AS day, count(*) AS n FROM ioc WHERE first_seen >= current_date - 29 GROUP BY 1) c ON c.day = d::date
+		ORDER BY d`); err != nil {
+		return nil, err
+	}
+	err = s.pool.QueryRow(ctx, `
+		SELECT count(*) FILTER (WHERE first_seen > now() - interval '24 hours'),
+		       count(*) FILTER (WHERE first_seen > now() - interval '7 days'),
+		       count(*) FILTER (WHERE confidence >= 75),
+		       max(synced_at)
+		FROM ioc`).Scan(&out.New24h, &out.New7d, &out.HighConfidence, &out.LastSynced)
+	return out, err
 }

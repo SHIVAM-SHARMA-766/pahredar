@@ -258,7 +258,7 @@ export const api = {
     request<{ job_id: number; dependencies: number }>(`/api/v1/easm/assets/${assetId}/analyze-deps`, { method: 'POST' }),
   easmIngestManifest: (assetId: number, kind: string, content: string) =>
     request<{ ingested: number; parsed: number }>(`/api/v1/easm/assets/${assetId}/dependencies/manifest`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, content }) }),
-  threats: (params: { type?: string; source?: string; q?: string; limit?: number; offset?: number }) => {
+  threats: (params: { type?: string; source?: string; q?: string; malware?: string; threat_type?: string; limit?: number; offset?: number }) => {
     const qs = new URLSearchParams()
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v))
     return request<IOCPage>(`/api/v1/threats?${qs.toString()}`)

@@ -4,13 +4,14 @@ import { api } from '../api/client'
 import type { OtxReport, ReportStatus, ThreatFoxReport } from '../api/types'
 import { fmtDate, fmtNumber } from '../lib/format'
 import { CopyButton } from './DetectionCard'
-import { Card, Spinner, Tag } from './ui'
+import { Spinner, Tag } from './ui'
+import { Card } from './CveCard'
 
 // Threat intelligence from free-key sources, fetched on demand and cached
 // for a day: AlienVault OTX pulses (who uses the CVE, against whom, how)
 // and abuse.ch ThreatFox IOCs tagged with the CVE ID.
 
-const link = 'text-cyan-300 hover:text-cyan-200'
+const link = 'text-amber-300 hover:text-amber-200'
 const th = 'py-1.5 pr-3 text-left text-[11px] font-semibold tracking-wider text-zinc-500 uppercase'
 
 const KEY_HINT: Record<'otx' | 'threatfox', string> = {

@@ -39,6 +39,8 @@ const BRANDS = {
   kb: { name: 'KB', word: 'text-violet-400', art: { main: '#8b5cf6', light: '#a78bfa', pale: '#c4b5fd' } },
   vuln: { name: 'CVE', word: 'text-amber-400', art: { main: '#f59e0b', light: '#fbbf24', pale: '#fde68a' } },
   threat: { name: 'Threat intel', word: 'text-rose-400', art: { main: '#f43f5e', light: '#fb7185', pale: '#fda4af' } },
+  news: { name: 'News', word: 'text-blue-400', art: { main: '#3b82f6', light: '#60a5fa', pale: '#93c5fd' } },
+  advisory: { name: 'Advisories', word: 'text-teal-400', art: { main: '#14b8a6', light: '#2dd4bf', pale: '#99f6e4' } },
 } as const
 
 // MitreShell is the frame every knowledge-base page sits in (MITRE frameworks

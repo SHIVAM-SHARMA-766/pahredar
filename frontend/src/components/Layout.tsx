@@ -57,7 +57,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     title: 'News & advisories',
     dot: 'bg-cyan-400',
     items: [
-      { to: '/news', label: 'Security news', icon: Newspaper, active: (l) => l.pathname === '/news' },
+      { to: '/news', label: 'Security news', icon: Newspaper, active: (l) => l.pathname.startsWith('/news') },
       { to: '/advisories', label: 'Advisories', icon: ScrollText, active: (l) => l.pathname.startsWith('/advisories') },
     ],
   },

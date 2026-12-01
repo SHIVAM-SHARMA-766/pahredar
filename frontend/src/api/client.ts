@@ -58,6 +58,8 @@ import type {
   Incident,
   Me,
   NewsPage,
+  ArticleFacets,
+  ArticleDetail,
   OnCallSchedule,
   OnCallShift,
   NewsQuery,
@@ -134,6 +136,8 @@ export const api = {
     }
     return request<NewsPage>(`/api/v1/news?${p}`)
   },
+  newsFacets: (kind: string, days = 7) => request<ArticleFacets>(`/api/v1/news/facets?kind=${kind}&days=${days}`),
+  article: (id: string) => request<ArticleDetail>(`/api/v1/articles/${enc(id)}`),
   scan: (target: string, opts: { fresh?: boolean; active?: boolean; authorized?: boolean; templates?: { tags?: string[]; severity?: string[]; ids?: string[] } } = {}) =>
     request<{ id: number }>('/api/v1/scan', {
       method: 'POST',

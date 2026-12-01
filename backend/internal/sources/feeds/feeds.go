@@ -123,7 +123,7 @@ var All = []Feed{
 	{Key: "qnap", Name: "QNAP", URL: "https://www.qnap.com/en/security-advisory/feed", Kind: KindVendor},
 	{Key: "nvidia", Name: "NVIDIA", URL: "https://api.github.com/repos/NVIDIA/product-security/contents/{year}/README.md", Kind: KindVendor, Format: FormatNVIDIA},
 	// Government: national CERTs and cyber agencies.
-	{Key: "cisa", Name: "CISA advisories", URL: "https://www.cisa.gov/cybersecurity-advisories/all.xml", Kind: KindGovernment},
+	{Key: "cisa", Name: "CISA advisories", URL: "https://www.cisa.gov/cybersecurity-advisories/all.xml", Kind: KindGovernment, FetchPage: true},
 	{Key: "cisa-ics", Name: "CISA ICS advisories", URL: "https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml", Kind: KindGovernment},
 	{Key: "certcc", Name: "CERT/CC", URL: "https://www.kb.cert.org/vulfeed/", Kind: KindGovernment},
 	{Key: "cert-in", Name: "CERT-In (India)", URL: "https://www.cert-in.org.in/s2cMainServlet?pageid=VLNLIST02", Kind: KindGovernment, Format: FormatCERTIn, FetchPage: true},
@@ -153,6 +153,11 @@ var All = []Feed{
 	// oss-security before a CVE record is published.
 	{Key: "oss-security", Name: "oss-security mailing list", URL: "https://seclists.org/rss/oss-sec.rss", Kind: KindResearch, FetchPage: true},
 	{Key: "fulldisclosure", Name: "Full Disclosure mailing list", URL: "https://seclists.org/rss/fulldisclosure.rss", Kind: KindResearch, FetchPage: true},
+	{Key: "welivesecurity", Name: "ESET WeLiveSecurity", URL: "https://www.welivesecurity.com/en/rss/feed/", Kind: KindResearch, FetchPage: true},
+	{Key: "securelist", Name: "Kaspersky Securelist", URL: "https://securelist.com/feed/", Kind: KindResearch},
+	{Key: "sentinellabs", Name: "SentinelLabs", URL: "https://www.sentinelone.com/labs/feed/", Kind: KindResearch},
+	{Key: "malwarebytes", Name: "Malwarebytes Labs", URL: "https://www.malwarebytes.com/blog/feed/index.xml", Kind: KindResearch, FetchPage: true},
+	{Key: "sans-isc", Name: "SANS Internet Storm Center", URL: "https://isc.sans.edu/rssfeed_full.xml", Kind: KindResearch},
 	// News.
 	{Key: "thehackernews", Name: "The Hacker News", URL: "https://feeds.feedburner.com/TheHackersNews", Kind: KindNews, FetchPage: true},
 	{Key: "bleepingcomputer", Name: "BleepingComputer", URL: "https://www.bleepingcomputer.com/feed/", Kind: KindNews, FetchPage: true},
@@ -161,6 +166,13 @@ var All = []Feed{
 	{Key: "helpnetsecurity", Name: "Help Net Security", URL: "https://www.helpnetsecurity.com/feed/", Kind: KindNews, FetchPage: true},
 	{Key: "darkreading", Name: "Dark Reading", URL: "https://www.darkreading.com/rss.xml", Kind: KindNews, FetchPage: true},
 	{Key: "krebs", Name: "Krebs on Security", URL: "https://krebsonsecurity.com/feed/", Kind: KindNews},
+	{Key: "theregister", Name: "The Register (security)", URL: "https://www.theregister.com/security/headlines.atom", Kind: KindNews, FetchPage: true},
+	{Key: "securityaffairs", Name: "Security Affairs", URL: "https://securityaffairs.com/feed", Kind: KindNews},
+	{Key: "infosecurity", Name: "Infosecurity Magazine", URL: "https://www.infosecurity-magazine.com/rss/news/", Kind: KindNews, FetchPage: true},
+	{Key: "cyberscoop", Name: "CyberScoop", URL: "https://cyberscoop.com/feed/", Kind: KindNews, FetchPage: true},
+	{Key: "databreaches", Name: "DataBreaches.net", URL: "https://databreaches.net/feed/", Kind: KindNews},
+	{Key: "grahamcluley", Name: "Graham Cluley", URL: "https://grahamcluley.com/feed/", Kind: KindNews},
+	{Key: "schneier", Name: "Schneier on Security", URL: "https://www.schneier.com/feed/atom/", Kind: KindNews},
 }
 
 // ByKey returns the feed with key k.
@@ -392,16 +404,22 @@ func Fetch(ctx context.Context, c *http.Client, f Feed) ([]Item, error) {
 // its article text (see ArticleText). c must be a fetch.PublicOnlyClient:
 // item links come from third parties.
 func PageCVEs(ctx context.Context, c *http.Client, url string) ([]string, error) {
-	resp, err := fetch.Get(ctx, c, url, http.Header{"Accept": {"text/html,application/xhtml+xml"}})
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	text, err := ArticleText(io.LimitReader(resp.Body, 2<<20), resp.Request.URL.Hostname())
+	text, err := PageText(ctx, c, url)
 	if err != nil {
 		return nil, err
 	}
 	return ExtractCVEs(text), nil
+}
+
+// PageText reads an article page (at most 2 MB) and returns its article
+// text (see ArticleText). c must be a fetch.PublicOnlyClient.
+func PageText(ctx context.Context, c *http.Client, url string) (string, error) {
+	resp, err := fetch.Get(ctx, c, url, http.Header{"Accept": {"text/html,application/xhtml+xml"}})
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	return ArticleText(io.LimitReader(resp.Body, 2<<20), resp.Request.URL.Hostname())
 }
 
 // skipTags never hold the article itself. <form> is not one: some sites

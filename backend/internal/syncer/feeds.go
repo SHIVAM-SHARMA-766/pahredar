@@ -2,6 +2,7 @@ package syncer
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -23,7 +24,85 @@ const (
 	maxPageChecks = 150
 	pageParallel  = 4
 	pageTimeout   = 8 * time.Second
+	// maxBody caps the article text kept per article for re-tagging.
+	maxBody = 40000
+	// maxBodyBackfill pages per run are re-read to store their text.
+	maxBodyBackfill = 60
 )
+
+func truncateRunes(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n])
+}
+
+// TagArticles extracts entities (indicators, techniques, actors, malware,
+// vendors, topics) for every article tagged by an older extractor version
+// — new and changed articles, or all of them after feeds.TagVersion moves.
+func (e *Enrichment) TagArticles(ctx context.Context) error {
+	dict, err := e.store.EntityDictionary(ctx)
+	if err != nil {
+		return err
+	}
+	x := feeds.NewExtractor(buildDictionary(dict))
+	tagged := 0
+	for range 50 {
+		rows, err := e.store.ArticlesToTag(ctx, feeds.TagVersion, 500)
+		if err != nil {
+			return err
+		}
+		if len(rows) == 0 {
+			break
+		}
+		ids := make([]int64, len(rows))
+		out := make([][]byte, len(rows))
+		for i, r := range rows {
+			ids[i] = r.ID
+			if out[i], err = json.Marshal(x.Extract(r.Title, r.Summary, r.Body)); err != nil {
+				return err
+			}
+		}
+		if err := e.store.SetArticleEntities(ctx, ids, out, feeds.TagVersion); err != nil {
+			return err
+		}
+		tagged += len(rows)
+	}
+	if tagged > 0 {
+		slog.Info("articles tagged", "articles", tagged)
+	}
+	return nil
+}
+
+func buildDictionary(d *db.EntityDictionary) feeds.Dictionary {
+	out := feeds.Dictionary{Techniques: d.Techniques}
+	for _, g := range d.Groups {
+		out.Actors = append(out.Actors, feeds.DictEntry{Ref: feeds.Ref{ID: g.ID, Name: g.Name}, Names: append([]string{g.Name}, g.Aliases...)})
+	}
+	for _, sw := range d.Software {
+		// All-lowercase names are built-in utilities (route, cmd, netsh):
+		// ordinary words in an article, not a malware mention.
+		var names []string
+		for _, n := range append([]string{sw.Name}, sw.Aliases...) {
+			if strings.ToLower(n) != n {
+				names = append(names, n)
+			}
+		}
+		out.Malware = append(out.Malware, feeds.DictEntry{Ref: feeds.Ref{ID: sw.ID, Name: sw.Name}, Names: names})
+	}
+	for _, f := range d.Families {
+		out.Malware = append(out.Malware, feeds.DictEntry{Ref: feeds.Ref{Name: f.Name, Type: f.Type}, Names: []string{f.Name}})
+	}
+	for _, v := range d.Vendors {
+		name := v.Name
+		if name != "" && strings.ToLower(name) == name {
+			name = strings.ToUpper(name[:1]) + name[1:]
+		}
+		out.Vendors = append(out.Vendors, feeds.DictEntry{Ref: feeds.Ref{ID: v.ID, Name: name}, Names: []string{name}})
+	}
+	return out
+}
 
 // SyncFeeds reads every feed in feeds.All and stores its items with the CVE
 // IDs they mention, then prunes articles past their kind's retention
@@ -101,6 +180,15 @@ func (e *Enrichment) SyncFeeds(ctx context.Context) error {
 				toCheck = append(toCheck, i)
 			}
 		}
+		// Backfill: pages read before article text was kept (for entity
+		// tagging), a few per run.
+		backfill := 0
+		for i, r := range rows {
+			if k, ok := known[r.URL]; ok && needsPage[r.URL] && k.PageChecked && !k.HasBody && backfill < maxBodyBackfill {
+				toCheck = append(toCheck, i)
+				backfill++
+			}
+		}
 		pages := fetch.PublicOnlyClient(pageTimeout)
 		psem := make(chan struct{}, pageParallel)
 		var pwg sync.WaitGroup
@@ -112,11 +200,12 @@ func (e *Enrichment) SyncFeeds(ctx context.Context) error {
 				defer func() { <-psem }()
 				pctx, cancel := context.WithTimeout(ctx, pageTimeout)
 				defer cancel()
-				ids, err := feeds.PageCVEs(pctx, pages, rows[i].URL)
+				text, err := feeds.PageText(pctx, pages, rows[i].URL)
 				if err != nil {
 					slog.Debug("article page unreadable", "url", rows[i].URL, "err", err)
 				} else {
-					rows[i].CVEIDs = feeds.ExtractCVEs(strings.Join(append(rows[i].CVEIDs, ids...), " "))
+					rows[i].CVEIDs = feeds.ExtractCVEs(strings.Join(append(rows[i].CVEIDs, feeds.ExtractCVEs(text)...), " "))
+					rows[i].Body = truncateRunes(text, maxBody)
 				}
 				// Mark checked even on failure so a dead link is not retried
 				// every hour; the feed text's CVE IDs are kept either way.
@@ -141,6 +230,9 @@ func (e *Enrichment) SyncFeeds(ctx context.Context) error {
 			run.Deleted += n
 		}
 		slog.Info("feeds read", "feeds", len(feeds.All)-len(failed), "failed", strings.Join(failed, ","), "items", len(rows), "pages_checked", len(toCheck))
+		if err := e.TagArticles(ctx); err != nil {
+			return fmt.Errorf("tag articles: %w", err)
+		}
 		return e.store.SetSyncCursor(ctx, SourceFeeds, time.Now().UTC().Format(time.RFC3339))
 	})
 }

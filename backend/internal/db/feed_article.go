@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -23,16 +24,18 @@ type ArticleRow struct {
 	Published   *time.Time
 	CVEIDs      []string
 	PageChecked bool
+	Body        string // article text read from the page, when read
 }
 
 type KnownArticle struct {
 	CVEIDs      []string
 	PageChecked bool
+	HasBody     bool
 }
 
 // KnownArticles returns stored state for the given URLs.
 func (s *Store) KnownArticles(ctx context.Context, urls []string) (map[string]KnownArticle, error) {
-	rows, err := s.pool.Query(ctx, `SELECT url, cve_ids, page_checked FROM feed_article WHERE url = ANY($1)`, urls)
+	rows, err := s.pool.Query(ctx, `SELECT url, cve_ids, page_checked, body IS NOT NULL FROM feed_article WHERE url = ANY($1)`, urls)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +44,7 @@ func (s *Store) KnownArticles(ctx context.Context, urls []string) (map[string]Kn
 	for rows.Next() {
 		var u string
 		var k KnownArticle
-		if err := rows.Scan(&u, &k.CVEIDs, &k.PageChecked); err != nil {
+		if err := rows.Scan(&u, &k.CVEIDs, &k.PageChecked, &k.HasBody); err != nil {
 			return nil, err
 		}
 		out[u] = k
@@ -59,18 +62,21 @@ func (s *Store) UpsertArticles(ctx context.Context, rows []ArticleRow) (inserted
 			ids = []string{}
 		}
 		batch.Queue(`
-			INSERT INTO feed_article (feed, url, title, summary, published_at, cve_ids, page_checked)
-			VALUES ($1, $2, $3, NULLIF($4, ''), $5, $6, $7)
+			INSERT INTO feed_article (feed, url, title, summary, published_at, cve_ids, page_checked, body)
+			VALUES ($1, $2, $3, NULLIF($4, ''), $5, $6, $7, NULLIF($8, ''))
 			ON CONFLICT (url) DO UPDATE SET
 				title = EXCLUDED.title,
 				summary = COALESCE(EXCLUDED.summary, feed_article.summary),
 				published_at = COALESCE(feed_article.published_at, EXCLUDED.published_at),
 				cve_ids = ARRAY(SELECT DISTINCT unnest(feed_article.cve_ids || EXCLUDED.cve_ids) ORDER BY 1),
-				page_checked = feed_article.page_checked OR EXCLUDED.page_checked
+				page_checked = feed_article.page_checked OR EXCLUDED.page_checked,
+				body = COALESCE(EXCLUDED.body, feed_article.body),
+				tag_version = 0
 			WHERE feed_article.title IS DISTINCT FROM EXCLUDED.title
 			   OR NOT (feed_article.cve_ids @> EXCLUDED.cve_ids)
 			   OR (EXCLUDED.page_checked AND NOT feed_article.page_checked)
-			RETURNING (xmax = 0)`, r.Feed, r.URL, r.Title, r.Summary, r.Published, ids, r.PageChecked)
+			   OR (EXCLUDED.body IS NOT NULL AND feed_article.body IS NULL)
+			RETURNING (xmax = 0)`, r.Feed, r.URL, r.Title, r.Summary, r.Published, ids, r.PageChecked, r.Body)
 	}
 	br := s.pool.SendBatch(ctx, batch)
 	defer br.Close()
@@ -191,8 +197,11 @@ type NewsParams struct {
 	// by date (see NewsArticles).
 	Top bool
 	// Bookmarked lists only bookmarked articles.
-	Bookmarked    bool
-	Limit, Offset int
+	Bookmarked bool
+	// Entity filters (see feeds.Entities): a topic key, an ATT&CK group id,
+	// a malware name, a vendor key; Has is iocs, cves or kev.
+	Topic, Actor, Malware, Vendor, Has string
+	Limit, Offset                      int
 }
 
 type NewsArticle struct {
@@ -201,8 +210,10 @@ type NewsArticle struct {
 	// exploited CVE (CISA KEV, EUVD, VulnCheck KEV) counts 3, critical 2,
 	// high 1, plus 1 per other feed covering that CVE in the window (at
 	// most 4). Roundups score 0.
-	Score      int  `json:"score"`
-	Bookmarked bool `json:"bookmarked"`
+	Score      int             `json:"score"`
+	Bookmarked bool            `json:"bookmarked"`
+	ID         int64           `json:"id"`
+	Entities   json.RawMessage `json:"entities"`
 }
 
 // NewsArticles lists feed articles for the news page, with the total
@@ -214,9 +225,16 @@ func (s *Store) NewsArticles(ctx context.Context, p NewsParams) ([]NewsArticle, 
 	}
 	rows, err := s.pool.Query(ctx, `
 		WITH a AS (
-			SELECT feed, url, title, summary, `+articleDate+` AS at, cve_ids, bookmarked_at IS NOT NULL AS bookmarked FROM feed_article
+			SELECT id, entities, feed, url, title, summary, `+articleDate+` AS at, cve_ids, bookmarked_at IS NOT NULL AS bookmarked FROM feed_article
 			WHERE ($1::text[] IS NULL OR feed = ANY($1))
 			  AND (NOT $8 OR bookmarked_at IS NOT NULL)
+			  AND ($9 = '' OR entities @> jsonb_build_object('topics', jsonb_build_array($9::text)))
+			  AND ($10 = '' OR entities @> jsonb_build_object('actors', jsonb_build_array(jsonb_build_object('id', $10::text))))
+			  AND ($11 = '' OR entities @> jsonb_build_object('malware', jsonb_build_array(jsonb_build_object('name', $11::text))))
+			  AND ($12 = '' OR entities @> jsonb_build_object('vendors', jsonb_build_array(jsonb_build_object('id', $12::text))))
+			  AND ($13 = '' OR ($13 = 'iocs' AND (entities ? 'ips' OR entities ? 'domains' OR entities ? 'urls' OR entities ? 'hashes'))
+			       OR ($13 = 'cves' AND cardinality(cve_ids) > 0)
+			       OR ($13 = 'kev' AND EXISTS (SELECT 1 FROM kev WHERE kev.cve_id = ANY(feed_article.cve_ids))))
 			  AND `+articleDate+` >= $2
 			  AND ($3 = '' OR strpos(lower(title || ' ' || COALESCE(summary, '')), lower($3)) > 0)
 			  AND (NOT $4 OR cardinality(cve_ids) > 0)
@@ -247,9 +265,9 @@ func (s *Store) NewsArticles(ctx context.Context, p NewsParams) ([]NewsArticle, 
 				ELSE 0 END AS score
 			FROM a
 		)
-		SELECT feed, url, title, summary, at, cve_ids, score, bookmarked, count(*) OVER ()
+		SELECT feed, url, title, summary, at, cve_ids, score, bookmarked, id, entities, count(*) OVER ()
 		FROM scored ORDER BY `+order+` LIMIT $6 OFFSET $7`,
-		p.Feeds, p.Since, p.Query, p.WithCVEOnly, roundupLimit, p.Limit, p.Offset, p.Bookmarked)
+		p.Feeds, p.Since, p.Query, p.WithCVEOnly, roundupLimit, p.Limit, p.Offset, p.Bookmarked, p.Topic, p.Actor, p.Malware, p.Vendor, p.Has)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -258,7 +276,7 @@ func (s *Store) NewsArticles(ctx context.Context, p NewsParams) ([]NewsArticle, 
 	total := 0
 	for rows.Next() {
 		var a NewsArticle
-		if err := rows.Scan(&a.Feed, &a.URL, &a.Title, &a.Summary, &a.Published, &a.CVEIDs, &a.Score, &a.Bookmarked, &total); err != nil {
+		if err := rows.Scan(&a.Feed, &a.URL, &a.Title, &a.Summary, &a.Published, &a.CVEIDs, &a.Score, &a.Bookmarked, &a.ID, &a.Entities, &total); err != nil {
 			return nil, 0, err
 		}
 		out = append(out, a)

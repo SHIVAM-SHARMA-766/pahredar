@@ -732,6 +732,54 @@ export interface NewsArticle extends FeedArticle {
   score: number
   // Bookmarked articles are kept past their kind's retention.
   bookmarked: boolean
+  id: number
+  entities: ArticleEntities
+}
+
+// What an article mentions that Pahredar links to (backend feeds.Entities).
+export interface EntityRef { id?: string; name: string; type?: string }
+export interface ArticleEntities {
+  ips?: string[]
+  domains?: string[]
+  urls?: string[]
+  hashes?: string[]
+  techniques?: EntityRef[]
+  actors?: EntityRef[]
+  malware?: EntityRef[]
+  vendors?: EntityRef[]
+  topics?: string[]
+}
+
+export interface FacetCount { id?: string; name: string; type?: string; count: number }
+export interface ArticleFacets {
+  total: number
+  with_cves: number
+  with_iocs: number
+  with_kev: number
+  topics: FacetCount[]
+  actors: FacetCount[]
+  malware: FacetCount[]
+  vendors: FacetCount[]
+  feeds: (FacetCount & { kind: FeedKind })[]
+}
+
+export interface ArticleDetail {
+  id: number
+  feed: string
+  feed_name: string
+  feed_kind: FeedKind | ''
+  url: string
+  title: string
+  summary: string | null
+  excerpt: string
+  published: string
+  bookmarked: boolean
+  entities: ArticleEntities
+  cves: { id: string; title: string | null; severity: Severity; score: number | null; kev: boolean }[]
+  products: { vendor: string; vendor_label: string; product: string; product_label: string; cves: number }[]
+  known_iocs: { id: number; type: string; value: string; malware: string }[]
+  assets_hit: number
+  related: { id: number; feed: string; feed_name: string; feed_kind: FeedKind | ''; title: string; published: string }[]
 }
 
 export interface CveBadge {
@@ -750,8 +798,13 @@ export interface NewsPage {
 
 export interface NewsQuery {
   // 'advisories' is a meta-kind: vendor PSIRTs + national CERTs together.
-  kind?: FeedKind | 'advisories'
+  kind?: FeedKind | 'advisories' | 'newsroom'
   feed?: string
+  topic?: string
+  actor?: string
+  malware?: string
+  vendor?: string
+  has?: 'iocs' | 'cves' | 'kev' | ''
   q?: string
   days?: number
   cves?: boolean

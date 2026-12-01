@@ -528,6 +528,13 @@ export interface SourceHealth {
   records: number | null
   runs: SyncRun[] // newest first, up to 20
   plan?: SourcePlan
+  insight?: SourceInsight
+}
+
+// What a source has put into Pahredar: labelled facts and its newest records.
+export interface SourceInsight {
+  facts: { label: string; value: number }[]
+  latest: { title: string; sub?: string; link?: string; at?: string }[]
 }
 
 // What a source's sync does (backend syncer.Plans).

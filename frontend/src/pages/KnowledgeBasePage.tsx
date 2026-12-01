@@ -198,7 +198,7 @@ export function KnowledgeBasePage() {
           <p className="mt-4 text-center text-xs text-zinc-500">Open any CVE to follow this chain: its CWE, the CAPEC patterns and ATT&CK techniques behind it, then the D3FEND countermeasures, CAR analytics and 800-53 controls.</p>
       </Card>
 
-      {isAuthenticated && <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/kb/sources">Sources</ActionLink>}>
+      {isAuthenticated && <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/sync?section=library">Sources</ActionLink>}>
           <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {updated.map((u) => (
               <li key={u.source} className="flex items-center gap-3 text-sm">

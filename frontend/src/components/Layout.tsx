@@ -27,6 +27,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     items: [
       { to: '/', label: 'Command center', icon: Gauge, active: (l) => l.pathname === '/' },
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, active: (l) => l.pathname === '/dashboard', minRole: 'viewer' },
+      { to: '/sync', label: 'Data sync', icon: RefreshCw, active: (l) => l.pathname === '/sync', minRole: 'viewer' },
     ],
   },
   {
@@ -92,7 +93,6 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     items: [
       { to: '/clients', label: 'Clients', icon: Building2, active: (l) => l.pathname.startsWith('/clients') },
       { to: '/users', label: 'Users', icon: Users, active: (l) => l.pathname.startsWith('/users') },
-      { to: '/sync', label: 'Data sync', icon: RefreshCw, active: (l) => l.pathname === '/sync' },
     ],
   },
 ]

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CalendarClock, Check, CheckCircle2, Clock, CodeXml, Copy, Database, ExternalLink, ListOrdered, Loader2, Pause, PauseCircle, Play, RotateCcw, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowUpRight, CalendarClock, Check, CheckCircle2, Clock, CodeXml, Copy, Database, ExternalLink, ListOrdered, Loader2, Pause, PauseCircle, Play, RotateCcw, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -11,6 +11,8 @@ import type { Tone } from '../lib/attack'
 import { useAuth } from '../lib/auth'
 import { duration, fmtDateTime, fmtNumber, relativeTime } from '../lib/format'
 import { ErrorPanel, Loading } from './AttackKit'
+import { SOURCE_ROLE } from './sourceRoles'
+import type { SourceRole } from './sourceRoles'
 
 // Per-section data sources: each section (CVE, detection, threat intel,
 // news & advisories, knowledge bases) shows the sources that feed it, with
@@ -62,6 +64,11 @@ export const SOURCE_META: Record<string, { label: string; group: SourceGroup; bl
   wstg: { label: 'OWASP WSTG', group: 'standards', blurb: 'Web Security Testing Guide.', unit: 'tests', url: 'https://owasp.org/www-project-web-security-testing-guide/' },
 }
 
+// GROUP_SECTION: the Data sync tab (?section=) each group is shown under.
+export const GROUP_SECTION: Record<SourceGroup, string> = {
+  cve: 'cve', exploits: 'cve', derived: 'cve', detection: 'detection', threat: 'threat', feeds: 'news', kb: 'library', standards: 'standards',
+}
+
 export const GROUP_LABEL: Record<SourceGroup, string> = {
   cve: 'Vulnerability records', exploits: 'Exploits & PoCs', detection: 'Detection rules', threat: 'Threat intelligence',
   feeds: 'News & advisory feeds', kb: 'Knowledge bases', standards: 'Standards & mappings', derived: 'Derived data',
@@ -106,12 +113,13 @@ function every(sec: number) {
 }
 
 // SourcesPanel: the sources of some groups, as cards.
-export function SourcesPanel({ groups, title = 'Data sources', intro }: { groups: SourceGroup[]; title?: string; intro?: string }) {
+export function SourcesPanel({ groups, title = 'Data sources', intro, attentionOnly }: { groups: SourceGroup[]; title?: string; intro?: string; attentionOnly?: boolean }) {
   const q = useSources()
   if (q.isPending) return <Loading />
   if (q.isError) return <ErrorPanel error={q.error} />
-  const all = q.data.sources.filter((s) => groups.includes(SOURCE_META[s.source]?.group))
+  const all = attentionOnly ? q.data.sources.filter((s) => SOURCE_META[s.source]) : q.data.sources.filter((s) => groups.includes(SOURCE_META[s.source]?.group))
   const counts = all.reduce<Record<Health, number>>((m, s) => { const h = health(s); m[h] = (m[h] ?? 0) + 1; return m }, {} as Record<Health, number>)
+  const problems = all.filter((s) => ['failing', 'stale', 'paused'].includes(health(s)))
   return (
     <div className="space-y-5">
       <section className="flex flex-wrap items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 py-4">
@@ -127,7 +135,26 @@ export function SourcesPanel({ groups, title = 'Data sources', intro }: { groups
           })}
         </div>
       </section>
-      {groups.map((g) => {
+      {problems.length > 0 && (
+        <section className="overflow-hidden rounded-xl border border-amber-500/25 bg-amber-500/[0.04]">
+          <h3 className="flex items-center gap-2 border-b border-amber-500/15 px-5 py-2.5 text-sm font-semibold text-amber-100"><AlertTriangle className="h-4 w-4 text-amber-400" />Needs attention</h3>
+          <ul className="divide-y divide-zinc-800/60">
+            {problems.map((p) => {
+              const hm = HEALTH[health(p)]
+              const err = p.runs.find((r) => r.status !== 'running')?.error
+              return (
+                <li key={p.source} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-5 py-2 text-xs">
+                  <Link to={`/sync?section=${GROUP_SECTION[SOURCE_META[p.source]?.group]}#src-${p.source}`} className="font-medium text-zinc-100 hover:text-white">{SOURCE_META[p.source]?.label ?? p.source}</Link>
+                  <span className={`rounded-full px-2 py-px text-[10px] font-medium ring-1 ring-inset ${TONE[hm.tone].pill}`}>{hm.label}</span>
+                  <span className="min-w-0 flex-1 text-zinc-400">{SOURCE_ROLE[p.source]?.down ?? ''}{err ? ` Cause: ${shortCause(err)}` : ''}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+      {attentionOnly && problems.length === 0 && <p className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-5 py-3 text-sm text-emerald-200">Every source is running on schedule.</p>}
+      {!attentionOnly && groups.map((g) => {
         const list = all.filter((s) => SOURCE_META[s.source]?.group === g)
         if (!list.length) return null
         return (
@@ -160,10 +187,12 @@ function SourceCard({ s }: { s: SourceHealth }) {
   const rate = done.length ? Math.round((ok / done.length) * 100) : null
   const avg = done.length ? done.reduce((n, r) => n + (r.finished_at ? new Date(r.finished_at).getTime() - new Date(r.started_at).getTime() : 0), 0) / done.length / 1000 : 0
   const last = s.runs[0]
-  const next = !s.paused && s.last_success_at && s.interval_seconds ? new Date(new Date(s.last_success_at).getTime() + s.interval_seconds * 1000) : null
   const scheduled = s.interval_seconds > 0
+  const role = SOURCE_ROLE[s.source]
+  const facts = (s.insight?.facts ?? []).slice(0, 3)
+  const latest = (s.insight?.latest ?? []).slice(0, 3)
   return (
-    <article className={`flex flex-col overflow-hidden rounded-xl border bg-zinc-900/40 ${h === 'failing' ? 'border-red-500/40' : h === 'stale' ? 'border-amber-500/30' : h === 'paused' ? 'border-violet-500/30' : 'border-zinc-800'}`}>
+    <article id={`src-${s.source}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-zinc-900/40 ${h === 'failing' ? 'border-red-500/40' : h === 'stale' ? 'border-amber-500/30' : h === 'paused' ? 'border-violet-500/30' : 'border-zinc-800'}`}>
       <div className="flex items-start gap-3 px-4 pt-4">
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ${TONE[hm.tone].tile}`}><hm.icon className={`h-4 w-4 ${TONE[hm.tone].text} ${h === 'running' ? 'animate-spin' : ''}`} /></span>
         <div className="min-w-0 flex-1">
@@ -177,21 +206,48 @@ function SourceCard({ s }: { s: SourceHealth }) {
         </div>
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-px border-y border-zinc-800/70 bg-zinc-800/60 text-center">
-        <Stat label={meta.unit || 'records'} value={s.records != null ? fmtNumber(s.records) : '—'} />
-        <Stat label="last success" value={s.last_success_at ? relativeTime(s.last_success_at) : 'never'} title={s.last_success_at ? fmtDateTime(s.last_success_at) : undefined} />
-        <Stat label={s.paused ? 'paused' : every(s.interval_seconds)} value={s.paused ? '—' : next ? (next.getTime() < Date.now() ? 'due' : relativeIn(next)) : '—'} title={next ? `Next run around ${fmtDateTime(next.toISOString())}` : undefined} />
+      <p className={`mx-4 mt-3 rounded-md px-2.5 py-1.5 text-xs ring-1 ring-inset ${TONE[hm.tone].pill}`}>{statusLine(s, h, role)}</p>
+
+      {/* What it holds: the total and a few facts about it */}
+      <dl className="mt-3 grid grid-cols-2 gap-px border-y border-zinc-800/70 bg-zinc-800/60 sm:grid-cols-4">
+        <Stat label={meta.unit || 'records'} value={s.records != null ? fmtNumber(s.records) : '—'} strong />
+        {facts.map((f) => <Stat key={f.label} label={f.label} value={fmtNumber(f.value)} />)}
+        {Array.from({ length: Math.max(0, 3 - facts.length) }, (_, i) => i === 0 && !facts.length && s.last_success_at
+          ? <Stat key="fresh" label="last success" value={relativeTime(s.last_success_at)} />
+          : <div key={i} className="bg-zinc-950/60" />)}
       </dl>
+
+      {role && (
+        <div className="space-y-2 px-4 pt-3 text-[11px]">
+          <div className="flex flex-wrap items-baseline gap-1">
+            <span className="mr-1 text-zinc-500">Adds</span>
+            {role.gives.map((g) => <span key={g} className="rounded bg-zinc-800/80 px-1.5 py-px text-zinc-300">{g}</span>)}
+          </div>
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-zinc-500">Shown on</span>
+            {role.shows.map(([label, to]) => <Link key={to + label} to={to} className="inline-flex items-center gap-0.5 text-sky-300 hover:text-sky-200">{label}<ArrowUpRight className="h-3 w-3" /></Link>)}
+          </div>
+        </div>
+      )}
+
+      {latest.length > 0 && (
+        <div className="px-4 pt-3">
+          <div className="mb-1 text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">{latestTitle(s.source)}</div>
+          <ul className="divide-y divide-zinc-800/60 overflow-hidden rounded-lg ring-1 ring-zinc-800">
+            {latest.map((r, i) => <LatestRow key={i} r={r} />)}
+          </ul>
+        </div>
+      )}
 
       <div className="flex items-end gap-3 px-4 pt-3">
         <RunBars runs={s.runs} />
         <div className="shrink-0 text-right text-[11px] text-zinc-500">
-          {rate != null && <div><span className={`font-semibold ${rate === 100 ? 'text-emerald-300' : rate >= 80 ? 'text-amber-300' : 'text-red-300'}`}>{rate}%</span> ok</div>}
-          {done.length > 0 && <div>avg {avg < 60 ? `${Math.round(avg)}s` : `${Math.round(avg / 60)}m`}</div>}
+          {rate != null && <div><span className={`font-semibold ${rate === 100 ? 'text-emerald-300' : rate >= 80 ? 'text-amber-300' : 'text-red-300'}`}>{rate}%</span> of {done.length} runs ok</div>}
+          {done.length > 0 && <div>avg {avg < 60 ? `${Math.round(avg)}s` : `${Math.round(avg / 60)}m`} · {s.paused ? 'paused' : every(s.interval_seconds)}</div>}
         </div>
       </div>
-      {last && <p className="px-4 pt-1.5 text-[11px] text-zinc-500">Last run {relativeTime(last.started_at)} · {last.kind === 'bootstrap' ? 'full' : 'update'} · {last.status}{last.finished_at && ` in ${duration(last.started_at, last.finished_at)}`} · +{fmtNumber(last.inserted)} ~{fmtNumber(last.updated)}{last.deleted ? ` −${fmtNumber(last.deleted)}` : ''}</p>}
-      {last?.error && <p className="mx-4 mt-1.5 flex gap-1.5 rounded-md bg-red-500/[0.07] px-2 py-1.5 text-[11px] break-words text-red-200 ring-1 ring-red-500/20"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{last.error}</p>}
+      {last && <p className="px-4 pt-1.5 text-[11px] text-zinc-500">Last run {relativeTime(last.started_at)} · {last.kind === 'bootstrap' ? 'full' : 'update'} · {last.status}{last.finished_at && ` in ${duration(last.started_at, last.finished_at)}`} · {changeText(last)}</p>}
+      {last?.error && <p className="mx-4 mt-1.5 flex gap-1.5 rounded-md bg-red-500/[0.07] px-2 py-1.5 text-[11px] break-words text-red-200 ring-1 ring-red-500/20"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{explainError(last.error)}</p>}
 
       {/* Detail tabs */}
       <div className="mt-3 flex border-t border-zinc-800/70 text-[11px]">
@@ -312,13 +368,86 @@ function ScheduleTab({ s, admin, scheduled, onSaved }: { s: SourceHealth; admin:
   )
 }
 
-function Stat({ label, value, title }: { label: string; value: string; title?: string }) {
+function Stat({ label, value, title, strong }: { label: string; value: string; title?: string; strong?: boolean }) {
   return (
-    <div className="bg-zinc-950/60 px-2 py-2" title={title}>
-      <div className="truncate text-sm font-semibold text-zinc-100 tabular-nums">{value}</div>
+    <div className="bg-zinc-950/60 px-3 py-2" title={title ?? `${value} ${label}`}>
+      <div className={`truncate font-semibold tabular-nums ${strong ? 'text-base text-white' : 'text-sm text-zinc-200'}`}>{value}</div>
       <div className="truncate text-[10px] text-zinc-500">{label}</div>
     </div>
   )
+}
+
+function LatestRow({ r }: { r: NonNullable<SourceHealth['insight']>['latest'][number] }) {
+  const body = (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-mono text-[12px] text-zinc-200">{r.title}</span>
+        {r.sub && <span className="block truncate text-[11px] text-zinc-500">{r.sub}</span>}
+      </span>
+      {r.at && <span className="shrink-0 text-[10px] text-zinc-500" title={fmtDateTime(r.at)}>{relativeTime(r.at)}</span>}
+    </>
+  )
+  const cls = 'flex items-center gap-3 bg-zinc-950/40 px-2.5 py-1.5'
+  if (!r.link) return <li className={cls}>{body}</li>
+  if (r.link.startsWith('http')) return <li><a href={r.link} target="_blank" rel="noreferrer" className={`${cls} hover:bg-zinc-800/50`}>{body}</a></li>
+  return <li><Link to={r.link} className={`${cls} hover:bg-zinc-800/50`}>{body}</Link></li>
+}
+
+function latestTitle(src: string) {
+  if (src === 'epss') return 'Biggest risers this week'
+  if (['sigma', 'suricata', 'snort', 'nmap', 'splunk', 'elastic', 'yara', 'greenbone'].includes(src)) return 'Rules for the newest CVEs'
+  if (src === 'nvd') return 'Latest NVD changes'
+  return 'Newest in Pahredar'
+}
+
+function changeText(r: SyncRun) {
+  const parts = [r.inserted && `${fmtNumber(r.inserted)} new`, r.updated && `${fmtNumber(r.updated)} updated`, r.deleted && `${fmtNumber(r.deleted)} removed`].filter(Boolean)
+  return parts.length ? parts.join(', ') : 'no changes'
+}
+
+// failStreak: how many runs in a row have failed, and since when.
+function failStreak(runs: SyncRun[]) {
+  let n = 0
+  for (const r of runs) { if (r.status === 'running' && n === 0) continue; if (r.status !== 'failed') break; n++ }
+  const first = runs.filter((r) => r.status !== 'running')[n - 1]
+  return { n, since: first?.started_at }
+}
+
+// statusLine: one plain sentence on where the source stands and what it
+// means for the pages that use it.
+function statusLine(s: SourceHealth, h: Health, role?: SourceRole) {
+  const good = s.last_success_at ? `last good data ${relativeTime(s.last_success_at)}` : 'no data synced yet'
+  const next = s.last_success_at && s.interval_seconds ? new Date(new Date(s.last_success_at).getTime() + s.interval_seconds * 1000) : null
+  switch (h) {
+    case 'healthy': return `Up to date — refreshed ${relativeTime(s.last_success_at!)}, runs ${every(s.interval_seconds)}${next ? `, next ${next.getTime() < Date.now() ? 'is due' : relativeIn(next)}` : ''}.`
+    case 'running': return `Syncing now — ${good}.`
+    case 'paused': return `Paused — automatic runs are off; ${good}. ${role?.down ?? ''}`
+    case 'failing': {
+      const f = failStreak(s.runs)
+      return `Failing — ${f.n > 1 ? `${f.n} runs in a row since ${relativeTime(f.since!)}` : 'the last run failed'}; ${good}. ${role?.down ?? ''}`
+    }
+    case 'stale': return `Overdue — should run ${every(s.interval_seconds)} but ${good}. ${role?.down ?? ''}`
+    case 'never': return `Not run yet — scheduled ${every(s.interval_seconds)}; the first run fills it.`
+    default: return `Runs only from the command line — ${good}.`
+  }
+}
+
+function shortCause(e: string) {
+  if (/certificate signed by unknown authority|x509/i.test(e)) return 'HTTPS is being intercepted on the network (SSL inspection).'
+  if (/rate limit|429/i.test(e)) return 'upstream rate limit.'
+  if (/401|403|unauthori[sz]ed|forbidden/i.test(e)) return 'API key missing or rejected.'
+  if (/timeout|deadline exceeded/i.test(e)) return 'upstream timed out.'
+  return e.length > 120 ? `${e.slice(0, 120)}…` : e
+}
+
+// explainError turns common sync errors into a hint about the cause.
+function explainError(e: string) {
+  if (/certificate signed by unknown authority|x509/i.test(e)) return `${e} — something on the network (a firewall or gateway doing SSL inspection) is intercepting HTTPS to this host.`
+  if (/rate limit|429/i.test(e)) return `${e} — the upstream is rate-limiting; it retries with back-off.`
+  if (/401|403|unauthori[sz]ed|forbidden/i.test(e)) return `${e} — the API key is missing or rejected.`
+  if (/timeout|deadline exceeded/i.test(e)) return `${e} — the upstream was too slow to answer.`
+  if (/no such host|connection refused|network is unreachable/i.test(e)) return `${e} — the upstream could not be reached.`
+  return e
 }
 
 function relativeIn(d: Date) {
@@ -351,11 +480,12 @@ export function HealthSummary() {
   const q = useSources()
   if (!q.data) return null
   const groups: [string, SourceGroup[], string][] = [
-    ['CVE & exploits', ['cve', 'exploits', 'derived'], '/cves/sources'],
-    ['Detection', ['detection'], '/cves/sources#detection'],
-    ['Threat intel', ['threat'], '/threats/sources'],
-    ['News & advisories', ['feeds'], '/news/sources'],
-    ['Library & standards', ['kb', 'standards'], '/kb/sources'],
+    ['CVE & exploits', ['cve', 'exploits', 'derived'], '/sync?section=cve'],
+    ['Detection', ['detection'], '/sync?section=detection'],
+    ['Threat intel', ['threat'], '/sync?section=threat'],
+    ['News & advisories', ['feeds'], '/sync?section=news'],
+    ['Library', ['kb'], '/sync?section=library'],
+    ['Standards', ['standards'], '/sync?section=standards'],
   ]
   return (
     <ul className="divide-y divide-zinc-800/70">

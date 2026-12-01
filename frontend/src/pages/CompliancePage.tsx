@@ -136,7 +136,7 @@ export function CompliancePage() {
           </div>
         </Card>
 
-        {isAuthenticated && <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/compliance/sources">Sources</ActionLink>}>
+        {isAuthenticated && <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/sync?section=standards">Sources</ActionLink>}>
           <ul className="space-y-2.5">
             {updated.map((u) => (
               <li key={u.source} className="flex items-center gap-3 text-sm">

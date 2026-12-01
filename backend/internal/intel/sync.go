@@ -67,16 +67,17 @@ func (s *Service) dashboard(w http.ResponseWriter, r *http.Request) {
 // SourceHealth is one source's sync health for the per-section sources
 // views: freshness against its schedule, recent runs and what it holds.
 type SourceHealth struct {
-	Source          string       `json:"source"`
-	LastSuccessAt   *time.Time   `json:"last_success_at"`
-	IntervalSeconds int64        `json:"interval_seconds"` // effective; 0 when not scheduled
-	DefaultSeconds  int64        `json:"default_seconds"`  // built-in interval
-	Paused          bool         `json:"paused"`
-	ScheduleBy      string       `json:"schedule_by,omitempty"`
-	ScheduleAt      *time.Time   `json:"schedule_at,omitempty"`
-	Records         *int64       `json:"records"`
-	Runs            []db.SyncRun `json:"runs"` // newest first
-	Plan            *syncer.Plan `json:"plan,omitempty"`
+	Source          string            `json:"source"`
+	LastSuccessAt   *time.Time        `json:"last_success_at"`
+	IntervalSeconds int64             `json:"interval_seconds"` // effective; 0 when not scheduled
+	DefaultSeconds  int64             `json:"default_seconds"`  // built-in interval
+	Paused          bool              `json:"paused"`
+	ScheduleBy      string            `json:"schedule_by,omitempty"`
+	ScheduleAt      *time.Time        `json:"schedule_at,omitempty"`
+	Records         *int64            `json:"records"`
+	Runs            []db.SyncRun      `json:"runs"` // newest first
+	Plan            *syncer.Plan      `json:"plan,omitempty"`
+	Insight         *db.SourceInsight `json:"insight,omitempty"`
 }
 
 // syncSources returns the health of every known source (scheduled ones and
@@ -93,6 +94,7 @@ func (s *Service) syncSources(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	records := s.Store.SourceRecords(r.Context())
+	insights := s.Store.SourceInsights(r.Context())
 	schedules := map[string]syncer.TaskSchedule{}
 	if s.sched != nil {
 		schedules = s.sched.Schedules()
@@ -136,6 +138,9 @@ func (s *Service) syncSources(w http.ResponseWriter, r *http.Request) {
 		}
 		if p, ok := syncer.Plans[name]; ok {
 			h.Plan = &p
+		}
+		if in, ok := insights[name]; ok {
+			h.Insight = &in
 		}
 		out = append(out, *h)
 	}

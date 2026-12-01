@@ -1,11 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowRight, Boxes, Bug, Building2, Database, ExternalLink, Fingerprint, Landmark, Layers, PackageOpen, ScrollText, ShieldCheck, Workflow } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Boxes, Bug, Building2, ExternalLink, Fingerprint, Landmark, Layers, PackageOpen, ScrollText, ShieldCheck, Workflow } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useDeferredValue, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
-import { useAuth } from '../lib/auth'
 import type { Advisory, CveBadge, FacetCount, NewsArticle, Severity } from '../api/types'
 import { AboutCard, Empty, ErrorPanel, FilterSelect, Loading, MitreShell, Pager, StatCard, Toolbar } from '../components/AttackKit'
 import { EntityChips, RangeTabs, SourceMark } from '../components/NewsKit'
@@ -27,10 +26,9 @@ const COUNTRY: Record<string, string> = {
 }
 const SEV_RANK: Record<string, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 }
 
-type View = 'all' | 'vendor' | 'government' | 'oss' | 'sources'
+type View = 'all' | 'vendor' | 'government' | 'oss'
 
 export function AdvisoryShell({ view, crumbs, children }: { view?: View; crumbs?: { label: string; to?: string }[]; children: ReactNode }) {
-  const { isAuthenticated } = useAuth()
   return (
     <MitreShell
       brand="advisory"
@@ -43,7 +41,6 @@ export function AdvisoryShell({ view, crumbs, children }: { view?: View; crumbs?
         { to: '/advisories?view=vendor', label: 'Vendor PSIRTs', icon: Building2, active: view === 'vendor' },
         { to: '/advisories?view=government', label: 'Government & CERTs', icon: Landmark, active: view === 'government' },
         { to: '/advisories?view=oss', label: 'Open-source packages', icon: PackageOpen, active: view === 'oss' },
-        ...(isAuthenticated ? [{ to: '/advisories/sources', label: 'Sources', icon: Database, active: view === 'sources' }] : []),
       ]}
       root={{ label: 'Advisories', to: '/advisories' }}
       crumbs={crumbs}

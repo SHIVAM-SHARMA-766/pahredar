@@ -1,11 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowRight, Bomb, Bookmark, Bug, Building2, Database, ExternalLink, Fingerprint, Flame, Layers, Newspaper, Rss, Sparkles, Star, Users } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bomb, Bookmark, Bug, Building2, ExternalLink, Fingerprint, Flame, Layers, Newspaper, Rss, Sparkles, Star, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useDeferredValue } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
-import { useAuth } from '../lib/auth'
 import type { CveBadge, FacetCount, NewsArticle } from '../api/types'
 import { Empty, ErrorPanel, FilterSelect, Loading, MitreShell, Pager, Toolbar } from '../components/AttackKit'
 import { BookmarkButton, EntityChips, KIND_TEXT, RangeTabs, SourceMark, TopicTags, malwarePath, topicMeta } from '../components/NewsKit'
@@ -22,7 +21,6 @@ const PAGE_SIZE = 25
 const RANGES: [number, string][] = [[1, '24 h'], [7, '7 days'], [30, '30 days'], [0, 'All stored']]
 
 export function NewsShell({ children, crumbs, view = 'top' }: { children: ReactNode; crumbs?: { label: string; to?: string }[]; view?: string }) {
-  const { isAuthenticated } = useAuth()
   return (
     <MitreShell
       brand="news"
@@ -34,7 +32,6 @@ export function NewsShell({ children, crumbs, view = 'top' }: { children: ReactN
         { to: '/news', label: 'Top stories', icon: Star, active: view === 'top' },
         { to: '/news?sort=newest', label: 'Latest', icon: Sparkles, active: view === 'newest' },
         { to: '/news?saved=1', label: 'Saved', icon: Bookmark, active: view === 'saved' },
-        ...(isAuthenticated ? [{ to: '/news/sources', label: 'Sources', icon: Database, active: view === 'sources' }] : []),
       ]}
       root={{ label: 'Security news', to: '/news' }}
       crumbs={crumbs}

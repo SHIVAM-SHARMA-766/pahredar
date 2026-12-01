@@ -47,7 +47,7 @@ export function ToolDashboardPage() {
           <div className="grid gap-5 xl:grid-cols-3">
             <AtRisk />
             <RecentScans />
-            <Panel icon={Database} tone="sky" title="Data health" flush action={<More to="/cves/sources">Sources</More>}>
+            <Panel icon={Database} tone="sky" title="Data health" flush action={<More to="/sync">Data sync</More>}>
               <HealthSummary />
             </Panel>
           </div>

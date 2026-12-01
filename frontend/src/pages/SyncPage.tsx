@@ -1,183 +1,204 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { BookOpen, Bug, ExternalLink, Layers, Lock, Newspaper, Radar, RefreshCw, Rss, ScrollText, ShieldCheck } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
-import type { SyncRun } from '../api/types'
-import { KindTag } from '../components/FeedCards'
-import { Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
-import { duration, fmtDateTime, fmtNumber, relativeTime } from '../lib/format'
+import type { FeedInfo } from '../api/types'
+import { ErrorPanel, Loading, MitreShell } from '../components/AttackKit'
+import type { NavItem } from '../components/AttackKit'
+import { SourceMark } from '../components/NewsKit'
+import { health, SOURCE_META, SourcesPanel, useSources } from '../components/SourcesPanel'
+import type { SourceGroup } from '../components/SourcesPanel'
+import { SOURCES as IOC_FEEDS } from '../components/ThreatKit'
+import { TONE } from '../lib/attack'
+import type { Tone } from '../lib/attack'
+import { useAuth } from '../lib/auth'
+import { fmtNumber, relativeTime } from '../lib/format'
 
-// Every source the backend schedules, in display order, with what it feeds.
-const SOURCES: [string, string][] = [
-  ['cvelist', 'CVE records (CVE Program)'],
-  ['nvd', 'NVD scores and CPEs'],
-  ['kev', 'CISA KEV catalog'],
-  ['epss', 'EPSS scores'],
-  ['exploitdb', 'Exploit-DB'],
-  ['metasploit', 'Metasploit modules'],
-  ['nuclei', 'Nuclei templates'],
-  ['github', 'GitHub PoCs (PoC-in-GitHub)'],
-  ['trickest', 'Exploit write-ups (trickest/cve)'],
-  ['euvd', 'ENISA EUVD exploited list'],
-  ['attack', 'ATT&CK mappings (CTID, KEV)'],
-  ['capec', 'MITRE CAPEC attack patterns'],
-  ['debian', 'Debian Security Tracker'],
-  ['vulncheck', 'VulnCheck KEV (needs VULNCHECK_API_TOKEN)'],
-  ['sigma', 'Sigma rules (SigmaHQ)'],
-  ['suricata', 'Suricata rules (ET Open)'],
-  ['nmap', 'Nmap NSE scripts'],
-  ['splunk', 'Splunk detections (security_content)'],
-  ['elastic', 'Elastic detection rules'],
-  ['snort', 'Snort 3 community rules'],
-  ['yara', 'YARA rules (signature-base)'],
-  ['greenbone', 'Greenbone Community Feed tests (weekly)'],
-  ['cwe', 'MITRE CWE names'],
-  ['feeds', 'News, research, PSIRT & CISA feeds'],
-  ['stats', 'Vendor/product stats'],
+// SyncPage (/sync) is the one place for Pahredar's data sources, split by
+// the section each source feeds. ?section= picks the tab; the overview tab
+// shows every section's health at a glance.
+
+export const SECTIONS: { key: string; label: string; icon: LucideIcon; groups: SourceGroup[]; intro: string }[] = [
+  { key: 'cve', label: 'CVE & exploits', icon: Bug, groups: ['cve', 'exploits', 'derived'], intro: 'CVE records, scores, exploitation status, package advisories and public exploits — what the CVE explorer, vendor and product pages are built from.' },
+  { key: 'detection', label: 'Detection', icon: ShieldCheck, groups: ['detection'], intro: 'Rule and check repositories behind the Detection tab on every CVE.' },
+  { key: 'threat', label: 'Threat intel', icon: Radar, groups: ['threat'], intro: 'The abuse.ch feeds behind the threat-intelligence indicators.' },
+  { key: 'news', label: 'News & advisories', icon: Newspaper, groups: ['feeds'], intro: 'All news, research, vendor and government feeds are read in one sync, hourly; articles are tagged and mapped after each run.' },
+  { key: 'library', label: 'Library', icon: BookOpen, groups: ['kb'], intro: 'ATT&CK, CWE, CAPEC, D3FEND, CAR and the mappings between them.' },
+  { key: 'standards', label: 'Standards', icon: ScrollText, groups: ['standards'], intro: 'Frameworks, catalogues and control mappings behind Standards & compliance.' },
 ]
 
 export function SyncPage() {
-  const qc = useQueryClient()
-  const query = useQuery({ queryKey: ['sync'], queryFn: api.syncStatus, refetchInterval: 5000 })
-  const trigger = useMutation({
-    mutationFn: api.triggerSync,
-    onSettled: () => setTimeout(() => qc.invalidateQueries({ queryKey: ['sync'] }), 1000),
-  })
-
-  if (query.isPending) return <Spinner />
-  if (query.isError) return <ErrorBox error={query.error} />
-  const { sources, recent_runs, scheduler_enabled } = query.data
-  const lastRun = (source: string) => recent_runs.find((r) => r.source === source)
-
+  const { isAuthenticated, openLogin } = useAuth()
+  const [params] = useSearchParams()
+  const key = params.get('section') ?? ''
+  const section = SECTIONS.find((s) => s.key === key)
+  const nav: NavItem[] = [
+    { to: '/sync', label: 'Overview', icon: Layers, active: !section },
+    ...SECTIONS.map((s) => ({ to: `/sync?section=${s.key}`, label: s.label, icon: s.icon, active: section?.key === s.key })),
+  ]
   return (
-    <div className="space-y-6">
-      <PageHeader title="Data sync" subtitle="Where Pahredar's data comes from, when each source last updated, and every recent run." />
-      {!scheduler_enabled && (
-        <div className="rounded-lg border border-amber-400/25 bg-amber-500/10 p-3 text-sm text-amber-200">
-          The scheduler is disabled (SYNC_ENABLED=false). Run syncs with <code>pahredar sync &lt;source&gt;</code>.
-        </div>
+    <MitreShell
+      brand="command"
+      art="bars"
+      mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30 sm:h-16 sm:w-16"><RefreshCw className="h-8 w-8 text-cyan-400" /></span>}
+      title={section ? `${section.label} sources` : 'Data sync'}
+      subtitle={section?.intro ?? 'Where Pahredar’s data comes from, grouped by the section each source feeds — what each one adds, how fresh it is, and what goes stale if it stops.'}
+      nav={isAuthenticated ? nav : undefined}
+      root={{ label: 'Data sync', to: '/sync' }}
+      crumbs={section ? [{ label: section.label }] : undefined}
+    >
+      {!isAuthenticated ? (
+        <section className="flex flex-col items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-6 py-14 text-center">
+          <Lock className="h-7 w-7 text-sky-400" />
+          <h2 className="text-lg font-semibold text-white">Sign in to see data sources</h2>
+          <p className="max-w-md text-sm text-zinc-400">Source health, sync history and feed activity are available to signed-in users.</p>
+          <button onClick={openLogin} className="mt-1 rounded-lg bg-sky-500/15 px-4 py-2 text-sm font-medium text-sky-100 ring-1 ring-sky-400/40 hover:bg-sky-500/25">Sign in</button>
+        </section>
+      ) : !section ? <Overview /> : (
+        <>
+          <SourcesPanel groups={section.groups} title={`${section.label} sources`} intro={section.intro} />
+          {section.key === 'threat' && <IocFeeds />}
+          {section.key === 'news' && (
+            <>
+              <FeedTable kinds={['news', 'research']} title="News & research outlets" accent="blue" />
+              <FeedTable kinds={['vendor', 'government']} title="Vendor & government publishers" accent="teal" />
+            </>
+          )}
+        </>
       )}
-      {trigger.isError && <ErrorBox error={trigger.error} />}
-      <Card title="Sources">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800">
-                <th className="py-2 pr-3 font-medium">Source</th>
-                <th className="py-2 pr-3 font-medium">Last success</th>
-                <th className="py-2 pr-3 font-medium">Latest run</th>
-                <th className="py-2 pr-3 font-medium">Cursor</th>
-                <th className="py-2 font-medium" />
-              </tr>
-            </thead>
-            <tbody>
-              {SOURCES.map(([name, label]) => {
-                const state = sources.find((s) => s.source === name)
-                const run = lastRun(name)
-                return (
-                  <tr key={name} className="border-b border-zinc-100 dark:border-zinc-800/60">
-                    <td className="py-2 pr-3">
-                      <div className="font-medium">{name}</div>
-                      <div className="text-xs text-zinc-500">{label}</div>
-                    </td>
-                    <td className="py-2 pr-3 whitespace-nowrap" title={fmtDateTime(state?.last_success_at)}>{relativeTime(state?.last_success_at)}</td>
-                    <td className="py-2 pr-3">{run ? <RunStatus run={run} /> : <span className="text-zinc-500">—</span>}</td>
-                    <td className="py-2 pr-3 font-mono text-xs text-zinc-500">{state?.cursor ?? '—'}</td>
-                    <td className="py-2 text-right">
-                      <button
-                        disabled={!scheduler_enabled || run?.status === 'running' || (trigger.isPending && trigger.variables === name)}
-                        onClick={() => trigger.mutate(name)}
-                        className="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800"
-                      >
-                        Run now
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      <FeedsCard />
-
-      <Card title="Recent runs">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800">
-                <th className="py-2 pr-3 font-medium">#</th>
-                <th className="py-2 pr-3 font-medium">Source</th>
-                <th className="py-2 pr-3 font-medium">Kind</th>
-                <th className="py-2 pr-3 font-medium">Status</th>
-                <th className="py-2 pr-3 font-medium">Started</th>
-                <th className="py-2 pr-3 text-right font-medium">Duration</th>
-                <th className="py-2 pr-3 text-right font-medium">Inserted</th>
-                <th className="py-2 pr-3 text-right font-medium">Updated</th>
-                <th className="py-2 text-right font-medium">Deleted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recent_runs.map((r) => (
-                <tr key={r.id} className="border-b border-zinc-100 align-top dark:border-zinc-800/60">
-                  <td className="py-1.5 pr-3 text-zinc-500">{r.id}</td>
-                  <td className="py-1.5 pr-3">{r.source}</td>
-                  <td className="py-1.5 pr-3 text-zinc-500">{r.kind}</td>
-                  <td className="py-1.5 pr-3">
-                    <RunStatus run={r} />
-                    {r.error && <div className="mt-1 max-w-md text-xs break-words text-red-300">{r.error}</div>}
-                  </td>
-                  <td className="py-1.5 pr-3 whitespace-nowrap">{fmtDateTime(r.started_at)}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{duration(r.started_at, r.finished_at)}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmtNumber(r.inserted)}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmtNumber(r.updated)}</td>
-                  <td className="py-1.5 text-right tabular-nums">{fmtNumber(r.deleted)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-    </div>
+    </MitreShell>
   )
 }
 
-function RunStatus({ run }: { run: SyncRun }) {
-  if (run.status === 'running') return <Tag tone="violet">running · {duration(run.started_at, null)}</Tag>
-  if (run.status === 'failed') return <Tag tone="red">failed</Tag>
-  return <Tag>success</Tag>
+// Overview: one tile per section with its health, then every source that
+// needs attention across all sections.
+function Overview() {
+  const q = useSources()
+  if (q.isPending) return <Loading />
+  if (q.isError) return <ErrorPanel error={q.error} />
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {SECTIONS.map((sec) => {
+          const list = q.data.sources.filter((s) => sec.groups.includes(SOURCE_META[s.source]?.group))
+          const hs = list.map(health)
+          const failing = hs.filter((h) => h === 'failing').length
+          const stale = hs.filter((h) => h === 'stale').length
+          const paused = hs.filter((h) => h === 'paused').length
+          const ok = list.length - failing - stale - paused
+          const tone: Tone = failing ? 'red' : stale ? 'amber' : 'emerald'
+          const latest = list.map((s) => s.last_success_at).filter(Boolean).sort().at(-1)
+          const records = list.reduce((n, s) => n + (s.records ?? 0), 0)
+          return (
+            <Link key={sec.key} to={`/sync?section=${sec.key}`} className="group rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 transition-colors hover:border-zinc-700 hover:bg-zinc-900/70">
+              <div className="flex items-center gap-3">
+                <span className={`flex h-9 w-9 items-center justify-center rounded-lg ring-1 ${TONE[tone].tile}`}><sec.icon className={`h-4 w-4 ${TONE[tone].text}`} /></span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-white">{sec.label}</h3>
+                  <p className="text-[11px] text-zinc-500">{list.length} sources · {fmtNumber(records)} records</p>
+                </div>
+              </div>
+              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                {[[ok, 'bg-emerald-500'], [paused, 'bg-violet-500'], [stale, 'bg-amber-500'], [failing, 'bg-red-500']].map(([n, c], i) => (n as number) > 0 && <span key={i} className={c as string} style={{ width: `${((n as number) / list.length) * 100}%` }} />)}
+              </div>
+              <p className="mt-2 text-[11px] text-zinc-400">
+                {ok} healthy{failing ? <span className="text-red-300"> · {failing} failing</span> : ''}{stale ? <span className="text-amber-300"> · {stale} stale</span> : ''}{paused ? <span className="text-violet-300"> · {paused} paused</span> : ''}
+                {latest && <span className="text-zinc-500"> · last update {relativeTime(latest)}</span>}
+              </p>
+            </Link>
+          )
+        })}
+      </div>
+      <SourcesPanel groups={[]} title="All sources" intro="Sources that are failing, overdue or paused, across every section. Open a section for each source’s details." attentionOnly />
+    </>
+  )
 }
 
-// Every configured feed and what it has contributed, so a feed that stops
-// producing items is visible.
-function FeedsCard() {
-  const q = useQuery({ queryKey: ['feeds'], queryFn: api.feeds, refetchInterval: 60_000 })
-  if (q.isPending || q.isError) return null
+function IocFeeds() {
+  const facets = useQuery({ queryKey: ['threat-facets', ''], queryFn: () => api.threatFacets(''), staleTime: 60_000 })
   return (
-    <Card title={`Feeds (${q.data.items.length})`}>
+    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+      <div className="flex items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3.5">
+        <Rss className="h-[18px] w-[18px] text-rose-400" />
+        <h2 className="text-[15px] font-semibold text-zinc-100">Feeds</h2>
+        <span className="text-xs text-zinc-500">indicators held per feed</span>
+      </div>
+      <ul className="divide-y divide-zinc-800/70">
+        {Object.entries(IOC_FEEDS).map(([key, f]) => {
+          const n = facets.data?.sources.find((s) => s.name === key)?.count
+          return (
+            <li key={key} className="flex items-center gap-4 px-5 py-3">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${n ? 'bg-emerald-400' : 'bg-zinc-600'}`} />
+              <div className="min-w-0 flex-1">
+                <a href={f.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-100 hover:text-rose-200">{f.name}<ExternalLink className="h-3 w-3 text-zinc-600" /></a>
+                <p className="text-xs text-zinc-500">{f.blurb}</p>
+              </div>
+              <span className="text-sm text-zinc-300 tabular-nums">{n != null ? fmtNumber(n) : '0'}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+// FeedTable: every feed of some kinds with how active it is — a feed whose
+// newest item is weeks old has probably moved or broken.
+function FeedTable({ kinds, title, accent }: { kinds: string[]; title: string; accent: Tone }) {
+  const q = useQuery({ queryKey: ['feeds'], queryFn: api.feeds, staleTime: 5 * 60_000 })
+  const [sort, setSort] = useState<'name' | 'articles' | 'latest'>('latest')
+  if (q.isPending) return <Loading />
+  if (q.isError) return <ErrorPanel error={q.error} />
+  const items = q.data.items.filter((f) => kinds.includes(f.kind)).sort((a, b) =>
+    sort === 'name' ? a.name.localeCompare(b.name) : sort === 'articles' ? b.articles - a.articles : (b.latest ?? '').localeCompare(a.latest ?? ''))
+  const state = (f: FeedInfo): [string, Tone] => {
+    if (!f.latest) return ['no items', 'zinc']
+    const days = (Date.now() - new Date(f.latest).getTime()) / 86_400_000
+    return days < 3 ? ['active', 'emerald'] : days < 21 ? ['quiet', 'amber'] : ['silent', 'red']
+  }
+  const counts = items.reduce<Record<string, number>>((m, f) => { const s = state(f)[0]; m[s] = (m[s] ?? 0) + 1; return m }, {})
+  return (
+    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+      <div className="flex flex-wrap items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3.5">
+        <Rss className={`h-[18px] w-[18px] ${TONE[accent].text}`} />
+        <h2 className="text-[15px] font-semibold text-zinc-100">{title}</h2>
+        <span className="text-xs text-zinc-500">{items.length} feeds · {counts.active ?? 0} active · {counts.quiet ?? 0} quiet · {counts.silent ?? 0} silent{counts['no items'] ? ` · ${counts['no items']} with no items` : ''}</span>
+        <div className="ml-auto inline-flex rounded-lg border border-zinc-800 p-0.5 text-xs">
+          {(['latest', 'articles', 'name'] as const).map((k) => <button key={k} onClick={() => setSort(k)} className={`rounded-md px-2.5 py-1 ${sort === k ? `${TONE[accent].pill} ring-1` : 'text-zinc-400 hover:text-zinc-200'}`}>{k === 'latest' ? 'Newest item' : k === 'articles' ? 'Articles' : 'Name'}</button>)}
+        </div>
+      </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm">
+        <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-zinc-800 text-left text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-              <th className="py-2 pr-3">Feed</th>
-              <th className="py-2 pr-3">Kind</th>
-              <th className="py-2 pr-3 text-right">Articles</th>
-              <th className="py-2 pr-3 text-right">With CVE IDs</th>
-              <th className="py-2">Latest item</th>
+            <tr className="border-b border-zinc-800 text-[11px] tracking-wider text-zinc-500 uppercase">
+              <th className="px-5 py-2.5 font-medium">Feed</th>
+              <th className="px-3 py-2.5 font-medium">Status</th>
+              <th className="px-3 py-2.5 text-right font-medium">Articles</th>
+              <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell">Name a CVE</th>
+              <th className="px-3 py-2.5 font-medium">Newest item</th>
+              <th className="px-5 py-2.5" />
             </tr>
           </thead>
-          <tbody>
-            {q.data.items.map((f) => (
-              <tr key={f.key} className="border-b border-zinc-800/60">
-                <td className="py-1.5 pr-3"><a href={f.url} target="_blank" rel="noreferrer" className="text-cyan-300 hover:text-cyan-200">{f.name}</a></td>
-                <td className="py-1.5 pr-3"><KindTag kind={f.kind} /></td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">{fmtNumber(f.articles)}</td>
-                <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-400">{fmtNumber(f.with_cve)}</td>
-                <td className={`py-1.5 whitespace-nowrap ${f.articles === 0 ? 'text-amber-200' : 'text-zinc-500'}`}>{f.articles === 0 ? 'no items yet' : relativeTime(f.latest)}</td>
-              </tr>
-            ))}
+          <tbody className="divide-y divide-zinc-800/60">
+            {items.map((f) => {
+              const [label, tone] = state(f)
+              const pct = f.articles ? Math.round((f.with_cve / f.articles) * 100) : 0
+              return (
+                <tr key={f.key} className="hover:bg-zinc-800/20">
+                  <td className="px-5 py-2.5"><div className="flex items-center gap-2.5"><SourceMark name={f.name} kind={f.kind} size="sm" /><span className="text-zinc-200">{f.name}</span></div></td>
+                  <td className="px-3 py-2.5"><span className={`rounded-full px-2 py-px text-[11px] font-medium ring-1 ring-inset ${TONE[tone].pill}`}>{label}</span></td>
+                  <td className="px-3 py-2.5 text-right text-zinc-200 tabular-nums">{fmtNumber(f.articles)}</td>
+                  <td className="hidden px-3 py-2.5 text-right text-zinc-400 tabular-nums sm:table-cell">{fmtNumber(f.with_cve)} <span className="text-zinc-600">{pct}%</span></td>
+                  <td className="px-3 py-2.5 text-xs text-zinc-400">{f.latest ? relativeTime(f.latest) : '—'}</td>
+                  <td className="px-5 py-2.5 text-right"><a href={f.url} target="_blank" rel="noreferrer" title="Open the feed" className="text-zinc-600 hover:text-zinc-200"><ExternalLink className="inline h-3.5 w-3.5" /></a></td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
-    </Card>
+    </section>
   )
 }

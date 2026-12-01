@@ -43,7 +43,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-violet-400',
     minRole: 'viewer',
     items: [
-      { to: '/inventory', label: 'Assets', icon: Boxes, active: (l) => l.pathname.startsWith('/inventory') },
+      { to: '/inventory', label: 'Inventory', icon: Boxes, active: (l) => l.pathname.startsWith('/inventory') },
       { to: '/sbom', label: 'SBOM scanner', icon: Package, active: (l) => l.pathname.startsWith('/sbom') },
     ],
   },

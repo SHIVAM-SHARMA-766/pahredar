@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import { Breadcrumbs, Card, ErrorBox, PageHeader, Spinner, Stat, Tag } from '../components/ui'
 
@@ -32,7 +32,7 @@ export function SbomDetailPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">{d.name}</h1>
           <p className="mt-1 text-sm text-zinc-400">
-            {d.client_name ? <>Client: {d.client_name} · </> : null}
+            {d.client_name ? <>Client: {d.client_name} · </> : null}{d.asset_id ? <>Asset: <Link to={`/inventory/${d.asset_id}`} className="text-cyan-300 hover:text-cyan-200">{d.asset_label ?? d.asset_id}</Link> · </> : null}{d.version ? <>Version {d.version} · </> : null}
             Scanned {new Date(d.created_at).toLocaleString()} against OSV
           </p>
         </div>

@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -25,6 +26,44 @@ type Asset struct {
 	// CVECount/KEVCount summarise the CVEs matched to the asset.
 	CVECount int `json:"cve_count"`
 	KEVCount int `json:"kev_count"`
+
+	// Inventory fields (migration 00061): where it lives, who owns it,
+	// what state it is in, and anything type-specific in Attrs.
+	AccountID   *int64          `json:"account_id,omitempty"`
+	Description string          `json:"description"`
+	Environment string          `json:"environment"`
+	Owner       string          `json:"owner"`
+	Criticality string          `json:"criticality"`
+	Status      string          `json:"status"`
+	Attrs       json.RawMessage `json:"attrs"`
+	Notes       string          `json:"notes"`
+	Source      string          `json:"source"`
+	VerifiedAt  *time.Time      `json:"verified_at,omitempty"`
+	UpdatedAt   time.Time       `json:"updated_at"`
+	SBOMCount   int             `json:"sbom_count"`
+	LinkCount   int             `json:"link_count"`
+}
+
+// assetCols is the full asset row (alias a, latest scan sc) in scanAsset order.
+const assetCols = `a.id, a.client_id, a.kind, a.value, a.label, a.tags, a.last_scan_id, a.last_scanned_at, a.created_at,
+	sc.grade, sc.score,
+	(SELECT count(*) FROM asset_cve WHERE asset_id = a.id),
+	(SELECT count(*) FROM asset_cve WHERE asset_id = a.id AND kev),
+	a.account_id, a.description, a.environment, a.owner, a.criticality, a.status, a.attrs, a.notes, a.source, a.verified_at, a.updated_at,
+	(SELECT count(*) FROM sbom WHERE asset_id = a.id),
+	(SELECT count(*) FROM asset_relation WHERE from_id = a.id OR to_id = a.id)`
+
+func scanAsset(row pgx.Row) (Asset, error) {
+	var a Asset
+	var grade *string
+	err := row.Scan(&a.ID, &a.ClientID, &a.Kind, &a.Value, &a.Label, &a.Tags, &a.LastScanID, &a.LastScannedAt, &a.CreatedAt,
+		&grade, &a.LastScore, &a.CVECount, &a.KEVCount,
+		&a.AccountID, &a.Description, &a.Environment, &a.Owner, &a.Criticality, &a.Status, &a.Attrs, &a.Notes, &a.Source, &a.VerifiedAt, &a.UpdatedAt,
+		&a.SBOMCount, &a.LinkCount)
+	if grade != nil {
+		a.LastGrade = *grade
+	}
+	return a, err
 }
 
 // CreateAsset inserts an asset for a client (idempotent on client+kind+value:
@@ -54,28 +93,19 @@ func (s *Store) ListAssets(ctx context.Context, allClients bool, clientIDs []int
 		where = "WHERE a.client_id = ANY($1)"
 		args = append(args, clientIDs)
 	}
-	rows, err := s.pool.Query(ctx, `
-		SELECT a.id, a.client_id, a.kind, a.value, a.label, a.tags, a.last_scan_id, a.last_scanned_at, a.created_at,
-		       sc.grade, sc.score,
-		       COALESCE(ac.cve_count, 0), COALESCE(ac.kev_count, 0)
-		FROM asset a
-		LEFT JOIN scan sc ON sc.id = a.last_scan_id
-		LEFT JOIN (SELECT asset_id, count(*) AS cve_count, count(*) FILTER (WHERE kev) AS kev_count FROM asset_cve GROUP BY asset_id) ac ON ac.asset_id = a.id
+	rows, err := s.pool.Query(ctx, `SELECT `+assetCols+`
+		FROM asset a LEFT JOIN scan sc ON sc.id = a.last_scan_id
 		`+where+`
-		ORDER BY a.created_at DESC`, args...)
+		ORDER BY a.kind, a.value`, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []Asset{}
 	for rows.Next() {
-		var a Asset
-		var grade *string
-		if err := rows.Scan(&a.ID, &a.ClientID, &a.Kind, &a.Value, &a.Label, &a.Tags, &a.LastScanID, &a.LastScannedAt, &a.CreatedAt, &grade, &a.LastScore, &a.CVECount, &a.KEVCount); err != nil {
+		a, err := scanAsset(rows)
+		if err != nil {
 			return nil, err
-		}
-		if grade != nil {
-			a.LastGrade = *grade
 		}
 		out = append(out, a)
 	}
@@ -84,23 +114,13 @@ func (s *Store) ListAssets(ctx context.Context, allClients bool, clientIDs []int
 
 // GetAsset returns one asset by id.
 func (s *Store) GetAsset(ctx context.Context, id int64) (*Asset, error) {
-	var a Asset
-	var grade *string
-	err := s.pool.QueryRow(ctx, `
-		SELECT a.id, a.client_id, a.kind, a.value, a.label, a.tags, a.last_scan_id, a.last_scanned_at, a.created_at, sc.grade, sc.score,
-		       (SELECT count(*) FROM asset_cve WHERE asset_id = a.id),
-		       (SELECT count(*) FROM asset_cve WHERE asset_id = a.id AND kev)
-		FROM asset a LEFT JOIN scan sc ON sc.id = a.last_scan_id
-		WHERE a.id = $1`, id).
-		Scan(&a.ID, &a.ClientID, &a.Kind, &a.Value, &a.Label, &a.Tags, &a.LastScanID, &a.LastScannedAt, &a.CreatedAt, &grade, &a.LastScore, &a.CVECount, &a.KEVCount)
+	a, err := scanAsset(s.pool.QueryRow(ctx, `SELECT `+assetCols+`
+		FROM asset a LEFT JOIN scan sc ON sc.id = a.last_scan_id WHERE a.id = $1`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
 		return nil, err
-	}
-	if grade != nil {
-		a.LastGrade = *grade
 	}
 	return &a, nil
 }

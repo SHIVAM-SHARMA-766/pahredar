@@ -97,7 +97,7 @@ export function SbomPage() {
                 {list.data!.items.map((b) => (
                   <tr key={b.id} className="hover:bg-zinc-900/50">
                     <td className="py-2 pr-3"><Link to={`/sbom/${b.id}`} className="font-medium text-cyan-300 hover:text-cyan-200">{b.name}</Link></td>
-                    <td className="py-2 pr-3 text-zinc-400">{b.client_name ?? '—'}</td>
+                    <td className="py-2 pr-3 text-zinc-400">{b.client_name ?? '—'}{b.asset_id && <> · <Link to={`/inventory/${b.asset_id}`} className="text-cyan-300 hover:text-cyan-200">{b.asset_label ?? 'asset'}</Link></>}{b.version && <span className="ml-1 font-mono text-xs text-zinc-600">{b.version}</span>}</td>
                     <td className="py-2 pr-3 text-zinc-300">{b.component_count}</td>
                     <td className="py-2 pr-3">{b.vulnerable_count > 0 ? <Tag tone="red">{b.vulnerable_count}</Tag> : <span className="text-zinc-500">0</span>}</td>
                     <td className="py-2 pr-3 text-zinc-300">{b.vuln_count}</td>

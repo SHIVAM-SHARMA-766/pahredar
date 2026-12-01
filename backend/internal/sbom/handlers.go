@@ -44,12 +44,30 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 		clientID = &id
 	}
 
+	// ?asset_id attaches it to the asset it describes (an application, a
+	// VM); the asset's client wins over ?client_id.
+	var assetID *int64
+	if as := strings.TrimSpace(r.URL.Query().Get("asset_id")); as != "" {
+		id, err := strconv.ParseInt(as, 10, 64)
+		if err != nil {
+			platform.WriteError(w, http.StatusBadRequest, "bad asset_id")
+			return
+		}
+		a, err := s.Store.GetAsset(r.Context(), id)
+		if err != nil || a.ClientID == nil || !platform.PrincipalFrom(r.Context()).CanAccessClient(*a.ClientID) {
+			platform.WriteError(w, http.StatusBadRequest, "unknown asset")
+			return
+		}
+		assetID, clientID = &id, a.ClientID
+	}
+
 	scanned, err := scanOSV(r.Context(), s.http, comps)
 	if err != nil {
 		platform.InternalError(w, r, err)
 		return
 	}
-	id, err := s.Store.CreateSBOM(r.Context(), clientID, name, "cyclonedx", scanned)
+	id, err := s.Store.CreateAssetSBOM(r.Context(), clientID, assetID, name, "cyclonedx",
+		strings.TrimSpace(r.URL.Query().Get("version")), strings.TrimSpace(r.URL.Query().Get("source")), scanned)
 	if err != nil {
 		platform.InternalError(w, r, err)
 		return

@@ -49,6 +49,8 @@ commands:
                                   (run after changing derivation logic; downloads nothing)
   recheck-articles                re-read the article pages of page-checked feeds and replace their CVE IDs
                                   (run after changing how article pages are read)
+  inventory import <file.json>    load clients, accounts, assets, relations and SBOMs from a document
+                                  (idempotent; changes are recorded in each asset's history)
   healthcheck                     exit 0 if the local API reports healthy (for container health checks)
 `
 
@@ -77,6 +79,10 @@ func main() {
 		err = withConfig(ctx, rederive)
 	case "recheck-articles":
 		err = withConfig(ctx, recheckArticles)
+	case "inventory":
+		err = withConfig(ctx, func(ctx context.Context, cfg config.Config) error {
+			return inventoryCmd(ctx, cfg, os.Args[2:])
+		})
 	case "healthcheck":
 		err = healthcheck()
 	default:

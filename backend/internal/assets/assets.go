@@ -37,10 +37,16 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/assets/{id}/scan", platform.Guard(platform.RoleOperator, s.scan))
 	mux.HandleFunc("GET /api/v1/assets/{id}/scans", platform.Guard(platform.RoleViewer, s.scans))
 	mux.HandleFunc("GET /api/v1/assets/{id}/cves", platform.Guard(platform.RoleViewer, s.cves))
+	s.inventoryRoutes(mux)
 }
 
-// validKinds are the asset kinds; domain/url/ip are scannable endpoints.
-var validKinds = map[string]bool{"domain": true, "url": true, "ip": true, "product": true, "repo": true}
+// validKinds are the asset kinds; domain/url/ip are scannable endpoints, the
+// rest are inventory records (applications, APIs, VMs, databases, …).
+var validKinds = map[string]bool{
+	"domain": true, "dns_record": true, "url": true, "ip": true, "application": true, "api": true,
+	"compute": true, "container": true, "database": true, "storage": true, "network": true,
+	"repo": true, "product": true, "certificate": true, "other": true,
+}
 
 func scannable(kind string) bool { return kind == "domain" || kind == "url" || kind == "ip" }
 
@@ -86,20 +92,19 @@ func (s *Service) list(w http.ResponseWriter, r *http.Request) {
 
 func (s *Service) create(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		ClientID int64    `json:"client_id"`
-		Kind     string   `json:"kind"`
-		Value    string   `json:"value"`
-		Label    string   `json:"label"`
-		Tags     []string `json:"tags"`
+		ClientID int64  `json:"client_id"`
+		Kind     string `json:"kind"`
+		Value    string `json:"value"`
+		db.AssetDoc
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&body); err != nil {
 		platform.WriteError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 	body.Kind = strings.ToLower(strings.TrimSpace(body.Kind))
 	body.Value = strings.TrimSpace(body.Value)
 	if body.Value == "" || !validKinds[body.Kind] {
-		platform.WriteError(w, http.StatusBadRequest, "kind must be one of domain, url, ip, product, repo and value is required")
+		platform.WriteError(w, http.StatusBadRequest, "a known kind and a value are required")
 		return
 	}
 	if body.ClientID == 0 {
@@ -115,7 +120,11 @@ func (s *Service) create(w http.ResponseWriter, r *http.Request) {
 		platform.WriteError(w, http.StatusForbidden, "you do not have access to that client")
 		return
 	}
-	id, err := s.Store.CreateAsset(r.Context(), body.ClientID, body.Kind, body.Value, body.Label, body.Tags)
+	if !s.accountInClient(r, body.AccountID, body.ClientID) {
+		platform.WriteError(w, http.StatusBadRequest, "account does not belong to that client")
+		return
+	}
+	id, _, err := s.Store.UpsertInventoryAsset(r.Context(), body.ClientID, body.Kind, body.Value, body.AssetDoc, "manual", platform.PrincipalFrom(r.Context()).Name)
 	if err != nil {
 		platform.InternalError(w, r, err)
 		return

@@ -1,7 +1,12 @@
 import type {
   Alert,
+  Account,
   Asset,
+  AssetChange,
   AssetCVE,
+  AssetDoc,
+  AssetLink,
+  AssetRelation,
   AttackMapping,
   CapecPattern,
   CapecItem,
@@ -150,8 +155,23 @@ export const api = {
   ipScan: (ip: string) => request<IPScanReport>(`/api/v1/ipscan?ip=${encodeURIComponent(ip)}`),
   assets: () => request<{ items: Asset[] }>('/api/v1/assets'),
   getAsset: (id: number) => request<Asset>(`/api/v1/assets/${id}`),
-  createAsset: (body: { client_id: number; kind: string; value: string; label?: string; tags?: string[] }) =>
+  createAsset: (body: { client_id: number; kind: string; value: string } & Partial<AssetDoc>) =>
     request<{ id: number }>('/api/v1/assets', { method: 'POST', body: JSON.stringify(body) }),
+  updateAsset: (id: number, doc: AssetDoc) =>
+    request<{ id: number; changes: number }>(`/api/v1/assets/${id}`, { method: 'PUT', body: JSON.stringify(doc) }),
+  verifyAsset: (id: number) => request<{ id: number }>(`/api/v1/assets/${id}/verify`, { method: 'POST' }),
+  assetLinks: (id: number) => request<{ items: AssetLink[] }>(`/api/v1/assets/${id}/links`),
+  addAssetLink: (id: number, body: { to_id: number; kind: string; note?: string }) =>
+    request<{ ok: boolean }>(`/api/v1/assets/${id}/links`, { method: 'POST', body: JSON.stringify(body) }),
+  deleteAssetLink: (id: number, to: number, kind: string) =>
+    request<{ ok: boolean }>(`/api/v1/assets/${id}/links?to=${to}&kind=${encodeURIComponent(kind)}`, { method: 'DELETE' }),
+  assetHistory: (id: number) => request<{ items: AssetChange[] }>(`/api/v1/assets/${id}/history`),
+  assetSboms: (id: number) => request<{ items: SbomSummary[] }>(`/api/v1/assets/${id}/sboms`),
+  inventoryRelations: () => request<{ items: AssetRelation[] }>('/api/v1/inventory/relations'),
+  accounts: () => request<{ items: Account[] }>('/api/v1/accounts'),
+  createAccount: (body: { client_id: number; name: string; kind: string; provider?: string; external_id?: string; region?: string; description?: string }) =>
+    request<{ id: number }>('/api/v1/accounts', { method: 'POST', body: JSON.stringify(body) }),
+  deleteAccount: (id: number) => request<{ deleted: number }>(`/api/v1/accounts/${id}`, { method: 'DELETE' }),
   deleteAsset: (id: number) => request<{ deleted: number }>(`/api/v1/assets/${id}`, { method: 'DELETE' }),
   scanAsset: (id: number) => request<{ job_id: number }>(`/api/v1/assets/${id}/scan`, { method: 'POST' }),
   assetScans: (id: number) => request<{ items: ScanSummary[] }>(`/api/v1/assets/${id}/scans`),
@@ -290,8 +310,8 @@ export const api = {
   capecDetail: (id: string) => request<CapecPattern>(`/api/v1/capec/${encodeURIComponent(id)}`),
   sboms: () => request<{ items: SbomSummary[] }>('/api/v1/sbom'),
   sbom: (id: number) => request<SbomDetail>(`/api/v1/sbom/${id}`),
-  uploadSbom: (cyclonedx: string, name: string, clientId?: number) =>
-    request<SbomDetail>(`/api/v1/sbom?name=${enc(name)}${clientId ? `&client_id=${clientId}` : ''}`, {
+  uploadSbom: (cyclonedx: string, name: string, clientId?: number, assetId?: number, version?: string) =>
+    request<SbomDetail>(`/api/v1/sbom?name=${enc(name)}${clientId ? `&client_id=${clientId}` : ''}${assetId ? `&asset_id=${assetId}` : ''}${version ? `&version=${enc(version)}&source=upload` : ''}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: cyclonedx,
     }),
   deleteSbom: (id: number) => request<{ deleted: number }>(`/api/v1/sbom/${id}`, { method: 'DELETE' }),

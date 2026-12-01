@@ -363,6 +363,10 @@ export interface SbomSummary {
   component_count: number
   vulnerable_count: number
   vuln_count: number
+  asset_id?: number
+  asset_label?: string
+  version?: string
+  source?: string
 }
 
 export interface SbomComponent {
@@ -1399,6 +1403,74 @@ export interface Asset {
   last_score?: number
   cve_count: number
   kev_count: number
+  // Inventory document (migration 00061)
+  account_id?: number
+  description: string
+  environment: string
+  owner: string
+  criticality: string
+  status: string
+  attrs: Record<string, unknown>
+  notes: string
+  source: string
+  verified_at?: string
+  updated_at: string
+  sbom_count: number
+  link_count: number
+}
+
+// The editable part of an asset.
+export interface AssetDoc {
+  account_id?: number | null
+  label: string
+  description: string
+  environment: string
+  owner: string
+  criticality: string
+  status: string
+  tags: string[]
+  attrs: Record<string, unknown>
+  notes: string
+}
+
+// A cloud account, on-prem site or SaaS (DNS host) a client's assets live in.
+export interface Account {
+  id: number
+  client_id: number
+  name: string
+  kind: 'cloud' | 'onprem' | 'saas'
+  provider: string
+  external_id: string
+  region: string
+  description: string
+  attrs: Record<string, unknown>
+  created_at: string
+  asset_count: number
+}
+
+export interface AssetLink {
+  kind: string
+  direction: 'out' | 'in'
+  note: string
+  other_id: number
+  other_kind: string
+  value: string
+  label: string
+  status: string
+}
+
+export interface AssetChange {
+  at: string
+  actor: string
+  field: string
+  old: string
+  new: string
+}
+
+export interface AssetRelation {
+  from_id: number
+  to_id: number
+  kind: string
 }
 
 export interface IPScanReport {

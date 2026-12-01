@@ -27,7 +27,7 @@ const (
 	// maxBody caps the article text kept per article for re-tagging.
 	maxBody = 40000
 	// maxBodyBackfill pages per run are re-read to store their text.
-	maxBodyBackfill = 60
+	maxBodyBackfill = 120
 )
 
 func truncateRunes(s string, n int) string {
@@ -154,7 +154,9 @@ func (e *Enrichment) SyncFeeds(ctx context.Context) error {
 					continue
 				}
 				seen[it.URL] = true
-				check := r.feed.FetchPage && !it.HasBody
+				// Read the page once even when the feed carried the body: the
+				// stored preview comes from the page.
+				check := r.feed.FetchPage
 				rows = append(rows, db.ArticleRow{
 					Feed: r.feed.Key, URL: it.URL, Title: it.Title, Summary: it.Summary,
 					Published: it.Published, CVEIDs: it.CVEIDs, PageChecked: !check,
@@ -180,8 +182,8 @@ func (e *Enrichment) SyncFeeds(ctx context.Context) error {
 				toCheck = append(toCheck, i)
 			}
 		}
-		// Backfill: pages read before article text was kept (for entity
-		// tagging), a few per run.
+		// Backfill: pages read before the article text and preview were kept,
+		// a few per run.
 		backfill := 0
 		for i, r := range rows {
 			if k, ok := known[r.URL]; ok && needsPage[r.URL] && k.PageChecked && !k.HasBody && backfill < maxBodyBackfill {
@@ -200,12 +202,13 @@ func (e *Enrichment) SyncFeeds(ctx context.Context) error {
 				defer func() { <-psem }()
 				pctx, cancel := context.WithTimeout(ctx, pageTimeout)
 				defer cancel()
-				text, err := feeds.PageText(pctx, pages, rows[i].URL)
+				text, preview, err := feeds.PageParts(pctx, pages, rows[i].URL)
 				if err != nil {
 					slog.Debug("article page unreadable", "url", rows[i].URL, "err", err)
 				} else {
 					rows[i].CVEIDs = feeds.ExtractCVEs(strings.Join(append(rows[i].CVEIDs, feeds.ExtractCVEs(text)...), " "))
 					rows[i].Body = truncateRunes(text, maxBody)
+					rows[i].Preview = preview
 				}
 				// Mark checked even on failure so a dead link is not retried
 				// every hour; the feed text's CVE IDs are kept either way.

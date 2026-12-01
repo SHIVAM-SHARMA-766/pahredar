@@ -25,6 +25,7 @@ type ArticleRow struct {
 	CVEIDs      []string
 	PageChecked bool
 	Body        string // article text read from the page, when read
+	Preview     string // readable opening paragraphs, when read
 }
 
 type KnownArticle struct {
@@ -35,7 +36,7 @@ type KnownArticle struct {
 
 // KnownArticles returns stored state for the given URLs.
 func (s *Store) KnownArticles(ctx context.Context, urls []string) (map[string]KnownArticle, error) {
-	rows, err := s.pool.Query(ctx, `SELECT url, cve_ids, page_checked, body IS NOT NULL FROM feed_article WHERE url = ANY($1)`, urls)
+	rows, err := s.pool.Query(ctx, `SELECT url, cve_ids, page_checked, preview IS NOT NULL FROM feed_article WHERE url = ANY($1)`, urls)
 	if err != nil {
 		return nil, err
 	}
@@ -62,8 +63,8 @@ func (s *Store) UpsertArticles(ctx context.Context, rows []ArticleRow) (inserted
 			ids = []string{}
 		}
 		batch.Queue(`
-			INSERT INTO feed_article (feed, url, title, summary, published_at, cve_ids, page_checked, body)
-			VALUES ($1, $2, $3, NULLIF($4, ''), $5, $6, $7, NULLIF($8, ''))
+			INSERT INTO feed_article (feed, url, title, summary, published_at, cve_ids, page_checked, body, preview)
+			VALUES ($1, $2, $3, NULLIF($4, ''), $5, $6, $7, NULLIF($8, ''), NULLIF($9, ''))
 			ON CONFLICT (url) DO UPDATE SET
 				title = EXCLUDED.title,
 				summary = COALESCE(EXCLUDED.summary, feed_article.summary),
@@ -71,12 +72,14 @@ func (s *Store) UpsertArticles(ctx context.Context, rows []ArticleRow) (inserted
 				cve_ids = ARRAY(SELECT DISTINCT unnest(feed_article.cve_ids || EXCLUDED.cve_ids) ORDER BY 1),
 				page_checked = feed_article.page_checked OR EXCLUDED.page_checked,
 				body = COALESCE(EXCLUDED.body, feed_article.body),
+				preview = COALESCE(EXCLUDED.preview, feed_article.preview),
 				tag_version = 0
 			WHERE feed_article.title IS DISTINCT FROM EXCLUDED.title
 			   OR NOT (feed_article.cve_ids @> EXCLUDED.cve_ids)
 			   OR (EXCLUDED.page_checked AND NOT feed_article.page_checked)
 			   OR (EXCLUDED.body IS NOT NULL AND feed_article.body IS NULL)
-			RETURNING (xmax = 0)`, r.Feed, r.URL, r.Title, r.Summary, r.Published, ids, r.PageChecked, r.Body)
+			   OR (EXCLUDED.preview IS NOT NULL AND feed_article.preview IS NULL)
+			RETURNING (xmax = 0)`, r.Feed, r.URL, r.Title, r.Summary, r.Published, ids, r.PageChecked, r.Body, r.Preview)
 	}
 	br := s.pool.SendBatch(ctx, batch)
 	defer br.Close()

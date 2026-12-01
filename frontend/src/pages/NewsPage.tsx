@@ -263,7 +263,7 @@ function StoryRow({ a, badges }: { a: NewsArticle; badges: Record<string, CveBad
           <TopicTags topics={a.entities?.topics} />
         </div>
         <Link to={`/news/${a.id}`} className="mt-1 block text-[15px] leading-snug font-semibold text-zinc-100 hover:text-blue-200">{a.title}</Link>
-        {a.summary && <p className="mt-1 line-clamp-2 text-sm text-zinc-400">{a.summary}</p>}
+        {a.summary && <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-zinc-400">{a.summary}</p>}
         <div className="mt-2"><EntityChips cveIds={a.cve_ids} badges={badges} entities={a.entities} compact /></div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowRight, Bomb, Boxes, Bug, Crosshair, ExternalLink, Fingerprint, Layers, Newspaper, Server, Users, Workflow } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bomb, Boxes, Bug, Crosshair, ExternalLink, FileText, Fingerprint, Layers, Newspaper, Server, Users, Workflow } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { api, ApiError } from '../api/client'
 import { Empty, ErrorPanel, Loading } from '../components/AttackKit'
@@ -58,7 +59,7 @@ export function ArticlePage() {
           </div>
           <h1 className="mt-4 text-2xl leading-snug font-bold tracking-tight text-white">{a.title}</h1>
           <div className="mt-2 flex flex-wrap gap-3"><TopicTags topics={e.topics} max={6} /></div>
-          {(a.summary || a.excerpt) && <p className="mt-3 line-clamp-6 max-w-4xl text-sm leading-relaxed whitespace-pre-line text-zinc-400">{a.summary || a.excerpt}</p>}
+          {a.summary && <p className="mt-3 line-clamp-4 max-w-4xl text-sm leading-relaxed text-zinc-400">{a.summary}</p>}
           <a href={a.url} target="_blank" rel="noreferrer" className={`mt-4 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ${TONE[accent].pill}`}>Read the full {advisory ? 'advisory' : 'story'} at {a.feed_name} <ExternalLink className="h-3.5 w-3.5" /></a>
         </article>
 
@@ -92,6 +93,8 @@ export function ArticlePage() {
           </div>
         </aside>
       </div>
+
+      <Preview text={a.excerpt} source={a.feed_name} url={a.url} accent={accent} />
 
       {a.cves.length > 0 && (
         <Panel id="cves" icon={Bug} tone="amber" title="CVEs" count={a.cves.length}>
@@ -177,6 +180,46 @@ function Shell({ advisory, title, children }: { advisory: boolean; title?: strin
   return advisory
     ? <AdvisoryShell crumbs={[{ label: title ?? 'Advisory' }]}>{children}</AdvisoryShell>
     : <NewsShell view="" crumbs={[{ label: title ?? 'Story' }]}>{children}</NewsShell>
+}
+
+// Preview: the article's opening paragraphs as read from its page, folded
+// to a few blocks with "Show more"; always an excerpt, with a link to the
+// full story at the publisher.
+function Preview({ text, source, url, accent }: { text: string; source: string; url: string; accent: Tone }) {
+  const [open, setOpen] = useState(false)
+  if (!text) {
+    return (
+      <div className="flex items-center gap-3 rounded-xl border border-dashed border-zinc-800 px-5 py-4 text-sm text-zinc-500">
+        <FileText className="h-4 w-4 shrink-0" />
+        A readable preview appears once Pahredar reads this article’s page (on the next feed syncs). Until then, read it at <a href={url} target="_blank" rel="noreferrer" className={TONE[accent].text}>{source}</a>.
+      </div>
+    )
+  }
+  const blocks = text.split('\n\n')
+  const long = blocks.length > 4 || text.length > 1400
+  return (
+    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+      <div className="flex items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3.5">
+        <FileText className={`h-[18px] w-[18px] ${TONE[accent].text}`} />
+        <h2 className="text-[15px] font-semibold text-zinc-100">From the article</h2>
+        <span className="ml-auto text-xs text-zinc-500">opening excerpt · {source}</span>
+      </div>
+      <div className={`relative px-6 py-5 ${long && !open ? 'max-h-80 overflow-hidden' : ''}`}>
+        <div className="max-w-3xl space-y-3.5 text-[15px] leading-7 text-zinc-300">
+          {blocks.map((b, i) => b.startsWith('## ')
+            ? <h3 key={i} className="pt-2 text-base font-semibold text-zinc-100">{b.slice(3)}</h3>
+            : b.startsWith('• ')
+              ? <p key={i} className="flex gap-2.5 pl-1"><span className={`mt-3 h-1.5 w-1.5 shrink-0 rounded-full ${TONE[accent].bar}`} /><span>{b.slice(2)}</span></p>
+              : <p key={i}>{b}</p>)}
+        </div>
+        {long && !open && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zinc-950 to-transparent" />}
+      </div>
+      <div className="flex flex-wrap items-center gap-3 border-t border-zinc-800/70 px-5 py-3">
+        {long && <button onClick={() => setOpen(!open)} className={`text-sm font-medium ${TONE[accent].text} hover:brightness-125`}>{open ? 'Show less' : 'Show more'}</button>}
+        <a href={url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white">Continue reading at {source} <ExternalLink className="h-3.5 w-3.5" /></a>
+      </div>
+    </section>
+  )
 }
 
 function Panel({ id, icon: Icon, tone, title, count, note, children }: { id?: string; icon: LucideIcon; tone: Tone; title: string; count?: number; note?: string; children: ReactNode }) {

@@ -139,25 +139,25 @@ var All = []Feed{
 	{Key: "ncsc-uk", Name: "NCSC-UK", URL: "https://www.ncsc.gov.uk/api/1/services/v1/report-rss-feed.xml", Kind: KindGovernment},
 	{Key: "cert-br", Name: "CERT.br (Brazil)", URL: "https://www.cert.br/rss/certbr-rss.xml", Kind: KindGovernment},
 	// Research.
-	{Key: "talos", Name: "Cisco Talos", URL: "https://blog.talosintelligence.com/rss/", Kind: KindResearch},
+	{Key: "talos", Name: "Cisco Talos", URL: "https://blog.talosintelligence.com/rss/", Kind: KindResearch, FetchPage: true},
 	{Key: "unit42", Name: "Unit 42", URL: "https://unit42.paloaltonetworks.com/feed/", Kind: KindResearch, FetchPage: true},
-	{Key: "tenable", Name: "Tenable", URL: "https://www.tenable.com/blog/feed", Kind: KindResearch},
-	{Key: "projectzero", Name: "Google Project Zero", URL: "https://googleprojectzero.blogspot.com/feeds/posts/default", Kind: KindResearch},
-	{Key: "watchtowr", Name: "watchTowr Labs", URL: "https://labs.watchtowr.com/rss/", Kind: KindResearch},
+	{Key: "tenable", Name: "Tenable", URL: "https://www.tenable.com/blog/feed", Kind: KindResearch, FetchPage: true},
+	{Key: "projectzero", Name: "Google Project Zero", URL: "https://googleprojectzero.blogspot.com/feeds/posts/default", Kind: KindResearch, FetchPage: true},
+	{Key: "watchtowr", Name: "watchTowr Labs", URL: "https://labs.watchtowr.com/rss/", Kind: KindResearch, FetchPage: true},
 	{Key: "horizon3", Name: "Horizon3.ai", URL: "https://www.horizon3.ai/feed/", Kind: KindResearch, FetchPage: true},
-	{Key: "checkpoint", Name: "Check Point Research", URL: "https://research.checkpoint.com/feed/", Kind: KindResearch},
-	{Key: "zdi-blog", Name: "ZDI blog", URL: "https://www.zerodayinitiative.com/blog?format=rss", Kind: KindResearch},
+	{Key: "checkpoint", Name: "Check Point Research", URL: "https://research.checkpoint.com/feed/", Kind: KindResearch, FetchPage: true},
+	{Key: "zdi-blog", Name: "ZDI blog", URL: "https://www.zerodayinitiative.com/blog?format=rss", Kind: KindResearch, FetchPage: true},
 	{Key: "rapid7", Name: "Rapid7", URL: "https://www.rapid7.com/blog/rss/", Kind: KindResearch, FetchPage: true},
-	{Key: "wordfence", Name: "Wordfence (WordPress)", URL: "https://www.wordfence.com/feed/", Kind: KindResearch},
+	{Key: "wordfence", Name: "Wordfence (WordPress)", URL: "https://www.wordfence.com/feed/", Kind: KindResearch, FetchPage: true},
 	// Disclosure mailing lists: open-source issues often appear on
 	// oss-security before a CVE record is published.
 	{Key: "oss-security", Name: "oss-security mailing list", URL: "https://seclists.org/rss/oss-sec.rss", Kind: KindResearch, FetchPage: true},
 	{Key: "fulldisclosure", Name: "Full Disclosure mailing list", URL: "https://seclists.org/rss/fulldisclosure.rss", Kind: KindResearch, FetchPage: true},
 	{Key: "welivesecurity", Name: "ESET WeLiveSecurity", URL: "https://www.welivesecurity.com/en/rss/feed/", Kind: KindResearch, FetchPage: true},
-	{Key: "securelist", Name: "Kaspersky Securelist", URL: "https://securelist.com/feed/", Kind: KindResearch},
-	{Key: "sentinellabs", Name: "SentinelLabs", URL: "https://www.sentinelone.com/labs/feed/", Kind: KindResearch},
+	{Key: "securelist", Name: "Kaspersky Securelist", URL: "https://securelist.com/feed/", Kind: KindResearch, FetchPage: true},
+	{Key: "sentinellabs", Name: "SentinelLabs", URL: "https://www.sentinelone.com/labs/feed/", Kind: KindResearch, FetchPage: true},
 	{Key: "malwarebytes", Name: "Malwarebytes Labs", URL: "https://www.malwarebytes.com/blog/feed/index.xml", Kind: KindResearch, FetchPage: true},
-	{Key: "sans-isc", Name: "SANS Internet Storm Center", URL: "https://isc.sans.edu/rssfeed_full.xml", Kind: KindResearch},
+	{Key: "sans-isc", Name: "SANS Internet Storm Center", URL: "https://isc.sans.edu/rssfeed_full.xml", Kind: KindResearch, FetchPage: true},
 	// News.
 	{Key: "thehackernews", Name: "The Hacker News", URL: "https://feeds.feedburner.com/TheHackersNews", Kind: KindNews, FetchPage: true},
 	{Key: "bleepingcomputer", Name: "BleepingComputer", URL: "https://www.bleepingcomputer.com/feed/", Kind: KindNews, FetchPage: true},
@@ -165,14 +165,14 @@ var All = []Feed{
 	{Key: "therecord", Name: "The Record", URL: "https://therecord.media/feed", Kind: KindNews, FetchPage: true},
 	{Key: "helpnetsecurity", Name: "Help Net Security", URL: "https://www.helpnetsecurity.com/feed/", Kind: KindNews, FetchPage: true},
 	{Key: "darkreading", Name: "Dark Reading", URL: "https://www.darkreading.com/rss.xml", Kind: KindNews, FetchPage: true},
-	{Key: "krebs", Name: "Krebs on Security", URL: "https://krebsonsecurity.com/feed/", Kind: KindNews},
+	{Key: "krebs", Name: "Krebs on Security", URL: "https://krebsonsecurity.com/feed/", Kind: KindNews, FetchPage: true},
 	{Key: "theregister", Name: "The Register (security)", URL: "https://www.theregister.com/security/headlines.atom", Kind: KindNews, FetchPage: true},
-	{Key: "securityaffairs", Name: "Security Affairs", URL: "https://securityaffairs.com/feed", Kind: KindNews},
+	{Key: "securityaffairs", Name: "Security Affairs", URL: "https://securityaffairs.com/feed", Kind: KindNews, FetchPage: true},
 	{Key: "infosecurity", Name: "Infosecurity Magazine", URL: "https://www.infosecurity-magazine.com/rss/news/", Kind: KindNews, FetchPage: true},
 	{Key: "cyberscoop", Name: "CyberScoop", URL: "https://cyberscoop.com/feed/", Kind: KindNews, FetchPage: true},
-	{Key: "databreaches", Name: "DataBreaches.net", URL: "https://databreaches.net/feed/", Kind: KindNews},
-	{Key: "grahamcluley", Name: "Graham Cluley", URL: "https://grahamcluley.com/feed/", Kind: KindNews},
-	{Key: "schneier", Name: "Schneier on Security", URL: "https://www.schneier.com/feed/atom/", Kind: KindNews},
+	{Key: "databreaches", Name: "DataBreaches.net", URL: "https://databreaches.net/feed/", Kind: KindNews, FetchPage: true},
+	{Key: "grahamcluley", Name: "Graham Cluley", URL: "https://grahamcluley.com/feed/", Kind: KindNews, FetchPage: true},
+	{Key: "schneier", Name: "Schneier on Security", URL: "https://www.schneier.com/feed/atom/", Kind: KindNews, FetchPage: true},
 }
 
 // ByKey returns the feed with key k.
@@ -414,12 +414,19 @@ func PageCVEs(ctx context.Context, c *http.Client, url string) ([]string, error)
 // PageText reads an article page (at most 2 MB) and returns its article
 // text (see ArticleText). c must be a fetch.PublicOnlyClient.
 func PageText(ctx context.Context, c *http.Client, url string) (string, error) {
+	text, _, err := PageParts(ctx, c, url)
+	return text, err
+}
+
+// PageParts reads an article page and returns its text and readable preview
+// (see ArticleParts).
+func PageParts(ctx context.Context, c *http.Client, url string) (text, preview string, err error) {
 	resp, err := fetch.Get(ctx, c, url, http.Header{"Accept": {"text/html,application/xhtml+xml"}})
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	defer resp.Body.Close()
-	return ArticleText(io.LimitReader(resp.Body, 2<<20), resp.Request.URL.Hostname())
+	return ArticleParts(io.LimitReader(resp.Body, 2<<20), resp.Request.URL.Hostname())
 }
 
 // skipTags never hold the article itself. <form> is not one: some sites
@@ -442,10 +449,27 @@ var noiseToken = regexp.MustCompile(`(?i)(^|[-_])(sidebar|related|popular|trendi
 // (vendor advisories, NVD): links to the page's own site are mostly other
 // stories.
 func ArticleText(r io.Reader, host string) (string, error) {
+	text, _, err := ArticleParts(r, host)
+	return text, err
+}
+
+// ArticleParts returns the article text (as ArticleText) and a readable
+// preview of it: its paragraphs, list items and headings, one per block,
+// without link targets, capped at previewMax characters.
+func ArticleParts(r io.Reader, host string) (text, preview string, err error) {
 	doc, err := nethtml.Parse(r)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
+	root, text := articleRoot(doc, host)
+	return text, Paragraphs(root, previewMax), nil
+}
+
+// previewMax caps the stored preview: enough to read the story's opening,
+// not a copy of the article.
+const previewMax = 5000
+
+func articleRoot(doc *nethtml.Node, host string) (*nethtml.Node, string) {
 	var articles []*nethtml.Node
 	var main, body *nethtml.Node
 	var find func(*nethtml.Node)
@@ -478,21 +502,83 @@ func ArticleText(r io.Reader, host string) (string, error) {
 		outer = doc
 	}
 	host = strings.TrimPrefix(strings.ToLower(host), "www.")
-	textOf := func(n *nethtml.Node) string { return textOf(n, host) }
-	outerText := textOf(outer)
+	outerText := textOf(outer, host)
 	// An <article> is the story only if it holds a good share of the page;
 	// otherwise the <article> elements are teasers for other stories and the
 	// story itself sits in a plain <div>.
+	var bestNode *nethtml.Node
 	best := ""
 	for _, a := range articles {
-		if t := textOf(a); len(t) > len(best) {
-			best = t
+		if t := textOf(a, host); len(t) > len(best) {
+			best, bestNode = t, a
 		}
 	}
-	if len(best)*10 >= len(outerText)*4 {
-		return best, nil
+	if bestNode != nil && len(best)*10 >= len(outerText)*4 {
+		return bestNode, best
 	}
-	return outerText, nil
+	return outer, outerText
+}
+
+var blockTags = map[atom.Atom]bool{atom.P: true, atom.Li: true, atom.H2: true, atom.H3: true, atom.H4: true, atom.Blockquote: true, atom.Pre: true}
+
+// Paragraphs returns the readable blocks under n joined by blank lines,
+// stopping at max characters (at a block boundary). Headings are kept;
+// short fragments (bylines, share labels, captions) are dropped.
+func Paragraphs(n *nethtml.Node, max int) string {
+	var out []string
+	size := 0
+	var plainText func(*nethtml.Node, *strings.Builder)
+	plainText = func(n *nethtml.Node, b *strings.Builder) {
+		if n.Type == nethtml.TextNode {
+			b.WriteString(n.Data)
+			return
+		}
+		if n.Type == nethtml.ElementNode && (skipTags[n.DataAtom] || n.DataAtom == atom.Figcaption || isNoise(n)) {
+			return
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			plainText(c, b)
+		}
+	}
+	var walk func(*nethtml.Node) bool
+	walk = func(n *nethtml.Node) bool {
+		if n.Type == nethtml.ElementNode {
+			if skipTags[n.DataAtom] || n.DataAtom == atom.Figure || n.DataAtom == atom.Figcaption || isNoise(n) {
+				return true
+			}
+			if blockTags[n.DataAtom] {
+				var b strings.Builder
+				plainText(n, &b)
+				t := strings.TrimSpace(spaces.ReplaceAllString(b.String(), " "))
+				heading := n.DataAtom == atom.H2 || n.DataAtom == atom.H3 || n.DataAtom == atom.H4
+				if (heading && len(t) >= 3 && len(t) <= 160) || len(t) >= 40 {
+					if size+len(t) > max && len(out) > 0 {
+						return false
+					}
+					if heading {
+						t = "## " + t
+					} else if n.DataAtom == atom.Li {
+						t = "• " + t
+					}
+					out = append(out, t)
+					size += len(t)
+				}
+				return true
+			}
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			if !walk(c) {
+				return false
+			}
+		}
+		return true
+	}
+	walk(n)
+	// A trailing heading with nothing under it says nothing.
+	for len(out) > 0 && strings.HasPrefix(out[len(out)-1], "## ") {
+		out = out[:len(out)-1]
+	}
+	return strings.Join(out, "\n\n")
 }
 
 func isNoise(n *nethtml.Node) bool {

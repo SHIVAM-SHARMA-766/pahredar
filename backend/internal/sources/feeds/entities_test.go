@@ -2,6 +2,7 @@ package feeds
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -63,5 +64,27 @@ func TestIOCsNeedContext(t *testing.T) {
 	ips, _, _, _ = IOCs("Seen from 8.8.8[.]8 yesterday")
 	if len(ips) != 1 {
 		t.Errorf("defanged IP must count without context: %v", ips)
+	}
+}
+
+func TestArticlePartsPreview(t *testing.T) {
+	page := `<html><body><nav><p>Home · News · About us and more links here</p></nav>
+	<article><figure><img src=x><figcaption>Image: a photo credit that is long enough to count</figcaption></figure>
+	<p>By Staff</p>
+	<p>Attackers exploited a flaw in the widget gateway to deploy a web shell on dozens of servers.</p>
+	<h2>What happened</h2>
+	<p>The intrusion began with <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-1234">a known bug</a> that the vendor patched last month.</p>
+	<ul><li>Patch the gateway to version 4.2 or later as soon as possible.</li></ul>
+	<h3>Empty tail</h3></article></body></html>`
+	text, preview, err := ArticleParts(strings.NewReader(page), "example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(text, "CVE-2026-1234") {
+		t.Errorf("text keeps external link targets: %q", text)
+	}
+	want := "Attackers exploited a flaw in the widget gateway to deploy a web shell on dozens of servers.\n\n## What happened\n\nThe intrusion began with a known bug that the vendor patched last month.\n\n• Patch the gateway to version 4.2 or later as soon as possible."
+	if preview != want {
+		t.Errorf("preview =\n%q\nwant\n%q", preview, want)
 	}
 }

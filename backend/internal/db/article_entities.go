@@ -214,7 +214,7 @@ type ArticleDetail struct {
 	URL        string           `json:"url"`
 	Title      string           `json:"title"`
 	Summary    *string          `json:"summary"`
-	Excerpt    string           `json:"excerpt"`
+	Excerpt    string           `json:"excerpt"` // readable preview paragraphs ("" until the page is read)
 	Published  time.Time        `json:"published"`
 	Bookmarked bool             `json:"bookmarked"`
 	Entities   json.RawMessage  `json:"entities"`
@@ -232,7 +232,7 @@ func (s *Store) GetArticle(ctx context.Context, id int64) (*ArticleDetail, error
 	var cveIDs []string
 	var body string
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, feed, url, title, summary, left(COALESCE(body, ''), 1200), `+articleDate+`, bookmarked_at IS NOT NULL, entities, cve_ids
+		SELECT id, feed, url, title, summary, COALESCE(preview, ''), `+articleDate+`, bookmarked_at IS NOT NULL, entities, cve_ids
 		FROM feed_article WHERE id = $1`, id).Scan(&d.ID, &d.Feed, &d.URL, &d.Title, &d.Summary, &body, &d.Published, &d.Bookmarked, &d.Entities, &cveIDs)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil

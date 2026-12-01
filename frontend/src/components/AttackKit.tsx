@@ -47,7 +47,7 @@ const BRANDS = {
 // and OWASP): banner, section nav (with an optional switch on its right) and
 // breadcrumbs.
 export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
-  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
+  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar' | 'broadcast' | 'shield'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
   nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
 }) {
   const b = BRANDS[brand]
@@ -55,7 +55,7 @@ export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', fr
     <div className="space-y-5">
       <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
         <div className="relative px-5 py-6 sm:px-7">
-          {art === 'radar' ? <RadarArt {...b.art} /> : <HeroArt {...b.art} />}
+          {art === 'radar' ? <RadarArt {...b.art} /> : art === 'broadcast' ? <BroadcastArt {...b.art} /> : art === 'shield' ? <ShieldArt {...b.art} /> : <HeroArt {...b.art} />}
           {framework && (
             <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
               {FRAMEWORKS.map((f) => (
@@ -247,6 +247,83 @@ function RadarArt({ main, light, pale }: { main: string; light: string; pale: st
         </g>
       ))}
       <rect width="640" height="200" fill="url(#vr-fade)" />
+    </svg>
+  )
+}
+
+// Broadcast for the news pages: a transmitter sending signal waves, with
+// headline cards drifting out of it.
+const HEADLINES: [number, number, number][] = [[360, 34, 120], [410, 78, 92], [330, 128, 140], [395, 166, 80]]
+
+function BroadcastArt({ main, light, pale }: { main: string; light: string; pale: string }) {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-[640px] max-w-[70%] opacity-90" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <radialGradient id="bc-glow" cx="86%" cy="62%" r="50%">
+          <stop offset="0%" stopColor={main} stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="bc-fade" x1="0" x2="1">
+          <stop offset="0%" stopColor="#09090b" stopOpacity="1" />
+          <stop offset="42%" stopColor="#09090b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="200" fill="url(#bc-glow)" />
+      {/* signal waves */}
+      {[26, 52, 80, 110, 142, 176].map((r, i) => (
+        <path key={r} d={`M${560 - r} ${125} A${r} ${r} 0 0 1 ${560 + r} ${125}`} fill="none" stroke={i % 2 ? light : main} strokeOpacity={0.5 - i * 0.07} strokeWidth={i === 0 ? 1.6 : 1} strokeDasharray={i > 2 ? '3 5' : undefined} />
+      ))}
+      {/* mast */}
+      <path d="M560 125 L548 200 M560 125 L572 200 M552 170 L568 170 M550 185 L570 185" stroke={main} strokeOpacity="0.55" strokeWidth="1.2" fill="none" />
+      <circle cx="560" cy="125" r="9" fill={main} fillOpacity="0.2" />
+      <circle cx="560" cy="125" r="3.5" fill={pale} />
+      {/* headline cards */}
+      {HEADLINES.map(([x, y, w], i) => (
+        <g key={i} opacity={0.9 - i * 0.12}>
+          <rect x={x} y={y - 9} width={w} height="18" rx="4" fill={main} fillOpacity="0.08" stroke={main} strokeOpacity="0.3" />
+          <circle cx={x + 9} cy={y} r="3" fill={i === 0 ? '#f87171' : light} fillOpacity="0.85" />
+          <rect x={x + 18} y={y - 3} width={w * 0.62} height="2.5" rx="1.25" fill={pale} fillOpacity="0.55" />
+          <rect x={x + 18} y={y + 2} width={w * 0.38} height="2" rx="1" fill={pale} fillOpacity="0.25" />
+          <line x1={x + w} y1={y} x2={548} y2={125} stroke={main} strokeOpacity="0.12" strokeDasharray="2 4" />
+        </g>
+      ))}
+      <rect width="640" height="200" fill="url(#bc-fade)" />
+    </svg>
+  )
+}
+
+// Shield for the advisory pages: a honeycomb of bulletins, a few flagged,
+// around a shield with a pulse line.
+function hexPath(cx: number, cy: number, r: number) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 3) * i + Math.PI / 6
+    return `${i ? 'L' : 'M'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`
+  }).join(' ') + 'Z'
+}
+const HEXES: [number, number][] = []
+for (let row = 0; row < 6; row++) for (let col = 0; col < 9; col++) HEXES.push([340 + col * 34 + (row % 2) * 17, 8 + row * 30])
+const FLAGGED = new Set([5, 12, 22, 31, 40, 47])
+
+function ShieldArt({ main, light, pale }: { main: string; light: string; pale: string }) {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-[640px] max-w-[70%] opacity-90" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <radialGradient id="sh-glow" cx="80%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={main} stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="sh-fade" x1="0" x2="1">
+          <stop offset="0%" stopColor="#09090b" stopOpacity="1" />
+          <stop offset="45%" stopColor="#09090b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="200" fill="url(#sh-glow)" />
+      {HEXES.map(([x, y], i) => (
+        <path key={i} d={hexPath(x, y, 16)} fill={FLAGGED.has(i) ? (i % 2 ? '#f59e0b' : '#ef4444') : main} fillOpacity={FLAGGED.has(i) ? 0.22 : 0.04} stroke={FLAGGED.has(i) ? (i % 2 ? '#fbbf24' : '#f87171') : main} strokeOpacity={FLAGGED.has(i) ? 0.55 : 0.18} />
+      ))}
+      <path d="M510 40 L560 56 L560 102 C560 132 538 152 510 164 C482 152 460 132 460 102 L460 56 Z" fill="#09090b" fillOpacity="0.75" stroke={light} strokeOpacity="0.7" strokeWidth="1.5" />
+      <path d="M470 104 L490 104 L498 88 L508 122 L518 96 L524 104 L550 104" fill="none" stroke={pale} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+      <rect width="640" height="200" fill="url(#sh-fade)" />
     </svg>
   )
 }

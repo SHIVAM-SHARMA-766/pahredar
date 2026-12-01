@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Activity, ArrowRight, BellRing, Check, Circle, Cloud, FileText, LayoutDashboard, Loader2, Pencil, Plus, Radar, Trash2, Users } from 'lucide-react'
+import { Activity, ArrowRight, BellRing, Check, Circle, Cloud, FileText, LayoutDashboard, Loader2, Pencil, Plus, Radar, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
-import type { ClientOverview, ClientProfile } from '../api/types'
+import type { Account, Asset, ClientOverview, ClientProfile } from '../api/types'
 import { Empty, ErrorPanel, IconTile, Loading, Panel, SectionTabs, useTab } from '../components/AttackKit'
 import type { SectionTab } from '../components/AttackKit'
 import { CLIENT_STATUS, ClientShell, STEP_TAB, StepTrack } from '../components/ClientKit'
@@ -11,7 +11,7 @@ import { AddAccountDialog, AddAssetDialog, Field, INPUT, Pill } from '../compone
 import { TONE } from '../lib/attack'
 import { useAuth } from '../lib/auth'
 import { fmtDateTime, relativeTime } from '../lib/format'
-import { ACCOUNT_KIND, kindMeta, KINDS, LAYERS, providerMeta } from '../lib/inventory'
+import { ACCOUNT_KIND, kindMeta, LAYERS, providerMeta } from '../lib/inventory'
 import { useOrigin } from '../lib/origin'
 
 // A client's home: the onboarding workflow as a checklist that points at
@@ -21,8 +21,7 @@ import { useOrigin } from '../lib/origin'
 
 const TABS: SectionTab[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'accounts', label: 'Accounts', icon: Cloud },
-  { key: 'inventory', label: 'Inventory', icon: FileText },
+  { key: 'accounts', label: 'Accounts & assets', icon: Cloud },
   { key: 'people', label: 'People & access', icon: Users },
   { key: 'monitoring', label: 'Monitoring', icon: Radar },
   { key: 'activity', label: 'Activity', icon: Activity },
@@ -43,7 +42,7 @@ export function ClientDetailPage() {
   if (ov.isError) return <ClientShell title={client.name}><ErrorPanel error={ov.error} /></ClientShell>
   const o = ov.data!
   const st = CLIENT_STATUS[client.status] ?? CLIENT_STATUS.onboarding
-  const tabs = TABS.map((t) => ({ ...t, count: t.key === 'accounts' ? o.counts.accounts : t.key === 'inventory' ? o.counts.assets : t.key === 'people' ? o.users.length : undefined }))
+  const tabs = TABS.map((t) => ({ ...t, count: t.key === 'accounts' ? o.counts.assets : t.key === 'people' ? o.users.length : undefined }))
 
   return (
     <ClientShell title={<span className="flex flex-wrap items-center gap-2.5">{client.name}<Pill tone={st.tone}>{st.label}</Pill></span>} subtitle={client.engagement || client.notes} crumbs={[{ label: client.name }]}>
@@ -61,7 +60,6 @@ export function ClientDetailPage() {
 
       {tab === 'overview' && <Overview o={o} go={setTab} />}
       {tab === 'accounts' && <Accounts o={o} />}
-      {tab === 'inventory' && <Inventory o={o} />}
       {tab === 'people' && <People o={o} />}
       {tab === 'monitoring' && <Monitoring o={o} />}
       {tab === 'activity' && <ActivityList o={o} />}
@@ -100,12 +98,12 @@ function Overview({ o, go }: { o: ClientOverview; go: (t: string) => void }) {
       <div className="space-y-3">
         {([
           ['Accounts', n.accounts, 'cyan', 'accounts'],
-          ['Assets', n.assets, 'violet', 'inventory'],
-          ['SBOM coverage', `${n.sbom_covered} of ${n.sbom_targets}`, n.sbom_covered === n.sbom_targets && n.sbom_targets ? 'emerald' : 'amber', 'inventory'],
+          ['Assets', n.assets, 'violet', 'accounts'],
+          ['SBOM coverage', `${n.sbom_covered} of ${n.sbom_targets}`, n.sbom_covered === n.sbom_targets && n.sbom_targets ? 'emerald' : 'amber', 'accounts'],
           ['Scanned endpoints', `${n.scanned} of ${n.scannable}`, n.scanned === n.scannable && n.scannable ? 'emerald' : 'amber', 'monitoring'],
           ['Matched CVEs', n.kevs ? `${n.matched_cves} (${n.kevs} KEV)` : n.matched_cves, n.kevs ? 'red' : n.matched_cves ? 'amber' : 'zinc', 'monitoring'],
           ['Open incidents', n.open_incidents, n.open_incidents ? 'red' : 'zinc', 'monitoring'],
-          ['Assets to review', n.review_due, n.review_due ? 'amber' : 'zinc', 'inventory'],
+          ['Assets to review', n.review_due, n.review_due ? 'amber' : 'zinc', 'accounts'],
         ] as [string, string | number, keyof typeof TONE, string][]).map(([l, v, tone, t]) => (
           <button key={l} onClick={() => go(t)} className="flex w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3 text-left hover:border-zinc-700">
             <span className="text-sm text-zinc-400">{l}</span>
@@ -117,88 +115,74 @@ function Overview({ o, go }: { o: ClientOverview; go: (t: string) => void }) {
   )
 }
 
-// --- accounts -----------------------------------------------------------------
+// --- accounts & assets ------------------------------------------------------------
 
+// Accounts: the client's accounts as cards; each opens the account page with
+// every asset in it. Assets not placed in an account get a card of their own.
 export function Accounts({ o }: { o: ClientOverview }) {
-  const qc = useQueryClient()
-  const refresh = useRefresh(o.client.id)
   const { can } = useAuth()
+  const refresh = useRefresh(o.client.id)
   const accounts = useQuery({ queryKey: ['accounts'], queryFn: api.accounts })
+  const assets = useQuery({ queryKey: ['assets'], queryFn: api.assets })
   const clients = useQuery({ queryKey: ['clients'], queryFn: api.clients })
-  const [adding, setAdding] = useState(false)
-  const del = useMutation({ mutationFn: (id: number) => api.deleteAccount(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['accounts'] }); refresh() } })
+  const [dialog, setDialog] = useState<'' | 'account' | 'asset'>('')
   const list = (accounts.data?.items ?? []).filter((a) => a.client_id === o.client.id)
-  return (
-    <div className="space-y-4">
-      <p className="text-sm text-zinc-400">Where this client’s assets live: cloud accounts (AWS, Oracle, GCP, Azure), on-prem sites, and SaaS such as the DNS host. A client can have one or many.</p>
-      {can('operator') && <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-3 py-2 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25"><Plus className="h-4 w-4" />Add account</button>}
-      {list.length === 0 ? <Empty>No accounts yet.</Empty> : (
-        <div className="grid gap-3 lg:grid-cols-2">
-          {list.map((a) => {
-            const pm = providerMeta(a.provider, a.kind)
-            return (
-              <div key={a.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-                <div className="flex items-start gap-3">
-                  <IconTile icon={pm.icon} tone={a.kind === 'saas' ? 'fuchsia' : a.kind === 'onprem' ? 'amber' : 'sky'} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-zinc-100">{a.name}</h3><Pill tone="zinc">{ACCOUNT_KIND[a.kind]} · {pm.label}</Pill></div>
-                    {a.description && <p className="mt-1 text-xs text-zinc-500">{a.description}</p>}
-                  </div>
-                  {can('operator') && <button onClick={() => { if (confirm(`Delete account ${a.name}? Its assets stay, without an account.`)) del.mutate(a.id) }} className="text-zinc-600 hover:text-red-300" title="Delete account"><Trash2 className="h-4 w-4" /></button>}
-                </div>
-                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-                  {a.region && <><dt className="text-zinc-500">{a.kind === 'onprem' ? 'Location' : 'Region'}</dt><dd className="text-zinc-300">{a.region}</dd></>}
-                  {a.external_id && <><dt className="text-zinc-500">ID</dt><dd className="truncate font-mono text-zinc-400" title={a.external_id}>{a.external_id}</dd></>}
-                  <dt className="text-zinc-500">Assets</dt><dd><Link to={`/inventory?client=${o.client.slug}`} className="text-cyan-300 hover:text-cyan-200">{a.asset_count}</Link></dd>
-                </dl>
-              </div>
-            )
-          })}
-        </div>
-      )}
-      {adding && clients.data && <AddAccountDialog clients={clients.data.items} defaultClient={o.client.id} onClose={() => { setAdding(false); refresh() }} />}
-    </div>
-  )
-}
-
-// --- inventory summary ----------------------------------------------------------
-
-export function Inventory({ o }: { o: ClientOverview }) {
-  const { can } = useAuth()
-  const refresh = useRefresh(o.client.id)
-  const accounts = useQuery({ queryKey: ['accounts'], queryFn: api.accounts })
-  const clients = useQuery({ queryKey: ['clients'], queryFn: api.clients })
-  const [adding, setAdding] = useState(false)
+  const mine = (assets.data?.items ?? []).filter((a) => a.client_id === o.client.id)
+  const loose = mine.filter((a) => !a.account_id)
   const n = o.counts
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={`/inventory?client=${o.client.slug}`} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-zinc-200 ring-1 ring-zinc-700 hover:text-white">Open full inventory<ArrowRight className="h-4 w-4" /></Link>
-        {can('operator') && <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-3 py-2 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25"><Plus className="h-4 w-4" />Add asset</button>}
-        <span className="text-xs text-zinc-500">Bulk: <code className="text-zinc-400">pahredar inventory import file.json</code></span>
+        <p className="mr-auto max-w-2xl text-sm text-zinc-400">Where this client’s assets live — cloud accounts, on-prem sites and SaaS such as the DNS host. Open an account to see everything recorded in it.</p>
+        {can('operator') && <>
+          <button onClick={() => setDialog('account')} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-zinc-300 ring-1 ring-zinc-700 hover:text-white"><Plus className="h-4 w-4" />Account</button>
+          <button onClick={() => setDialog('asset')} className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-3 py-2 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25"><Plus className="h-4 w-4" />Asset</button>
+        </>}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        {LAYERS.map((l) => {
-          const kinds = Object.entries(KINDS).filter(([k, m]) => m.layer === l.key && n.by_kind[k])
-          if (!kinds.length) return null
-          return (
-            <Panel key={l.key} title={l.label} flush>
-              <ul className="divide-y divide-zinc-800/60">
-                {kinds.map(([k, m]) => (
-                  <li key={k}><Link to={`/inventory?client=${o.client.slug}&kind=${k}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-zinc-800/30"><m.icon className={`h-4 w-4 ${TONE[m.tone].text}`} /><span className="flex-1 text-sm text-zinc-200">{m.plural}</span><span className="text-sm text-zinc-400 tabular-nums">{n.by_kind[k]}</span></Link></li>
-                ))}
-              </ul>
-            </Panel>
-          )
-        })}
-      </div>
+      {accounts.isPending || assets.isPending ? <Loading /> : list.length === 0 && loose.length === 0 ? <Empty>No accounts or assets yet. Add the client’s cloud accounts, on-prem sites and DNS host first.</Empty> : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {list.map((a) => <AccountCard key={a.id} slug={o.client.slug} to={`/clients/${o.client.slug}/accounts/${a.id}`} name={a.name} account={a} assets={mine.filter((x) => x.account_id === a.id)} />)}
+          {loose.length > 0 && <AccountCard slug={o.client.slug} to={`/clients/${o.client.slug}/accounts/none`} name="Not in an account" assets={loose} />}
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         <Fact label="Relations mapped" value={n.relations} hint="Links such as app runs on VM, domain resolves to IP" />
         <Fact label="SBOM coverage" value={`${n.sbom_covered} / ${n.sbom_targets}`} hint="Active applications and servers with an SBOM" warn={n.sbom_covered < n.sbom_targets} />
         <Fact label="To review" value={n.review_due} hint="Not verified in the last 90 days — open each and mark verified" warn={n.review_due > 0} />
       </div>
-      {adding && clients.data && <AddAssetDialog clients={clients.data.items} accounts={accounts.data?.items ?? []} defaultClient={o.client.id} onClose={() => { setAdding(false); refresh() }} />}
+      <p className="text-xs text-zinc-500">Bulk: <code className="text-zinc-400">pahredar inventory import file.json</code> loads accounts, assets, relations and SBOMs in one go.</p>
+      {dialog === 'account' && clients.data && <AddAccountDialog clients={clients.data.items} defaultClient={o.client.id} onClose={() => { setDialog(''); refresh() }} />}
+      {dialog === 'asset' && clients.data && <AddAssetDialog clients={clients.data.items} accounts={accounts.data?.items ?? []} defaultClient={o.client.id} onClose={() => { setDialog(''); refresh() }} />}
     </div>
+  )
+}
+
+function AccountCard({ to, name, account, assets }: { slug: string; to: string; name: string; account?: Account; assets: Asset[] }) {
+  const pm = account ? providerMeta(account.provider, account.kind) : null
+  const byLayer = LAYERS.map((l) => ({ l, n: assets.filter((a) => kindMeta(a.kind).layer === l.key).length })).filter((x) => x.n)
+  const targets = assets.filter((a) => (a.kind === 'application' || a.kind === 'compute') && a.status === 'active')
+  const scannable = assets.filter((a) => ['domain', 'url', 'ip'].includes(a.kind) && a.status === 'active')
+  const cves = assets.reduce((n, a) => n + a.cve_count, 0)
+  return (
+    <Link to={to} className="group flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 transition-colors hover:border-zinc-700 hover:bg-zinc-900/70">
+      <div className="flex items-start gap-3 p-4">
+        <IconTile icon={pm?.icon ?? FileText} tone={!account ? 'zinc' : account.kind === 'saas' ? 'fuchsia' : account.kind === 'onprem' ? 'amber' : 'sky'} size="sm" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-zinc-100 group-hover:text-white">{name}</h3>{account && <Pill tone="zinc">{ACCOUNT_KIND[account.kind]} · {pm!.label}</Pill>}</div>
+          {account?.description && <p className="mt-1 line-clamp-2 text-xs text-zinc-500">{account.description}</p>}
+          {account?.region && <p className="mt-0.5 text-[11px] text-zinc-600">{account.region}</p>}
+        </div>
+        <ArrowRight className="h-4 w-4 shrink-0 text-zinc-600 group-hover:text-white" />
+      </div>
+      <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+        {byLayer.map(({ l, n }) => <span key={l.key} className="rounded-md bg-zinc-800/80 px-2 py-0.5 text-[11px] text-zinc-300">{l.label} <span className="text-zinc-500">{n}</span></span>)}
+      </div>
+      <dl className="mt-auto grid grid-cols-4 gap-px border-t border-zinc-800/70 bg-zinc-800/60 text-center">
+        {([['assets', assets.length, false], ['SBOM', `${targets.filter((a) => a.sbom_count).length}/${targets.length}`, targets.some((a) => !a.sbom_count)], ['scanned', `${scannable.filter((a) => a.last_scanned_at).length}/${scannable.length}`, scannable.some((a) => !a.last_scanned_at)], ['CVEs', cves, cves > 0]] as [string, string | number, boolean][]).map(([l, v, warn]) => (
+          <div key={l} className="bg-zinc-950/60 px-2 py-2"><div className={`text-sm font-semibold tabular-nums ${warn ? 'text-amber-300' : 'text-zinc-100'}`}>{v}</div><div className="text-[10px] text-zinc-500">{l}</div></div>
+        ))}
+      </dl>
+    </Link>
   )
 }
 
@@ -249,7 +233,7 @@ export function People({ o }: { o: ClientOverview }) {
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm">
           <div className="font-medium text-zinc-100">Asset owners</div>
           <p className="mt-1 text-xs text-zinc-500">{o.counts.without_owner ? `${o.counts.without_owner} assets have no owner. Set one on each asset’s page.` : 'Every asset has an owner.'}</p>
-          {o.counts.without_owner > 0 && <Link to={`/inventory?client=${o.client.slug}`} className="mt-2 inline-flex items-center gap-1 text-xs text-cyan-300">Open inventory<ArrowRight className="h-3 w-3" /></Link>}
+          {o.counts.without_owner > 0 && <Link to={`/clients/${o.client.slug}?tab=accounts`} className="mt-2 inline-flex items-center gap-1 text-xs text-cyan-300">Open accounts & assets<ArrowRight className="h-3 w-3" /></Link>}
         </div>
         {can('operator') && (
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm">

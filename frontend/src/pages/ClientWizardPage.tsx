@@ -8,17 +8,16 @@ import { ClientShell } from '../components/ClientKit'
 import { Field, INPUT } from '../components/InventoryKit'
 import { useAuth } from '../lib/auth'
 import { useOrigin } from '../lib/origin'
-import { Accounts, Inventory, Monitoring, People } from './ClientDetailPage'
+import { Accounts, Monitoring, People } from './ClientDetailPage'
 
-// New client wizard: details → accounts → inventory → access → monitoring.
+// New client wizard: details → accounts & assets → access → monitoring.
 // The client is created on the first step, so leaving half-way loses
 // nothing: the client page's checklist picks up where it stopped. ?id and
 // ?step keep the place.
 
 const STEPS = [
   { key: 'details', title: 'Details', hint: 'Who the client is and what the work covers.' },
-  { key: 'accounts', title: 'Accounts', hint: 'Cloud accounts, on-prem sites and SaaS (DNS, CDN) the client uses.' },
-  { key: 'inventory', title: 'Inventory', hint: 'Add the first assets now, or later in bulk with an import.' },
+  { key: 'accounts', title: 'Accounts & assets', hint: 'Cloud accounts, on-prem sites and SaaS (DNS, CDN) the client uses, and the first assets in them — or load them later in bulk with an import.' },
   { key: 'access', title: 'Access', hint: 'Who on your team works on this client.' },
   { key: 'monitoring', title: 'Monitoring', hint: 'Scan the endpoints and decide where alerts go.' },
 ]
@@ -84,9 +83,8 @@ export function ClientWizardPage() {
       {step > 0 && (!o ? <Loading /> : (
         <>
           {step === 1 && <Accounts o={o} />}
-          {step === 2 && <Inventory o={o} />}
-          {step === 3 && <People o={o} />}
-          {step === 4 && <Monitoring o={o} />}
+          {step === 2 && <People o={o} />}
+          {step === 3 && <Monitoring o={o} />}
         </>
       ))}
 

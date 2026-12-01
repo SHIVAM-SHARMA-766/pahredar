@@ -16,7 +16,7 @@ export const CLIENT_STATUS: Record<string, { label: string; tone: Tone }> = {
 
 // Where each onboarding step is worked on, as a client page tab.
 export const STEP_TAB: Record<string, string> = {
-  details: 'details', accounts: 'accounts', assets: 'inventory', map: 'inventory', access: 'people', monitoring: 'monitoring', review: 'inventory',
+  details: 'details', accounts: 'accounts', assets: 'accounts', map: 'accounts', access: 'people', monitoring: 'monitoring', review: 'accounts',
 }
 
 export function ClientShell({ title, subtitle, nav, crumbs, children }: { title: ReactNode; subtitle?: ReactNode; nav?: NavItem[]; crumbs?: Crumb[]; children: ReactNode }) {

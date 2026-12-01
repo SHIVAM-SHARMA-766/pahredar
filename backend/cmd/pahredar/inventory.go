@@ -11,8 +11,10 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/assets"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/config"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/jobs"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sbom"
 )
 
@@ -27,13 +29,14 @@ type invFile struct {
 }
 
 type invClient struct {
-	Slug      string            `json:"slug"`
-	Name      string            `json:"name"`
-	Notes     string            `json:"notes"`
-	Profile   *db.ClientProfile `json:"profile"` // engagement, contact, scope, started_on, status
-	Accounts  []db.AccountIn    `json:"accounts"`
-	Assets    []invAsset        `json:"assets"`
-	Relations []struct {
+	Slug         string            `json:"slug"`
+	Name         string            `json:"name"`
+	Notes        string            `json:"notes"`
+	Profile      *db.ClientProfile `json:"profile"`       // engagement, contact, scope, started_on, status
+	ConfirmSteps []string          `json:"confirm_steps"` // hand-confirmed onboarding steps (access, monitoring)
+	Accounts     []db.AccountIn    `json:"accounts"`
+	Assets       []invAsset        `json:"assets"`
+	Relations    []struct {
 		From string `json:"from"`
 		To   string `json:"to"`
 		Kind string `json:"kind"`
@@ -57,8 +60,11 @@ type invAsset struct {
 }
 
 func inventoryCmd(ctx context.Context, cfg config.Config, args []string) error {
+	if len(args) >= 1 && args[0] == "scan" {
+		return inventoryScan(ctx, cfg)
+	}
 	if len(args) != 2 || args[0] != "import" {
-		return errors.New("usage: pahredar inventory import <file.json>")
+		return errors.New("usage: pahredar inventory import <file.json> | pahredar inventory scan")
 	}
 	raw, err := os.ReadFile(args[1])
 	if err != nil {
@@ -129,6 +135,11 @@ func inventoryCmd(ctx context.Context, cfg config.Config, args []string) error {
 				return err
 			}
 		}
+		for _, step := range c.ConfirmSteps {
+			if err := store.SetClientStep(ctx, cid, step, true, actor); err != nil {
+				return err
+			}
+		}
 		sboms := 0
 		for _, b := range c.SBOMs {
 			aid, ok := refs[b.Asset]
@@ -152,5 +163,21 @@ func inventoryCmd(ctx context.Context, cfg config.Config, args []string) error {
 		}
 		slog.Info("inventory imported", "client", c.Slug, "accounts", len(accounts), "assets", len(refs), "new", created, "relations", len(c.Relations), "sboms_added", sboms)
 	}
+	return nil
+}
+
+// inventoryScan queues a passive scan for every domain, URL and IP that has
+// never been scanned; the server's scanner worker picks them up.
+func inventoryScan(ctx context.Context, cfg config.Config) error {
+	store, closeStore, err := openStore(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	defer closeStore()
+	n, err := assets.RescanDue(ctx, store, jobs.New(store, slog.Default()), 100*365*24*time.Hour)
+	if err != nil {
+		return err
+	}
+	slog.Info("scans queued for never-scanned assets", "count", n)
 	return nil
 }

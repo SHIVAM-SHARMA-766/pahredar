@@ -80,7 +80,7 @@ function AtRisk() {
   const q = useQuery({ queryKey: ['assets'], queryFn: api.assets, refetchInterval: 5 * 60_000 })
   const items = [...(q.data?.items ?? [])].sort((a, b) => b.kev_count - a.kev_count || b.cve_count - a.cve_count).slice(0, 7)
   return (
-    <Panel icon={ShieldAlert} tone="red" title="Assets most at risk" flush action={<More to="/inventory">Inventory</More>}>
+    <Panel icon={ShieldAlert} tone="red" title="Assets most at risk" flush action={<More to="/clients">Clients</More>}>
       {q.isPending ? <div className="p-5"><Loading /></div> : items.length === 0 ? <Empty>No assets tracked yet.</Empty> : (
         <ul className="divide-y divide-zinc-800/70">{items.map((a) => <AssetRow key={a.id} a={a} />)}</ul>
       )}

@@ -29,7 +29,7 @@ export function MonitoringStrip() {
   // Until the first asset exists, this is a one-line nudge, not a wall of zeros.
   if (assets.isSuccess && assets.data.items.length === 0) {
     return (
-      <Link to="/inventory" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-cyan-500/30 bg-cyan-500/[0.04] px-5 py-4 text-sm hover:bg-cyan-500/[0.07]">
+      <Link to="/clients" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-cyan-500/30 bg-cyan-500/[0.04] px-5 py-4 text-sm hover:bg-cyan-500/[0.07]">
         <span className="flex items-center gap-2.5 text-zinc-300">
           <Boxes className="h-5 w-5 text-cyan-300" />
           Track your assets to be alerted when a known-exploited CVE or a threat indicator touches one of them.
@@ -53,8 +53,8 @@ export function MonitoringStrip() {
         <span className="text-xs text-zinc-500">what you run, and what is at risk</span>
       </div>
       <div className="grid gap-px bg-zinc-800/70 lg:grid-cols-[repeat(3,minmax(0,1fr))_2fr]">
-        <StatTile to="/inventory" icon={Boxes} tone="cyan" label="Assets tracked" value={total} />
-        <StatTile to="/inventory" icon={ShieldAlert} tone={atRisk > 0 ? 'red' : 'zinc'} label="With KEV exposure" value={atRisk} />
+        <StatTile to="/clients" icon={Boxes} tone="cyan" label="Assets tracked" value={total} />
+        <StatTile to="/clients" icon={ShieldAlert} tone={atRisk > 0 ? 'red' : 'zinc'} label="With KEV exposure" value={atRisk} />
         <StatTile to="/incidents" icon={Bell} tone={unreadCount > 0 ? 'amber' : 'zinc'} label="Unread incidents" value={unreadCount} />
         <div className="flex min-w-0 flex-col bg-zinc-950/60 px-5 py-3">
           <div className="mb-1 flex items-center justify-between">

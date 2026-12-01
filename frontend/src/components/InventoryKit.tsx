@@ -1,34 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Boxes, X } from 'lucide-react'
+import { Link2, Package, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { api } from '../api/client'
-import type { Account, Client } from '../api/types'
+import { Link } from 'react-router'
+import type { Account, Asset, Client } from '../api/types'
 import { TONE } from '../lib/attack'
 import type { Tone } from '../lib/attack'
-import { CRITICALITY, ENVIRONMENTS, KINDS } from '../lib/inventory'
-import { MitreShell } from './AttackKit'
-import type { Crumb, NavItem } from './AttackKit'
+import { relativeTime } from '../lib/format'
+import { CRIT_TONE, CRITICALITY, ENV_TONE, ENVIRONMENTS, kindMeta, KINDS, LAYERS, STATUS_TONE, verifiedState } from '../lib/inventory'
 
-// Shared pieces of the inventory pages: the shell, pills and the forms that
-// add an asset or an account.
-
-export function InventoryShell({ title, subtitle, nav, crumbs, children }: { title: ReactNode; subtitle?: ReactNode; nav?: NavItem[]; crumbs?: Crumb[]; children: ReactNode }) {
-  return (
-    <MitreShell
-      brand="command"
-      art="globe"
-      mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30 sm:h-16 sm:w-16"><Boxes className="h-8 w-8 text-cyan-400" /></span>}
-      title={title}
-      subtitle={subtitle}
-      nav={nav}
-      root={{ label: 'Inventory', to: '/inventory' }}
-      crumbs={crumbs}
-    >
-      {children}
-    </MitreShell>
-  )
-}
+// Shared pieces of the inventory views (client, account and asset pages):
+// pills, the asset list and the forms that add an asset or an account.
 
 export function Pill({ tone, children, title }: { tone: Tone; children: ReactNode; title?: string }) {
   return <span title={title} className={`inline-flex items-center gap-1 rounded-full px-2 py-px text-[11px] font-medium whitespace-nowrap ring-1 ring-inset ${TONE[tone].pill}`}>{children}</span>
@@ -59,10 +42,10 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   )
 }
 
-export function AddAssetDialog({ clients, accounts, defaultClient, onClose }: { clients: Client[]; accounts: Account[]; defaultClient?: number; onClose: () => void }) {
+export function AddAssetDialog({ clients, accounts, defaultClient, defaultAccount, onClose }: { clients: Client[]; accounts: Account[]; defaultClient?: number; defaultAccount?: number; onClose: () => void }) {
   const qc = useQueryClient()
   const [clientId, setClientId] = useState(defaultClient ?? clients[0]?.id ?? 0)
-  const [accountId, setAccountId] = useState(0)
+  const [accountId, setAccountId] = useState(defaultAccount ?? 0)
   const [kind, setKind] = useState('application')
   const [value, setValue] = useState('')
   const [label, setLabel] = useState('')
@@ -73,7 +56,7 @@ export function AddAssetDialog({ clients, accounts, defaultClient, onClose }: { 
   const accs = accounts.filter((a) => a.client_id === clientId)
   const save = useMutation({
     mutationFn: () => api.createAsset({ client_id: clientId, kind, value: value.trim(), label: label.trim(), description, environment, owner, criticality, account_id: accountId || null, status: 'active' }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['assets'] }); onClose() },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['assets'] }); qc.invalidateQueries({ queryKey: ['accounts'] }); qc.invalidateQueries({ queryKey: ['client-overview'] }); onClose() },
   })
   return (
     <Modal title="Add an asset" onClose={onClose}>
@@ -133,5 +116,58 @@ export function AddAccountDialog({ clients, defaultClient, onClose }: { clients:
         </div>
       </form>
     </Modal>
+  )
+}
+
+// AssetList: assets grouped by layer (applications & APIs, compute, data,
+// network, DNS, code), each row opening the asset's page.
+export function AssetList({ assets, empty = 'No assets.' }: { assets: Asset[]; empty?: string }) {
+  if (assets.length === 0) return <p className="px-5 py-4 text-sm text-zinc-500">{empty}</p>
+  return (
+    <div className="divide-y divide-zinc-800/60">
+      {LAYERS.map((l) => {
+        const list = assets.filter((a) => kindMeta(a.kind).layer === l.key)
+        if (!list.length) return null
+        return (
+          <div key={l.key} className="px-5 py-3">
+            <div className="mb-1.5 flex items-baseline gap-2"><span className="text-[11px] font-semibold tracking-[0.14em] text-zinc-500 uppercase">{l.label}</span><span className="text-[11px] text-zinc-600">{list.length}</span></div>
+            <ul className="space-y-1">{list.map((a) => <AssetRow key={a.id} a={a} />)}</ul>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function AssetRow({ a }: { a: Asset }) {
+  const m = kindMeta(a.kind)
+  const v = verifiedState(a.verified_at)
+  return (
+    <li>
+      <Link to={`/inventory/${a.id}`} className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-zinc-800/40">
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ${TONE[m.tone].tile}`}><m.icon className={`h-4 w-4 ${TONE[m.tone].text}`} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-sm font-medium text-zinc-100 group-hover:text-white">{a.label || a.value}</span>
+            <span className="text-[11px] text-zinc-600">{m.label}</span>
+            {a.status !== 'active' && <Pill tone={STATUS_TONE[a.status] ?? 'zinc'}>{a.status}</Pill>}
+          </span>
+          <span className="block truncate font-mono text-[11px] text-zinc-500">{a.value}</span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1.5 md:flex">
+          {a.environment && <Pill tone={ENV_TONE[a.environment] ?? 'zinc'}>{a.environment}</Pill>}
+          {a.criticality && <Pill tone={CRIT_TONE[a.criticality] ?? 'zinc'}>{a.criticality}</Pill>}
+        </span>
+        <span className="hidden w-40 shrink-0 items-center justify-end gap-3 text-[11px] text-zinc-500 sm:flex">
+          {a.kev_count > 0 ? <span className="font-semibold text-red-300">{a.kev_count} KEV</span> : a.cve_count > 0 ? <span className="text-amber-300">{a.cve_count} CVEs</span> : null}
+          {a.last_grade && <span className="font-bold text-zinc-300" title="Latest scan grade">{a.last_grade}</span>}
+          {a.sbom_count > 0 && <span className="inline-flex items-center gap-0.5" title="SBOMs"><Package className="h-3 w-3" />{a.sbom_count}</span>}
+          {a.link_count > 0 && <span className="inline-flex items-center gap-0.5" title="Relations"><Link2 className="h-3 w-3" />{a.link_count}</span>}
+        </span>
+        <span className="hidden w-24 shrink-0 text-right text-[11px] lg:block" title={a.verified_at ? `Verified ${relativeTime(a.verified_at)}` : 'Never verified'}>
+          <span className={TONE[v.tone].text}>{v.label}</span>
+        </span>
+      </Link>
+    </li>
   )
 }

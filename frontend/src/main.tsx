@@ -19,7 +19,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ 
 const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m.NewsPage })))
 const ScanPage = lazy(() => import('./pages/ScanPage').then((m) => ({ default: m.ScanPage })))
 const IPScanPage = lazy(() => import('./pages/IPScanPage').then((m) => ({ default: m.IPScanPage })))
-const AssetsPage = lazy(() => import('./pages/AssetsPage').then((m) => ({ default: m.AssetsPage })))
+const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })))
 const AssetDetailPage = lazy(() => import('./pages/AssetDetailPage').then((m) => ({ default: m.AssetDetailPage })))
 const IncidentsPage = lazy(() => import('./pages/IncidentsPage').then((m) => ({ default: m.IncidentsPage })))
 const SyncPage = lazy(() => import('./pages/SyncPage').then((m) => ({ default: m.SyncPage })))
@@ -94,6 +94,12 @@ function Legacy80053() {
   const q = params.get('q')
   const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(params.get('family') ? { family: params.get('family')! } : {}) }).toString()
   return <Navigate to={`/compliance/frameworks/nist-800-53${id ? `/${encodeURIComponent(id)}` : ''}${qs ? `?${qs}` : ''}`} replace />
+}
+
+// The inventory lives on each client's page now; old links land there.
+function InventoryRedirect() {
+  const client = new URLSearchParams(useLocation().search).get('client')
+  return <Navigate to={client ? `/clients/${encodeURIComponent(client)}?tab=accounts` : '/clients'} replace />
 }
 
 const attackRoutes = ['attack', 'attack/ics', 'attack/mobile'].flatMap((b) => [
@@ -187,7 +193,7 @@ const router = createBrowserRouter([
       ...attackRoutes,
       { path: 'scan', element: page(<ScanPage />) },
       { path: 'ipscan', element: page(<IPScanPage />) },
-      { path: 'inventory', element: page(<AssetsPage />) },
+      { path: 'inventory', element: <InventoryRedirect /> },
       { path: 'inventory/:id', element: page(<AssetDetailPage />) },
       { path: 'sbom', element: page(<SbomPage />) },
       { path: 'sbom/:id', element: page(<SbomDetailPage />) },
@@ -198,6 +204,7 @@ const router = createBrowserRouter([
       { path: 'clients', element: page(<ClientsPage />) },
       { path: 'clients/new', element: page(<ClientWizardPage />) },
       { path: 'clients/:slug', element: page(<ClientDetailPage />) },
+      { path: 'clients/:slug/accounts/:accountId', element: page(<AccountPage />) },
       { path: '*', element: <ErrorBox error="Page not found." /> },
     ],
   },

@@ -10,7 +10,8 @@ import type { SectionTab } from '../components/AttackKit'
 import { AttackSurface } from '../components/AttackSurface'
 import { Dependencies } from '../components/Dependencies'
 import { Gauge } from '../components/Gauge'
-import { Field, INPUT, InventoryShell, Pill } from '../components/InventoryKit'
+import { ClientShell } from '../components/ClientKit'
+import { Field, INPUT, Pill } from '../components/InventoryKit'
 import { Tag } from '../components/ui'
 import { TONE } from '../lib/attack'
 import { useAuth } from '../lib/auth'
@@ -48,8 +49,8 @@ export function AssetDetailPage() {
   ]
   const [tab, setTab] = useTab(tabs)
 
-  if (asset.isPending) return <InventoryShell title="Asset"><Loading /></InventoryShell>
-  if (asset.isError) return <InventoryShell title="Asset"><ErrorPanel error={asset.error} /></InventoryShell>
+  if (asset.isPending) return <ClientShell title="Asset"><Loading /></ClientShell>
+  if (asset.isError) return <ClientShell title="Asset"><ErrorPanel error={asset.error} /></ClientShell>
   const a = asset.data
   const m = kindMeta(a.kind)
   const client = clients.data?.items.find((c) => c.id === a.client_id)
@@ -57,10 +58,14 @@ export function AssetDetailPage() {
   const v = verifiedState(a.verified_at)
 
   return (
-    <InventoryShell
-      title="Inventory"
-      subtitle={client ? `${client.name}${account ? ` · ${account.name}` : ''}` : undefined}
-      crumbs={[...(client ? [{ label: client.name, to: `/inventory?client=${client.slug}` }] : []), { label: a.label || a.value }]}
+    <ClientShell
+      title={client?.name ?? 'Asset'}
+      subtitle={account ? `${account.name} — ${providerMeta(account.provider, account.kind).label}` : client?.engagement}
+      crumbs={[
+        ...(client ? [{ label: client.name, to: `/clients/${client.slug}` }] : []),
+        ...(client ? [account ? { label: account.name, to: `/clients/${client.slug}/accounts/${account.id}` } : { label: 'No account', to: `/clients/${client.slug}/accounts/none` }] : []),
+        { label: a.label || a.value },
+      ]}
     >
       {/* Header */}
       <div className="flex flex-col gap-5 rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/80 to-zinc-950 p-5 sm:flex-row">
@@ -112,7 +117,7 @@ export function AssetDetailPage() {
           )}
         </Panel>
       )}
-    </InventoryShell>
+    </ClientShell>
   )
 }
 

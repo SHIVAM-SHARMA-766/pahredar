@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bell, BookOpen, Boxes, Bug, Building2, ChevronsLeft, ChevronsRight, Gauge, Globe, Grid3x3, LayoutDashboard, Library, LogIn, LogOut, Menu, Newspaper, Package, Radar, RefreshCw, ScrollText, Send, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
+import { Bell, BookOpen, Bug, Building2, ChevronsLeft, ChevronsRight, Gauge, Globe, Grid3x3, LayoutDashboard, Library, LogIn, LogOut, Menu, Newspaper, Package, Radar, RefreshCw, ScrollText, Send, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, type Location } from 'react-router'
 import { api } from '../api/client'
@@ -43,8 +43,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-violet-400',
     minRole: 'viewer',
     items: [
-      { to: '/clients', label: 'Clients', icon: Building2, active: (l) => l.pathname.startsWith('/clients') },
-      { to: '/inventory', label: 'Inventory', icon: Boxes, active: (l) => l.pathname.startsWith('/inventory') },
+      { to: '/clients', label: 'Clients', icon: Building2, active: (l) => l.pathname.startsWith('/clients') || l.pathname.startsWith('/inventory') },
       { to: '/sbom', label: 'SBOM scanner', icon: Package, active: (l) => l.pathname.startsWith('/sbom') },
     ],
   },

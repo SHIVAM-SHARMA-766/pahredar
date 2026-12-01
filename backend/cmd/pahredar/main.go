@@ -51,6 +51,7 @@ commands:
                                   (run after changing how article pages are read)
   inventory import <file.json>    load clients, accounts, assets, relations and SBOMs from a document
                                   (idempotent; changes are recorded in each asset's history)
+  inventory scan                  queue a passive scan for every never-scanned domain, URL and IP
   healthcheck                     exit 0 if the local API reports healthy (for container health checks)
 `
 
@@ -369,6 +370,16 @@ func serve(ctx context.Context, cfg config.Config) error {
 
 // assetRescanLoop enqueues due asset re-scans every interval.
 func assetRescanLoop(ctx context.Context, store *db.Store, queue *jobs.Queue, interval time.Duration) {
+	// Shortly after start, scan assets that were never scanned (added by an
+	// import or while the server was down) instead of waiting a full interval.
+	select {
+	case <-ctx.Done():
+		return
+	case <-time.After(2 * time.Minute):
+		if n, err := assets.RescanDue(ctx, store, queue, 100*365*24*time.Hour); err == nil && n > 0 {
+			slog.Info("first scans enqueued for never-scanned assets", "count", n)
+		}
+	}
 	t := time.NewTicker(interval)
 	defer t.Stop()
 	for {

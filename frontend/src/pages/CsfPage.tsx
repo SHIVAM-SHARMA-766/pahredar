@@ -41,7 +41,7 @@ export function CsfPage() {
   const shownCats = cats.filter((c) => !fn || c.func === fn)
 
   return (
-    <StandardsShell title="NIST Cybersecurity Framework 2.0" subtitle="Security outcomes organised into six functions — a lifecycle from governance to recovery." url="https://www.nist.gov/cyberframework" crumbs={[{ label: 'CSF 2.0' }]}>
+    <StandardsShell brandName="NIST" title="NIST Cybersecurity Framework 2.0" subtitle="Security outcomes organised into six functions — a lifecycle from governance to recovery." url="https://www.nist.gov/cyberframework" crumbs={[{ label: 'CSF 2.0' }]}>
       <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder="Search outcomes (asset inventory, PR.AA, incident)…" onClear={() => setParams({}, { replace: true })} canClear={filtering}>
         <FilterSelect label="Function" value={fn} onChange={(v) => { setFn(v); p.setPage(1) }} options={functions.map((f) => ({ value: f.id, label: `${f.id} · ${CSF_FUNCTIONS[f.id]?.label ?? f.title}` }))} />
         <FilterSelect label="Category" value={category} onChange={(v) => { set('category', v); p.setPage(1) }} options={shownCats.map((c) => ({ value: c.id, label: `${c.id} · ${c.title}` }))} />

@@ -1,4 +1,5 @@
-import { Activity, BadgeCheck, ClipboardCheck, FlaskConical, House, Layers, ListOrdered, ListTree, Network, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
+import { Activity, ClipboardCheck, FileText, FlaskConical, House, Layers, ListOrdered, ListTree, Network, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
+import { useFrameworks } from '../lib/standards'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { MitreShell } from './AttackKit'
@@ -116,21 +117,35 @@ export function OwaspShell({ title, subtitle, url, crumbs, children }: ShellProp
 }
 
 export function StandardsShell({ title, subtitle, url, crumbs, children, brand = 'nist', brandName }: ShellProps & { brand?: 'nist' | 'opencre'; brandName?: string }) {
-  const { pathname } = useLocation()
-  const on = (p: string) => pathname === p || pathname.startsWith(p + '/')
+  const { pathname, search } = useLocation()
+  const fws = useFrameworks()
+  // Which section a page belongs to: catalogue ?category=, a framework's own
+  // category, CSF (a framework) or OpenCRE (cross-references).
+  let section = pathname === '/compliance' ? 'overview' : ''
+  if (pathname === '/compliance/frameworks') section = new URLSearchParams(search).get('category') ?? 'framework'
+  else if (pathname.startsWith('/compliance/frameworks/')) section = fws.byId.get(pathname.split('/')[3])?.category ?? ''
+  else if (pathname.startsWith('/compliance/csf')) section = 'framework'
+  else if (pathname.startsWith('/compliance/opencre')) section = 'crossref'
+  // Publisher wordmark when a page names one (official frameworks); otherwise the Standards mark.
+  const mark = brandName ? undefined : (
+    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/30 sm:h-16 sm:w-16">
+      <Scale className="h-8 w-8 text-emerald-400" />
+    </span>
+  )
   return (
     <MitreShell
       brand={brand}
       brandName={brandName}
+      mark={mark}
       title={title}
       subtitle={subtitle}
       url={url ?? 'https://csrc.nist.gov/'}
       nav={[
-        { to: '/compliance', label: 'Overview', icon: House, active: pathname === '/compliance' },
-        { to: '/compliance/frameworks', label: 'Frameworks', icon: Layers, active: on('/compliance/frameworks') && !on('/compliance/frameworks/nist-800-53') },
-        { to: '/compliance/frameworks/nist-800-53', label: 'NIST 800-53', icon: ShieldPlus, active: on('/compliance/frameworks/nist-800-53') },
-        { to: '/compliance/csf', label: 'CSF 2.0', icon: BadgeCheck, active: on('/compliance/csf') },
-        { to: '/compliance/opencre', label: 'OpenCRE', icon: Network, active: on('/compliance/opencre') },
+        { to: '/compliance', label: 'Overview', icon: House, active: section === 'overview' },
+        { to: '/compliance/frameworks?category=framework', label: 'Frameworks', icon: Layers, active: section === 'framework' },
+        { to: '/compliance/frameworks?category=catalogue', label: 'Control Catalogues', icon: ShieldPlus, active: section === 'catalogue' },
+        { to: '/compliance/frameworks?category=standard', label: 'Standards', icon: FileText, active: section === 'standard' },
+        { to: '/compliance/opencre', label: 'Cross-References', icon: Network, active: section === 'crossref' },
       ]}
       root={{ label: 'Standards', to: '/compliance' }}
       crumbs={crumbs}

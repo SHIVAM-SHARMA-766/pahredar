@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, BarChart3, BookOpen, ClipboardCheck, FileText, FolderTree, GitBranch, Grid3x3, Info, Layers, Lightbulb, Link2, ListChecks, ListOrdered, Network, ShieldCheck, Target } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, BarChart3, BookOpen, ClipboardCheck, FileText, FolderTree, GitBranch, Grid3x3, Info, Layers, Lightbulb, Link2, ListChecks, ListOrdered, Network, ShieldCheck, Target } from 'lucide-react'
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -15,7 +15,7 @@ import type { SectionTab } from '../components/AttackKit'
 import { StandardsShell } from '../components/KbShells'
 import { TONE } from '../lib/attack'
 import type { Tone } from '../lib/attack'
-import { frameworkStyle, KIND_LABEL, refLink, useFrameworkControls, useFrameworks } from '../lib/standards'
+import { frameworkStyle, KIND_LABEL, refLink, useCsf, useFrameworkControls, useFrameworks } from '../lib/standards'
 
 // Frameworks explorer: the catalogue of frameworks (/compliance/frameworks),
 // one framework's controls (/compliance/frameworks/:fw) and one control
@@ -27,7 +27,7 @@ const base = '/compliance/frameworks'
 // Official frameworks show their publisher; summaries and the catalogue a
 // neutral mark, so a summary never wears another publisher's name.
 function wordmark(meta?: FrameworkMeta) {
-  return meta?.kind === 'official' ? meta.publisher : 'GRC'
+  return meta?.kind === 'official' ? meta.publisher : undefined
 }
 const ctlPath = (fw: string, id: string) => `${base}/${fw}/${encodeURIComponent(id)}`
 
@@ -105,48 +105,70 @@ function useFamilyOf(items: FrameworkControl[]) {
 
 // --- catalogue -----------------------------------------------------------------------
 
+const CATEGORY: Record<string, { title: string; subtitle: string; noun: string }> = {
+  framework: { title: 'Security Frameworks', noun: 'frameworks', subtitle: 'Outcome- and practice-based frameworks for running a security programme: NIST CSF 2.0, the SSDF and CISA\'s performance goals.' },
+  catalogue: { title: 'Control Catalogues', noun: 'catalogues', subtitle: 'Detailed control sets to implement and assess against: NIST SP 800-53, SP 800-171 and the CIS Controls.' },
+  standard: { title: 'Standards & Attestations', noun: 'standards', subtitle: 'Certifiable standards and audit frameworks — ISO/IEC 27001, PCI DSS and SOC 2 — as plain-language summaries.' },
+}
+
 export function FrameworksPage() {
   const fws = useFrameworks()
-  const items = fws.data?.items ?? []
-  const official = items.filter((f) => f.kind === 'official')
-  const summary = items.filter((f) => f.kind === 'summary')
-  const total = items.reduce((n, f) => n + f.count, 0)
+  const csf = useCsf()
+  const [params] = useSearchParams()
+  const category = params.get('category') ?? ''
+  const cat = CATEGORY[category]
+  const items = (fws.data?.items ?? []).filter((f) => !cat || f.category === category)
+  // CSF 2.0 has its own pages; list it with the frameworks.
+  const csfCard: GridItem | null = !cat || category === 'framework' ? {
+    id: 'nist-csf', to: '/compliance/csf', name: 'NIST Cybersecurity Framework 2.0', publisher: 'NIST', version: '2.0', kind: 'official',
+    count: (csf.data?.items ?? []).filter((e) => e.kind === 'subcategory').length, noun: 'outcomes',
+    description: 'Six functions of security outcomes — Govern, Identify, Protect, Detect, Respond, Recover — with categories and subcategories.',
+  } : null
+  const official: GridItem[] = [...(csfCard ? [csfCard] : []), ...items.filter((f) => f.kind === 'official')]
+  const summary: GridItem[] = items.filter((f) => f.kind === 'summary')
+  const total = official.reduce((n, f) => n + f.count, 0) + summary.reduce((n, f) => n + f.count, 0)
 
   return (
-    <StandardsShell brandName="GRC" title="Security Frameworks" subtitle="Control catalogues for compliance and security programmes — official NIST and CISA text, and plain-language summaries of proprietary standards." crumbs={[{ label: 'Frameworks' }]}>
+    <StandardsShell title={cat?.title ?? 'Frameworks & Standards'} subtitle={cat?.subtitle ?? 'Every framework, control catalogue and standard in Pahredar.'} crumbs={[{ label: cat?.title ?? 'All frameworks' }]}>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard icon={Layers} tone="emerald" value={items.length || '—'} label="Frameworks" />
-        <StatCard icon={ListChecks} tone="sky" value={total ? total.toLocaleString() : '—'} label="Controls & requirements" />
-        <StatCard icon={FileText} tone="teal" value={official.length || '—'} label="Official text (NIST, CISA)" />
-        <StatCard icon={BookOpen} tone="amber" value={summary.length || '—'} label="Plain-language summaries" />
+        <StatCard icon={Layers} tone="emerald" value={fws.data ? official.length + summary.length : '—'} label={cat ? cat.noun[0].toUpperCase() + cat.noun.slice(1) : 'Frameworks & standards'} />
+        <StatCard icon={ListChecks} tone="sky" value={total ? total.toLocaleString() : '—'} label="Controls, requirements & outcomes" />
+        <StatCard icon={FileText} tone="teal" value={fws.data ? official.length : '—'} label="Official text (NIST, CISA)" />
+        <StatCard icon={BookOpen} tone="amber" value={fws.data ? summary.length : '—'} label="Plain-language summaries" />
       </div>
 
       {fws.isPending ? <Loading /> : fws.isError ? <ErrorPanel error={fws.error} /> : (
         <>
-          <Panel title="Official frameworks" icon={FileText}>
-            <p className="mb-4 text-sm text-zinc-400">Published by US government agencies and reproduced from their official machine-readable releases (public domain).</p>
-            <FrameworkGrid items={official} />
-          </Panel>
-          <Panel title="Proprietary standards — plain-language summaries" icon={BookOpen}>
-            <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.05] px-3.5 py-2.5 text-sm text-amber-100/90">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              These standards are copyrighted. Pahredar shows control numbers and short names with original summaries in its own words — not the official text. Use the publisher's documents for audits and certification.
-            </div>
-            <FrameworkGrid items={summary} />
-          </Panel>
+          {official.length > 0 && (
+            <Panel title="Official text" icon={FileText}>
+              <p className="mb-4 text-sm text-zinc-400">Published by US government agencies and reproduced from their official releases (public domain).</p>
+              <FrameworkGrid items={official} />
+            </Panel>
+          )}
+          {summary.length > 0 && (
+            <Panel title="Proprietary standards — plain-language summaries" icon={BookOpen}>
+              <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.05] px-3.5 py-2.5 text-sm text-amber-100/90">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                These standards are copyrighted. Pahredar shows control numbers and short names with original summaries in its own words — not the official text. Use the publisher's documents for audits and certification.
+              </div>
+              <FrameworkGrid items={summary} />
+            </Panel>
+          )}
         </>
       )}
     </StandardsShell>
   )
 }
 
-function FrameworkGrid({ items }: { items: FrameworkMeta[] }) {
+type GridItem = Pick<FrameworkMeta, 'id' | 'name' | 'publisher' | 'version' | 'kind' | 'count' | 'description'> & { to?: string; noun?: string }
+
+function FrameworkGrid({ items }: { items: GridItem[] }) {
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {items.map((f) => {
-        const s = frameworkStyle(f.id)
+        const s = f.id === 'nist-csf' ? { icon: BadgeCheck, tone: 'violet' as Tone } : frameworkStyle(f.id)
         return (
-          <Link key={f.id} to={`${base}/${f.id}`} className="group relative flex items-start gap-4 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 pl-5 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
+          <Link key={f.id} to={f.to ?? `${base}/${f.id}`} className="group relative flex items-start gap-4 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 pl-5 transition-colors hover:border-zinc-700 hover:bg-zinc-900">
             <span className={`absolute inset-y-0 left-0 w-1 ${TONE[s.tone].bar}`} />
             <IconTile icon={s.icon} tone={s.tone} />
             <div className="min-w-0 flex-1">
@@ -155,7 +177,7 @@ function FrameworkGrid({ items }: { items: FrameworkMeta[] }) {
                 <KindBadge kind={f.kind} />
               </div>
               <div className="mt-0.5 text-xs text-zinc-500">{f.publisher} · {f.version}</div>
-              <div className="mt-1 text-xs font-medium text-sky-400">{f.count.toLocaleString()} entries</div>
+              <div className="mt-1 text-xs font-medium text-sky-400">{f.count.toLocaleString()} {f.noun ?? 'entries'}</div>
               <p className="mt-1 text-sm text-zinc-400">{f.description}</p>
             </div>
           </Link>
@@ -207,10 +229,10 @@ export function FrameworkPage() {
   const style = frameworkStyle(fw)
   const famTitle = new Map(families.map((f) => [f.id, f.title]))
 
-  if (!fws.isPending && !meta) return <StandardsShell brandName="GRC" title="Security Frameworks" crumbs={[{ label: 'Frameworks', to: base }, { label: fw }]}><Empty>Unknown framework.</Empty></StandardsShell>
+  if (!fws.isPending && !meta) return <StandardsShell title="Security Frameworks" crumbs={[{ label: 'Frameworks', to: base }, { label: fw }]}><Empty>Unknown framework.</Empty></StandardsShell>
 
   return (
-    <StandardsShell brandName={wordmark(meta)} title={meta?.name ?? 'Framework'} subtitle={meta?.description} url={meta?.url} crumbs={[{ label: 'Frameworks', to: base }, { label: meta?.short ?? fw }]}>
+    <StandardsShell brandName={wordmark(meta)} title={meta?.name ?? 'Framework'} subtitle={meta?.description} url={meta?.url} crumbs={[{ label: CATEGORY[meta?.category ?? '']?.title ?? 'Frameworks', to: `${base}?category=${meta?.category ?? ''}` }, { label: meta?.short ?? fw }]}>
       <SummaryNotice meta={meta} />
 
       <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder={`Search ${meta?.short ?? ''} by ID, name or text…`} onClear={() => setParams({}, { replace: true })} canClear={filtering}>
@@ -298,7 +320,8 @@ export function FrameworkControlPage() {
   ]
   const [tab, setTab] = useTab(tabs)
 
-  const crumbs = [{ label: 'Frameworks', to: base }, { label: meta?.short ?? fw, to: `${base}/${fw}` }, ...(d?.ancestors ?? []).filter((a) => a.kind !== 'family').map((a) => ({ label: a.id, to: ctlPath(fw, a.id) })), { label: id }]
+  const catCrumb = { label: CATEGORY[meta?.category ?? '']?.title ?? 'Frameworks', to: `${base}?category=${meta?.category ?? ''}` }
+  const crumbs = [catCrumb, { label: meta?.short ?? fw, to: `${base}/${fw}` }, ...(d?.ancestors ?? []).filter((a) => a.kind !== 'family').map((a) => ({ label: a.id, to: ctlPath(fw, a.id) })), { label: id }]
   if (q.isPending) return <StandardsShell brandName={wordmark(meta)} title={meta?.name ?? 'Framework'} crumbs={crumbs}><Loading /></StandardsShell>
   if (q.isError || !d || !c) return <StandardsShell brandName={wordmark(meta)} title={meta?.name ?? 'Framework'} crumbs={crumbs}><ErrorPanel error={q.error} /></StandardsShell>
 

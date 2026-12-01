@@ -44,21 +44,25 @@ func (s *Store) ReplaceFramework(ctx context.Context, framework string, rows []F
 	return len(rows), tx.Commit(ctx)
 }
 
-// FrameworkCounts returns, per framework, the number of non-family entries.
-func (s *Store) FrameworkCounts(ctx context.Context) (map[string]int, error) {
-	rows, err := s.pool.Query(ctx, `SELECT framework, count(*) FROM framework_control WHERE kind <> 'family' GROUP BY framework`)
+// FrameworkKindCounts returns, per framework, how many entries of each kind
+// (family, control, enhancement…) it has.
+func (s *Store) FrameworkKindCounts(ctx context.Context) (map[string]map[string]int, error) {
+	rows, err := s.pool.Query(ctx, `SELECT framework, kind, count(*) FROM framework_control GROUP BY framework, kind`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	out := map[string]int{}
+	out := map[string]map[string]int{}
 	for rows.Next() {
-		var fw string
+		var fw, kind string
 		var n int
-		if err := rows.Scan(&fw, &n); err != nil {
+		if err := rows.Scan(&fw, &kind, &n); err != nil {
 			return nil, err
 		}
-		out[fw] = n
+		if out[fw] == nil {
+			out[fw] = map[string]int{}
+		}
+		out[fw][kind] = n
 	}
 	return out, rows.Err()
 }

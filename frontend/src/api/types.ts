@@ -1391,9 +1391,11 @@ export interface FrameworkMeta {
   version: string
   url: string
   kind: 'official' | 'summary'
+  category: 'framework' | 'catalogue' | 'standard'
   description: string
   notice?: string
   count: number
+  kinds: Record<string, number>
 }
 
 export interface FrameworkRef {

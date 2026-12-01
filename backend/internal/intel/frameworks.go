@@ -11,7 +11,8 @@ import (
 
 type frameworkInfo struct {
 	frameworks.Meta
-	Count int `json:"count"`
+	Count int            `json:"count"` // entries other than families
+	Kinds map[string]int `json:"kinds"`
 }
 
 func knownFramework(id string) bool {
@@ -25,14 +26,24 @@ func knownFramework(id string) bool {
 
 // frameworksList returns every framework's metadata with its entry count.
 func (s *Service) frameworksList(w http.ResponseWriter, r *http.Request) {
-	counts, err := s.Store.FrameworkCounts(r.Context())
+	counts, err := s.Store.FrameworkKindCounts(r.Context())
 	if err != nil {
 		platform.InternalError(w, r, err)
 		return
 	}
 	out := make([]frameworkInfo, len(frameworks.Registry))
 	for i, m := range frameworks.Registry {
-		out[i] = frameworkInfo{Meta: m, Count: counts[m.ID]}
+		kinds := counts[m.ID]
+		if kinds == nil {
+			kinds = map[string]int{}
+		}
+		n := 0
+		for k, v := range kinds {
+			if k != "family" {
+				n += v
+			}
+		}
+		out[i] = frameworkInfo{Meta: m, Count: n, Kinds: kinds}
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": out})
 }

@@ -40,7 +40,7 @@ export function OpenCrePage() {
   const filtering = !!(query || group || standard)
 
   return (
-    <StandardsShell brand="opencre" title="OpenCRE — Common Requirement Enumeration" subtitle="A Rosetta Stone for security standards: one topic, and where every standard covers it." url="https://www.opencre.org/" crumbs={[{ label: 'OpenCRE' }]}>
+    <StandardsShell brand="opencre" brandName="OpenCRE" title="OpenCRE — Common Requirement Enumeration" subtitle="A Rosetta Stone for security standards: one topic, and where every standard covers it." url="https://www.opencre.org/" crumbs={[{ label: 'OpenCRE' }]}>
       <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder="Search topics or standard sections (session management, input validation)…" onClear={() => setParams({}, { replace: true })} canClear={filtering}>
         <FilterSelect label="Group" value={group} onChange={(v) => { set('group', v); p.setPage(1) }} options={groups.map((g) => ({ value: g, label: g }))} />
         <FilterSelect label="Standard" value={standard} onChange={(v) => { set('standard', v); p.setPage(1) }} options={standards.map(([n, c]) => ({ value: n, label: `${n} (${c})` }))} />

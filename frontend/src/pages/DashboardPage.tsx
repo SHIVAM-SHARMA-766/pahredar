@@ -1,13 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, Bomb, Bug, CalendarDays, Flame, Gauge, LayoutDashboard, Megaphone, Newspaper, PieChart, Radar, ScrollText, ShieldAlert, Skull, Sparkles, TrendingUp, Users } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, Bomb, CalendarDays, Flame, Gauge, LayoutDashboard, Megaphone, PieChart, Radar, ScrollText, ShieldAlert, Skull, Sparkles, TrendingUp, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { CveBadge, CveSummary, DailyCount, Dashboard, SeverityMix } from '../api/types'
 import { ErrorPanel, Loading, MitreShell } from '../components/AttackKit'
-import { MetricWidget } from '../components/MetricWidget'
-import { MonitoringStrip } from '../components/MonitoringStrip'
 import { EntityChips, SourceMark, malwarePath, topicMeta } from '../components/NewsKit'
 import { ExploitTag, KevTag, RansomwareTag, SeverityBadge } from '../components/ui'
 import { TONE } from '../lib/attack'
@@ -18,16 +16,14 @@ import { useOrigin } from '../lib/origin'
 import { explorerLink } from '../lib/query'
 import { bestScore, chartSeries, severityText } from '../lib/severity'
 
-// DashboardPage (/) is the command center: your posture, the vulnerability
-// pulse, the week's threat landscape from news and threat intel, trending
-// CVEs and advisories, and the CVE lists that need attention — each block
-// linking into its own section.
+// DashboardPage (/) is the public command center: one page of public data
+// — the vulnerability pulse, the week's threat landscape, trending CVEs and
+// advisories, and the CVE lists that need attention — every block linking
+// into its own section. Personal posture and analysis live on /dashboard.
 
 export function DashboardPage() {
   useOrigin('Dashboard')
   const query = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard, refetchInterval: 5 * 60_000 })
-  // The metric widget keeps its settings in the URL so a view is linkable.
-  const [params, setParams] = useSearchParams()
   const d = query.data
 
   return (
@@ -36,22 +32,12 @@ export function DashboardPage() {
       art="pulse"
       mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30 sm:h-16 sm:w-16"><LayoutDashboard className="h-8 w-8 text-cyan-400" /></span>}
       title="Command center"
-      subtitle={d ? `Your security picture today — vulnerabilities, threats, news and advisories, and what touches your assets. Updated ${relativeTime(d.generated_at)} · counts use UTC days.` : 'Your security picture today.'}
-      url="https://www.cve.org/"
-      nav={[
-        { to: '/', label: 'Overview', icon: LayoutDashboard, active: true },
-        { to: '/cves', label: 'CVE Explorer', icon: Bug, active: false },
-        { to: '/threats', label: 'Threat intel', icon: Radar, active: false },
-        { to: '/news', label: 'News', icon: Newspaper, active: false },
-        { to: '/advisories', label: 'Advisories', icon: ScrollText, active: false },
-      ]}
-      root={{ label: 'Dashboard', to: '/' }}
+      subtitle={d ? `Today's security picture from public data — vulnerabilities, threats, news and advisories. Updated ${relativeTime(d.generated_at)} · counts use UTC days.` : "Today's security picture from public data."}
+      root={{ label: 'Command center', to: '/' }}
     >
-      <MonitoringStrip />
       {query.isPending ? <Loading /> : query.isError ? <ErrorPanel error={query.error} /> : (
         <>
           <Pulse d={query.data} />
-          <MetricWidget params={params} setParams={(p) => setParams(p, { replace: true })} />
 
           <div className="grid gap-5 xl:grid-cols-3">
             <Landscape />
@@ -179,6 +165,7 @@ function Landscape() {
   const { isAuthenticated } = useAuth()
   const f = useQuery({ queryKey: ['news-facets', 'newsroom', 7], queryFn: () => api.newsFacets('newsroom', 7), staleTime: 5 * 60_000 })
   const ti = useQuery({ queryKey: ['threat-facets', ''], queryFn: () => api.threatFacets(''), staleTime: 5 * 60_000, enabled: isAuthenticated })
+  // Threat-intel numbers need sign-in; public visitors get the link only.
   const data = f.data
   return (
     <Panel icon={Radar} tone="rose" title="Threat landscape · this week" action={<More to="/news">News</More>}>
@@ -192,6 +179,11 @@ function Landscape() {
           </div>
           <LandRow icon={Users} tone="violet" label="Threat actors" items={data.actors.slice(0, 4).map((a) => ({ k: a.id!, name: a.name, n: a.count, to: `/attack/groups/${a.id}` }))} />
           <LandRow icon={Bomb} tone="rose" label="Malware" items={data.malware.slice(0, 4).map((m) => ({ k: m.name, name: m.name, n: m.count, to: malwarePath(m) }))} />
+          {!isAuthenticated && (
+            <Link to="/threats" className="flex items-center gap-3 rounded-lg bg-zinc-950/50 px-3 py-2.5 text-sm text-zinc-400 ring-1 ring-zinc-800 hover:text-zinc-200 hover:ring-zinc-700">
+              <Skull className="h-4 w-4 shrink-0 text-rose-400" />Indicators of compromise · threat intelligence<ArrowRight className="ml-auto h-3.5 w-3.5 text-zinc-500" />
+            </Link>
+          )}
           {ti.data && (
             <Link to="/threats" className="flex items-center gap-3 rounded-lg bg-zinc-950/50 px-3 py-2.5 ring-1 ring-zinc-800 hover:ring-zinc-700">
               <Skull className="h-4 w-4 shrink-0 text-rose-400" />

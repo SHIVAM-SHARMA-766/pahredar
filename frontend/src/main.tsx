@@ -27,6 +27,13 @@ const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default:
 const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ default: m.ClientsPage })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
+const ToolDashboardPage = lazy(() => import('./pages/ToolDashboardPage').then((m) => ({ default: m.ToolDashboardPage })))
+const CveSourcesPage = lazy(() => import('./pages/SourcesPages').then((m) => ({ default: m.CveSourcesPage })))
+const ThreatSourcesPage = lazy(() => import('./pages/SourcesPages').then((m) => ({ default: m.ThreatSourcesPage })))
+const NewsSourcesPage = lazy(() => import('./pages/SourcesPages').then((m) => ({ default: m.NewsSourcesPage })))
+const AdvisorySourcesPage = lazy(() => import('./pages/SourcesPages').then((m) => ({ default: m.AdvisorySourcesPage })))
+const KbSourcesPage = lazy(() => import('./pages/SourcesPages').then((m) => ({ default: m.KbSourcesPage })))
+const StandardsSourcesPage = lazy(() => import('./pages/SourcesPages').then((m) => ({ default: m.StandardsSourcesPage })))
 const ArticlePage = lazy(() => import('./pages/ArticlePage').then((m) => ({ default: m.ArticlePage })))
 const ThreatTypePage = lazy(() => import('./pages/ThreatTypePage').then((m) => ({ default: m.ThreatTypePage })))
 const ThreatDetailPage = lazy(() => import('./pages/ThreatDetailPage').then((m) => ({ default: m.ThreatDetailPage })))
@@ -126,23 +133,29 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: page(<DashboardPage />) },
+      { path: 'dashboard', element: page(<ToolDashboardPage />) },
       { path: 'cves', element: <CveListPage /> },
       { path: 'cves/:id', element: page(<CveDetailPage />) },
       { path: 'cves/vendors', element: page(<VendorsPage tab="vendors" />) },
       { path: 'cves/products', element: page(<VendorsPage tab="products" />) },
+      { path: 'cves/sources', element: page(<CveSourcesPage />) },
       { path: 'cves/vendors/:vendor', element: page(<VendorPage />) },
       { path: 'cves/vendors/:vendor/products/:product', element: page(<ProductPage />) },
       { path: 'vendors', element: <LegacyVendors /> },
       { path: 'vendors/:vendor', element: <LegacyVendors /> },
       { path: 'vendors/:vendor/products/:product', element: <LegacyVendors /> },
       { path: 'news', element: page(<NewsPage />) },
+      { path: 'news/sources', element: page(<NewsSourcesPage />) },
       { path: 'news/:id', element: page(<ArticlePage />) },
       { path: 'threats', element: page(<ThreatsPage />) },
       ...(['ip', 'domain', 'url', 'hash'] as const).map((t) => ({ path: `threats/${t}`, element: page(<ThreatTypePage type={t} />) })),
+      { path: 'threats/sources', element: page(<ThreatSourcesPage />) },
       { path: 'threats/:id', element: page(<ThreatDetailPage />) },
       { path: 'advisories', element: page(<AdvisoriesPage />) },
+      { path: 'advisories/sources', element: page(<AdvisorySourcesPage />) },
       { path: 'advisories/:id', element: page(<ArticlePage />) },
       { path: 'kb', element: page(<KnowledgeBasePage />) },
+      { path: 'kb/sources', element: page(<KbSourcesPage />) },
       { path: 'owasp', element: page(<OwaspPage />) },
       { path: 'owasp/top10', element: page(<OwaspTop10Page />) },
       { path: 'owasp/asvs', element: page(<AsvsPage />) },
@@ -158,6 +171,7 @@ const router = createBrowserRouter([
       { path: 'asvs', element: <Navigate to="/owasp/asvs" replace /> },
       { path: 'd3fend', element: page(<D3fendPage />) },
       { path: 'compliance', element: page(<CompliancePage />) },
+      { path: 'compliance/sources', element: page(<StandardsSourcesPage />) },
       { path: 'compliance/frameworks', element: page(<FrameworksPage />) },
       { path: 'compliance/frameworks/:fw', element: page(<FrameworkPage />) },
       { path: 'compliance/frameworks/:fw/:id', element: page(<FrameworkControlPage />) },

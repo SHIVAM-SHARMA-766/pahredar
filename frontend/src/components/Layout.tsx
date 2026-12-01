@@ -1,31 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  Bell,
-  BookOpen,
-  Grid3x3,
-  Package,
-  ShieldPlus,
-  Library,
-  Boxes,
-  Building2,
-  Bug,
-  ChevronsLeft,
-  ChevronsRight,
-  LayoutDashboard,
-  LogIn,
-  LogOut,
-  Menu,
-  Newspaper,
-  Globe,
-  Radar,
-  RefreshCw,
-  Send,
-  ScrollText,
-  ShieldAlert,
-  Users,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { Bell, BookOpen, Boxes, Bug, Building2, ChevronsLeft, ChevronsRight, Gauge, Globe, Grid3x3, LayoutDashboard, Library, LogIn, LogOut, Menu, Newspaper, Package, Radar, RefreshCw, ScrollText, Send, ShieldAlert, ShieldPlus, Users, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, type Location } from 'react-router'
 import { api } from '../api/client'
@@ -40,6 +14,7 @@ interface NavItem {
   icon: LucideIcon
   active: (loc: Location) => boolean
   badge?: 'incidents'
+  minRole?: Role // hidden below this role
 }
 
 // Sections mirror what Pahredar does; "Known exploited" and "Likely exploited"
@@ -50,7 +25,8 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     title: 'Overview',
     dot: 'bg-sky-400',
     items: [
-      { to: '/', label: 'Dashboard', icon: LayoutDashboard, active: (l) => l.pathname === '/' },
+      { to: '/', label: 'Command center', icon: Gauge, active: (l) => l.pathname === '/' },
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, active: (l) => l.pathname === '/dashboard', minRole: 'viewer' },
     ],
   },
   {
@@ -203,6 +179,7 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
 }) {
   const { can } = useAuth()
   const sections = SECTIONS.filter((s) => !s.minRole || can(s.minRole))
+    .map((s) => ({ ...s, items: s.items.filter((i) => !i.minRole || can(i.minRole)) }))
   return (
     <>
       <div className={`flex items-center border-b border-zinc-800 px-4 py-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>

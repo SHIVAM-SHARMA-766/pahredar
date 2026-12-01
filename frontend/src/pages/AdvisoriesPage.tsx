@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowRight, Boxes, Building2, Bug, ExternalLink, Fingerprint, Landmark, Layers, PackageOpen, ScrollText, ShieldCheck, Workflow } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Boxes, Bug, Building2, Database, ExternalLink, Fingerprint, Landmark, Layers, PackageOpen, ScrollText, ShieldCheck, Workflow } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useDeferredValue, useState } from 'react'
@@ -26,7 +26,7 @@ const COUNTRY: Record<string, string> = {
 }
 const SEV_RANK: Record<string, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 }
 
-type View = 'all' | 'vendor' | 'government' | 'oss'
+type View = 'all' | 'vendor' | 'government' | 'oss' | 'sources'
 
 export function AdvisoryShell({ view, crumbs, children }: { view?: View; crumbs?: { label: string; to?: string }[]; children: ReactNode }) {
   return (
@@ -36,12 +36,12 @@ export function AdvisoryShell({ view, crumbs, children }: { view?: View; crumbs?
       mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-500/10 ring-1 ring-teal-500/30 sm:h-16 sm:w-16"><ScrollText className="h-8 w-8 text-teal-400" /></span>}
       title="Security advisories"
       subtitle="Bulletins from vendor PSIRTs, national CERTs and open-source projects — each mapped automatically to the CVEs, products, threat actors and indicators it concerns."
-      url="https://www.cisa.gov/news-events/cybersecurity-advisories"
       nav={[
         { to: '/advisories', label: 'All advisories', icon: Layers, active: view === 'all' },
         { to: '/advisories?view=vendor', label: 'Vendor PSIRTs', icon: Building2, active: view === 'vendor' },
         { to: '/advisories?view=government', label: 'Government & CERTs', icon: Landmark, active: view === 'government' },
         { to: '/advisories?view=oss', label: 'Open-source packages', icon: PackageOpen, active: view === 'oss' },
+        { to: '/advisories/sources', label: 'Sources', icon: Database, active: view === 'sources' },
       ]}
       root={{ label: 'Advisories', to: '/advisories' }}
       crumbs={crumbs}

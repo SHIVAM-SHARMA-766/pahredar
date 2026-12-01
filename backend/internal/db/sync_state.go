@@ -112,3 +112,80 @@ func (s *Store) RecentRuns(ctx context.Context, limit int) ([]SyncRun, error) {
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[SyncRun])
 }
+
+// SourceRuns returns the last n runs of every source, newest first.
+func (s *Store) SourceRuns(ctx context.Context, n int) (map[string][]SyncRun, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT id, source, kind, status, started_at, finished_at, inserted, updated, deleted, error FROM (
+			SELECT *, row_number() OVER (PARTITION BY source ORDER BY started_at DESC) AS rn FROM sync_run
+		) r WHERE rn <= $1 ORDER BY source, started_at DESC`, n)
+	if err != nil {
+		return nil, err
+	}
+	runs, err := pgx.CollectRows(rows, pgx.RowToStructByPos[SyncRun])
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]SyncRun{}
+	for _, r := range runs {
+		out[r.Source] = append(out[r.Source], r)
+	}
+	return out, nil
+}
+
+// sourceRecords is how to count what each source holds; sources without an
+// entry (derived jobs) report no count.
+var sourceRecords = map[string]string{
+	"cvelist":        `SELECT count(*) FROM cve`,
+	"nvd":            `SELECT count(*) FROM cve WHERE nvd_status IS NOT NULL`,
+	"kev":            `SELECT count(*) FROM kev`,
+	"epss":           `SELECT count(*) FROM epss`,
+	"euvd":           `SELECT count(*) FROM euvd_exploited`,
+	"vulncheck":      `SELECT count(*) FROM vulncheck_kev`,
+	"ghsa":           `SELECT count(*) FROM advisory`,
+	"debian":         `SELECT count(*) FROM debian_status`,
+	"exploitdb":      `SELECT count(*) FROM exploit WHERE source = 'exploitdb'`,
+	"metasploit":     `SELECT count(*) FROM exploit WHERE source = 'metasploit'`,
+	"nuclei":         `SELECT count(*) FROM exploit WHERE source = 'nuclei'`,
+	"github":         `SELECT count(*) FROM exploit WHERE source = 'github'`,
+	"trickest":       `SELECT count(*) FROM exploit WHERE source = 'trickest'`,
+	"sigma":          `SELECT count(*) FROM detection_rule WHERE source = 'sigma'`,
+	"suricata":       `SELECT count(*) FROM detection_rule WHERE source = 'suricata'`,
+	"nmap":           `SELECT count(*) FROM detection_rule WHERE source = 'nmap'`,
+	"splunk":         `SELECT count(*) FROM detection_rule WHERE source = 'splunk'`,
+	"elastic":        `SELECT count(*) FROM detection_rule WHERE source = 'elastic'`,
+	"snort":          `SELECT count(*) FROM detection_rule WHERE source = 'snort'`,
+	"yara":           `SELECT count(*) FROM detection_rule WHERE source = 'yara'`,
+	"greenbone":      `SELECT count(*) FROM detection_rule WHERE source = 'greenbone'`,
+	"attack":         `SELECT count(*) FROM attack_mapping`,
+	"attack_matrix":  `SELECT count(*) FROM attack_technique WHERE domain = 'enterprise'`,
+	"attack_domains": `SELECT count(*) FROM attack_technique WHERE domain <> 'enterprise'`,
+	"capec":          `SELECT count(*) FROM capec`,
+	"cwe":            `SELECT count(*) FROM cwe`,
+	"d3fend":         `SELECT count(*) FROM d3fend_technique`,
+	"d3fend_map":     `SELECT count(*) FROM attack_d3fend`,
+	"car":            `SELECT count(*) FROM car_analytic`,
+	"controls":       `SELECT count(*) FROM attack_control`,
+	"frameworks":     `SELECT count(*) FROM framework_control`,
+	"csf":            `SELECT count(*) FROM csf_element`,
+	"opencre":        `SELECT count(*) FROM opencre_topic`,
+	"asvs":           `SELECT count(*) FROM asvs_requirement`,
+	"masvs":          `SELECT count(*) FROM masvs_control`,
+	"wstg":           `SELECT count(*) FROM wstg_test`,
+	"feeds":          `SELECT count(*) FROM feed_article`,
+	"ioc":            `SELECT count(*) FROM ioc`,
+	"stats":          `SELECT count(*) FROM vendor_stats`,
+}
+
+// SourceRecords counts the rows each source holds. A failing count (a table
+// not created yet) is left out rather than failing the whole call.
+func (s *Store) SourceRecords(ctx context.Context) map[string]int64 {
+	out := map[string]int64{}
+	for src, q := range sourceRecords {
+		var n int64
+		if err := s.pool.QueryRow(ctx, q).Scan(&n); err == nil {
+			out[src] = n
+		}
+	}
+	return out
+}

@@ -76,6 +76,7 @@ import type {
   TrendingItem,
   Suppression,
   SyncStatus,
+  SourceHealth,
   User,
   VendorDetail,
   VendorSummary,
@@ -186,6 +187,7 @@ export const api = {
   getProduct: (vendor: string, product: string) =>
     request<ProductDetail>(`/api/v1/vendors/${enc(vendor)}/products/${enc(product)}`),
   syncStatus: () => request<SyncStatus>('/api/v1/sync/status'),
+  syncSources: () => request<{ scheduler_enabled: boolean; sources: SourceHealth[] }>('/api/v1/sync/sources'),
   triggerSync: (source: string) =>
     request<{ status: string; source: string }>(`/api/v1/sync/${enc(source)}`, { method: 'POST' }),
 

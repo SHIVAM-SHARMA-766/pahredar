@@ -75,7 +75,7 @@ export function CompliancePage() {
   ].map((u) => ({ ...u, at: sources.find((s) => s.source === u.source)?.last_success_at }))
 
   return (
-    <StandardsShell title="Standards & Compliance" subtitle="Explore cybersecurity frameworks, control catalogues, compliance standards and cross-standard mappings." url="https://csrc.nist.gov/">
+    <StandardsShell title="Standards & Compliance" subtitle="Explore cybersecurity frameworks, control catalogues, compliance standards and cross-standard mappings.">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard icon={Layers} tone="sky" value={n(stats.total || undefined)} label="Total entries" to="/compliance/frameworks" />
         <StatCard icon={BadgeCheck} tone="emerald" value={n(fws.data ? frameworks.length : undefined)} label="Frameworks" to="/compliance/frameworks?category=framework" />

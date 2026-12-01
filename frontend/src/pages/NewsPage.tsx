@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bomb, Building2, ExternalLink, Flame, Fingerprint, Layers, Newspaper, Rss, Sparkles, Star, Bookmark, Users, AlertTriangle, Bug } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bomb, Bookmark, Bug, Building2, Database, ExternalLink, Fingerprint, Flame, Layers, Newspaper, Rss, Sparkles, Star, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useDeferredValue } from 'react'
@@ -28,11 +28,11 @@ export function NewsShell({ children, crumbs, view = 'top' }: { children: ReactN
       mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 ring-1 ring-blue-500/30 sm:h-16 sm:w-16"><Newspaper className="h-8 w-8 text-blue-400" /></span>}
       title="Security news"
       subtitle="Every cyber story from news sites and research labs — tagged by topic and linked to the CVEs, threat actors, malware, vendors and indicators Pahredar tracks."
-      url="https://www.bleepingcomputer.com/"
       nav={[
         { to: '/news', label: 'Top stories', icon: Star, active: view === 'top' },
         { to: '/news?sort=newest', label: 'Latest', icon: Sparkles, active: view === 'newest' },
         { to: '/news?saved=1', label: 'Saved', icon: Bookmark, active: view === 'saved' },
+        { to: '/news/sources', label: 'Sources', icon: Database, active: view === 'sources' },
       ]}
       root={{ label: 'Security news', to: '/news' }}
       crumbs={crumbs}

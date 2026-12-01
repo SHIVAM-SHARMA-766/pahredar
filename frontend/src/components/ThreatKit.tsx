@@ -1,4 +1,4 @@
-import { Check, Copy, Crosshair, FileCode2, Globe, LayoutDashboard, Link2, Radar, Server, X } from 'lucide-react'
+import { Check, Copy, Crosshair, Database, FileCode2, Globe, LayoutDashboard, Link2, Radar, Server, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -41,6 +41,7 @@ export function threatNav(type: string): NavItem[] {
   return [
     { to: '/threats', label: 'Overview', icon: LayoutDashboard, active: !type },
     ...TYPES.map((t) => ({ to: `/threats/${t.key}`, label: t.plural, icon: t.icon, active: type === t.key })),
+    { to: '/threats/sources', label: 'Sources', icon: Database, active: type === 'sources' },
   ]
 }
 
@@ -52,7 +53,6 @@ export function ThreatShell({ type = '', title, subtitle, crumbs, children }: { 
       mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 ring-1 ring-rose-500/30 sm:h-16 sm:w-16"><Radar className="h-8 w-8 text-rose-400" /></span>}
       title={title ?? 'Threat intelligence'}
       subtitle={subtitle ?? 'Indicators of compromise from public abuse.ch feeds — malicious IPs, domains, URLs and file hashes, with the malware behind them, how confident the feed is, and how fresh.'}
-      url="https://abuse.ch/"
       nav={threatNav(type)}
       root={{ label: 'Threat intelligence', to: '/threats' }}
       crumbs={crumbs}

@@ -48,15 +48,15 @@ const BRANDS = {
 // and OWASP): banner, section nav (with an optional switch on its right) and
 // breadcrumbs.
 export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
-  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar' | 'broadcast' | 'shield' | 'pulse'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
-  nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
+  brand?: keyof typeof BRANDS; brandName?: string; mark?: ReactNode; art?: 'globe' | 'radar' | 'broadcast' | 'shield' | 'pulse' | 'bars'; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url?: string
+  nav?: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
 }) {
   const b = BRANDS[brand]
   return (
     <div className="space-y-5">
       <header className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
         <div className="relative px-5 py-6 sm:px-7">
-          {art === 'radar' ? <RadarArt {...b.art} /> : art === 'broadcast' ? <BroadcastArt {...b.art} /> : art === 'shield' ? <ShieldArt {...b.art} /> : art === 'pulse' ? <PulseArt {...b.art} /> : <HeroArt {...b.art} />}
+          {art === 'radar' ? <RadarArt {...b.art} /> : art === 'broadcast' ? <BroadcastArt {...b.art} /> : art === 'shield' ? <ShieldArt {...b.art} /> : art === 'pulse' ? <PulseArt {...b.art} /> : art === 'bars' ? <BarsArt {...b.art} /> : <HeroArt {...b.art} />}
           {framework && (
             <div className="absolute top-3 right-3 z-10 flex gap-1 rounded-lg bg-zinc-950/70 p-0.5 ring-1 ring-zinc-800 backdrop-blur" aria-label="MITRE knowledge base">
               {FRAMEWORKS.map((f) => (
@@ -74,16 +74,18 @@ export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', fr
             <div className={`min-w-0 ${framework ? 'sm:pr-64' : ''}`}>
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h1>
               {subtitle && <p className="mt-1 max-w-3xl text-sm text-zinc-400">{subtitle}</p>}
-              <a href={url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300">
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{url}</span>
-              </a>
+              {url && (
+                <a href={url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300">
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{url}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
-        <nav className="flex items-stretch border-t border-zinc-800/80 bg-zinc-950/80">
+        {(nav?.length || aside) ? <nav className="flex items-stretch border-t border-zinc-800/80 bg-zinc-950/80">
           <div className="flex min-w-0 flex-1 overflow-x-auto">
-            {nav.map((n) => {
+            {(nav ?? []).map((n) => {
               const Icon = n.icon
               return (
                 <Link
@@ -100,7 +102,7 @@ export function MitreShell({ brand = 'mitre', brandName, mark, art = 'globe', fr
             })}
           </div>
           {aside}
-        </nav>
+        </nav> : null}
       </header>
       {crumbs && <Crumbs items={[root, ...crumbs]} />}
       {children}
@@ -364,6 +366,34 @@ function PulseArt({ main, light, pale }: { main: string; light: string; pale: st
       <circle cx="520" cy="100" r="5" fill={pale} />
       <path d="M300 100 L420 100 L436 100 L446 70 L458 132 L470 84 L480 108 L488 100 L640 100" fill="none" stroke="url(#pl-line)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       <rect width="640" height="200" fill="url(#pl-fade)" />
+    </svg>
+  )
+}
+
+// Bars for the operator dashboard: rising columns with a trend line and a
+// target marker — "your numbers".
+const BARS = [38, 52, 44, 66, 58, 80, 72, 96, 88, 118, 104, 132]
+
+function BarsArt({ main, light, pale }: { main: string; light: string; pale: string }) {
+  const pts = BARS.map((h, i) => `${352 + i * 24 + 8},${190 - h - 8}`).join(' ')
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-[640px] max-w-[70%] opacity-90" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <linearGradient id="br-col" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor={light} stopOpacity="0.55" />
+          <stop offset="100%" stopColor={main} stopOpacity="0.05" />
+        </linearGradient>
+        <linearGradient id="br-fade" x1="0" x2="1">
+          <stop offset="0%" stopColor="#09090b" stopOpacity="1" />
+          <stop offset="42%" stopColor="#09090b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[50, 90, 130, 170].map((y) => <line key={y} x1="330" y1={y} x2="640" y2={y} stroke={main} strokeOpacity="0.1" strokeDasharray="2 5" />)}
+      {BARS.map((h, i) => <rect key={i} x={352 + i * 24} y={190 - h} width="16" height={h} rx="3" fill="url(#br-col)" stroke={main} strokeOpacity="0.25" />)}
+      <polyline points={pts} fill="none" stroke={pale} strokeWidth="1.6" strokeLinejoin="round" />
+      {BARS.map((h, i) => (i % 3 === 2 ? <circle key={i} cx={352 + i * 24 + 8} cy={190 - h - 8} r="2.5" fill={pale} /> : null))}
+      <circle cx={352 + 11 * 24 + 8} cy={190 - 132 - 8} r="8" fill={main} fillOpacity="0.2" stroke={light} strokeOpacity="0.7" />
+      <rect width="640" height="200" fill="url(#br-fade)" />
     </svg>
   )
 }

@@ -46,6 +46,15 @@ func (s *Scheduler) Sources() []string {
 
 // Trigger asks a task to run as soon as it is idle. Repeated triggers while a
 // run is pending collapse into one.
+// Intervals returns each scheduled source's run interval.
+func (s *Scheduler) Intervals() map[string]time.Duration {
+	out := make(map[string]time.Duration, len(s.tasks))
+	for _, t := range s.tasks {
+		out[t.Name] = t.Interval
+	}
+	return out
+}
+
 func (s *Scheduler) Trigger(name string) error {
 	ch, ok := s.triggers[name]
 	if !ok {

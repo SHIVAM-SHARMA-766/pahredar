@@ -516,6 +516,15 @@ export interface SyncStatus {
   recent_runs: SyncRun[]
 }
 
+// GET /api/v1/sync/sources: per-source health for the sources views.
+export interface SourceHealth {
+  source: string
+  last_success_at: string | null
+  interval_seconds: number
+  records: number | null
+  runs: SyncRun[] // newest first, up to 20
+}
+
 export interface SeverityMix {
   critical: number
   high: number

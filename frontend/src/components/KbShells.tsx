@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Bug, Building2, ClipboardCheck, FileText, FlaskConical, Grid3x3, House, Layers, Library, ListOrdered, ListTree, Network, Package, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
+import { Activity, BookOpen, Bug, Building2, ClipboardCheck, Database, FileText, FlaskConical, Grid3x3, House, Layers, Library, ListOrdered, ListTree, Network, Package, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
 import { useFrameworks } from '../lib/standards'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
@@ -139,13 +139,14 @@ export function StandardsShell({ title, subtitle, url, crumbs, children, brand =
       mark={mark}
       title={title}
       subtitle={subtitle}
-      url={url ?? 'https://csrc.nist.gov/'}
+      url={url}
       nav={[
         { to: '/compliance', label: 'Overview', icon: House, active: section === 'overview' },
         { to: '/compliance/frameworks?category=framework', label: 'Frameworks', icon: Layers, active: section === 'framework' },
         { to: '/compliance/frameworks?category=catalogue', label: 'Control Catalogues', icon: ShieldPlus, active: section === 'catalogue' },
         { to: '/compliance/frameworks?category=standard', label: 'Standards', icon: FileText, active: section === 'standard' },
         { to: '/compliance/opencre', label: 'Cross-References', icon: Network, active: section === 'crossref' },
+        { to: '/compliance/sources', label: 'Sources', icon: Database, active: pathname === '/compliance/sources' },
       ]}
       root={{ label: 'Standards', to: '/compliance' }}
       crumbs={crumbs}
@@ -157,7 +158,8 @@ export function StandardsShell({ title, subtitle, url, crumbs, children, brand =
 
 // KbHubShell frames the knowledge-base hub; its tabs jump to the three
 // knowledge-base sections.
-export function KbHubShell({ title, subtitle, children }: ShellProps) {
+export function KbHubShell({ title, subtitle, crumbs, children }: ShellProps) {
+  const { pathname } = useLocation()
   return (
     <MitreShell
       brand="kb"
@@ -168,14 +170,15 @@ export function KbHubShell({ title, subtitle, children }: ShellProps) {
       }
       title={title}
       subtitle={subtitle}
-      url="https://attack.mitre.org/"
       nav={[
-        { to: '/kb', label: 'Library', icon: Library, active: true },
+        { to: '/kb', label: 'Library', icon: Library, active: pathname === '/kb' },
         { to: '/attack', label: 'MITRE', icon: Grid3x3, active: false },
         { to: '/owasp', label: 'OWASP', icon: BookOpen, active: false },
         { to: '/compliance', label: 'Standards', icon: Scale, active: false },
+        { to: '/kb/sources', label: 'Sources', icon: Database, active: pathname === '/kb/sources' },
       ]}
       root={{ label: 'Library', to: '/kb' }}
+      crumbs={crumbs}
     >
       {children}
     </MitreShell>
@@ -187,7 +190,7 @@ export function KbHubShell({ title, subtitle, children }: ShellProps) {
 export function CveShell({ title, subtitle, url, crumbs, children }: ShellProps) {
   const { pathname } = useLocation()
   const section = pathname.startsWith('/cves/vendors') ? (pathname.includes('/products/') ? 'products' : 'vendors')
-    : pathname.startsWith('/cves/products') ? 'products' : 'cves'
+    : pathname.startsWith('/cves/products') ? 'products' : pathname.startsWith('/cves/sources') ? 'sources' : 'cves'
   return (
     <MitreShell
       brand="vuln"
@@ -199,11 +202,12 @@ export function CveShell({ title, subtitle, url, crumbs, children }: ShellProps)
       }
       title={title}
       subtitle={subtitle}
-      url={url ?? 'https://www.cve.org/'}
+      url={url}
       nav={[
         { to: '/cves', label: 'CVE Explorer', icon: Bug, active: section === 'cves' },
         { to: '/cves/vendors', label: 'Vendors', icon: Building2, active: section === 'vendors' },
         { to: '/cves/products', label: 'Products', icon: Package, active: section === 'products' },
+        { to: '/cves/sources', label: 'Sources', icon: Database, active: section === 'sources' },
       ]}
       root={{ label: 'CVE Explorer', to: '/cves' }}
       crumbs={crumbs}

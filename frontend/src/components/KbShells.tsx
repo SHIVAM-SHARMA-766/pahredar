@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, FileText, FlaskConical, House, Layers, ListOrdered, ListTree, Network, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
+import { Activity, BookOpen, ClipboardCheck, FileText, FlaskConical, Grid3x3, House, Layers, Library, ListOrdered, ListTree, Network, Scale, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
 import { useFrameworks } from '../lib/standards'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
@@ -149,6 +149,33 @@ export function StandardsShell({ title, subtitle, url, crumbs, children, brand =
       ]}
       root={{ label: 'Standards', to: '/compliance' }}
       crumbs={crumbs}
+    >
+      {children}
+    </MitreShell>
+  )
+}
+
+// KbHubShell frames the knowledge-base hub; its tabs jump to the three
+// knowledge-base sections.
+export function KbHubShell({ title, subtitle, children }: ShellProps) {
+  return (
+    <MitreShell
+      brand="kb"
+      mark={
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/10 ring-1 ring-violet-500/30 sm:h-16 sm:w-16">
+          <Library className="h-8 w-8 text-violet-400" />
+        </span>
+      }
+      title={title}
+      subtitle={subtitle}
+      url="https://attack.mitre.org/"
+      nav={[
+        { to: '/kb', label: 'Overview', icon: House, active: true },
+        { to: '/attack', label: 'MITRE', icon: Grid3x3, active: false },
+        { to: '/owasp', label: 'OWASP', icon: BookOpen, active: false },
+        { to: '/compliance', label: 'Standards', icon: Scale, active: false },
+      ]}
+      root={{ label: 'Knowledge base', to: '/kb' }}
     >
       {children}
     </MitreShell>

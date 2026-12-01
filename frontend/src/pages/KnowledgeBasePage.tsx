@@ -1,38 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, ArrowRight, BookOpen, ChevronRight, Grid3x3, ListTree, Network, Search, ShieldCheck, ShieldPlus, Swords, BadgeCheck } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { Activity, ArrowRight, BadgeCheck, BookOpen, Bug, CheckCircle2, ChevronRight, ClipboardCheck, Clock3, FlaskConical, Grid3x3, Info, Layers, Library, ListOrdered, Network, Scale, Search, ShieldCheck, ShieldPlus, Smartphone, Swords, Workflow, Zap } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
-import type { KBHit, KBStats } from '../api/types'
-import { PageHeader } from '../components/ui'
+import type { KBHit } from '../api/types'
+import { ActionLink, StatCard } from '../components/AttackKit'
+import { Card, Column, QuickAction } from '../components/HubKit'
+import type { HubRow } from '../components/HubKit'
+import { KbHubShell } from '../components/KbShells'
+import { TONE } from '../lib/attack'
+import type { Tone } from '../lib/attack'
+import { relativeTime } from '../lib/format'
+import { OWASP_LISTS } from '../lib/owasp'
+import { useMasvs, useWstg } from '../lib/owaspkb'
+import { useFrameworks } from '../lib/standards'
 
-type Resource = { to: string; name: string; icon: LucideIcon; stat?: keyof KBStats; desc: string; color: string; bg: string }
-
-const PRIMARY: Resource[] = [
-  { to: '/cwe', name: 'CWE', icon: ListTree, stat: 'cwe', desc: 'Weakness dictionary — root-cause flaw types behind CVEs', color: 'text-rose-300', bg: 'bg-rose-500/10' },
-  { to: '/attack', name: 'MITRE ATT&CK', icon: Grid3x3, stat: 'attack', desc: 'Adversary tactics & techniques across Enterprise, ICS, Mobile', color: 'text-violet-300', bg: 'bg-violet-500/10' },
-  { to: '/owasp', name: 'OWASP', icon: BookOpen, desc: 'Top 10 risk lists, ASVS, MASVS & WSTG standards', color: 'text-cyan-300', bg: 'bg-cyan-500/10' },
-  { to: '/compliance', name: 'Standards', icon: ShieldPlus, stat: 'controls', desc: 'NIST 800-53 controls, CSF 2.0 framework & OpenCRE cross-links', color: 'text-emerald-300', bg: 'bg-emerald-500/10' },
-]
-
-const SUPPORTING: Resource[] = [
-  { to: '/capec', name: 'CAPEC', icon: Swords, stat: 'capec', desc: 'Attack patterns — how weaknesses are exploited', color: 'text-amber-300', bg: 'bg-amber-500/10' },
-  { to: '/d3fend', name: 'D3FEND', icon: ShieldCheck, stat: 'd3fend', desc: 'Defensive techniques countering ATT&CK', color: 'text-emerald-300', bg: 'bg-emerald-500/10' },
-  { to: '/car', name: 'CAR', icon: Activity, stat: 'car', desc: 'Detection analytics mapped to ATT&CK', color: 'text-amber-300', bg: 'bg-amber-500/10' },
-  { to: '/compliance/csf', name: 'CSF 2.0', icon: BadgeCheck, stat: 'csf', desc: 'Cybersecurity Framework outcomes', color: 'text-violet-300', bg: 'bg-violet-500/10' },
-  { to: '/compliance/opencre', name: 'OpenCRE', icon: Network, stat: 'opencre', desc: 'Cross-standard topic references', color: 'text-sky-300', bg: 'bg-sky-500/10' },
-]
-
-const CHAIN: { label: string; to: string; verb: string }[] = [
-  { label: 'CVE', to: '/cves', verb: 'is classified under' },
-  { label: 'CWE', to: '/cwe', verb: 'exploited by' },
-  { label: 'CAPEC', to: '/capec', verb: 'maps to' },
-  { label: 'ATT&CK', to: '/attack', verb: 'countered by' },
-  { label: 'D3FEND', to: '/d3fend', verb: 'detected by' },
-  { label: 'CAR', to: '/car', verb: 'mitigated by' },
-  { label: '800-53', to: '/compliance/frameworks/nist-800-53', verb: '' },
-]
+// KnowledgeBasePage is the knowledge-base hub (/kb): one search across every
+// source, what each source holds, how they chain from a CVE to a control, and
+// when each last refreshed.
 
 function hitLink(h: KBHit): string {
   switch (h.kind) {
@@ -40,178 +25,196 @@ function hitLink(h: KBHit): string {
     case 'capec': return `/capec/${h.id}`
     case 'attack': return `/attack/techniques/${h.id}`
     case 'd3fend': return `/d3fend/${h.id}`
-    case 'car': return '/car'
+    case 'car': return `/car/${h.id}`
     case 'csf': return `/compliance/csf?q=${encodeURIComponent(h.id)}`
-    case 'asvs': return '/owasp/asvs'
+    case 'asvs': return `/owasp/asvs?q=${encodeURIComponent(h.id)}`
     case 'control': return `/compliance/frameworks/nist-800-53/${encodeURIComponent(h.id)}`
     default: return '/kb'
   }
 }
 
-const KIND_LABEL: Record<string, string> = {
-  cwe: 'CWE', capec: 'CAPEC', attack: 'ATT&CK', d3fend: 'D3FEND', car: 'CAR', csf: 'CSF', asvs: 'ASVS', control: '800-53',
+const KIND: Record<string, { label: string; tone: Tone }> = {
+  cwe: { label: 'CWE', tone: 'rose' }, capec: { label: 'CAPEC', tone: 'amber' }, attack: { label: 'ATT&CK', tone: 'red' },
+  d3fend: { label: 'D3FEND', tone: 'emerald' }, car: { label: 'CAR', tone: 'orange' }, csf: { label: 'CSF', tone: 'violet' },
+  asvs: { label: 'ASVS', tone: 'sky' }, control: { label: '800-53', tone: 'teal' },
 }
 
-const KIND_COLOR: Record<string, string> = {
-  cwe: 'text-rose-300', capec: 'text-amber-300', attack: 'text-violet-300', d3fend: 'text-emerald-300',
-  car: 'text-amber-300', csf: 'text-violet-300', asvs: 'text-cyan-300', control: 'text-emerald-300',
-}
+// The path from a vulnerability to the control that mitigates it.
+const CHAIN: { label: string; sub: string; to: string; icon: typeof Bug; tone: Tone; verb?: string }[] = [
+  { label: 'CVE', sub: 'Vulnerability', to: '/cves', icon: Bug, tone: 'zinc', verb: 'classified as' },
+  { label: 'CWE', sub: 'Weakness', to: '/cwe', icon: ListOrdered, tone: 'rose', verb: 'exploited by' },
+  { label: 'CAPEC', sub: 'Attack pattern', to: '/capec', icon: Swords, tone: 'amber', verb: 'maps to' },
+  { label: 'ATT&CK', sub: 'Technique', to: '/attack', icon: Grid3x3, tone: 'red', verb: 'countered by' },
+  { label: 'D3FEND', sub: 'Countermeasure', to: '/d3fend', icon: ShieldCheck, tone: 'emerald', verb: 'detected by' },
+  { label: 'CAR', sub: 'Analytic', to: '/car', icon: Activity, tone: 'orange', verb: 'mitigated by' },
+  { label: '800-53', sub: 'Control', to: '/compliance/frameworks/nist-800-53', icon: ShieldPlus, tone: 'teal' },
+]
 
 export function KnowledgeBasePage() {
   const stats = useQuery({ queryKey: ['kb-stats'], queryFn: () => api.kbStats() })
+  const masvs = useMasvs()
+  const wstg = useWstg()
+  const fws = useFrameworks()
+  const sync = useQuery({ queryKey: ['sync-status'], queryFn: () => api.syncStatus(), staleTime: 60_000 })
   const [query, setQuery] = useState('')
   const q = query.trim()
   const search = useQuery({ queryKey: ['kb-search', q], queryFn: () => api.kbSearch(q), enabled: q.length >= 2 })
 
-  const total = stats.data ? Object.values(stats.data).reduce((a, b) => a + b, 0) : 0
+  const s = stats.data
+  const top10 = OWASP_LISTS.reduce((n, l) => n + l.risks.length, 0)
+  const fwTotal = (fws.data?.items ?? []).reduce((n, f) => n + f.count, 0)
+  const n53 = fws.byId.get('nist-800-53')?.count
+  const n = (v: number | undefined) => (v === undefined ? '—' : v.toLocaleString())
+
+  const totals = useMemo(() => {
+    if (!s) return undefined
+    return s.cwe + s.capec + s.attack + s.d3fend + s.car + s.asvs + s.csf + s.opencre + top10 + (masvs.data?.items.length ?? 0) + (wstg.data?.items.length ?? 0) + fwTotal
+  }, [s, top10, masvs.data, wstg.data, fwTotal])
+  const requirements = s ? s.asvs + (masvs.data?.items.length ?? 0) + fwTotal + s.csf : undefined
+
+  const mitre: HubRow[] = [
+    { to: '/attack', name: 'MITRE ATT&CK', badge: 'Adversary', badgeTone: 'red', desc: 'Tactics and techniques across Enterprise, ICS and Mobile.', icon: Grid3x3, tone: 'red', value: s?.attack, unit: 'Techniques' },
+    { to: '/cwe', name: 'CWE', badge: 'Weakness', badgeTone: 'rose', desc: 'Root-cause weakness types behind every CVE.', icon: ListOrdered, tone: 'rose', value: s?.cwe, unit: 'Weaknesses' },
+    { to: '/capec', name: 'CAPEC', badge: 'Attack pattern', badgeTone: 'amber', desc: 'How weaknesses are exploited, linked to ATT&CK.', icon: Swords, tone: 'amber', value: s?.capec, unit: 'Patterns' },
+    { to: '/d3fend', name: 'D3FEND', badge: 'Defense', badgeTone: 'emerald', desc: 'Countermeasures mapped to the techniques they counter.', icon: ShieldCheck, tone: 'emerald', value: s?.d3fend, unit: 'Countermeasures' },
+    { to: '/car', name: 'CAR', badge: 'Detection', badgeTone: 'orange', desc: 'Detection analytics for ATT&CK techniques.', icon: Activity, tone: 'orange', value: s?.car, unit: 'Analytics' },
+  ]
+  const owasp: HubRow[] = [
+    { to: '/owasp/top10', name: 'OWASP Top 10', badge: 'Awareness', badgeTone: 'rose', desc: `Critical risks across ${OWASP_LISTS.length} domains — web, API, mobile, LLM and more.`, icon: ListOrdered, tone: 'rose', value: top10, unit: 'Risks' },
+    { to: '/owasp/asvs', name: 'ASVS', badge: 'Verification', badgeTone: 'sky', desc: 'Web application security requirements by level.', icon: ClipboardCheck, tone: 'sky', value: s?.asvs, unit: 'Requirements' },
+    { to: '/owasp/masvs', name: 'MASVS', badge: 'Verification', badgeTone: 'violet', desc: 'Mobile application security controls.', icon: Smartphone, tone: 'violet', value: masvs.data?.items.length, unit: 'Controls' },
+    { to: '/owasp/wstg', name: 'WSTG', badge: 'Testing', badgeTone: 'amber', desc: 'Web penetration-testing checklist with objectives.', icon: FlaskConical, tone: 'amber', value: wstg.data?.items.length, unit: 'Tests' },
+  ]
+  const standards: HubRow[] = [
+    { to: '/compliance/frameworks/nist-800-53', name: 'NIST SP 800-53', badge: 'Catalogue', badgeTone: 'teal', desc: 'Security and privacy controls, mapped to ATT&CK.', icon: ShieldPlus, tone: 'teal', value: n53, unit: 'Controls' },
+    { to: '/compliance/csf', name: 'NIST CSF 2.0', badge: 'Framework', badgeTone: 'violet', desc: 'Security outcomes across six functions.', icon: BadgeCheck, tone: 'violet', value: s?.csf, unit: 'Outcomes' },
+    { to: '/compliance/frameworks', name: 'Frameworks & standards', badge: 'GRC', badgeTone: 'emerald', desc: '800-171, SSDF, CPG, ISO 27001, PCI DSS, SOC 2, CIS.', icon: Layers, tone: 'emerald', value: fws.data?.items.length, unit: 'Frameworks' },
+    { to: '/compliance/opencre', name: 'OpenCRE', badge: 'Cross-reference', badgeTone: 'sky', desc: 'Common requirements linked across standards.', icon: Network, tone: 'sky', value: s?.opencre, unit: 'Topics' },
+  ]
+
+  const sources = sync.data?.sources ?? []
+  const updated = [
+    { source: 'attack_matrix', label: 'MITRE ATT&CK' },
+    { source: 'cwe', label: 'CWE' },
+    { source: 'capec', label: 'CAPEC' },
+    { source: 'd3fend', label: 'D3FEND' },
+    { source: 'asvs', label: 'OWASP ASVS' },
+    { source: 'frameworks', label: 'Frameworks & standards' },
+  ].map((u) => ({ ...u, at: sources.find((x) => x.source === u.source)?.last_success_at }))
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Knowledge base"
-        subtitle="The reference layer behind every CVE — weaknesses, attack patterns, techniques, defenses and compliance controls, all interlinked."
-      />
+    <KbHubShell title="Knowledge Base" subtitle="The reference layer behind every CVE — weaknesses, attack patterns, techniques, defenses, testing guides and compliance controls, all interlinked.">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
+        <StatCard icon={Library} tone="violet" value={n(totals)} label="Total entries" />
+        <StatCard icon={Grid3x3} tone="red" value={n(s?.attack)} label="ATT&CK techniques" to="/attack/techniques" />
+        <StatCard icon={ListOrdered} tone="rose" value={n(s?.cwe)} label="CWE weaknesses" to="/cwe/weaknesses" />
+        <StatCard icon={BookOpen} tone="sky" value={n(top10)} label="OWASP Top 10 risks" to="/owasp/top10" />
+        <StatCard icon={Scale} tone="emerald" value={n(requirements)} label="Controls & requirements" to="/compliance" />
+      </div>
 
-      {/* Stats strip + search */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          {stats.data && (
-            <>
-              <div>
-                <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums">{total.toLocaleString()}</div>
-                <div className="text-[11px] font-medium tracking-wider text-zinc-500 uppercase">total entries</div>
-              </div>
-              <div className="hidden h-8 w-px bg-zinc-800 sm:block" />
-              <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {([...PRIMARY, ...SUPPORTING] as Resource[]).map((r) => {
-                  const count = r.stat && stats.data ? stats.data[r.stat] : undefined
-                  if (count === undefined) return null
-                  return (
-                    <Link key={r.to} to={r.to} className="group flex items-center gap-1.5 text-xs">
-                      <span className={`${r.color} transition-colors group-hover:brightness-125`}>{r.name}</span>
-                      <span className="font-semibold text-zinc-300 tabular-nums">{count.toLocaleString()}</span>
-                    </Link>
-                  )
-                })}
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="relative mt-4">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-zinc-500" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search across all sources — CWE, technique, control, requirement..."
-            className="w-full rounded-lg border border-zinc-700/50 bg-zinc-800/50 py-2.5 pl-9 pr-3 text-sm text-zinc-200 placeholder-zinc-600 focus:border-cyan-400/40 focus:ring-1 focus:ring-cyan-400/20 focus:outline-none"
+            placeholder="Search every source — CWE, CAPEC, technique, countermeasure, analytic, control, requirement…"
+            className="w-full rounded-xl border border-zinc-700/60 bg-zinc-950/60 py-3.5 pr-4 pl-12 text-sm text-zinc-200 placeholder-zinc-600 focus:border-violet-400/50 focus:ring-1 focus:ring-violet-400/20 focus:outline-none"
           />
         </div>
-
         {q.length >= 2 && (
           <div className="mt-3">
-            {search.isPending ? (
-              <p className="py-2 text-sm text-zinc-500">Searching...</p>
-            ) : (search.data?.items.length ?? 0) === 0 ? (
-              <p className="py-2 text-sm text-zinc-500">No matches.</p>
-            ) : (
+            {search.isPending ? <p className="px-1 py-2 text-sm text-zinc-500">Searching…</p> : (search.data?.items.length ?? 0) === 0 ? <p className="px-1 py-2 text-sm text-zinc-500">No matches for “{q}”.</p> : (
               <>
-                <div className="mb-2 text-xs text-zinc-500">{search.data!.items.length} results</div>
-                <ul className="divide-y divide-zinc-800/50">
-                  {search.data!.items.map((h, i) => (
-                    <li key={`${h.kind}-${h.id}-${i}`}>
-                      <Link to={hitLink(h)} className="group flex items-center gap-3 rounded-md py-2 px-1 transition-colors hover:bg-zinc-800/40">
-                        <span className={`w-14 shrink-0 text-[11px] font-semibold uppercase ${KIND_COLOR[h.kind] ?? 'text-zinc-500'}`}>{KIND_LABEL[h.kind] ?? h.kind}</span>
-                        <span className="font-mono text-xs text-zinc-400">{h.id}</span>
-                        <span className="min-w-0 flex-1 truncate text-sm text-zinc-300 group-hover:text-cyan-200">{h.title}</span>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-700 group-hover:text-zinc-400" />
-                      </Link>
-                    </li>
-                  ))}
+                <div className="mb-2 px-1 text-xs text-zinc-500">{search.data!.items.length} results</div>
+                <ul className="divide-y divide-zinc-800/60">
+                  {search.data!.items.map((h, i) => {
+                    const k = KIND[h.kind] ?? { label: h.kind, tone: 'zinc' as Tone }
+                    return (
+                      <li key={`${h.kind}-${h.id}-${i}`}>
+                        <Link to={hitLink(h)} className="group flex items-center gap-3 rounded-md px-1 py-2 transition-colors hover:bg-zinc-800/40">
+                          <span className={`w-16 shrink-0 rounded px-1.5 py-0.5 text-center text-[11px] font-semibold ring-1 ring-inset ${TONE[k.tone].pill}`}>{k.label}</span>
+                          <span className="w-28 shrink-0 truncate font-mono text-xs text-sky-400">{h.id}</span>
+                          <span className="min-w-0 flex-1 truncate text-sm text-zinc-300 group-hover:text-white">{h.title}</span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-zinc-600 group-hover:text-zinc-400" />
+                        </Link>
+                      </li>
+                    )
+                  })}
                 </ul>
               </>
             )}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Primary resources */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {PRIMARY.map((r) => <PrimaryTile key={r.to} r={r} stats={stats.data} />)}
-      </div>
-
-      {/* Supporting references */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Supporting references</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SUPPORTING.map((r) => <SupportingTile key={r.to} r={r} stats={stats.data} />)}
+      <section className="grid overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex gap-4 p-5">
+          <Info className="mt-0.5 h-7 w-7 shrink-0 text-violet-400" />
+          <div>
+            <h2 className="text-lg font-semibold text-zinc-100">About the Knowledge Base</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">Every CVE in Pahredar connects to reference knowledge: the weakness behind it (CWE), how it is exploited (CAPEC), the adversary technique it enables (ATT&CK), the defenses and detections that answer it (D3FEND, CAR), and the controls that mitigate it (NIST 800-53 and other frameworks). OWASP's standards cover how to build and test against those weaknesses.</p>
+          </div>
+        </div>
+        <div className="border-t border-zinc-800 p-5 lg:border-t-0 lg:border-l">
+          <h3 className="text-lg font-semibold text-zinc-100">Key benefits</h3>
+          <ul className="mt-3 space-y-2.5 text-sm text-zinc-300">
+            {['One search across every source', 'Cross-linked from CVE to control', 'Synced from MITRE, OWASP, NIST and CISA'].map((h) => (
+              <li key={h} className="flex items-start gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />{h}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* How they connect — visual chain */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 py-4">
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">How they connect</h3>
-        <div className="flex flex-wrap items-center gap-y-2">
-          {CHAIN.map((step) => (
-            <div key={step.label} className="flex items-center">
-              <Link to={step.to} className="rounded-md bg-zinc-800/80 px-2.5 py-1 text-xs font-semibold text-cyan-300 transition-colors hover:bg-zinc-700 hover:text-cyan-200">{step.label}</Link>
-              {step.verb && (
-                <>
-                  <span className="mx-2 text-[11px] text-zinc-600">{step.verb}</span>
-                  <ArrowRight className="mr-2 h-3 w-3 text-zinc-700" />
-                </>
-              )}
-            </div>
-          ))}
-        </div>
+      <div className="grid gap-5 xl:grid-cols-3">
+        <Column title="MITRE" icon={Grid3x3} tone="red" to="/attack" action="Open MITRE" rows={mitre} n={n} />
+        <Column title="OWASP" icon={BookOpen} tone="sky" to="/owasp" action="Open OWASP" rows={owasp} n={n} />
+        <Column title="Standards" icon={Scale} tone="emerald" to="/compliance" action="Open Standards" rows={standards} n={n} />
       </div>
-    </div>
-  )
-}
 
-function PrimaryTile({ r, stats }: { r: Resource; stats?: KBStats }) {
-  const Icon = r.icon
-  const count = r.stat && stats ? stats[r.stat] : undefined
-  return (
-    <Link to={r.to} className="group">
-      <div className="flex items-start gap-4 rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 py-4 transition-colors hover:border-zinc-700">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${r.bg}`}>
-          <Icon className={`h-5 w-5 ${r.color}`} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-zinc-100 group-hover:text-cyan-200">{r.name}</span>
-            {count !== undefined && (
-              <span className="rounded-md bg-zinc-800/80 px-2 py-0.5 text-[11px] font-semibold text-zinc-400 tabular-nums">{count.toLocaleString()}</span>
-            )}
-            <ChevronRight className="ml-auto h-4 w-4 text-zinc-700 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-500" />
+      <Card title="How they connect" icon={Workflow} tone="violet">
+          <div className="flex flex-wrap items-stretch justify-center gap-y-3">
+            {CHAIN.map((c) => {
+              const Icon = c.icon
+              return (
+                <div key={c.label} className="flex items-center">
+                  <Link to={c.to} className={`flex w-24 flex-col items-center gap-1.5 rounded-xl p-2.5 text-center ring-1 transition-colors hover:brightness-125 ${TONE[c.tone].tile}`}>
+                    <Icon className={`h-5 w-5 ${TONE[c.tone].text}`} />
+                    <span className="text-sm font-semibold text-zinc-100">{c.label}</span>
+                    <span className="text-[10px] text-zinc-500">{c.sub}</span>
+                  </Link>
+                  {c.verb && (
+                    <div className="flex w-16 flex-col items-center px-1 text-center">
+                      <ArrowRight className="h-4 w-4 text-zinc-600" />
+                      <span className="text-[10px] leading-tight text-zinc-500">{c.verb}</span>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
-          <p className="mt-1 text-sm leading-relaxed text-zinc-500">{r.desc}</p>
-        </div>
-      </div>
-    </Link>
-  )
-}
+          <p className="mt-4 text-center text-xs text-zinc-500">Open any CVE to follow this chain: its CWE, the CAPEC patterns and ATT&CK techniques behind it, then the D3FEND countermeasures, CAR analytics and 800-53 controls.</p>
+      </Card>
 
-function SupportingTile({ r, stats }: { r: Resource; stats?: KBStats }) {
-  const Icon = r.icon
-  const count = r.stat && stats ? stats[r.stat] : undefined
-  return (
-    <Link to={r.to} className="group">
-      <div className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3 transition-colors hover:border-zinc-700">
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${r.bg}`}>
-          <Icon className={`h-4 w-4 ${r.color}`} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-zinc-100 group-hover:text-cyan-200">{r.name}</span>
-            {count !== undefined && (
-              <span className="rounded bg-zinc-800/80 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400 tabular-nums">{count.toLocaleString()}</span>
-            )}
-          </div>
-          <p className="mt-0.5 text-xs text-zinc-500">{r.desc}</p>
-        </div>
-      </div>
-    </Link>
+      <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/sync">Sync status</ActionLink>}>
+          <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            {updated.map((u) => (
+              <li key={u.source} className="flex items-center gap-3 text-sm">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-violet-400" />
+                <span className="min-w-0 flex-1 truncate text-zinc-200">{u.label}</span>
+                <span className="shrink-0 text-xs text-zinc-500">{u.at ? relativeTime(u.at) : sync.isPending ? '…' : 'not yet'}</span>
+              </li>
+            ))}
+          </ul>
+      </Card>
+
+      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 py-4">
+        <span className="mr-2 flex items-center gap-2 text-sm font-semibold text-zinc-100"><Zap className="h-5 w-5 text-violet-400" />Quick actions</span>
+        <QuickAction to="/attack/techniques" icon={Grid3x3} tone="red">ATT&CK techniques</QuickAction>
+        <QuickAction to="/cwe/weaknesses" icon={ListOrdered} tone="rose">CWE weaknesses</QuickAction>
+        <QuickAction to="/owasp/top10" icon={BookOpen} tone="sky">OWASP Top 10</QuickAction>
+        <QuickAction to="/compliance/frameworks" icon={Scale} tone="emerald">Compliance frameworks</QuickAction>
+      </section>
+    </KbHubShell>
   )
 }

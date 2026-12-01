@@ -36,6 +36,7 @@ const BRANDS = {
   owasp: { name: 'OWASP', word: 'text-sky-500', art: { main: '#0ea5e9', light: '#38bdf8', pale: '#7dd3fc' } },
   nist: { name: 'NIST', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
   opencre: { name: 'OpenCRE', word: 'text-emerald-500', art: { main: '#10b981', light: '#34d399', pale: '#6ee7b7' } },
+  kb: { name: 'KB', word: 'text-violet-400', art: { main: '#8b5cf6', light: '#a78bfa', pale: '#c4b5fd' } },
 } as const
 
 // MitreShell is the frame every knowledge-base page sits in (MITRE frameworks

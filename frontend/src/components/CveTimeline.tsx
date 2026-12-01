@@ -52,7 +52,7 @@ function intervals(c: CveDetail): { label: string; value: string; tone: Tone; ic
 export function TimelineCard({ c }: { c: CveDetail }) {
   // Group events by day; repeated events of one type on a day fold together.
   const days = useMemo(() => {
-    const sorted = [...c.timeline].sort((a, b) => a.date.localeCompare(b.date))
+    const sorted = [...c.timeline].sort((a, b) => b.date.localeCompare(a.date))
     const out: { day: string; items: { type: string; details: string[] }[] }[] = []
     for (const e of sorted) {
       let g = out[out.length - 1]
@@ -88,13 +88,13 @@ export function TimelineCard({ c }: { c: CveDetail }) {
       <ol>
         {days.map((g, gi) => {
           const prev = days[gi - 1]
-          const delta = prev ? new Date(g.day).getTime() - new Date(prev.day).getTime() : 0
+          const delta = prev ? new Date(prev.day).getTime() - new Date(g.day).getTime() : 0
           return (
             <li key={g.day}>
               {prev && delta > DAY && (
                 <div className="flex items-center gap-3 py-1 pl-[15px]">
                   <span className="h-6 border-l border-dashed border-zinc-700" />
-                  <span className="text-[11px] text-zinc-600">{gap(delta)} later</span>
+                  <span className="text-[11px] text-zinc-600">{gap(delta)} earlier</span>
                 </div>
               )}
               <div className="grid grid-cols-[2rem_1fr] gap-x-3">

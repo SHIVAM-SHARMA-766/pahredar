@@ -29,6 +29,8 @@ import type {
   D3fendDetail,
   Channel,
   Client,
+  ClientOverview,
+  ClientProfile,
   CveDetail,
   CveLibrary,
   EscalationPolicy,
@@ -224,6 +226,15 @@ export const api = {
     }),
   logout: () => request<{ ok: boolean }>('/api/v1/auth/logout', { method: 'POST' }),
   users: () => request<{ items: User[] }>('/api/v1/users'),
+  clientOverview: (id: number) => request<ClientOverview>(`/api/v1/clients/${id}/overview`),
+  updateClientProfile: (id: number, body: Partial<ClientProfile>) =>
+    request<Client>(`/api/v1/clients/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  createClientFull: (body: { slug?: string } & Partial<ClientProfile>) =>
+    request<Client>('/api/v1/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  setClientStep: (id: number, step: string, done: boolean) =>
+    request<{ ok: boolean }>(`/api/v1/clients/${id}/steps/${step}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ done }) }),
+  setClientUser: (id: number, userId: number, on: boolean) =>
+    request<{ ok: boolean }>(`/api/v1/clients/${id}/users/${userId}`, { method: on ? 'PUT' : 'DELETE' }),
   createUser: (body: { email: string; password: string; role: string }) =>
     request<User>('/api/v1/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   updateUser: (id: number, body: { role?: string; disabled?: boolean }) =>

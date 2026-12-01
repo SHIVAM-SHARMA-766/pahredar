@@ -1,93 +1,91 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, Loader2, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useQueries, useQuery } from '@tanstack/react-query'
+import { ArrowRight, Building2, Lock, Plus } from 'lucide-react'
+import { Link } from 'react-router'
 import { api } from '../api/client'
-import type { Client } from '../api/types'
-import { Card, ErrorBox, PageHeader, Spinner, Tag } from '../components/ui'
-import { relativeTime } from '../lib/format'
+import type { Client, ClientOverview } from '../api/types'
+import { Empty, ErrorPanel, Loading } from '../components/AttackKit'
+import { CLIENT_STATUS, ClientShell, StepTrack } from '../components/ClientKit'
+import { Pill } from '../components/InventoryKit'
+import { useAuth } from '../lib/auth'
 import { useOrigin } from '../lib/origin'
 
-// Admin-only client (tenant) management. Assets belong to a client; operators
-// and viewers only see the clients they are assigned to (on the Users page).
+// Clients: every engagement as a card — where onboarding stands (seven
+// steps from details to the first inventory review), what is recorded and
+// what needs attention. Each card opens the client's own page.
 
 export function ClientsPage() {
   useOrigin('Clients')
-  const qc = useQueryClient()
-  const clients = useQuery({ queryKey: ['clients'], queryFn: api.clients })
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['clients'] })
-
-  const [name, setName] = useState('')
-  const [notes, setNotes] = useState('')
-  const [err, setErr] = useState('')
-
-  const create = useMutation({
-    mutationFn: () => api.createClient({ name: name.trim(), notes: notes.trim() }),
-    onSuccess: () => { setName(''); setNotes(''); setErr(''); invalidate() },
-    onError: (e: unknown) => setErr(e instanceof Error ? e.message : 'Could not create the client.'),
+  const { isAuthenticated, openLogin, can } = useAuth()
+  const clients = useQuery({ queryKey: ['clients'], queryFn: api.clients, enabled: isAuthenticated })
+  const overviews = useQueries({
+    queries: (clients.data?.items ?? []).map((c) => ({ queryKey: ['client-overview', c.id], queryFn: () => api.clientOverview(c.id) })),
   })
 
+  if (!isAuthenticated) {
+    return (
+      <ClientShell title="Clients">
+        <section className="flex flex-col items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-6 py-14 text-center">
+          <Lock className="h-7 w-7 text-cyan-400" />
+          <h2 className="text-lg font-semibold text-white">Sign in to see your clients</h2>
+          <button onClick={openLogin} className="mt-1 rounded-lg bg-cyan-500/15 px-4 py-2 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25">Sign in</button>
+        </section>
+      </ClientShell>
+    )
+  }
+
+  const items = clients.data?.items ?? []
+  const byStatus = (s: string) => items.filter((c) => c.status === s).length
   return (
-    <>
-      <PageHeader title="Clients" subtitle="The tenants whose assets you watch. Each asset belongs to a client; assign users to clients on the Users page." />
-
-      <Card title="Add a client" className="mb-6">
-        <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate() }} className="flex flex-wrap items-end gap-3">
-          <label className="min-w-56 flex-1 text-sm">
-            <span className="mb-1 block text-[11px] tracking-wider text-zinc-500 uppercase">Name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Suzuki Digital"
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-cyan-400/40 focus:outline-none" />
-          </label>
-          <label className="min-w-56 flex-1 text-sm">
-            <span className="mb-1 block text-[11px] tracking-wider text-zinc-500 uppercase">Notes (optional)</span>
-            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Infra security engagement"
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-cyan-400/40 focus:outline-none" />
-          </label>
-          <button type="submit" disabled={!name.trim() || create.isPending}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-400 disabled:opacity-50">
-            {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add
-          </button>
-        </form>
-        {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
-      </Card>
-
-      <Card title={clients.data ? `Clients (${clients.data.items.length})` : 'Clients'}>
-        {clients.isPending ? <Spinner /> : clients.isError ? <ErrorBox error={clients.error} /> : clients.data.items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-500">No clients yet. Add one above.</p>
-        ) : (
-          <ul className="divide-y divide-zinc-800">
-            {clients.data.items.map((c) => <ClientRow key={c.id} c={c} onChange={invalidate} />)}
-          </ul>
-        )}
-      </Card>
-    </>
+    <ClientShell title="Clients" subtitle="Each client is an engagement with a workflow: record the details, add their accounts, build the inventory, map relations and SBOMs, give people access, switch on monitoring, then review it regularly.">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-2 text-sm">
+          {(['onboarding', 'active', 'paused', 'offboarded'] as const).filter(byStatus).map((s) => <Pill key={s} tone={CLIENT_STATUS[s].tone}>{byStatus(s)} {CLIENT_STATUS[s].label.toLowerCase()}</Pill>)}
+        </div>
+        {can('admin') && <Link to="/clients/new" className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-4 py-2 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25"><Plus className="h-4 w-4" />New client</Link>}
+      </div>
+      {clients.isPending ? <Loading /> : clients.isError ? <ErrorPanel error={clients.error} /> : items.length === 0 ? (
+        <Empty>No clients yet.{can('admin') && <> <Link to="/clients/new" className="text-cyan-300">Start onboarding one</Link>.</>}</Empty>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          {items.map((c, i) => <ClientCard key={c.id} c={c} o={overviews[i]?.data} />)}
+        </div>
+      )}
+    </ClientShell>
   )
 }
 
-function ClientRow({ c, onChange }: { c: Client; onChange: () => void }) {
-  const [err, setErr] = useState('')
-  const remove = () => {
-    if (!window.confirm(`Delete client ${c.name}? Its assets and incidents are removed too.`)) return
-    setErr('')
-    api.deleteClient(c.id).then(onChange).catch((e) => setErr(e instanceof Error ? e.message : 'Delete failed.'))
-  }
+function ClientCard({ c, o }: { c: Client; o?: ClientOverview }) {
+  const st = CLIENT_STATUS[c.status] ?? CLIENT_STATUS.onboarding
+  const next = o?.steps.find((s) => !s.done)
+  const n = o?.counts
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-500/10 ring-1 ring-violet-400/25">
-        <Building2 className="h-4 w-4 text-violet-300" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-zinc-100">{c.name}</span>
-          <Tag tone="zinc">{c.slug}</Tag>
+    <Link to={`/clients/${c.slug}`} className="group flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 transition-colors hover:border-zinc-700 hover:bg-zinc-900/70">
+      <div className="flex items-start gap-3 p-5 pb-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 ring-1 ring-cyan-500/25"><Building2 className="h-5 w-5 text-cyan-400" /></span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold text-white">{c.name}</h2>
+            <Pill tone={st.tone}>{st.label}</Pill>
+          </div>
+          <p className="mt-0.5 line-clamp-2 text-xs text-zinc-500">{c.engagement || c.notes || 'No engagement details yet.'}</p>
         </div>
-        <div className="mt-0.5 text-xs text-zinc-500">
-          {c.notes && <span className="text-zinc-400">{c.notes} · </span>}added {relativeTime(c.created_at)}
-        </div>
-        {err && <p className="mt-1 text-xs text-red-300">{err}</p>}
       </div>
-      <button onClick={remove} title="Delete client" className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-800 hover:text-red-300">
-        <Trash2 className="h-4 w-4" />
-      </button>
-    </li>
+      <div className="px-5">
+        <div className="mb-1.5 flex items-baseline justify-between text-[11px]">
+          <span className="text-zinc-500">Onboarding</span>
+          <span className="text-zinc-300 tabular-nums">{o ? `${o.done} of ${o.steps.length}` : '…'}</span>
+        </div>
+        {o && <StepTrack steps={o.steps} compact />}
+      </div>
+      <dl className="mt-4 grid grid-cols-4 gap-px border-y border-zinc-800/70 bg-zinc-800/60 text-center">
+        {([['accounts', n?.accounts], ['assets', n?.assets], ['SBOM', n ? `${n.sbom_covered}/${n.sbom_targets}` : undefined], ['incidents', n?.open_incidents]] as [string, number | string | undefined][]).map(([l, v]) => (
+          <div key={l} className="bg-zinc-950/60 px-2 py-2"><div className={`text-sm font-semibold tabular-nums ${l === 'incidents' && v ? 'text-red-300' : 'text-zinc-100'}`}>{v ?? '—'}</div><div className="text-[10px] text-zinc-500">{l}</div></div>
+        ))}
+      </dl>
+      <div className="flex items-center gap-2 px-5 py-3 text-xs">
+        {next ? <><span className="text-zinc-500">Next:</span><span className="min-w-0 flex-1 truncate text-zinc-300">{next.title} — {next.detail}</span></> : <span className="flex-1 text-emerald-300">Onboarding complete</span>}
+        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-zinc-600 group-hover:text-white" />
+      </div>
+    </Link>
   )
 }

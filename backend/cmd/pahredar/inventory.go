@@ -27,11 +27,12 @@ type invFile struct {
 }
 
 type invClient struct {
-	Slug      string         `json:"slug"`
-	Name      string         `json:"name"`
-	Notes     string         `json:"notes"`
-	Accounts  []db.AccountIn `json:"accounts"`
-	Assets    []invAsset     `json:"assets"`
+	Slug      string            `json:"slug"`
+	Name      string            `json:"name"`
+	Notes     string            `json:"notes"`
+	Profile   *db.ClientProfile `json:"profile"` // engagement, contact, scope, started_on, status
+	Accounts  []db.AccountIn    `json:"accounts"`
+	Assets    []invAsset        `json:"assets"`
 	Relations []struct {
 		From string `json:"from"`
 		To   string `json:"to"`
@@ -80,6 +81,16 @@ func inventoryCmd(ctx context.Context, cfg config.Config, args []string) error {
 		cid, err := store.EnsureClient(ctx, c.Slug, c.Name, c.Notes)
 		if err != nil {
 			return fmt.Errorf("client %s: %w", c.Slug, err)
+		}
+		if c.Profile != nil {
+			p := *c.Profile
+			p.Name, p.Notes = c.Name, c.Notes
+			if p.Status == "" {
+				p.Status = "onboarding"
+			}
+			if _, err := store.UpdateClientProfile(ctx, cid, p); err != nil {
+				return fmt.Errorf("client %s profile: %w", c.Slug, err)
+			}
 		}
 		accounts := map[string]int64{}
 		for _, a := range c.Accounts {

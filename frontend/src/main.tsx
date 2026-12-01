@@ -25,6 +25,8 @@ const IncidentsPage = lazy(() => import('./pages/IncidentsPage').then((m) => ({ 
 const SyncPage = lazy(() => import('./pages/SyncPage').then((m) => ({ default: m.SyncPage })))
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })))
 const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ default: m.ClientsPage })))
+const ClientDetailPage = lazy(() => import('./pages/ClientDetailPage').then((m) => ({ default: m.ClientDetailPage })))
+const ClientWizardPage = lazy(() => import('./pages/ClientWizardPage').then((m) => ({ default: m.ClientWizardPage })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
 const ThreatsPage = lazy(() => import('./pages/ThreatsPage').then((m) => ({ default: m.ThreatsPage })))
 const ToolDashboardPage = lazy(() => import('./pages/ToolDashboardPage').then((m) => ({ default: m.ToolDashboardPage })))
@@ -194,6 +196,8 @@ const router = createBrowserRouter([
       { path: 'sync', element: page(<SyncPage />) },
       { path: 'users', element: page(<UsersPage />) },
       { path: 'clients', element: page(<ClientsPage />) },
+      { path: 'clients/new', element: page(<ClientWizardPage />) },
+      { path: 'clients/:slug', element: page(<ClientDetailPage />) },
       { path: '*', element: <ErrorBox error="Page not found." /> },
     ],
   },

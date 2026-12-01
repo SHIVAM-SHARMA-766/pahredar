@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
@@ -39,11 +40,10 @@ func (s *Service) listClients(w http.ResponseWriter, r *http.Request) {
 
 func (s *Service) createClient(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Name  string `json:"name"`
-		Slug  string `json:"slug"`
-		Notes string `json:"notes"`
+		Slug string `json:"slug"`
+		db.ClientProfile
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&body); err != nil {
 		platform.WriteError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -69,24 +69,73 @@ func (s *Service) createClient(w http.ResponseWriter, r *http.Request) {
 		platform.InternalError(w, r, err)
 		return
 	}
+	if body.Status == "" {
+		body.Status = "onboarding"
+	}
+	if clientStatuses[body.Status] {
+		body.Name = c.Name
+		if c2, err := s.Store.UpdateClientProfile(r.Context(), c.ID, body.ClientProfile); err == nil {
+			c = c2
+		}
+	}
 	s.Log.Info("admin created client", "client_id", c.ID, "slug", c.Slug)
 	platform.WriteJSON(w, http.StatusCreated, c)
 }
 
+// patchClient updates a client's name, notes and engagement profile; fields
+// left out of the body keep their value.
 func (s *Service) patchClient(w http.ResponseWriter, r *http.Request) {
 	id, ok := pathID(w, r)
 	if !ok {
 		return
 	}
-	var body struct {
-		Name  string `json:"name"`
-		Notes string `json:"notes"`
+	c, err := s.Store.GetClient(r.Context(), id)
+	if err != nil {
+		platform.WriteError(w, http.StatusNotFound, "no such client")
+		return
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+	p := db.ClientProfile{Name: c.Name, Notes: c.Notes, Engagement: c.Engagement, ContactName: c.ContactName,
+		ContactEmail: c.ContactEmail, Scope: c.Scope, StartedOn: c.StartedOn, Status: c.Status}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&p); err != nil {
 		platform.WriteError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	c, err := s.Store.UpdateClient(r.Context(), id, body.Name, body.Notes)
+	p.Name = strings.TrimSpace(p.Name)
+	if p.Name == "" || !clientStatuses[p.Status] {
+		platform.WriteError(w, http.StatusBadRequest, "name is required and status must be onboarding, active, paused or offboarded")
+		return
+	}
+	out, err := s.Store.UpdateClientProfile(r.Context(), id, p)
+	if err != nil {
+		platform.WriteError(w, http.StatusBadRequest, "could not save: check the start date (YYYY-MM-DD)")
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, out)
+}
+
+var clientStatuses = map[string]bool{"onboarding": true, "active": true, "paused": true, "offboarded": true}
+
+// clientInScope parses {id} and checks the caller may see that client.
+func clientInScope(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return 0, false
+	}
+	if !platform.PrincipalFrom(r.Context()).CanAccessClient(id) {
+		platform.WriteError(w, http.StatusNotFound, "no such client")
+		return 0, false
+	}
+	return id, true
+}
+
+// clientOverview is the client's workflow view: onboarding steps, the
+// numbers behind them, the people with access and recent activity.
+func (s *Service) clientOverview(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientInScope(w, r)
+	if !ok {
+		return
+	}
+	o, err := s.Store.ClientOverview(r.Context(), id)
 	if db.IsNotFound(err) {
 		platform.WriteError(w, http.StatusNotFound, "no such client")
 		return
@@ -95,7 +144,53 @@ func (s *Service) patchClient(w http.ResponseWriter, r *http.Request) {
 		platform.InternalError(w, r, err)
 		return
 	}
-	platform.WriteJSON(w, http.StatusOK, c)
+	platform.WriteJSON(w, http.StatusOK, o)
+}
+
+var manualSteps = map[string]bool{"access": true, "monitoring": true}
+
+// setClientStep confirms (or clears) a step that can be done by hand.
+func (s *Service) setClientStep(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientInScope(w, r)
+	if !ok {
+		return
+	}
+	step := r.PathValue("step")
+	var body struct {
+		Done bool `json:"done"`
+	}
+	if !manualSteps[step] || json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body) != nil {
+		platform.WriteError(w, http.StatusBadRequest, "unknown step or bad body")
+		return
+	}
+	if err := s.Store.SetClientStep(r.Context(), id, step, body.Done, platform.PrincipalFrom(r.Context()).Name); err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// clientUser adds (PUT) or removes (DELETE) one user's access to a client.
+func (s *Service) clientUser(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	uid, err := strconv.ParseInt(r.PathValue("uid"), 10, 64)
+	if err != nil {
+		platform.WriteError(w, http.StatusBadRequest, "bad user id")
+		return
+	}
+	if r.Method == http.MethodDelete {
+		err = s.Store.RemoveUserClient(r.Context(), uid, id)
+	} else {
+		err = s.Store.AddUserClient(r.Context(), uid, id)
+	}
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
 func (s *Service) deleteClient(w http.ResponseWriter, r *http.Request) {

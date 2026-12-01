@@ -68,7 +68,7 @@ export function AssetsPage() {
   return (
     <InventoryShell
       title={client ? client.name : 'Inventory'}
-      subtitle={client ? (client.notes || 'Accounts, applications and infrastructure of this client.') : 'Every client’s accounts — cloud, on-prem and SaaS — and what runs in them: applications, APIs, servers, data, networks, DNS and code, with owners, relations and SBOMs.'}
+      subtitle={client ? <>{client.engagement || client.notes || 'Accounts, applications and infrastructure of this client.'} <Link to={`/clients/${client.slug}`} className="whitespace-nowrap text-cyan-300 hover:text-cyan-200">Client workflow →</Link></> : 'Every client’s accounts — cloud, on-prem and SaaS — and what runs in them: applications, APIs, servers, data, networks, DNS and code, with owners, relations and SBOMs.'}
       nav={nav}
       crumbs={client ? [{ label: client.name }] : undefined}
     >

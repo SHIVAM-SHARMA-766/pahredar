@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -17,6 +18,27 @@ type Client struct {
 	Slug      string    `json:"slug"`
 	Notes     string    `json:"notes,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
+	// Engagement profile (migration 00062).
+	Engagement   string          `json:"engagement"`
+	ContactName  string          `json:"contact_name"`
+	ContactEmail string          `json:"contact_email"`
+	Scope        string          `json:"scope"`
+	StartedOn    *string         `json:"started_on,omitempty"` // YYYY-MM-DD
+	Status       string          `json:"status"`
+	Steps        json.RawMessage `json:"steps"`
+}
+
+// clientCols is the client row in scanClient order; p is the table alias.
+func clientCols(p string) string {
+	c := []string{"id", "name", "slug", "notes", "created_at", "engagement", "contact_name", "contact_email", "scope", "to_char(started_on, 'YYYY-MM-DD')", "status", "steps"}
+	for i, x := range c {
+		if strings.HasPrefix(x, "to_char(") {
+			c[i] = "to_char(" + p + "started_on, 'YYYY-MM-DD')"
+		} else {
+			c[i] = p + x
+		}
+	}
+	return strings.Join(c, ", ")
 }
 
 // ErrClientExists is returned when a slug is already taken.
@@ -24,7 +46,7 @@ var ErrClientExists = errors.New("a client with that slug already exists")
 
 func scanClient(row pgx.Row) (Client, error) {
 	var c Client
-	err := row.Scan(&c.ID, &c.Name, &c.Slug, &c.Notes, &c.CreatedAt)
+	err := row.Scan(&c.ID, &c.Name, &c.Slug, &c.Notes, &c.CreatedAt, &c.Engagement, &c.ContactName, &c.ContactEmail, &c.Scope, &c.StartedOn, &c.Status, &c.Steps)
 	return c, err
 }
 
@@ -32,7 +54,7 @@ func scanClient(row pgx.Row) (Client, error) {
 func (s *Store) CreateClient(ctx context.Context, name, slug, notes string) (Client, error) {
 	c, err := scanClient(s.pool.QueryRow(ctx, `
 		INSERT INTO client (name, slug, notes) VALUES ($1, $2, $3)
-		RETURNING id, name, slug, notes, created_at`,
+		RETURNING `+clientCols("")+``,
 		strings.TrimSpace(name), strings.TrimSpace(slug), notes))
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
@@ -43,13 +65,13 @@ func (s *Store) CreateClient(ctx context.Context, name, slug, notes string) (Cli
 
 // ListClients returns all clients, oldest first.
 func (s *Store) ListClients(ctx context.Context) ([]Client, error) {
-	return s.queryClients(ctx, `SELECT id, name, slug, notes, created_at FROM client ORDER BY id`)
+	return s.queryClients(ctx, `SELECT `+clientCols("")+` FROM client ORDER BY id`)
 }
 
 // ClientsForUser returns the clients a user is assigned to.
 func (s *Store) ClientsForUser(ctx context.Context, userID int64) ([]Client, error) {
 	return s.queryClients(ctx, `
-		SELECT c.id, c.name, c.slug, c.notes, c.created_at
+		SELECT `+clientCols("c.")+`
 		FROM client c JOIN user_client uc ON uc.client_id = c.id
 		WHERE uc.user_id = $1 ORDER BY c.id`, userID)
 }
@@ -62,8 +84,8 @@ func (s *Store) queryClients(ctx context.Context, q string, args ...any) ([]Clie
 	defer rows.Close()
 	out := []Client{}
 	for rows.Next() {
-		var c Client
-		if err := rows.Scan(&c.ID, &c.Name, &c.Slug, &c.Notes, &c.CreatedAt); err != nil {
+		c, err := scanClient(rows)
+		if err != nil {
 			return nil, err
 		}
 		out = append(out, c)
@@ -74,14 +96,14 @@ func (s *Store) queryClients(ctx context.Context, q string, args ...any) ([]Clie
 // GetClient returns one client, or pgx.ErrNoRows.
 func (s *Store) GetClient(ctx context.Context, id int64) (Client, error) {
 	return scanClient(s.pool.QueryRow(ctx, `
-		SELECT id, name, slug, notes, created_at FROM client WHERE id = $1`, id))
+		SELECT `+clientCols("")+` FROM client WHERE id = $1`, id))
 }
 
 // UpdateClient updates a client's name and notes.
 func (s *Store) UpdateClient(ctx context.Context, id int64, name, notes string) (Client, error) {
 	return scanClient(s.pool.QueryRow(ctx, `
 		UPDATE client SET name = $2, notes = $3 WHERE id = $1
-		RETURNING id, name, slug, notes, created_at`, id, strings.TrimSpace(name), notes))
+		RETURNING `+clientCols("")+``, id, strings.TrimSpace(name), notes))
 }
 
 // DeleteClient removes a client. Returns rows deleted (0 if unknown).

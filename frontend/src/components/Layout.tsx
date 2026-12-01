@@ -43,6 +43,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-violet-400',
     minRole: 'viewer',
     items: [
+      { to: '/clients', label: 'Clients', icon: Building2, active: (l) => l.pathname.startsWith('/clients') },
       { to: '/inventory', label: 'Inventory', icon: Boxes, active: (l) => l.pathname.startsWith('/inventory') },
       { to: '/sbom', label: 'SBOM scanner', icon: Package, active: (l) => l.pathname.startsWith('/sbom') },
     ],
@@ -91,7 +92,6 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     dot: 'bg-emerald-400',
     minRole: 'admin',
     items: [
-      { to: '/clients', label: 'Clients', icon: Building2, active: (l) => l.pathname.startsWith('/clients') },
       { to: '/users', label: 'Users', icon: Users, active: (l) => l.pathname.startsWith('/users') },
     ],
   },

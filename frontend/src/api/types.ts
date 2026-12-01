@@ -1056,6 +1056,39 @@ export interface Client {
   slug: string
   notes?: string
   created_at: string
+  engagement: string
+  contact_name: string
+  contact_email: string
+  scope: string
+  started_on?: string
+  status: 'onboarding' | 'active' | 'paused' | 'offboarded'
+  steps: Record<string, { at: string; by: string }>
+}
+
+export interface ClientProfile {
+  name: string
+  notes: string
+  engagement: string
+  contact_name: string
+  contact_email: string
+  scope: string
+  started_on: string | null
+  status: string
+}
+
+// The client workflow view (GET /clients/{id}/overview).
+export interface ClientOverview {
+  client: Client
+  steps: { key: string; title: string; done: boolean; detail: string; manual: boolean }[]
+  done: number
+  counts: {
+    accounts: number; assets: number; by_kind: Record<string, number>; relations: number
+    sbom_targets: number; sbom_covered: number; without_owner: number; review_due: number
+    scannable: number; scanned: number; users: number; channels: number
+    open_incidents: number; unread_alerts: number; vulnerable_components: number; matched_cves: number; kevs: number
+  }
+  users: { id: number; email: string; role: string }[]
+  activity: { at: string; actor: string; field: string; new: string; asset_id: number; asset: string; kind: string }[]
 }
 
 // Channel is a notification target (webhook/email), global or per-client.

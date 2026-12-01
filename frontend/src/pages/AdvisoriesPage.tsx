@@ -1,25 +1,27 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowRight, Boxes, Building2, Bug, ExternalLink, Fingerprint, Landmark, Layers, PackageOpen, ScrollText, ShieldCheck, Workflow } from 'lucide-react'
+import { ArrowRight, Building2, ExternalLink, Landmark, Layers, PackageOpen, Search, ShieldCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useDeferredValue, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Advisory, CveBadge, FacetCount, NewsArticle, Severity } from '../api/types'
-import { AboutCard, Empty, ErrorPanel, FilterSelect, Loading, MitreShell, Pager, StatCard, Toolbar } from '../components/AttackKit'
-import { EntityChips, RangeTabs, SourceMark } from '../components/NewsKit'
+import { Empty, ErrorPanel, Loading, Pager } from '../components/AttackKit'
+import { EntityChips, RangeTabs } from '../components/NewsKit'
 import { SeverityBadge } from '../components/ui'
 import { TONE } from '../lib/attack'
 import type { Tone } from '../lib/attack'
 import { fmtNumber, relativeTime, vendorPath } from '../lib/format'
 import { useOrigin } from '../lib/origin'
 
-// AdvisoriesPage (/advisories) is the bulletin board: vendor PSIRT, national
-// CERT and open-source package advisories. Each advisory is mapped
-// automatically to what it touches in Pahredar — CVEs (and whether they are
-// exploited), vendors, threat actors, techniques and indicators.
+// AdvisoriesPage (/advisories) is an "advisory desk", deliberately unlike
+// the knowledge-base pages: a compact header with the numbers inline, a
+// segmented switch between vendor, government and open-source bulletins,
+// and a day-by-day timeline where each bulletin shows the time it landed,
+// who published it, how severe its worst CVE is, and what it maps to in
+// Pahredar (CVEs, vendors, actors, techniques, indicators).
 
-const PAGE_SIZE = 30
+const PAGE_SIZE = 40
 const COUNTRY: Record<string, string> = {
   cisa: 'US', 'cisa-ics': 'US', certcc: 'US', 'cert-in': 'IN', jvn: 'JP', cccs: 'CA', 'cert-eu': 'EU', 'cert-fr': 'FR', 'cert-fr-alerts': 'FR',
   'ncsc-nl': 'NL', 'cert-pl': 'PL', hkcert: 'HK', 'bsi-cert-bund': 'DE', 'ncsc-uk': 'GB', 'cert-br': 'BR',
@@ -27,35 +29,53 @@ const COUNTRY: Record<string, string> = {
 const SEV_RANK: Record<string, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 }
 
 type View = 'all' | 'vendor' | 'government' | 'oss'
+const VIEWS: { key: View; label: string; icon: LucideIcon }[] = [
+  { key: 'all', label: 'All', icon: Layers },
+  { key: 'vendor', label: 'Vendors', icon: Building2 },
+  { key: 'government', label: 'Governments', icon: Landmark },
+  { key: 'oss', label: 'Open source', icon: PackageOpen },
+]
 
-export function AdvisoryShell({ view, crumbs, children }: { view?: View; crumbs?: { label: string; to?: string }[]; children: ReactNode }) {
+// AdvisoryShell: the desk header (title, the numbers, the view switch).
+export function AdvisoryShell({ view, crumbs, stats, children }: { view?: View; crumbs?: { label: string; to?: string }[]; stats?: ReactNode; children: ReactNode }) {
   return (
-    <MitreShell
-      brand="advisory"
-      art="radar"
-      mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-500/10 ring-1 ring-teal-500/30 sm:h-16 sm:w-16"><ScrollText className="h-8 w-8 text-teal-400" /></span>}
-      title="Security advisories"
-      subtitle="Bulletins from vendor PSIRTs, national CERTs and open-source projects — each mapped automatically to the CVEs, products, threat actors and indicators it concerns."
-      url="https://www.cisa.gov/news-events/cybersecurity-advisories"
-      nav={[
-        { to: '/advisories', label: 'All advisories', icon: Layers, active: view === 'all' },
-        { to: '/advisories?view=vendor', label: 'Vendor PSIRTs', icon: Building2, active: view === 'vendor' },
-        { to: '/advisories?view=government', label: 'Government & CERTs', icon: Landmark, active: view === 'government' },
-        { to: '/advisories?view=oss', label: 'Open-source packages', icon: PackageOpen, active: view === 'oss' },
-      ]}
-      root={{ label: 'Advisories', to: '/advisories' }}
-      crumbs={crumbs}
-    >
+    <div className="space-y-5">
+      <header className="rounded-2xl border border-teal-500/20 bg-[radial-gradient(ellipse_at_top_left,rgba(20,184,166,0.12),transparent_60%)] px-6 py-5">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-teal-300/80 uppercase"><ShieldCheck className="h-3.5 w-3.5" />Advisory desk</div>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">{crumbs?.length ? <Link to="/advisories" className="hover:text-teal-100">Security advisories</Link> : 'Security advisories'}</h1>
+            {crumbs?.map((c) => <div key={c.label} className="mt-0.5 max-w-xl truncate text-sm text-zinc-400">{c.label}</div>)}
+          </div>
+          {stats && <div className="flex flex-wrap items-stretch divide-x divide-zinc-800">{stats}</div>}
+          {view && (
+            <div className="ml-auto inline-flex rounded-xl bg-zinc-950/60 p-1 ring-1 ring-zinc-800" role="tablist">
+              {VIEWS.map((v) => (
+                <Link key={v.key} to={v.key === 'all' ? '/advisories' : `/advisories?view=${v.key}`} role="tab" aria-selected={view === v.key}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${view === v.key ? 'bg-teal-500/15 font-medium text-teal-100 ring-1 ring-teal-400/40' : 'text-zinc-400 hover:text-zinc-200'}`}>
+                  <v.icon className="h-4 w-4" />{v.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
       {children}
-    </MitreShell>
+    </div>
   )
+}
+
+function Stat({ value, label, tone = 'text-white', onClick, active }: { value?: number; label: string; tone?: string; onClick?: () => void; active?: boolean }) {
+  const body = <><div className={`text-2xl font-bold tabular-nums ${tone}`}>{value === undefined ? '—' : fmtNumber(value)}</div><div className="text-[11px] text-zinc-500">{label}</div></>
+  const cls = `px-5 first:pl-0 text-left ${active ? 'underline decoration-teal-400 decoration-2 underline-offset-8' : ''}`
+  return onClick ? <button onClick={onClick} className={`${cls} hover:opacity-80`}>{body}</button> : <div className={cls}>{body}</div>
 }
 
 export function AdvisoriesPage() {
   const [params] = useSearchParams()
   useOrigin('Advisories')
   const view = (['vendor', 'government', 'oss'].includes(params.get('view') ?? '') ? params.get('view') : 'all') as View
-  return <AdvisoryShell view={view}>{view === 'oss' ? <OssAdvisories /> : <Bulletins view={view} />}</AdvisoryShell>
+  return view === 'oss' ? <AdvisoryShell view="oss"><OssAdvisories /></AdvisoryShell> : <Bulletins view={view} />
 }
 
 function Bulletins({ view }: { view: View }) {
@@ -89,44 +109,74 @@ function Bulletins({ view }: { view: View }) {
   const vendorFeeds = (f?.feeds ?? []).filter((x) => x.kind === 'vendor')
   const govFeeds = (f?.feeds ?? []).filter((x) => x.kind === 'government')
 
-  return (
-    <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_1.5fr]">
-        <StatCard icon={ScrollText} tone="teal" value={f ? fmtNumber(f.total) : '—'} label={`Advisories · ${days ? `${days} days` : 'all stored'}`} />
-        <StatCard icon={Bug} tone="amber" value={f ? fmtNumber(f.with_cves) : '—'} label="Name a CVE" />
-        <StatCard icon={AlertTriangle} tone="red" value={f ? fmtNumber(f.with_kev) : '—'} label="Cover an exploited CVE" />
-        <StatCard icon={Fingerprint} tone="emerald" value={f ? fmtNumber(f.with_iocs) : '—'} label="Carry indicators" />
-        <AboutCard title="Mapped automatically" icon={Workflow}>CVEs, affected vendors and products, threat actors, techniques and IOCs are pulled from each bulletin and linked to Pahredar.</AboutCard>
-      </div>
+  // Group the page's bulletins by the day they were published.
+  const groups: { day: string; items: NewsArticle[] }[] = []
+  for (const a of list.data?.items ?? []) {
+    const d = a.published.slice(0, 10)
+    const g = groups[groups.length - 1]
+    if (g && g.day === d) g.items.push(a)
+    else groups.push({ day: d, items: [a] })
+  }
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <section className="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
-          <div className="border-b border-zinc-800/70 p-4">
-            <Toolbar query={q} onQuery={(v) => set({ q: v })} placeholder="Search advisory titles and summaries…" onClear={() => setParams(view === 'all' ? {} : { view }, { replace: true })} canClear={filtered}>
-              <RangeTabs tone="teal" value={days} options={[[7, '7 days'], [30, '30 days'], [60, '60 days'], [0, 'All stored']]} onChange={(v) => set({ days: v === 30 ? '' : String(v) })} />
-              <FilterSelect label="Maps to" value={has} onChange={(v) => set({ has: v })} options={[{ value: 'cves', label: 'CVEs' }, { value: 'kev', label: 'Exploited CVEs' }, { value: 'iocs', label: 'Indicators' }]} />
-              <FilterSelect label="Publisher" value={feed} onChange={(v) => set({ feed: v })} options={(f?.feeds ?? []).map((x) => ({ value: x.id!, label: x.name }))} />
-              {vendor && <Pill label="Vendor" value={f?.vendors.find((v) => v.id === vendor)?.name ?? vendor} onClear={() => set({ vendor: '' })} />}
-              {actor && <Pill label="Actor" value={f?.actors.find((a) => a.id === actor)?.name ?? actor} onClear={() => set({ actor: '' })} />}
-            </Toolbar>
+  return (
+    <AdvisoryShell view={view} stats={<>
+      <Stat value={f?.total} label={`bulletins · ${days ? `${days}d` : 'all'}`} />
+      <Stat value={f?.with_cves} label="name a CVE" onClick={() => toggle('has', 'cves')} active={has === 'cves'} />
+      <Stat value={f?.with_kev} label="exploited CVE" tone="text-red-300" onClick={() => toggle('has', 'kev')} active={has === 'kev'} />
+      <Stat value={f?.with_iocs} label="carry IOCs" tone="text-emerald-300" onClick={() => toggle('has', 'iocs')} active={has === 'iocs'} />
+    </>}>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-2.5">
+            <label className="relative min-w-[14rem] flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <input value={q} onChange={(e) => set({ q: e.target.value })} placeholder="Search bulletins…" className="w-full border-0 bg-transparent py-1 pl-6 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none" />
+            </label>
+            <RangeTabs tone="teal" value={days} options={[[7, '7d'], [30, '30d'], [60, '60d'], [0, 'All']]} onChange={(v) => set({ days: v === 30 ? '' : String(v) })} />
+            {vendor && <Chip label="Vendor" value={f?.vendors.find((v) => v.id === vendor)?.name ?? vendor} onClear={() => set({ vendor: '' })} />}
+            {actor && <Chip label="Actor" value={f?.actors.find((a) => a.id === actor)?.name ?? actor} onClear={() => set({ actor: '' })} />}
+            {feed && <Chip label="Publisher" value={f?.feeds.find((x) => x.id === feed)?.name ?? feed} onClear={() => set({ feed: '' })} />}
+            {filtered && <button onClick={() => setParams(view === 'all' ? {} : { view }, { replace: true })} className="text-xs text-zinc-500 hover:text-zinc-200">clear</button>}
           </div>
-          {list.isPending ? <div className="p-5"><Loading /></div> : list.isError ? <div className="p-5"><ErrorPanel error={list.error} /></div> : list.data.items.length === 0 ? <Empty>No advisories match.</Empty> : (
+
+          {list.isPending ? <div className="py-6"><Loading /></div> : list.isError ? <ErrorPanel error={list.error} /> : groups.length === 0 ? <Empty>No bulletins match.</Empty> : (
             <div className={list.isPlaceholderData ? 'opacity-60' : ''}>
-              <ul className="divide-y divide-zinc-800/70">{list.data.items.map((a) => <Bulletin key={a.url} a={a} badges={list.data.cves} />)}</ul>
-              <Pager page={page} pages={Math.max(1, Math.ceil(list.data.total / PAGE_SIZE))} size={PAGE_SIZE} total={list.data.total} noun="advisories" setPage={(n) => { set({ page: n > 1 ? String(n) : '' }); window.scrollTo({ top: 0 }) }} setSize={() => {}} />
+              {groups.map((g) => (
+                <section key={g.day} className="mt-5">
+                  <h2 className="sticky top-0 z-10 -mx-1 flex items-baseline gap-3 bg-zinc-950/90 px-1 py-2 backdrop-blur">
+                    <span className="text-sm font-semibold text-zinc-100">{dayLabel(g.day)}</span>
+                    <span className="text-xs text-zinc-500">{g.items.length} bulletin{g.items.length === 1 ? '' : 's'}</span>
+                    <span className="h-px flex-1 self-center bg-zinc-800" />
+                  </h2>
+                  <ol className="relative ml-[3.25rem] border-l border-zinc-800">
+                    {g.items.map((a) => <Entry key={a.id} a={a} badges={list.data!.cves} />)}
+                  </ol>
+                </section>
+              ))}
+              <div className="mt-5 overflow-hidden rounded-lg border border-zinc-800">
+                <Pager page={page} pages={Math.max(1, Math.ceil(list.data!.total / PAGE_SIZE))} size={PAGE_SIZE} total={list.data!.total} noun="bulletins" setPage={(n) => { set({ page: n > 1 ? String(n) : '' }); window.scrollTo({ top: 0 }) }} setSize={() => {}} />
+              </div>
             </div>
           )}
-        </section>
+        </div>
 
-        <aside className="min-w-0 space-y-4">
-          {view !== 'government' && vendorFeeds.length > 0 && <PublisherList icon={Building2} tone="amber" title="Vendor PSIRTs" items={vendorFeeds} active={feed} onPick={(id) => toggle('feed', id)} />}
-          {view !== 'vendor' && govFeeds.length > 0 && <PublisherList icon={Landmark} tone="teal" title="Government & CERTs" items={govFeeds} active={feed} onPick={(id) => toggle('feed', id)} country />}
-          <Facet icon={Boxes} tone="sky" title="Vendors concerned" items={(f?.vendors ?? []).slice(0, 10)} active={vendor} keyOf={(x) => x.id!} onPick={(x) => toggle('vendor', x.id!)} link={(x) => vendorPath(x.id!)} />
-          {(f?.actors.length ?? 0) > 0 && <Facet icon={ShieldCheck} tone="violet" title="Threat actors named" items={f!.actors} active={actor} keyOf={(x) => x.id!} onPick={(x) => toggle('actor', x.id!)} link={(x) => `/attack/groups/${x.id}`} />}
+        <aside className="min-w-0 space-y-6">
+          {view !== 'government' && vendorFeeds.length > 0 && <Publishers icon={Building2} title="Vendor PSIRTs" items={vendorFeeds} active={feed} onPick={(id) => toggle('feed', id)} />}
+          {view !== 'vendor' && govFeeds.length > 0 && <Publishers icon={Landmark} title="Governments & CERTs" items={govFeeds} active={feed} onPick={(id) => toggle('feed', id)} country />}
+          <Mapped title="Vendors concerned" items={(f?.vendors ?? []).slice(0, 10)} active={vendor} keyOf={(x) => x.id!} onPick={(x) => toggle('vendor', x.id!)} link={(x) => vendorPath(x.id!)} />
+          {(f?.actors.length ?? 0) > 0 && <Mapped title="Threat actors named" items={f!.actors} active={actor} keyOf={(x) => x.id!} onPick={(x) => toggle('actor', x.id!)} link={(x) => `/attack/groups/${x.id}`} />}
         </aside>
       </div>
-    </>
+    </AdvisoryShell>
   )
+}
+
+function dayLabel(day: string) {
+  const d = new Date(day + 'T00:00:00')
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const diff = Math.round((today.getTime() - d.getTime()) / 86_400_000)
+  const date = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  return diff === 0 ? `Today · ${date}` : diff === 1 ? `Yesterday · ${date}` : date
 }
 
 function worst(ids: string[], badges: Record<string, CveBadge>): { tone: Tone; label: string } | null {
@@ -142,54 +192,62 @@ function worst(ids: string[], badges: Record<string, CveBadge>): { tone: Tone; l
   return best === 4 ? { tone: 'red', label: 'Critical' } : best === 3 ? { tone: 'orange', label: 'High' } : best === 2 ? { tone: 'amber', label: 'Medium' } : best === 1 ? { tone: 'sky', label: 'Low' } : null
 }
 
-function Bulletin({ a, badges }: { a: NewsArticle; badges: Record<string, CveBadge> }) {
+function Entry({ a, badges }: { a: NewsArticle; badges: Record<string, CveBadge> }) {
   const w = worst(a.cve_ids, badges)
   const country = COUNTRY[a.feed]
+  const gov = a.feed_kind === 'government'
+  const time = new Date(a.published).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })
   return (
-    <li className="relative flex gap-4 px-5 py-4 transition-colors hover:bg-zinc-800/20">
-      {w && <span className={`absolute inset-y-0 left-0 w-1 ${TONE[w.tone].bar}`} />}
-      <SourceMark name={a.feed_name} kind={a.feed_kind} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-          <span className="font-semibold text-zinc-300">{a.feed_name}</span>
-          <span className={`rounded px-1.5 py-px font-medium ring-1 ring-inset ${a.feed_kind === 'government' ? TONE.teal.pill : TONE.amber.pill}`}>{a.feed_kind === 'government' ? 'Government' : 'Vendor'}</span>
-          {country && <span className="rounded bg-zinc-800 px-1.5 py-px font-mono text-zinc-400">{country}</span>}
-          <span className="text-zinc-500 tabular-nums">{relativeTime(a.published)}</span>
-          {w && <span className={`ml-auto rounded-full px-2 py-px font-semibold ring-1 ring-inset ${TONE[w.tone].pill}`}>{w.label}</span>}
+    <li className="group relative py-3 pl-6">
+      <span className="absolute top-4 -left-[3.25rem] w-10 text-right font-mono text-[11px] text-zinc-500 tabular-nums">{time}</span>
+      <span className={`absolute top-[1.15rem] -left-[5px] h-2.5 w-2.5 rounded-full ring-4 ring-zinc-950 ${w ? TONE[w.tone].bar : gov ? 'bg-teal-500' : 'bg-zinc-600'}`} />
+      <div className="rounded-lg border border-transparent px-3 py-2 transition-colors group-hover:border-zinc-800 group-hover:bg-zinc-900/50">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+          <span className={`inline-flex items-center gap-1 font-semibold ${gov ? 'text-teal-300' : 'text-amber-300'}`}>{gov ? <Landmark className="h-3 w-3" /> : <Building2 className="h-3 w-3" />}{a.feed_name}</span>
+          {country && <span className="rounded bg-zinc-800 px-1 font-mono text-[10px] text-zinc-400">{country}</span>}
+          {w && <span className={`rounded-full px-2 py-px font-semibold ring-1 ring-inset ${TONE[w.tone].pill}`}>{w.label}</span>}
+          <span className="ml-auto flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+            <a href={a.url} target="_blank" rel="noreferrer" title={`Open at ${a.feed_name}`} className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"><ExternalLink className="h-3.5 w-3.5" /></a>
+          </span>
         </div>
-        <Link to={`/advisories/${a.id}`} className="mt-1 block text-[15px] leading-snug font-semibold text-zinc-100 hover:text-teal-200">{a.title}</Link>
-        {a.summary && <p className="mt-1 line-clamp-2 text-sm text-zinc-400">{a.summary}</p>}
-        <div className="mt-2"><EntityChips cveIds={a.cve_ids} badges={badges} entities={a.entities} max={9} /></div>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <Link to={`/advisories/${a.id}`} title="What this maps to" className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-800 hover:text-teal-200"><ArrowRight className="h-4 w-4" /></Link>
-        <a href={a.url} target="_blank" rel="noreferrer" title={`Open at ${a.feed_name}`} className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"><ExternalLink className="h-4 w-4" /></a>
+        <Link to={`/advisories/${a.id}`} className="mt-1 block text-[15px] leading-snug font-medium text-zinc-100 hover:text-teal-200">{a.title}</Link>
+        {a.summary && <p className="mt-0.5 line-clamp-1 text-[13px] text-zinc-500">{a.summary}</p>}
+        <div className="mt-2"><EntityChips cveIds={a.cve_ids} badges={badges} entities={a.entities} max={8} compact /></div>
       </div>
     </li>
   )
 }
 
-function Pill({ label, value, onClear }: { label: string; value: string; onClear: () => void }) {
+function Chip({ label, value, onClear }: { label: string; value: string; onClear: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 bg-teal-500/10 py-1.5 pr-2 pl-3 text-sm text-teal-200">
-      <span className="text-teal-300/60">{label}:</span>{value}
-      <button onClick={onClear} className="ml-0.5 text-teal-300/70 hover:text-white" aria-label={`Clear ${label}`}>×</button>
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-2.5 py-0.5 text-xs text-teal-200 ring-1 ring-teal-500/30">
+      <span className="text-teal-300/60">{label}</span>{value}
+      <button onClick={onClear} aria-label={`Clear ${label}`} className="text-teal-300/70 hover:text-white">×</button>
     </span>
   )
 }
 
-function PublisherList({ icon: Icon, tone, title, items, active, onPick, country }: { icon: LucideIcon; tone: Tone; title: string; items: (FacetCount & { kind: string })[]; active: string; onPick: (id: string) => void; country?: boolean }) {
+function SideHead({ icon: Icon, title, n }: { icon?: LucideIcon; title: string; n?: number }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
-      <div className="flex items-center gap-2 border-b border-zinc-800/70 px-4 py-3"><Icon className={`h-4 w-4 ${TONE[tone].text}`} /><h3 className="text-sm font-semibold text-zinc-100">{title}</h3><span className="ml-auto text-[11px] text-zinc-500">{items.length}</span></div>
-      <ul className="max-h-80 divide-y divide-zinc-800/60 overflow-y-auto">
+    <h3 className="flex items-center gap-2 pb-2 text-[11px] font-bold tracking-[0.16em] text-zinc-400 uppercase">
+      {Icon && <Icon className="h-3.5 w-3.5 text-teal-400" />}{title}{n !== undefined && <span className="ml-auto font-normal tracking-normal text-zinc-600">{n}</span>}
+    </h3>
+  )
+}
+
+function Publishers({ icon, title, items, active, onPick, country }: { icon: LucideIcon; title: string; items: (FacetCount & { kind: string })[]; active: string; onPick: (id: string) => void; country?: boolean }) {
+  const max = Math.max(1, ...items.map((i) => i.count))
+  return (
+    <section>
+      <SideHead icon={icon} title={title} n={items.length} />
+      <ul className="max-h-80 space-y-0.5 overflow-y-auto">
         {items.map((x) => (
           <li key={x.id}>
-            <button onClick={() => onPick(x.id!)} className={`flex w-full items-center gap-2.5 px-4 py-2 text-left hover:bg-zinc-800/40 ${active === x.id ? 'bg-teal-500/[0.08]' : ''}`}>
-              <SourceMark name={x.name} kind={x.kind} size="sm" />
-              <span className="min-w-0 flex-1 truncate text-xs text-zinc-300">{x.name}</span>
-              {country && COUNTRY[x.id!] && <span className="font-mono text-[10px] text-zinc-500">{COUNTRY[x.id!]}</span>}
-              <span className="text-[11px] text-zinc-500 tabular-nums">{x.count}</span>
+            <button onClick={() => onPick(x.id!)} className={`relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2 py-1.5 text-left text-xs ${active === x.id ? 'text-white ring-1 ring-teal-500/40' : 'text-zinc-400 hover:text-zinc-100'}`}>
+              <span className="absolute inset-y-0 left-0 bg-teal-500/[0.08]" style={{ width: `${(x.count / max) * 100}%` }} />
+              <span className="relative min-w-0 flex-1 truncate">{x.name}</span>
+              {country && COUNTRY[x.id!] && <span className="relative font-mono text-[10px] text-zinc-500">{COUNTRY[x.id!]}</span>}
+              <span className="relative text-zinc-500 tabular-nums">{x.count}</span>
             </button>
           </li>
         ))}
@@ -198,23 +256,19 @@ function PublisherList({ icon: Icon, tone, title, items, active, onPick, country
   )
 }
 
-function Facet({ icon: Icon, tone, title, items, active, keyOf, onPick, link }: { icon: LucideIcon; tone: Tone; title: string; items: FacetCount[]; active: string; keyOf: (x: FacetCount) => string; onPick: (x: FacetCount) => void; link: (x: FacetCount) => string }) {
-  const max = Math.max(1, ...items.map((i) => i.count))
+function Mapped({ title, items, active, keyOf, onPick, link }: { title: string; items: FacetCount[]; active: string; keyOf: (x: FacetCount) => string; onPick: (x: FacetCount) => void; link: (x: FacetCount) => string }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
-      <div className="flex items-center gap-2 border-b border-zinc-800/70 px-4 py-3"><Icon className={`h-4 w-4 ${TONE[tone].text}`} /><h3 className="text-sm font-semibold text-zinc-100">{title}</h3></div>
-      {items.length === 0 ? <p className="px-4 py-3 text-xs text-zinc-500">None yet.</p> : (
-        <ul className="py-1">
+    <section>
+      <SideHead title={title} />
+      {items.length === 0 ? <p className="text-xs text-zinc-600">None yet.</p> : (
+        <div className="flex flex-wrap gap-1.5">
           {items.map((x) => (
-            <li key={keyOf(x)} className={`group flex items-center gap-2 px-4 py-1.5 ${active === keyOf(x) ? 'bg-teal-500/[0.08]' : ''}`}>
-              <button onClick={() => onPick(x)} className="min-w-0 flex-1 text-left">
-                <div className="flex items-baseline justify-between gap-2"><span className="truncate text-sm text-zinc-300">{x.name}</span><span className="text-[11px] text-zinc-500 tabular-nums">{x.count}</span></div>
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-800"><div className={`h-full rounded-full ${TONE[tone].bar}`} style={{ width: `${(x.count / max) * 100}%`, opacity: 0.75 }} /></div>
-              </button>
-              <Link to={link(x)} title="Open in Pahredar" className="shrink-0 text-zinc-600 opacity-0 group-hover:opacity-100 hover:text-zinc-200"><ArrowRight className="h-3.5 w-3.5" /></Link>
-            </li>
+            <span key={keyOf(x)} className={`group inline-flex items-center overflow-hidden rounded-full text-xs ring-1 ${active === keyOf(x) ? 'ring-teal-400/60' : 'ring-zinc-800'}`}>
+              <button onClick={() => onPick(x)} className={`px-2.5 py-1 ${active === keyOf(x) ? 'bg-teal-500/15 text-teal-100' : 'bg-zinc-900 text-zinc-300 hover:text-white'}`}>{x.name} <span className="text-zinc-500 tabular-nums">{x.count}</span></button>
+              <Link to={link(x)} title="Open in Pahredar" className="bg-zinc-900 py-1 pr-2 text-zinc-600 hover:text-zinc-200"><ArrowRight className="h-3 w-3" /></Link>
+            </span>
           ))}
-        </ul>
+        </div>
       )}
     </section>
   )
@@ -222,7 +276,8 @@ function Facet({ icon: Icon, tone, title, items, active, keyOf, onPick, link }: 
 
 // --- open-source package advisories (GitHub Advisory Database) ---------------
 
-const SEVS = [{ value: 'critical', label: 'Critical' }, { value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }, { value: 'low', label: 'Low' }]
+const SEVS = [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]
+const ECOS = ['npm', 'pip', 'maven', 'go', 'rust', 'composer', 'nuget', 'rubygems', 'actions', 'pub', 'swift', 'erlang']
 
 function OssAdvisories() {
   const [params, setParams] = useSearchParams()
@@ -244,45 +299,47 @@ function OssAdvisories() {
     placeholderData: keepPreviousData,
   })
   return (
-    <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3.5">
-        <PackageOpen className="h-[18px] w-[18px] text-teal-400" />
-        <h2 className="text-[15px] font-semibold text-zinc-100">Open-source package advisories</h2>
-        {list.data && <span className="text-sm text-zinc-400"><span className="font-semibold text-zinc-200 tabular-nums">{fmtNumber(list.data.total)}</span> from the GitHub Advisory Database</span>}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-2.5">
+        <label className="relative min-w-[14rem] flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <input value={q} onChange={(e) => set({ q: e.target.value })} placeholder="Search summary, GHSA / CVE id or package…" className="w-full border-0 bg-transparent py-1 pl-6 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none" />
+        </label>
+        <div className="inline-flex rounded-lg border border-zinc-800 p-0.5">
+          {[['', 'Any'], ...SEVS].map(([v, l]) => <button key={v} onClick={() => set({ severity: v })} className={`rounded-md px-2.5 py-1 text-xs ${severity === v ? 'bg-teal-500/15 text-teal-100 ring-1 ring-teal-400/40' : 'text-zinc-400 hover:text-zinc-200'}`}>{l}</button>)}
+        </div>
       </div>
-      <div className="border-b border-zinc-800/70 p-4">
-        <Toolbar query={q} onQuery={(v) => set({ q: v })} placeholder="Search summary, GHSA / CVE id or package…" onClear={() => setParams({ view: 'oss' }, { replace: true })} canClear={!!(q || severity || ecosystem)}>
-          <FilterSelect label="Severity" value={severity} onChange={(v) => set({ severity: v })} options={SEVS} />
-          <FilterSelect label="Ecosystem" value={ecosystem} onChange={(v) => set({ ecosystem: v })} options={['npm', 'pip', 'maven', 'go', 'rust', 'composer', 'nuget', 'rubygems', 'actions', 'pub', 'swift', 'erlang'].map((e) => ({ value: e, label: e }))} />
-        </Toolbar>
+      <div className="flex flex-wrap gap-1.5">
+        {ECOS.map((e) => <button key={e} onClick={() => set({ ecosystem: ecosystem === e ? '' : e })} className={`rounded-full px-3 py-1 font-mono text-xs ring-1 transition-colors ${ecosystem === e ? 'bg-teal-500/15 text-teal-100 ring-teal-400/50' : 'text-zinc-400 ring-zinc-800 hover:text-zinc-200'}`}>{e}</button>)}
       </div>
-      {list.isPending ? <div className="p-5"><Loading /></div> : list.isError ? <div className="p-5"><ErrorPanel error={list.error} /></div> : list.data.items.length === 0 ? <Empty>No package advisories match.</Empty> : (
+      {list.isPending ? <Loading /> : list.isError ? <ErrorPanel error={list.error} /> : list.data.items.length === 0 ? <Empty>No package advisories match.</Empty> : (
         <div className={list.isPlaceholderData ? 'opacity-60' : ''}>
-          <ul className="divide-y divide-zinc-800/70">{list.data.items.map((a) => <OssRow key={a.ghsa_id} a={a} />)}</ul>
-          <Pager page={page} pages={Math.max(1, Math.ceil(list.data.total / size))} size={size} total={list.data.total} noun="advisories" setPage={(n) => { setPage(n); window.scrollTo({ top: 0 }) }} setSize={(n) => { setSize(n); setPage(1) }} />
+          <div className="mb-2 text-xs text-zinc-500"><span className="font-semibold text-zinc-300 tabular-nums">{fmtNumber(list.data.total)}</span> reviewed advisories from the GitHub Advisory Database</div>
+          <div className="grid gap-3 md:grid-cols-2">{list.data.items.map((a) => <OssCard key={a.ghsa_id} a={a} />)}</div>
+          <div className="mt-4 overflow-hidden rounded-lg border border-zinc-800">
+            <Pager page={page} pages={Math.max(1, Math.ceil(list.data.total / size))} size={size} total={list.data.total} noun="advisories" setPage={(n) => { setPage(n); window.scrollTo({ top: 0 }) }} setSize={(n) => { setSize(n); setPage(1) }} />
+          </div>
         </div>
       )}
-    </section>
+    </div>
   )
 }
 
-function OssRow({ a }: { a: Advisory }) {
+function OssCard({ a }: { a: Advisory }) {
   return (
-    <li className="flex gap-4 px-5 py-3.5 hover:bg-zinc-800/20">
-      <span className="mt-0.5 w-20 shrink-0"><SeverityBadge severity={(a.severity || 'none').toUpperCase() as Severity} /></span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-zinc-100">{a.summary}</p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-          {a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="font-mono text-zinc-400 hover:text-teal-200">{a.ghsa_id}</a> : <span className="font-mono text-zinc-400">{a.ghsa_id}</span>}
-          {a.cve_id && <Link to={`/cves/${a.cve_id}`} className="rounded-md bg-amber-500/[0.07] px-1.5 py-0.5 font-mono text-amber-200 ring-1 ring-amber-500/20 hover:brightness-125">{a.cve_id}</Link>}
-          {a.ecosystems.map((e) => <span key={e} className={`rounded-md px-1.5 py-0.5 ring-1 ring-inset ${TONE.teal.pill}`}>{e}</span>)}
-          {a.packages.slice(0, 4).map((p) => <span key={p} className="rounded-md bg-zinc-800 px-1.5 py-0.5 font-mono text-zinc-300">{p}</span>)}
-          {a.packages.length > 4 && <span className="text-zinc-500">+{a.packages.length - 4}</span>}
-          {a.cwe_ids.slice(0, 2).map((w) => <Link key={w} to={`/cwe/${w}`} className="rounded-md bg-rose-500/10 px-1.5 py-0.5 font-mono text-rose-300 ring-1 ring-rose-500/20">{w}</Link>)}
-        </div>
+    <article className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+      <div className="flex items-center gap-2">
+        <SeverityBadge severity={(a.severity || 'none').toUpperCase() as Severity} />
+        {a.ecosystems.map((e) => <span key={e} className={`rounded px-1.5 py-px font-mono text-[11px] ring-1 ring-inset ${TONE.teal.pill}`}>{e}</span>)}
+        <span className="ml-auto text-[11px] text-zinc-500 tabular-nums">{a.published ? relativeTime(a.published) : ''}</span>
       </div>
-      <span className="shrink-0 text-xs text-zinc-500 tabular-nums">{a.published ? relativeTime(a.published) : ''}</span>
-    </li>
+      <p className="mt-2 flex-1 text-sm font-medium text-zinc-100">{a.summary}</p>
+      {a.packages.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{a.packages.slice(0, 4).map((p) => <span key={p} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300">{p}</span>)}{a.packages.length > 4 && <span className="text-[11px] text-zinc-500">+{a.packages.length - 4}</span>}</div>}
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-800/70 pt-2.5 text-[11px]">
+        {a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="font-mono text-zinc-400 hover:text-teal-200">{a.ghsa_id}</a> : <span className="font-mono text-zinc-400">{a.ghsa_id}</span>}
+        {a.cve_id && <Link to={`/cves/${a.cve_id}`} className="font-mono text-amber-300 hover:text-amber-200">{a.cve_id}</Link>}
+        {a.cwe_ids.slice(0, 2).map((w) => <Link key={w} to={`/cwe/${w}`} className="font-mono text-rose-300 hover:text-rose-200">{w}</Link>)}
+      </div>
+    </article>
   )
 }
-

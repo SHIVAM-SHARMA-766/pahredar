@@ -170,12 +170,12 @@ export function KbHubShell({ title, subtitle, children }: ShellProps) {
       subtitle={subtitle}
       url="https://attack.mitre.org/"
       nav={[
-        { to: '/kb', label: 'Overview', icon: House, active: true },
+        { to: '/kb', label: 'Library', icon: Library, active: true },
         { to: '/attack', label: 'MITRE', icon: Grid3x3, active: false },
         { to: '/owasp', label: 'OWASP', icon: BookOpen, active: false },
         { to: '/compliance', label: 'Standards', icon: Scale, active: false },
       ]}
-      root={{ label: 'Knowledge base', to: '/kb' }}
+      root={{ label: 'Library', to: '/kb' }}
     >
       {children}
     </MitreShell>

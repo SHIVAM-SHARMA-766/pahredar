@@ -94,7 +94,7 @@ const SECTIONS: { title: string; dot: string; minRole?: Role; items: NavItem[] }
     title: 'Knowledge base',
     dot: 'bg-violet-400',
     items: [
-      { to: '/kb', label: 'Overview', icon: Library, active: (l) => l.pathname === '/kb' },
+      { to: '/kb', label: 'Library', icon: Library, active: (l) => l.pathname === '/kb' },
       // ATT&CK, CWE, CAPEC, D3FEND and CAR share one explorer; its banner switches between them.
       { to: '/attack', label: 'MITRE', icon: Grid3x3, active: (l) => ['/attack', '/cwe', '/capec', '/d3fend', '/car'].some((p) => l.pathname === p || l.pathname.startsWith(p + '/')) },
       { to: '/owasp', label: 'OWASP', icon: BookOpen, active: (l) => l.pathname.startsWith('/owasp') || l.pathname.startsWith('/asvs') || l.pathname.startsWith('/masvs') || l.pathname.startsWith('/wstg') },

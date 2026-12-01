@@ -103,7 +103,7 @@ export function KnowledgeBasePage() {
   ].map((u) => ({ ...u, at: sources.find((x) => x.source === u.source)?.last_success_at }))
 
   return (
-    <KbHubShell title="Knowledge Base" subtitle="The reference layer behind every CVE — weaknesses, attack patterns, techniques, defenses, testing guides and compliance controls, all interlinked.">
+    <KbHubShell title="Library" subtitle="The reference layer behind every CVE — weaknesses, attack patterns, techniques, defenses, testing guides and compliance controls, all interlinked.">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard icon={Library} tone="violet" value={n(totals)} label="Total entries" />
         <StatCard icon={Grid3x3} tone="red" value={n(s?.attack)} label="ATT&CK techniques" to="/attack/techniques" />

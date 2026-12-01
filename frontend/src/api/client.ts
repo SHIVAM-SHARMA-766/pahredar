@@ -30,6 +30,7 @@ import type {
   Channel,
   Client,
   ClientOverview,
+  OffboardResult,
   ClientProfile,
   CveDetail,
   CveLibrary,
@@ -227,6 +228,13 @@ export const api = {
   logout: () => request<{ ok: boolean }>('/api/v1/auth/logout', { method: 'POST' }),
   users: () => request<{ items: User[] }>('/api/v1/users'),
   clientOverview: (id: number) => request<ClientOverview>(`/api/v1/clients/${id}/overview`),
+  exportClient: (id: number) => request<unknown>(`/api/v1/clients/${id}/export`),
+  importClient: (id: number, doc: string) =>
+    request<{ accounts: number; assets: number; new: number; relations: number }>(`/api/v1/clients/${id}/import`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: doc }),
+  offboardClient: (id: number, body: { reason: string; revoke_access: boolean; disable_channels: boolean; retire_assets: boolean }) =>
+    request<OffboardResult>(`/api/v1/clients/${id}/offboard`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  reactivateClient: (id: number, restore: boolean) =>
+    request<{ ok: boolean }>(`/api/v1/clients/${id}/reactivate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restore }) }),
   updateClientProfile: (id: number, body: Partial<ClientProfile>) =>
     request<Client>(`/api/v1/clients/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   createClientFull: (body: { slug?: string } & Partial<ClientProfile>) =>

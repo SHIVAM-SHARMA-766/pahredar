@@ -97,6 +97,7 @@ type ClientOverview struct {
 	Counts   ClientCounts     `json:"counts"`
 	Users    []ClientUser     `json:"users"`
 	Activity []ClientActivity `json:"activity"`
+	Events   []ClientEvent    `json:"events"`
 }
 
 func (s *Store) ClientOverview(ctx context.Context, id int64) (*ClientOverview, error) {
@@ -212,7 +213,11 @@ func (s *Store) ClientOverview(ctx context.Context, id int64) (*ClientOverview, 
 	}
 	arows.Close()
 
-	return &ClientOverview{Client: c, Steps: steps, Done: done, Counts: n, Users: users, Activity: act}, nil
+	events, err := s.ClientEvents(ctx, id, 40)
+	if err != nil {
+		return nil, err
+	}
+	return &ClientOverview{Client: c, Steps: steps, Done: done, Counts: n, Users: users, Activity: act, Events: events}, nil
 }
 
 func (s *Store) AddUserClient(ctx context.Context, userID, clientID int64) error {

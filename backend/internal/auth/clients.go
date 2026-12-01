@@ -2,6 +2,7 @@ package auth
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -78,6 +79,7 @@ func (s *Service) createClient(w http.ResponseWriter, r *http.Request) {
 			c = c2
 		}
 	}
+	_ = s.Store.LogClientEvent(r.Context(), c.ID, platform.PrincipalFrom(r.Context()).Name, "created", "Client created", nil)
 	s.Log.Info("admin created client", "client_id", c.ID, "slug", c.Slug)
 	platform.WriteJSON(w, http.StatusCreated, c)
 }
@@ -105,10 +107,24 @@ func (s *Service) patchClient(w http.ResponseWriter, r *http.Request) {
 		platform.WriteError(w, http.StatusBadRequest, "name is required and status must be onboarding, active, paused or offboarded")
 		return
 	}
+	if p.Status == "offboarded" && c.Status != "offboarded" {
+		platform.WriteError(w, http.StatusBadRequest, "use Offboard to offboard a client")
+		return
+	}
+	if c.Status == "offboarded" && p.Status != "offboarded" {
+		platform.WriteError(w, http.StatusBadRequest, "use Reactivate to bring an offboarded client back")
+		return
+	}
 	out, err := s.Store.UpdateClientProfile(r.Context(), id, p)
 	if err != nil {
 		platform.WriteError(w, http.StatusBadRequest, "could not save: check the start date (YYYY-MM-DD)")
 		return
+	}
+	actor := platform.PrincipalFrom(r.Context()).Name
+	if c.Status != out.Status {
+		_ = s.Store.LogClientEvent(r.Context(), id, actor, "status", "Status "+c.Status+" → "+out.Status, map[string]string{"from": c.Status, "to": out.Status})
+	} else {
+		_ = s.Store.LogClientEvent(r.Context(), id, actor, "profile", "Engagement details updated", nil)
 	}
 	platform.WriteJSON(w, http.StatusOK, out)
 }
@@ -167,6 +183,7 @@ func (s *Service) setClientStep(w http.ResponseWriter, r *http.Request) {
 		platform.InternalError(w, r, err)
 		return
 	}
+	_ = s.Store.LogClientEvent(r.Context(), id, platform.PrincipalFrom(r.Context()).Name, "step", map[bool]string{true: "Confirmed ", false: "Cleared "}[body.Done]+step, nil)
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -190,6 +207,11 @@ func (s *Service) clientUser(w http.ResponseWriter, r *http.Request) {
 		platform.InternalError(w, r, err)
 		return
 	}
+	who := fmt.Sprintf("user #%d", uid)
+	if email, err := s.Store.UserEmail(r.Context(), uid); err == nil {
+		who = email
+	}
+	_ = s.Store.LogClientEvent(r.Context(), id, platform.PrincipalFrom(r.Context()).Name, "access", map[bool]string{true: "Removed access for ", false: "Gave access to "}[r.Method == http.MethodDelete]+who, map[string]int64{"user_id": uid})
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -243,5 +265,53 @@ func (s *Service) setUserClients(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.Log.Info("admin set user clients", "user_id", id, "count", len(body.ClientIDs))
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// offboardClient ends an engagement: optionally revokes every user's access,
+// disables the client's alert channels and retires its active assets (which
+// stops scanning), then marks the client offboarded with the reason. What
+// it changed is logged so Reactivate can undo it.
+func (s *Service) offboardClient(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	c, err := s.Store.GetClient(r.Context(), id)
+	if err != nil {
+		platform.WriteError(w, http.StatusNotFound, "no such client")
+		return
+	}
+	if c.Status == "offboarded" {
+		platform.WriteError(w, http.StatusConflict, "already offboarded")
+		return
+	}
+	var o db.OffboardOptions
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&o); err != nil {
+		platform.WriteError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	res, err := s.Store.OffboardClient(r.Context(), id, o, platform.PrincipalFrom(r.Context()).Name)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	s.Log.Info("admin offboarded client", "client_id", id)
+	platform.WriteJSON(w, http.StatusOK, res)
+}
+
+func (s *Service) reactivateClient(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	var body struct {
+		Restore bool `json:"restore"`
+	}
+	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body)
+	if err := s.Store.ReactivateClient(r.Context(), id, body.Restore, platform.PrincipalFrom(r.Context()).Name); err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

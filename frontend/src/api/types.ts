@@ -1063,6 +1063,22 @@ export interface Client {
   started_on?: string
   status: 'onboarding' | 'active' | 'paused' | 'offboarded'
   steps: Record<string, { at: string; by: string }>
+  offboarded_at?: string
+  offboard_reason: string
+}
+
+export interface ClientEvent {
+  at: string
+  actor: string
+  kind: string
+  summary: string
+  detail: Record<string, unknown>
+}
+
+export interface OffboardResult {
+  revoked_users: number[]
+  disabled_channels: number[]
+  retired_assets: number[]
 }
 
 export interface ClientProfile {
@@ -1089,6 +1105,7 @@ export interface ClientOverview {
   }
   users: { id: number; email: string; role: string }[]
   activity: { at: string; actor: string; field: string; new: string; asset_id: number; asset: string; kind: string }[]
+  events: ClientEvent[]
 }
 
 // Channel is a notification target (webhook/email), global or per-client.

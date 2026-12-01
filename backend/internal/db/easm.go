@@ -130,6 +130,7 @@ func (s *Store) AssetsDueForEASM(ctx context.Context, before time.Time, limit in
 			SELECT max(started_at) AS last FROM scan_run WHERE asset_id = a.id
 		) sr ON true
 		WHERE a.kind IN ('domain','url') AND (sr.last IS NULL OR sr.last < $1)
+		  AND a.status = 'active' AND NOT EXISTS (SELECT 1 FROM client c WHERE c.id = a.client_id AND c.status IN ('paused', 'offboarded'))
 		ORDER BY sr.last NULLS FIRST
 		LIMIT $2`, before, limit)
 	if err != nil {

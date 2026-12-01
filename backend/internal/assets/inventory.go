@@ -2,9 +2,12 @@ package assets
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
@@ -35,6 +38,8 @@ func (s *Service) inventoryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/assets/{id}/links", platform.Guard(platform.RoleOperator, s.deleteLink))
 	mux.HandleFunc("GET /api/v1/assets/{id}/history", platform.Guard(platform.RoleViewer, s.history))
 	mux.HandleFunc("GET /api/v1/assets/{id}/sboms", platform.Guard(platform.RoleViewer, s.assetSBOMs))
+	mux.HandleFunc("GET /api/v1/clients/{id}/export", platform.Guard(platform.RoleViewer, s.exportClient))
+	mux.HandleFunc("POST /api/v1/clients/{id}/import", platform.Guard(platform.RoleOperator, s.importClient))
 }
 
 // accountInClient reports whether accountID (when set) belongs to clientID.
@@ -275,4 +280,79 @@ func (s *Service) assetSBOMs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": out})
+}
+
+// clientIDInScope parses {id} as a client the caller may access.
+func clientIDInScope(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || !platform.PrincipalFrom(r.Context()).CanAccessClient(id) {
+		platform.WriteError(w, http.StatusNotFound, "no such client")
+		return 0, false
+	}
+	return id, true
+}
+
+// exportClient downloads the client as an inventory document (the same
+// shape `pahredar inventory import` and the Import button read).
+func (s *Service) exportClient(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDInScope(w, r)
+	if !ok {
+		return
+	}
+	c, err := ExportClient(r.Context(), s.Store, id)
+	if err != nil {
+		platform.WriteError(w, http.StatusNotFound, "no such client")
+		return
+	}
+	_ = s.Store.LogClientEvent(r.Context(), id, platform.PrincipalFrom(r.Context()).Name, "export", fmt.Sprintf("Exported %d accounts and %d assets", len(c.Accounts), len(c.Assets)), nil)
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="pahredar-%s-%s.json"`, c.Slug, time.Now().Format("20060102")))
+	platform.WriteJSON(w, http.StatusOK, InvFile{Clients: []InvClient{*c}})
+}
+
+// importClient loads an inventory document into this client. The body is a
+// document ({"clients": [...]}, first client used) or one client object;
+// it always lands in the client of the URL. SBOM files are not read here.
+func (s *Service) importClient(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDInScope(w, r)
+	if !ok {
+		return
+	}
+	cur, err := s.Store.GetClient(r.Context(), id)
+	if err != nil {
+		platform.WriteError(w, http.StatusNotFound, "no such client")
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<20))
+	if err != nil {
+		platform.WriteError(w, http.StatusBadRequest, "body too large or unreadable")
+		return
+	}
+	var doc InvFile
+	var one InvClient
+	if json.Unmarshal(raw, &doc) == nil && len(doc.Clients) > 0 {
+		one = doc.Clients[0]
+	} else if err := json.Unmarshal(raw, &one); err != nil {
+		platform.WriteError(w, http.StatusBadRequest, "body must be an inventory document")
+		return
+	}
+	one.Slug = cur.Slug
+	// The engagement profile is admin-only (as on PATCH), and the status never
+	// changes through an import: offboarding has its own flow.
+	if platform.PrincipalFrom(r.Context()).Role != platform.RoleAdmin {
+		one.Profile = nil
+	}
+	if one.Profile != nil {
+		one.Profile.Status = cur.Status
+	} else {
+		one.Name, one.Notes = cur.Name, cur.Notes
+	}
+	if one.Name == "" {
+		one.Name = cur.Name
+	}
+	res, err := ImportClient(r.Context(), s.Store, nil, one, platform.PrincipalFrom(r.Context()).Name, nil)
+	if err != nil {
+		platform.WriteError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, res)
 }

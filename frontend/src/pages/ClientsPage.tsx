@@ -1,5 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Building2, Lock, Plus } from 'lucide-react'
+import { Archive, ArrowRight, Building2, Lock, Plus, Search } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { Client, ClientOverview } from '../api/types'
@@ -33,22 +34,44 @@ export function ClientsPage() {
     )
   }
 
-  const items = clients.data?.items ?? []
-  const byStatus = (s: string) => items.filter((c) => c.status === s).length
+  const [status, setStatus] = useState('')
+  const [q, setQ] = useState('')
+  const [showOff, setShowOff] = useState(false)
+  const all = clients.data?.items ?? []
+  const byStatus = (s: string) => all.filter((c) => c.status === s).length
+  const match = (c: (typeof all)[number]) => (!status || c.status === status) && (!q || `${c.name} ${c.slug} ${c.engagement} ${c.contact_name} ${c.notes ?? ''}`.toLowerCase().includes(q.toLowerCase()))
+  const items = all.filter((c) => match(c) && (status === 'offboarded' || c.status !== 'offboarded'))
+  const off = status ? [] : all.filter((c) => c.status === 'offboarded' && match(c))
+  const ovOf = (id: number) => overviews[all.findIndex((c) => c.id === id)]?.data
   return (
     <ClientShell title="Clients" subtitle="Each client is an engagement with a workflow: record the details, add their accounts, build the inventory, map relations and SBOMs, give people access, switch on monitoring, then review it regularly.">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap gap-2 text-sm">
-          {(['onboarding', 'active', 'paused', 'offboarded'] as const).filter(byStatus).map((s) => <Pill key={s} tone={CLIENT_STATUS[s].tone}>{byStatus(s)} {CLIENT_STATUS[s].label.toLowerCase()}</Pill>)}
+        <div className="inline-flex flex-wrap rounded-lg border border-zinc-800 p-0.5 text-xs">
+          <button onClick={() => setStatus('')} className={`rounded-md px-3 py-1.5 ${!status ? 'bg-cyan-500/15 text-cyan-100 ring-1 ring-cyan-400/40' : 'text-zinc-400 hover:text-zinc-200'}`}>All {all.length}</button>
+          {(['onboarding', 'active', 'paused', 'offboarded'] as const).filter(byStatus).map((s) => <button key={s} onClick={() => setStatus(status === s ? '' : s)} className={`rounded-md px-3 py-1.5 ${status === s ? 'bg-cyan-500/15 text-cyan-100 ring-1 ring-cyan-400/40' : 'text-zinc-400 hover:text-zinc-200'}`}>{CLIENT_STATUS[s].label} {byStatus(s)}</button>)}
+        </div>
+        <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients…" className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-1.5 pr-3 pl-8 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none" />
         </div>
         {can('admin') && <Link to="/clients/new" className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-4 py-2 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25"><Plus className="h-4 w-4" />New client</Link>}
       </div>
-      {clients.isPending ? <Loading /> : clients.isError ? <ErrorPanel error={clients.error} /> : items.length === 0 ? (
+      {clients.isPending ? <Loading /> : clients.isError ? <ErrorPanel error={clients.error} /> : all.length === 0 ? (
         <Empty>No clients yet.{can('admin') && <> <Link to="/clients/new" className="text-cyan-300">Start onboarding one</Link>.</>}</Empty>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {items.map((c, i) => <ClientCard key={c.id} c={c} o={overviews[i]?.data} />)}
-        </div>
+        <>
+          {items.length === 0 ? <Empty>No clients match.</Empty> : (
+            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              {items.map((c) => <ClientCard key={c.id} c={c} o={ovOf(c.id)} />)}
+            </div>
+          )}
+          {off.length > 0 && (
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900/30">
+              <button onClick={() => setShowOff(!showOff)} className="flex w-full items-center gap-2 px-5 py-3 text-left text-sm text-zinc-400 hover:text-zinc-200"><Archive className="h-4 w-4" />Offboarded ({off.length}) <span className="ml-auto text-xs">{showOff ? 'hide' : 'show'}</span></button>
+              {showOff && <ul className="divide-y divide-zinc-800/60 border-t border-zinc-800/70">{off.map((c) => <li key={c.id}><Link to={`/clients/${c.slug}`} className="flex items-center gap-3 px-5 py-2.5 text-sm hover:bg-zinc-800/30"><span className="flex-1 text-zinc-300">{c.name}</span><span className="truncate text-xs text-zinc-500">{c.offboard_reason}</span><span className="text-xs text-zinc-600">{c.offboarded_at ? new Date(c.offboarded_at).toLocaleDateString() : ''}</span></Link></li>)}</ul>}
+            </section>
+          )}
+        </>
       )}
     </ClientShell>
   )

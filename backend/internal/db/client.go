@@ -26,11 +26,14 @@ type Client struct {
 	StartedOn    *string         `json:"started_on,omitempty"` // YYYY-MM-DD
 	Status       string          `json:"status"`
 	Steps        json.RawMessage `json:"steps"`
+	// Lifecycle (migration 00063).
+	OffboardedAt   *time.Time `json:"offboarded_at,omitempty"`
+	OffboardReason string     `json:"offboard_reason"`
 }
 
 // clientCols is the client row in scanClient order; p is the table alias.
 func clientCols(p string) string {
-	c := []string{"id", "name", "slug", "notes", "created_at", "engagement", "contact_name", "contact_email", "scope", "to_char(started_on, 'YYYY-MM-DD')", "status", "steps"}
+	c := []string{"id", "name", "slug", "notes", "created_at", "engagement", "contact_name", "contact_email", "scope", "to_char(started_on, 'YYYY-MM-DD')", "status", "steps", "offboarded_at", "offboard_reason"}
 	for i, x := range c {
 		if strings.HasPrefix(x, "to_char(") {
 			c[i] = "to_char(" + p + "started_on, 'YYYY-MM-DD')"
@@ -46,7 +49,7 @@ var ErrClientExists = errors.New("a client with that slug already exists")
 
 func scanClient(row pgx.Row) (Client, error) {
 	var c Client
-	err := row.Scan(&c.ID, &c.Name, &c.Slug, &c.Notes, &c.CreatedAt, &c.Engagement, &c.ContactName, &c.ContactEmail, &c.Scope, &c.StartedOn, &c.Status, &c.Steps)
+	err := row.Scan(&c.ID, &c.Name, &c.Slug, &c.Notes, &c.CreatedAt, &c.Engagement, &c.ContactName, &c.ContactEmail, &c.Scope, &c.StartedOn, &c.Status, &c.Steps, &c.OffboardedAt, &c.OffboardReason)
 	return c, err
 }
 

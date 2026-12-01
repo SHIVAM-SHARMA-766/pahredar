@@ -58,6 +58,8 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/clients/{id}/steps/{step}", platform.Guard(platform.RoleOperator, s.setClientStep))
 	mux.HandleFunc("PUT /api/v1/clients/{id}/users/{uid}", platform.Guard(platform.RoleAdmin, s.clientUser))
 	mux.HandleFunc("DELETE /api/v1/clients/{id}/users/{uid}", platform.Guard(platform.RoleAdmin, s.clientUser))
+	mux.HandleFunc("POST /api/v1/clients/{id}/offboard", platform.Guard(platform.RoleAdmin, s.offboardClient))
+	mux.HandleFunc("POST /api/v1/clients/{id}/reactivate", platform.Guard(platform.RoleAdmin, s.reactivateClient))
 }
 
 type loginRequest struct {

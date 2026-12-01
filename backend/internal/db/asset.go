@@ -244,6 +244,8 @@ func (s *Store) AssetsDueForRescan(ctx context.Context, before time.Time) ([]Ass
 		SELECT id, kind, value, label, tags, last_scan_id, last_scanned_at, created_at
 		FROM asset
 		WHERE kind IN ('domain','url','ip') AND (last_scanned_at IS NULL OR last_scanned_at < $1)
+		  AND status = 'active' -- retired/planned assets and paused or offboarded clients are not scanned
+		  AND NOT EXISTS (SELECT 1 FROM client c WHERE c.id = asset.client_id AND c.status IN ('paused', 'offboarded'))
 		ORDER BY last_scanned_at NULLS FIRST`, before)
 	if err != nil {
 		return nil, err

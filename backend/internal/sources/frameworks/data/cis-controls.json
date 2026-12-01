@@ -1,0 +1,293 @@
+{
+  "framework": "cis-controls",
+  "controls": [
+    {
+      "id": "1",
+      "kind": "control",
+      "title": "Inventory and Control of Enterprise Assets",
+      "summary": "Know every device that connects to your environment — laptops, servers, phones, network gear, cloud instances and IoT. You cannot patch, monitor or defend hardware you do not know exists, and unknown devices are a favourite foothold for attackers.",
+      "practice": [
+        "Keep one authoritative list of devices with owner, location and purpose",
+        "Discover devices automatically (DHCP logs, network scans, cloud APIs) and reconcile against the list",
+        "Quarantine or remove devices that are not on the approved list",
+        "Review the inventory on a fixed schedule, at least twice a year"
+      ],
+      "attrs": {
+        "focus": "Identify",
+        "ig1_starting_point": "Build a simple spreadsheet of every device the organisation owns and update it whenever something is bought or retired."
+      }
+    },
+    {
+      "id": "2",
+      "kind": "control",
+      "title": "Inventory and Control of Software Assets",
+      "summary": "Track the software installed and running across your devices, and allow only what the business actually needs. Unapproved or forgotten software widens the attack surface and often goes unpatched.",
+      "practice": [
+        "Record installed software with version, publisher and business justification",
+        "Remove or block software that is unsupported by its vendor or not authorised",
+        "Use allowlisting so only approved programs and scripts can execute",
+        "Re-check the software inventory regularly against what is actually installed"
+      ],
+      "attrs": {
+        "focus": "Identify",
+        "ig1_starting_point": "List the applications each team uses and uninstall anything nobody can justify or the vendor no longer supports."
+      }
+    },
+    {
+      "id": "3",
+      "kind": "control",
+      "title": "Data Protection",
+      "summary": "Find out what sensitive data you hold, where it lives and who can reach it, then protect it in proportion to its value. Good data handling limits the damage when another defence fails.",
+      "practice": [
+        "Classify data by sensitivity and map where each class is stored and processed",
+        "Encrypt sensitive data on laptops, removable media, and in transit",
+        "Restrict access to sensitive data to the people and systems that need it",
+        "Securely delete data once its retention period ends"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Write down which systems hold customer or financial data and turn on full-disk encryption on every laptop."
+      }
+    },
+    {
+      "id": "4",
+      "kind": "control",
+      "title": "Secure Configuration of Enterprise Assets and Software",
+      "summary": "Out-of-the-box settings favour convenience over safety. Define hardened baselines for operating systems, applications and network devices, apply them consistently, and keep them from drifting over time.",
+      "practice": [
+        "Adopt a hardening baseline (e.g. a vendor or community benchmark) for each platform",
+        "Change default passwords and disable unused services, ports and accounts",
+        "Enforce automatic screen locks and host firewalls on endpoints",
+        "Manage configuration as code or via central tooling and detect drift"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Change every default password, turn on host firewalls and set devices to lock automatically after a short idle period."
+      }
+    },
+    {
+      "id": "5",
+      "kind": "control",
+      "title": "Account Management",
+      "summary": "Manage the full lifecycle of user, administrator and service accounts so that every account belongs to a known person or purpose. Stale, shared and over-privileged accounts are one of the most common routes to a breach.",
+      "practice": [
+        "Maintain an inventory of all accounts, including service and admin accounts",
+        "Use unique passwords per account and separate admin accounts from daily-use ones",
+        "Disable accounts promptly when people leave or roles change",
+        "Review dormant accounts on a schedule and remove what is unused"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "List all accounts, delete those for former staff and give administrators a separate account for privileged tasks."
+      }
+    },
+    {
+      "id": "6",
+      "kind": "control",
+      "title": "Access Control Management",
+      "summary": "Decide who may access what, grant only the minimum needed, and require strong authentication — especially for remote and privileged access. Strong access control turns a stolen password into a dead end rather than a breach.",
+      "practice": [
+        "Define a documented process for granting and revoking access",
+        "Require multi-factor authentication for remote access, email and admin accounts",
+        "Apply least privilege and role-based access",
+        "Centralise authentication (e.g. single sign-on) where possible"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Turn on multi-factor authentication for email, VPN and every administrator account."
+      }
+    },
+    {
+      "id": "7",
+      "kind": "control",
+      "title": "Continuous Vulnerability Management",
+      "summary": "Keep finding and fixing weaknesses in your systems instead of patching only after an incident. Attackers move quickly once a flaw is public, so the gap between disclosure and fix matters.",
+      "practice": [
+        "Run authenticated vulnerability scans on internal and external systems regularly",
+        "Patch operating systems and applications automatically where possible",
+        "Prioritise fixes by exploitability and exposure (e.g. known-exploited lists)",
+        "Track remediation against agreed timelines"
+      ],
+      "attrs": {
+        "focus": "Identify",
+        "ig1_starting_point": "Enable automatic updates for operating systems and common applications and check monthly that they are applying."
+      }
+    },
+    {
+      "id": "8",
+      "kind": "control",
+      "title": "Audit Log Management",
+      "summary": "Collect, keep and review logs so you can spot an attack in progress and reconstruct what happened afterwards. Without logs, many intrusions are never detected and investigations stall.",
+      "practice": [
+        "Enable logging on systems, applications and network devices",
+        "Synchronise clocks so events can be correlated",
+        "Centralise logs and retain them for an agreed period",
+        "Review logs or alerts regularly for suspicious activity"
+      ],
+      "attrs": {
+        "focus": "Detect",
+        "ig1_starting_point": "Make sure logging is switched on for key systems and that logs are kept long enough to investigate an incident."
+      }
+    },
+    {
+      "id": "9",
+      "kind": "control",
+      "title": "Email and Web Browser Protections",
+      "summary": "Email and the browser are where most users meet attackers, through phishing links, malicious attachments and drive-by downloads. Hardening both channels removes a large share of everyday risk.",
+      "practice": [
+        "Use only supported, up-to-date browsers and email clients",
+        "Filter malicious URLs and block risky file types at the mail gateway",
+        "Publish SPF, DKIM and DMARC to reduce spoofing of your domains",
+        "Restrict unnecessary browser extensions and plugins"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Keep browsers updated, enable DNS-based filtering and set up SPF, DKIM and DMARC for your email domain."
+      }
+    },
+    {
+      "id": "10",
+      "kind": "control",
+      "title": "Malware Defenses",
+      "summary": "Stop malicious software from installing, running or spreading on your devices. Layered anti-malware is a basic safety net against both commodity and targeted threats.",
+      "practice": [
+        "Deploy anti-malware or EDR on all endpoints and keep signatures current",
+        "Manage protection centrally and alert on detections",
+        "Disable autorun for removable media",
+        "Enable OS exploit-mitigation features"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Install and centrally manage anti-malware on every endpoint with automatic updates turned on."
+      }
+    },
+    {
+      "id": "11",
+      "kind": "control",
+      "title": "Data Recovery",
+      "summary": "Back up important data and prove you can restore it, so ransomware, hardware failure or mistakes do not become disasters. A backup that has never been restored is only an assumption.",
+      "practice": [
+        "Define what must be backed up and how often",
+        "Keep at least one backup copy isolated or offline from production",
+        "Protect backups with access control and encryption",
+        "Test restores on a schedule"
+      ],
+      "attrs": {
+        "focus": "Recover",
+        "ig1_starting_point": "Back up critical data automatically, keep one copy offline, and test a restore at least quarterly."
+      }
+    },
+    {
+      "id": "12",
+      "kind": "control",
+      "title": "Network Infrastructure Management",
+      "summary": "Keep routers, switches, firewalls and wireless gear securely configured, patched and documented. A weak network device can expose everything behind it.",
+      "practice": [
+        "Keep network device firmware supported and up to date",
+        "Maintain current network architecture diagrams",
+        "Manage network devices over dedicated, secured management channels",
+        "Use secure protocols for administration"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Update firmware on routers and firewalls and replace any device the vendor no longer supports."
+      }
+    },
+    {
+      "id": "13",
+      "kind": "control",
+      "title": "Network Monitoring and Defense",
+      "summary": "Watch network traffic for signs of attack and be able to act on what you see. Monitoring catches intrusions that slip past preventive controls.",
+      "practice": [
+        "Centralise security alerting from network and host sources",
+        "Deploy intrusion detection or prevention where traffic is concentrated",
+        "Segment networks to limit lateral movement",
+        "Filter traffic between segments and to the internet"
+      ],
+      "attrs": {
+        "focus": "Detect",
+        "ig1_starting_point": "Separate guest and business networks and make sure firewall alerts are actually reviewed."
+      }
+    },
+    {
+      "id": "14",
+      "kind": "control",
+      "title": "Security Awareness and Skills Training",
+      "summary": "Help people recognise and report threats such as phishing and social engineering, and handle data safely. Staff who know what to look for become an early-warning system.",
+      "practice": [
+        "Run an ongoing awareness programme, not a one-off session",
+        "Teach staff to recognise phishing and social engineering",
+        "Make reporting suspicious activity simple and blame-free",
+        "Give role-specific training to admins and developers"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Give all staff a short yearly briefing on phishing and a clear way to report suspicious messages."
+      }
+    },
+    {
+      "id": "15",
+      "kind": "control",
+      "title": "Service Provider Management",
+      "summary": "Assess and oversee the third parties that handle your data or run your systems. Suppliers often have privileged access, so their weaknesses can become yours.",
+      "practice": [
+        "Keep an inventory of service providers and the data each one handles",
+        "Classify providers by risk and set security requirements in contracts",
+        "Review high-risk providers periodically",
+        "Revoke access and data when a relationship ends"
+      ],
+      "attrs": {
+        "focus": "Identify",
+        "ig1_starting_point": "List every provider that holds your data or accesses your systems, with a named contact for each."
+      }
+    },
+    {
+      "id": "16",
+      "kind": "control",
+      "title": "Application Software Security",
+      "summary": "Build security into software you develop or acquire, from design through deployment. Fixing flaws before release is far cheaper than responding to an exploited vulnerability.",
+      "practice": [
+        "Follow a secure development process with security requirements and design review",
+        "Track and update third-party components",
+        "Use static and dynamic testing in the build pipeline",
+        "Have a process to receive and fix reported vulnerabilities"
+      ],
+      "attrs": {
+        "focus": "Protect",
+        "ig1_starting_point": "Keep libraries and frameworks in your applications updated and have an address where people can report security bugs."
+      }
+    },
+    {
+      "id": "17",
+      "kind": "control",
+      "title": "Incident Response Management",
+      "summary": "Prepare to detect, contain and recover from security incidents with clear roles and plans. A rehearsed response limits damage, downtime and confusion.",
+      "practice": [
+        "Name who leads and who is contacted during an incident",
+        "Write a response plan covering reporting, escalation and communication",
+        "Keep contact details for external parties (legal, insurers, authorities) current",
+        "Run exercises and hold post-incident reviews"
+      ],
+      "attrs": {
+        "focus": "Respond",
+        "ig1_starting_point": "Write a one-page plan naming who to call and what to do first when something goes wrong."
+      }
+    },
+    {
+      "id": "18",
+      "kind": "control",
+      "title": "Penetration Testing",
+      "summary": "Simulate real attacks to find weaknesses that scanners and reviews miss, and confirm your defences work. Testing shows how flaws can be chained into real impact.",
+      "practice": [
+        "Define a testing programme with scope, frequency and rules of engagement",
+        "Test external and internal attack surfaces",
+        "Remediate findings and retest to confirm fixes",
+        "Feed lessons back into controls and detection"
+      ],
+      "attrs": {
+        "focus": "Identify",
+        "ig1_starting_point": "Fix the basics in the other controls first; plan an external test once they are in place."
+      }
+    }
+  ]
+}

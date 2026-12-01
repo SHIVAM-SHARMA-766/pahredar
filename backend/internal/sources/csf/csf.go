@@ -1,20 +1,20 @@
 // Package csf downloads the NIST Cybersecurity Framework (CSF) 2.0 Core from
-// NIST's reference service and flattens its functions → categories →
-// subcategories into a browsable catalogue.
+// NIST's official OSCAL catalog and flattens its functions → categories →
+// subcategories into a browsable catalogue. Withdrawn CSF 1.1 entries, which
+// the catalog keeps for traceability, are dropped.
 package csf
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/fetch"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/oscal"
 )
 
-const feedURL = "https://csrc.nist.gov/extensions/nudp/services/json/csf/elements"
+const feedURL = "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json"
 
 // Element is one node of the CSF Core: a function, category or subcategory.
 type Element struct {
@@ -27,15 +27,7 @@ type Element struct {
 	Order  int
 }
 
-type apiElement struct {
-	ElementIdentifier     string       `json:"elementIdentifier"`
-	ElementTypeIdentifier string       `json:"elementTypeIdentifier"`
-	Title                 string       `json:"title"`
-	Text                  string       `json:"text"`
-	Elements              []apiElement `json:"elements"`
-}
-
-// Fetch returns the flattened CSF 2.0 Core elements in document order.
+// Fetch returns the CSF 2.0 Core elements in document order.
 func Fetch(ctx context.Context, c *http.Client) ([]Element, error) {
 	resp, err := fetch.Get(ctx, c, feedURL, nil)
 	if err != nil {
@@ -46,44 +38,27 @@ func Fetch(ctx context.Context, c *http.Client) ([]Element, error) {
 	if err != nil {
 		return nil, err
 	}
-	var doc struct {
-		Response struct {
-			Elements []apiElement `json:"elements"`
-		} `json:"response"`
+	cs, err := oscal.ParseCatalog(body, func(g string) string { return g }, oscal.IDLabel)
+	if err != nil {
+		return nil, err
 	}
-	if err := json.Unmarshal(body, &doc); err != nil {
-		return nil, fmt.Errorf("parse CSF json: %w", err)
-	}
-	var out []Element
-	ord := 0
-	for _, fn := range doc.Response.Elements {
-		if fn.ElementTypeIdentifier != "function" {
+	funcOf := map[string]string{}
+	out := make([]Element, 0, len(cs))
+	for _, x := range cs {
+		e := Element{ID: x.ID, Parent: x.Parent, Title: x.Title, Text: x.Statement, Order: x.Order}
+		switch x.Kind {
+		case "family":
+			e.Kind, e.Func = "function", x.ID
+		case "category", "subcategory":
+			e.Kind, e.Func = x.Kind, funcOf[x.Parent]
+		default:
 			continue
 		}
-		fid := strings.TrimSpace(fn.ElementIdentifier)
-		out = append(out, Element{ID: fid, Kind: "function", Func: fid, Title: clean(fn.Title), Text: clean(fn.Text), Order: ord})
-		ord++
-		for _, cat := range fn.Elements {
-			if cat.ElementTypeIdentifier != "category" {
-				continue
-			}
-			cid := strings.TrimSpace(cat.ElementIdentifier)
-			out = append(out, Element{ID: cid, Kind: "category", Parent: fid, Func: fid, Title: clean(cat.Title), Text: clean(cat.Text), Order: ord})
-			ord++
-			for _, sub := range cat.Elements {
-				if sub.ElementTypeIdentifier != "subcategory" {
-					continue
-				}
-				sid := strings.TrimSpace(sub.ElementIdentifier)
-				out = append(out, Element{ID: sid, Kind: "subcategory", Parent: cid, Func: fid, Title: clean(sub.Title), Text: clean(sub.Text), Order: ord})
-				ord++
-			}
-		}
+		funcOf[x.ID] = e.Func
+		out = append(out, e)
 	}
 	if len(out) == 0 {
 		return nil, fmt.Errorf("no CSF elements parsed")
 	}
 	return out, nil
 }
-
-func clean(s string) string { return strings.TrimSpace(s) }

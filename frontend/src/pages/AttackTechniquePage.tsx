@@ -190,7 +190,7 @@ export function AttackTechniquePage() {
           </Panel>
           <Panel title={`NIST 800-53 controls (${controls.data?.items.length ?? 0})`} icon={ShieldCheck}>
             {(controls.data?.items.length ?? 0) === 0 ? <p className="text-sm text-zinc-500">No controls mapped.</p> : (
-              <div className="flex flex-wrap gap-1.5">{controls.data!.items.map((c) => <Chip key={c.id} to={`/compliance/800-53/${encodeURIComponent(c.id)}`}><span className="font-mono text-emerald-300">{c.id}</span> {c.name}</Chip>)}</div>
+              <div className="flex flex-wrap gap-1.5">{controls.data!.items.map((c) => <Chip key={c.id} to={`/compliance/frameworks/nist-800-53/${encodeURIComponent(c.id)}`}><span className="font-mono text-emerald-300">{c.id}</span> {c.name}</Chip>)}</div>
             )}
           </Panel>
           <Panel title={`Attack patterns — CAPEC (${capec.data?.items.length ?? 0})`} icon={Swords}>

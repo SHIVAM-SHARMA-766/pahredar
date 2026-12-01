@@ -41,8 +41,8 @@ const BRANDS = {
 // MitreShell is the frame every knowledge-base page sits in (MITRE frameworks
 // and OWASP): banner, section nav (with an optional switch on its right) and
 // breadcrumbs.
-export function MitreShell({ brand = 'mitre', framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
-  brand?: keyof typeof BRANDS; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
+export function MitreShell({ brand = 'mitre', brandName, framework, title, subtitle, url, nav, aside, root, crumbs, children }: {
+  brand?: keyof typeof BRANDS; brandName?: string; framework?: (typeof FRAMEWORKS)[number]['key']; title: ReactNode; subtitle?: ReactNode; url: string
   nav: NavItem[]; aside?: ReactNode; root: Crumb; crumbs?: Crumb[]; children: ReactNode
 }) {
   const b = BRANDS[brand]
@@ -62,7 +62,7 @@ export function MitreShell({ brand = 'mitre', framework, title, subtitle, url, n
           )}
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="flex shrink-0 items-center gap-6">
-              <span className={`text-3xl font-black tracking-tight sm:text-4xl ${b.word}`}>{b.name}</span>
+              <span className={`text-3xl font-black tracking-tight sm:text-4xl ${b.word}`}>{brandName ?? b.name}</span>
               <span className="hidden h-14 w-px bg-zinc-700 sm:block" />
             </div>
             <div className={`min-w-0 ${framework ? 'sm:pr-64' : ''}`}>

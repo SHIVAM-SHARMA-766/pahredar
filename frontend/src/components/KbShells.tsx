@@ -1,4 +1,4 @@
-import { Activity, BadgeCheck, ClipboardCheck, FlaskConical, House, ListOrdered, ListTree, Network, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
+import { Activity, BadgeCheck, ClipboardCheck, FlaskConical, House, Layers, ListOrdered, ListTree, Network, ShieldCheck, ShieldPlus, Smartphone, Swords } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { MitreShell } from './AttackKit'
@@ -115,18 +115,20 @@ export function OwaspShell({ title, subtitle, url, crumbs, children }: ShellProp
   )
 }
 
-export function StandardsShell({ title, subtitle, url, crumbs, children, brand = 'nist' }: ShellProps & { brand?: 'nist' | 'opencre' }) {
+export function StandardsShell({ title, subtitle, url, crumbs, children, brand = 'nist', brandName }: ShellProps & { brand?: 'nist' | 'opencre'; brandName?: string }) {
   const { pathname } = useLocation()
   const on = (p: string) => pathname === p || pathname.startsWith(p + '/')
   return (
     <MitreShell
       brand={brand}
+      brandName={brandName}
       title={title}
       subtitle={subtitle}
       url={url ?? 'https://csrc.nist.gov/'}
       nav={[
         { to: '/compliance', label: 'Overview', icon: House, active: pathname === '/compliance' },
-        { to: '/compliance/800-53', label: 'NIST 800-53', icon: ShieldPlus, active: on('/compliance/800-53') },
+        { to: '/compliance/frameworks', label: 'Frameworks', icon: Layers, active: on('/compliance/frameworks') && !on('/compliance/frameworks/nist-800-53') },
+        { to: '/compliance/frameworks/nist-800-53', label: 'NIST 800-53', icon: ShieldPlus, active: on('/compliance/frameworks/nist-800-53') },
         { to: '/compliance/csf', label: 'CSF 2.0', icon: BadgeCheck, active: on('/compliance/csf') },
         { to: '/compliance/opencre', label: 'OpenCRE', icon: Network, active: on('/compliance/opencre') },
       ]}

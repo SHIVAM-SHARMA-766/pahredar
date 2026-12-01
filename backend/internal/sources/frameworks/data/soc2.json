@@ -1,0 +1,854 @@
+{
+  "framework": "soc2",
+  "controls": [
+    {
+      "id": "CC1",
+      "kind": "family",
+      "title": "Control Environment",
+      "summary": "The tone set by leadership: how the organisation shows it cares about integrity, oversees its controls, organises responsibility and holds people to account.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC1.1",
+      "parent": "CC1",
+      "kind": "criterion",
+      "title": "Integrity and ethical values",
+      "summary": "Leadership makes clear that honest, ethical behaviour is expected and acts on breaches of that expectation.",
+      "practice": [
+        "Code of conduct acknowledged by staff at hire and yearly",
+        "Documented process for handling misconduct reports",
+        "Background checks for new hires"
+      ]
+    },
+    {
+      "id": "CC1.2",
+      "parent": "CC1",
+      "kind": "criterion",
+      "title": "Independent board oversight",
+      "summary": "A governing body that is separate from day-to-day management keeps watch over how controls are designed and run.",
+      "practice": [
+        "Board or committee charter covering security and risk",
+        "Minutes showing security topics reviewed",
+        "Members with relevant expertise"
+      ]
+    },
+    {
+      "id": "CC1.3",
+      "parent": "CC1",
+      "kind": "criterion",
+      "title": "Structure, reporting lines and authority",
+      "summary": "Management sets up the organisational structure, who reports to whom, and who has authority to make which decisions.",
+      "practice": [
+        "Current org chart",
+        "Role descriptions with security responsibilities",
+        "Delegation-of-authority matrix"
+      ]
+    },
+    {
+      "id": "CC1.4",
+      "parent": "CC1",
+      "kind": "criterion",
+      "title": "Attracting and keeping competent people",
+      "summary": "The organisation hires, trains and retains people with the skills needed to meet its objectives.",
+      "practice": [
+        "Hiring criteria tied to role requirements",
+        "Security awareness and role training records",
+        "Performance reviews"
+      ]
+    },
+    {
+      "id": "CC1.5",
+      "parent": "CC1",
+      "kind": "criterion",
+      "title": "Accountability for control responsibilities",
+      "summary": "People are held responsible for the internal-control duties assigned to them.",
+      "practice": [
+        "Control owners named for key controls",
+        "Performance goals that include control duties",
+        "Disciplinary policy for policy violations"
+      ]
+    },
+    {
+      "id": "CC2",
+      "kind": "family",
+      "title": "Communication and Information",
+      "summary": "Getting the right information to the right people, inside and outside the organisation, so controls can work.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC2.1",
+      "parent": "CC2",
+      "kind": "criterion",
+      "title": "Quality information for controls",
+      "summary": "The organisation gathers and uses relevant, reliable information to keep its controls working.",
+      "practice": [
+        "Inventory of systems and data flows",
+        "Logging and monitoring that feeds control reviews",
+        "Data-quality checks on reports used by controls"
+      ]
+    },
+    {
+      "id": "CC2.2",
+      "parent": "CC2",
+      "kind": "criterion",
+      "title": "Internal communication",
+      "summary": "Objectives and control responsibilities are explained to staff, with channels to raise concerns.",
+      "practice": [
+        "Published security policies on the intranet",
+        "Onboarding and periodic policy communications",
+        "Internal whistleblower or reporting channel"
+      ]
+    },
+    {
+      "id": "CC2.3",
+      "parent": "CC2",
+      "kind": "criterion",
+      "title": "External communication",
+      "summary": "The organisation shares what matters with customers, vendors, regulators and others, and gives them a way to report issues.",
+      "practice": [
+        "Customer-facing system description and commitments",
+        "Published security contact or reporting page",
+        "Contracts stating security obligations"
+      ]
+    },
+    {
+      "id": "CC3",
+      "kind": "family",
+      "title": "Risk Assessment",
+      "summary": "Deciding what the organisation is trying to achieve, then identifying and analysing what could get in the way — including fraud and change.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC3.1",
+      "parent": "CC3",
+      "kind": "criterion",
+      "title": "Clear objectives",
+      "summary": "Objectives are stated clearly enough that risks to them can be identified and judged.",
+      "practice": [
+        "Documented service commitments and system requirements",
+        "Security objectives in policy",
+        "Objectives reviewed by management"
+      ]
+    },
+    {
+      "id": "CC3.2",
+      "parent": "CC3",
+      "kind": "criterion",
+      "title": "Identifying and analysing risk",
+      "summary": "Risks to objectives are found and analysed to decide how they should be handled.",
+      "practice": [
+        "Periodic risk assessment with likelihood and impact",
+        "Risk register with owners",
+        "Vendor and third-party risk reviews"
+      ]
+    },
+    {
+      "id": "CC3.3",
+      "parent": "CC3",
+      "kind": "criterion",
+      "title": "Considering fraud",
+      "summary": "The possibility of fraud is explicitly weighed when assessing risk.",
+      "practice": [
+        "Fraud scenarios in the risk assessment",
+        "Segregation of duties analysis",
+        "Review of incentives and pressures"
+      ]
+    },
+    {
+      "id": "CC3.4",
+      "parent": "CC3",
+      "kind": "criterion",
+      "title": "Assessing significant change",
+      "summary": "Changes that could affect controls — in the business, technology or leadership — are identified and assessed.",
+      "practice": [
+        "Change-triggered risk reviews",
+        "Assessment of new vendors or products before launch",
+        "Leadership updates reflected in risk register"
+      ]
+    },
+    {
+      "id": "CC4",
+      "kind": "family",
+      "title": "Monitoring Activities",
+      "summary": "Checking that controls are actually present and working, and fixing gaps that are found.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC4.1",
+      "parent": "CC4",
+      "kind": "criterion",
+      "title": "Ongoing and periodic evaluations",
+      "summary": "Controls are evaluated, continuously or on a schedule, to confirm they are in place and effective.",
+      "practice": [
+        "Internal audits or control self-assessments",
+        "Automated compliance monitoring",
+        "Penetration tests and vulnerability scans"
+      ]
+    },
+    {
+      "id": "CC4.2",
+      "parent": "CC4",
+      "kind": "criterion",
+      "title": "Reporting and fixing deficiencies",
+      "summary": "Control weaknesses are reported promptly to those who can act and are tracked to resolution.",
+      "practice": [
+        "Issue tracker for audit findings",
+        "Remediation plans with owners and dates",
+        "Escalation of significant gaps to leadership"
+      ]
+    },
+    {
+      "id": "CC5",
+      "kind": "family",
+      "title": "Control Activities",
+      "summary": "The policies and procedures that actually reduce risk, including technology controls.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC5.1",
+      "parent": "CC5",
+      "kind": "criterion",
+      "title": "Choosing controls that reduce risk",
+      "summary": "Controls are selected and built to bring risks down to acceptable levels.",
+      "practice": [
+        "Control matrix mapped to risks",
+        "Segregation of duties in key processes",
+        "Mix of preventive and detective controls"
+      ]
+    },
+    {
+      "id": "CC5.2",
+      "parent": "CC5",
+      "kind": "criterion",
+      "title": "General technology controls",
+      "summary": "Controls over the technology itself are selected and built to support objectives.",
+      "practice": [
+        "Access, change and backup controls for infrastructure",
+        "Secure configuration baselines",
+        "Controls covering cloud providers"
+      ]
+    },
+    {
+      "id": "CC5.3",
+      "parent": "CC5",
+      "kind": "criterion",
+      "title": "Policies and procedures put into practice",
+      "summary": "Controls are defined in policy and carried out through documented procedures.",
+      "practice": [
+        "Approved security policy set with review dates",
+        "Procedures for recurring control tasks",
+        "Evidence that procedures are followed"
+      ]
+    },
+    {
+      "id": "CC6",
+      "kind": "family",
+      "title": "Logical and Physical Access Controls",
+      "summary": "Making sure only the right people and systems can reach data, software and facilities, and that data is protected in transit and on devices.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC6.1",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Access security architecture",
+      "summary": "Software, infrastructure and architecture are set up to protect information from unauthorised access.",
+      "practice": [
+        "Central identity provider with MFA",
+        "Network segmentation",
+        "Encryption of sensitive data at rest"
+      ]
+    },
+    {
+      "id": "CC6.2",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Granting and registering access",
+      "summary": "New users are authorised and registered before they get credentials, and access is removed when no longer needed.",
+      "practice": [
+        "Access request and approval workflow",
+        "Unique user IDs",
+        "Timely deprovisioning on leave"
+      ]
+    },
+    {
+      "id": "CC6.3",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Role-based and least-privilege access",
+      "summary": "Access is granted, changed and removed based on role and need, keeping privileges minimal.",
+      "practice": [
+        "Role-based access definitions",
+        "Quarterly access reviews",
+        "Restricted admin accounts"
+      ]
+    },
+    {
+      "id": "CC6.4",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Physical access",
+      "summary": "Physical access to facilities and protected assets is limited to authorised people.",
+      "practice": [
+        "Badge access with logs",
+        "Visitor sign-in and escort",
+        "Reliance on data-centre provider reports"
+      ]
+    },
+    {
+      "id": "CC6.5",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Secure disposal of assets",
+      "summary": "Data and devices are disposed of in a way that prevents recovery of information.",
+      "practice": [
+        "Media sanitisation or destruction records",
+        "Asset return at offboarding",
+        "Disposal certificates from vendors"
+      ]
+    },
+    {
+      "id": "CC6.6",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Protection from outside threats",
+      "summary": "Measures guard against threats coming from outside the system boundary.",
+      "practice": [
+        "Firewalls and web application firewall",
+        "Hardened public endpoints",
+        "Intrusion detection at the perimeter"
+      ]
+    },
+    {
+      "id": "CC6.7",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Protecting data in transit and movement",
+      "summary": "Movement of information is restricted and protected, including over networks and on removable media.",
+      "practice": [
+        "TLS for all external traffic",
+        "Data loss prevention rules",
+        "Encrypted laptops and controls on USB media"
+      ]
+    },
+    {
+      "id": "CC6.8",
+      "parent": "CC6",
+      "kind": "criterion",
+      "title": "Stopping malicious and unauthorised software",
+      "summary": "Controls prevent or detect unauthorised or malicious software.",
+      "practice": [
+        "Endpoint protection / EDR",
+        "Application allow-listing or install restrictions",
+        "File integrity monitoring"
+      ]
+    },
+    {
+      "id": "CC7",
+      "kind": "family",
+      "title": "System Operations",
+      "summary": "Detecting problems, monitoring for attacks and handling security incidents through to recovery.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC7.1",
+      "parent": "CC7",
+      "kind": "criterion",
+      "title": "Detecting configuration changes and vulnerabilities",
+      "summary": "Monitoring finds configuration changes and newly discovered weaknesses that could create risk.",
+      "practice": [
+        "Vulnerability scanning with remediation SLAs",
+        "Configuration drift detection",
+        "Patch management records"
+      ]
+    },
+    {
+      "id": "CC7.2",
+      "parent": "CC7",
+      "kind": "criterion",
+      "title": "Monitoring for anomalies",
+      "summary": "Systems are monitored for unusual activity that may signal an attack, error or failure.",
+      "practice": [
+        "Centralised logging / SIEM with alerts",
+        "Alert triage procedures",
+        "Review of security events"
+      ]
+    },
+    {
+      "id": "CC7.3",
+      "parent": "CC7",
+      "kind": "criterion",
+      "title": "Evaluating security events",
+      "summary": "Detected events are analysed to decide whether they are incidents that need a response.",
+      "practice": [
+        "Incident classification criteria",
+        "Triage records",
+        "On-call escalation"
+      ]
+    },
+    {
+      "id": "CC7.4",
+      "parent": "CC7",
+      "kind": "criterion",
+      "title": "Responding to incidents",
+      "summary": "Confirmed incidents are handled through a defined plan to contain, fix and communicate.",
+      "practice": [
+        "Documented incident response plan",
+        "Incident tickets with timeline",
+        "Post-incident reviews"
+      ]
+    },
+    {
+      "id": "CC7.5",
+      "parent": "CC7",
+      "kind": "criterion",
+      "title": "Recovering from incidents",
+      "summary": "Activities to restore normal operations after an incident are identified and carried out.",
+      "practice": [
+        "Recovery runbooks",
+        "Backup restore tests",
+        "Lessons-learned actions tracked"
+      ]
+    },
+    {
+      "id": "CC8",
+      "kind": "family",
+      "title": "Change Management",
+      "summary": "Controlling how changes to systems are requested, approved, tested and deployed.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC8.1",
+      "parent": "CC8",
+      "kind": "criterion",
+      "title": "Controlled changes",
+      "summary": "Changes to infrastructure, data and software are authorised, designed, tested, approved and recorded before release.",
+      "practice": [
+        "Pull requests with peer review",
+        "Separate test and production environments",
+        "Change tickets with approval and rollback plan"
+      ]
+    },
+    {
+      "id": "CC9",
+      "kind": "family",
+      "title": "Risk Mitigation",
+      "summary": "Reducing the impact of business disruption and managing risk from vendors and partners.",
+      "attrs": {
+        "category": "Security (Common Criteria)"
+      }
+    },
+    {
+      "id": "CC9.1",
+      "parent": "CC9",
+      "kind": "criterion",
+      "title": "Planning for business disruption",
+      "summary": "Activities are in place to reduce the impact of events that could disrupt the business.",
+      "practice": [
+        "Business continuity plan",
+        "Cyber insurance review",
+        "Redundancy for critical services"
+      ]
+    },
+    {
+      "id": "CC9.2",
+      "parent": "CC9",
+      "kind": "criterion",
+      "title": "Vendor and partner risk",
+      "summary": "Risks from vendors and business partners are assessed and managed.",
+      "practice": [
+        "Vendor security questionnaires or reports",
+        "Contract security clauses",
+        "Periodic review of critical vendors"
+      ]
+    },
+    {
+      "id": "A1",
+      "kind": "family",
+      "title": "Availability",
+      "summary": "Keeping the system up and able to recover, in line with what was promised to customers.",
+      "attrs": {
+        "category": "Availability"
+      }
+    },
+    {
+      "id": "A1.1",
+      "parent": "A1",
+      "kind": "criterion",
+      "title": "Capacity management",
+      "summary": "Current capacity and usage are tracked so demand can be met.",
+      "practice": [
+        "Capacity dashboards and thresholds",
+        "Autoscaling configuration",
+        "Periodic capacity planning"
+      ]
+    },
+    {
+      "id": "A1.2",
+      "parent": "A1",
+      "kind": "criterion",
+      "title": "Resilience and backups",
+      "summary": "Environmental protections, backups and recovery infrastructure are put in place and maintained.",
+      "practice": [
+        "Automated backups with retention",
+        "Multi-zone or multi-region deployment",
+        "Power and environmental controls via provider"
+      ]
+    },
+    {
+      "id": "A1.3",
+      "parent": "A1",
+      "kind": "criterion",
+      "title": "Testing recovery",
+      "summary": "Recovery plans are tested to confirm systems can be restored.",
+      "practice": [
+        "Annual disaster-recovery test",
+        "Backup restore evidence",
+        "RTO/RPO results compared to targets"
+      ]
+    },
+    {
+      "id": "C1",
+      "kind": "family",
+      "title": "Confidentiality",
+      "summary": "Protecting information that has been designated confidential, through its whole life.",
+      "attrs": {
+        "category": "Confidentiality"
+      }
+    },
+    {
+      "id": "C1.1",
+      "parent": "C1",
+      "kind": "criterion",
+      "title": "Identifying and protecting confidential information",
+      "summary": "Confidential information is identified and kept protected.",
+      "practice": [
+        "Data classification policy",
+        "Access limited to classified data",
+        "Encryption of confidential data"
+      ]
+    },
+    {
+      "id": "C1.2",
+      "parent": "C1",
+      "kind": "criterion",
+      "title": "Disposing of confidential information",
+      "summary": "Confidential information is disposed of when it is no longer needed.",
+      "practice": [
+        "Retention schedule",
+        "Deletion procedures and logs",
+        "Customer data deletion on contract end"
+      ]
+    },
+    {
+      "id": "PI1",
+      "kind": "family",
+      "title": "Processing Integrity",
+      "summary": "Making sure processing is complete, accurate, timely and authorised.",
+      "attrs": {
+        "category": "Processing Integrity"
+      }
+    },
+    {
+      "id": "PI1.1",
+      "parent": "PI1",
+      "kind": "criterion",
+      "title": "Defining processing requirements",
+      "summary": "Information about what the processing must achieve is defined and communicated.",
+      "practice": [
+        "Documented data definitions and specs",
+        "Product specifications shared with customers",
+        "Processing objectives"
+      ]
+    },
+    {
+      "id": "PI1.2",
+      "parent": "PI1",
+      "kind": "criterion",
+      "title": "Input controls",
+      "summary": "Inputs are checked so that processing starts from complete and accurate data.",
+      "practice": [
+        "Input validation rules",
+        "Rejection and error queues",
+        "Reconciliation of received data"
+      ]
+    },
+    {
+      "id": "PI1.3",
+      "parent": "PI1",
+      "kind": "criterion",
+      "title": "Processing controls",
+      "summary": "Processing is controlled so that results are complete, accurate and timely.",
+      "practice": [
+        "Automated job monitoring",
+        "Error handling and retries",
+        "Processing reconciliations"
+      ]
+    },
+    {
+      "id": "PI1.4",
+      "parent": "PI1",
+      "kind": "criterion",
+      "title": "Output controls",
+      "summary": "Outputs are delivered completely, accurately and only to intended recipients.",
+      "practice": [
+        "Output reconciliation",
+        "Delivery confirmations",
+        "Restricted distribution of reports"
+      ]
+    },
+    {
+      "id": "PI1.5",
+      "parent": "PI1",
+      "kind": "criterion",
+      "title": "Storing inputs and outputs",
+      "summary": "Stored inputs, items in process and outputs are kept complete and accurate.",
+      "practice": [
+        "Database integrity checks",
+        "Versioned storage",
+        "Retention controls"
+      ]
+    },
+    {
+      "id": "P",
+      "kind": "family",
+      "title": "Privacy",
+      "summary": "Handling personal information in line with the commitments made to the people it describes.",
+      "attrs": {
+        "category": "Privacy"
+      }
+    },
+    {
+      "id": "P1.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Privacy notice",
+      "summary": "People are told how their personal information will be collected, used, kept and shared.",
+      "practice": [
+        "Published privacy notice",
+        "Notice updates communicated",
+        "Notice reviewed by legal"
+      ]
+    },
+    {
+      "id": "P2.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Choice and consent",
+      "summary": "People are given choices about their personal information and consent is captured where needed.",
+      "practice": [
+        "Consent records",
+        "Opt-out mechanisms",
+        "Cookie consent management"
+      ]
+    },
+    {
+      "id": "P3.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Collecting only what is needed",
+      "summary": "Personal information is collected only for the stated purposes.",
+      "practice": [
+        "Data minimisation review",
+        "Forms limited to required fields",
+        "Purpose documented per data element"
+      ]
+    },
+    {
+      "id": "P3.2",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Explicit consent for sensitive data",
+      "summary": "Explicit consent is obtained when the type of data or law requires it.",
+      "practice": [
+        "Explicit consent flows for sensitive data",
+        "Consent logs",
+        "Legal review of requirements"
+      ]
+    },
+    {
+      "id": "P4.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Using data for stated purposes",
+      "summary": "Personal information is used only for the purposes people were told about.",
+      "practice": [
+        "Purpose limitation controls",
+        "Review of new uses",
+        "Access limited by purpose"
+      ]
+    },
+    {
+      "id": "P4.2",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Retention",
+      "summary": "Personal information is kept only as long as needed.",
+      "practice": [
+        "Retention schedule for personal data",
+        "Automated expiry",
+        "Retention exceptions approved"
+      ]
+    },
+    {
+      "id": "P4.3",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Secure disposal",
+      "summary": "Personal information is securely disposed of when no longer needed.",
+      "practice": [
+        "Deletion jobs with logs",
+        "Media sanitisation",
+        "Disposal verification"
+      ]
+    },
+    {
+      "id": "P5.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Access by individuals",
+      "summary": "People can see and get a copy of their personal information.",
+      "practice": [
+        "Data subject access request process",
+        "Identity verification for requests",
+        "Response time tracking"
+      ]
+    },
+    {
+      "id": "P5.2",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Correcting personal information",
+      "summary": "People can ask for their information to be corrected, and requests are handled.",
+      "practice": [
+        "Correction request workflow",
+        "Updates propagated to downstream systems",
+        "Records of denied requests and reasons"
+      ]
+    },
+    {
+      "id": "P6.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Disclosure to third parties",
+      "summary": "Personal information is shared with third parties only as people were told and agreed.",
+      "practice": [
+        "Inventory of processors and recipients",
+        "Data processing agreements",
+        "Disclosure approvals"
+      ]
+    },
+    {
+      "id": "P6.2",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Recording authorised disclosures",
+      "summary": "Authorised disclosures of personal information are recorded.",
+      "practice": [
+        "Disclosure logs",
+        "Audit trail of data exports",
+        "Periodic review of logs"
+      ]
+    },
+    {
+      "id": "P6.3",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Recording unauthorised disclosures",
+      "summary": "Unauthorised disclosures, including breaches, are recorded.",
+      "practice": [
+        "Breach register",
+        "Incident records involving personal data",
+        "Root-cause notes"
+      ]
+    },
+    {
+      "id": "P6.4",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Third-party commitments",
+      "summary": "Vendors handling personal information commit to protecting it and are checked.",
+      "practice": [
+        "Contract privacy clauses",
+        "Vendor privacy assessments",
+        "Sub-processor reviews"
+      ]
+    },
+    {
+      "id": "P6.5",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Third-party breach notification",
+      "summary": "Vendors are required to report unauthorised disclosures to the organisation.",
+      "practice": [
+        "Breach-notice clauses in contracts",
+        "Vendor incident contacts",
+        "Tracking of vendor notifications"
+      ]
+    },
+    {
+      "id": "P6.6",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Notifying affected people",
+      "summary": "Affected people and authorities are notified of breaches where required.",
+      "practice": [
+        "Breach notification procedure",
+        "Templates for notices",
+        "Regulatory timeline tracking"
+      ]
+    },
+    {
+      "id": "P6.7",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Accounting of disclosures",
+      "summary": "People can learn what personal information was shared and with whom.",
+      "practice": [
+        "Process to report disclosures to individuals",
+        "Disclosure records by person",
+        "Response tracking"
+      ]
+    },
+    {
+      "id": "P7.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Data quality",
+      "summary": "Personal information is kept accurate, complete and relevant.",
+      "practice": [
+        "Data accuracy checks",
+        "Self-service profile updates",
+        "Periodic data quality reviews"
+      ]
+    },
+    {
+      "id": "P8.1",
+      "parent": "P",
+      "kind": "criterion",
+      "title": "Privacy inquiries and complaints",
+      "summary": "There is a way to raise privacy questions and complaints, and they are resolved.",
+      "practice": [
+        "Privacy contact channel",
+        "Complaint tracking",
+        "Escalation and resolution records"
+      ]
+    }
+  ]
+}

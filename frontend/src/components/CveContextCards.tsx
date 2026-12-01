@@ -89,7 +89,7 @@ export function AttackCard({ c }: { c: CveDetail }) {
           <p className="mb-2 text-xs text-zinc-500">Controls that mitigate this CVE's mapped ATT&CK techniques (Center for Threat-Informed Defense 800-53 mappings).</p>
           <div className="flex flex-wrap gap-1.5">
             {controls.map((ct) => (
-              <RouterLink key={ct.id} to={`/compliance/800-53/${encodeURIComponent(ct.id)}`} title={ct.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200">
+              <RouterLink key={ct.id} to={`/compliance/frameworks/nist-800-53/${encodeURIComponent(ct.id)}`} title={ct.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-cyan-200">
                 <span className="font-mono text-emerald-300">{ct.id}</span> {ct.name}
               </RouterLink>
             ))}

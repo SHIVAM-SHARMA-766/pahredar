@@ -17,25 +17,27 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cwe"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/d3fend"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/epss"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/exploits"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/frameworks"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/kev"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/masvs"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/opencre"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/wstg"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/exploits"
-	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/kev"
 )
 
 const (
-	SourceKEV   = "kev"
-	SourceEPSS  = "epss"
-	SourceStats  = "stats"
-	SourceCWE    = "cwe"
-	SourceD3fend  = "d3fend"
-	SourceASVS    = "asvs"
-	SourceOpenCRE = "opencre"
-	SourceCSF     = "csf"
-	SourceCAR     = "car"
-	SourceMASVS   = "masvs"
-	SourceWSTG    = "wstg"
+	SourceKEV        = "kev"
+	SourceEPSS       = "epss"
+	SourceStats      = "stats"
+	SourceCWE        = "cwe"
+	SourceD3fend     = "d3fend"
+	SourceASVS       = "asvs"
+	SourceOpenCRE    = "opencre"
+	SourceCSF        = "csf"
+	SourceCAR        = "car"
+	SourceMASVS      = "masvs"
+	SourceWSTG       = "wstg"
+	SourceFrameworks = "frameworks"
 )
 
 // StatsInputs are the sources whose changes make the vendor/product stats
@@ -265,6 +267,34 @@ func (e *Enrichment) SyncCSF(ctx context.Context) error {
 			return err
 		}
 		return e.store.SetSyncCursor(ctx, SourceCSF, time.Now().UTC().Format(time.RFC3339))
+	})
+}
+
+// SyncFrameworks refreshes the security frameworks in the Standards explorer:
+// NIST 800-53, 800-171 and the SSDF from NIST's OSCAL catalogs, plus the
+// embedded CISA CPG and framework-summary data.
+func (e *Enrichment) SyncFrameworks(ctx context.Context) error {
+	return e.runner.Run(ctx, SourceFrameworks, e.snapshotPlan(SourceFrameworks), func(ctx context.Context, run *Run) error {
+		all, err := frameworks.Fetch(ctx, e.http)
+		if err != nil {
+			return err
+		}
+		for _, m := range frameworks.Registry {
+			cs := all[m.ID]
+			rows := make([]db.FrameworkControlRow, len(cs))
+			for i, c := range cs {
+				refs, _ := json.Marshal(c.Refs)
+				attrs, _ := json.Marshal(c.Attrs)
+				rows[i] = db.FrameworkControlRow{Framework: m.ID, ID: c.ID, Parent: c.Parent, Kind: c.Kind, Title: c.Title,
+					Statement: c.Statement, Guidance: c.Guidance, Practice: c.Practice, Related: c.Related, Refs: refs, Attrs: attrs, Order: c.Order}
+			}
+			n, err := e.store.ReplaceFramework(ctx, m.ID, rows)
+			if err != nil {
+				return fmt.Errorf("%s: %w", m.ID, err)
+			}
+			run.Inserted += n
+		}
+		return e.store.SetSyncCursor(ctx, SourceFrameworks, time.Now().UTC().Format(time.RFC3339))
 	})
 }
 

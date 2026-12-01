@@ -1,0 +1,1106 @@
+{
+  "framework": "cisa-cpg",
+  "source": "CISA Cross-Sector Cybersecurity Performance Goals checklist v1.0.1 (March 2023), https://www.cisa.gov/sites/default/files/2023-03/cisa_cpg_checklist_v1.0.1_final.pdf — US Government work, public domain.",
+  "controls": [
+    {
+      "id": "1",
+      "kind": "family",
+      "title": "Identify"
+    },
+    {
+      "id": "1.A",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Asset Inventory",
+      "summary": "Maintain a regularly updated inventory of all organizational assets with an IP address (including IPv6), including OT. This inventory is updated on a recurring basis, no less than monthly for both IT and OT.",
+      "guidance": "Hardware Additions (T1200) Exploit Public-Facing Application (T0819, ICS T0819) Internet-accessible device (ICS T0883)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium",
+        "free_resources": "Cyber Hygiene Services, “Stuff Off Search” Guide or email vulnerability@cisa.DHS.gov"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "DE.CM-1",
+            "DE.CM-7",
+            "ID.AM-1",
+            "ID.AM-2",
+            "ID.AM-4"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0819",
+            "T0883",
+            "T1200"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.B",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Organizational Cybersecurity Leadership",
+      "summary": "A named role/position/title is identified as responsible and accountable for planning, resourcing, and execution of cybersecurity activities. This role may undertake activities, such as managing cybersecurity operations at the senior level, requesting and securing budget resources, or leading strategy development to inform future positioning.",
+      "guidance": "Lack of sufficient cybersecurity accountability, investment, or effectiveness.",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.GV-1",
+            "ID.GV-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.C",
+      "parent": "1",
+      "kind": "goal",
+      "title": "OT Cybersecurity Leadership",
+      "summary": "A named role/position/title is identified as responsible and accountable for planning, resourcing, and execution of OT- specific cybersecurity activities. In some organizations this may be the same position as identified in 1.B.",
+      "guidance": "Lack of accountability, investment, or effectivness of OT cybersecurity program.",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.GV-1",
+            "ID.GV-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.D",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Improving IT and OT Cybersecurity Relationships",
+      "summary": "Organizations sponsor at least one “pizza party” or equivalent social gathering per year that is focused on strengthening working relationships between IT and OT security personnel, and is not a working event (such as providing meals during an incident response).",
+      "guidance": "Poor working relationships and a lack of mutual understanding between IT and OT cybersecurity can often result in increased risk for OT cybersecurity.",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.GV-2",
+            "PR.AT-5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.E",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Mitigating Known Vulnerabilities",
+      "summary": "All known exploited vulnerabilities (listed in CISA’s KEV Catalog) in internet-facing systems are patched or otherwise mitigated within a risk-informed span of time, prioritizing more critical assets first. OT: For assets where patching is either not possible or may substantially compromise availability or safety, compensating controls are applied (e.g. segmentation, monitoring) and recorded. Sufficient controls either make the asset inaccessible from the public internet, or they reduce the ability of adversaries to exploit the vulnerabilities in these assets.",
+      "guidance": "Active Scanning - Vulnerability Scanning (T1595.002) Exploit Public-Facing Application (T1190, ICS T0819) Exploitation of Remote Service (T1210, ICS T0866) Supply Chain Compromise (T1195, ICS T0862) External Remote Services (T1133, ICS T0822)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium",
+        "free_resources": "Known Exploited Vulnerabilities Catalog, Cyber Hygiene Services, or email vulnerability@cisa.dhs.gov"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "DE.CM-8",
+            "ID.RA-1",
+            "ID.RA-6",
+            "PR.IP-12",
+            "RS.AN-5",
+            "RS.MI-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0819",
+            "T0822",
+            "T0862",
+            "T0866",
+            "T1133",
+            "T1190",
+            "T1195",
+            "T1210",
+            "T1595.002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.F",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Third-Party Validation of Cybersecurity Control Effectiveness",
+      "summary": "Third parties with demonstrated expertise in (IT and/or OT) cybersecurity should regularly validate the effectiveness and coverage of an organization’s cybersecurity defenses. These exercises, which may include penetration tests, bug bounties, incident simulations, or table-top exercises, should include both unannounced and announced tests. Exercises consider both the ability and impact of a potential threat actor to infiltrate the network from the outside, as well as the ability of a threat actor within the network (e.g., “assume breach”) to pivot laterally to demonstrate potential impact on critical systems, including operational technology and industrial control systems. High-impact findings from previous tests are mitigated in a timely manner and are not re-observed in future tests.",
+      "guidance": "Gaps in cyber defenses or a false sense of security in existing protections.",
+      "attrs": {
+        "impact": "High",
+        "complexity": "High",
+        "free_resources": "Critical Infrastructure Exercises"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.RA-1",
+            "ID.RA-3",
+            "ID.RA-4",
+            "ID.RA-5",
+            "ID.RA-6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.G",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Supply Chain Incident Reporting",
+      "summary": "Procurement documents and contracts, such as service-level agreements (SLAs), stipulate that vendors and/or service providers notify the procuring customer of security incidents within a risk-informed time frame, as determined by the organization.",
+      "guidance": "Supply Chain Compromise (T1195, ICS T0862)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.SC-1",
+            "ID.SC-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0862",
+            "T1195"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.H",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Supply Chain Vulnerability Disclosure",
+      "summary": "Procurement documents and contracts, such as SLAs, stipulate that vendors and/or service providers notify the procuring customer of confirmed security vulnerabilities in their assets within a risk- informed time frame, as determined by the organization.",
+      "guidance": "Supply Chain Compromise (T1195, ICS T0862)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.SC-1",
+            "ID.SC-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0862",
+            "T1195"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.I",
+      "parent": "1",
+      "kind": "goal",
+      "title": "Vendor/Supplier Cybersecurity Requirements",
+      "summary": "Organizations’ procurement documents include cybersecurity requirements and questions, which are evaluated in vendor selection such that, given two offerings of roughly similar cost and function, the more secure offering and/or supplier is preferred.",
+      "guidance": "Supply Chain Compromise (T1195, ICS T0862)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.SC-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0862",
+            "T1195"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "kind": "family",
+      "title": "Protect"
+    },
+    {
+      "id": "2.A",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Changing Default Passwords",
+      "summary": "An enforced organization-wide policy and/or process that requires changing default manufacturer passwords for any/all hardware, software, and firmware before putting on any internal or external network. This includes IT assets for OT, such as OT administration web pages. In instances where changing default passwords is not feasible (e.g., a control system with a hard-coded password), implement and document appropriate compensating security controls, and monitor logs for network traffic and login attempts on those devices. OT: While changing default passwords on an organization’s existing OT requires significantly more work, CISA still recommends having such a policy to change default credentials for all new or future devices. This is not only easier to achieve, but also reduces potential risk in the future if threat actor TTPs change.",
+      "guidance": "Valid Accounts - Default Accounts (T1078.001) Valid Accounts (ICS T0859)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium",
+        "free_resources": "CISA Bad Practices"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-1"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0859",
+            "T1078.001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.B",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Minimum Password Strength",
+      "summary": "Organizations have a system-enforced policy that requires a minimum password length of 15* or more characters for all password-protected IT assets, and all OT assets where technically feasible.** Organizations should consider leveraging passphrases and password managers to make it easier for users to maintain sufficiently long passwords. In instances where minimum password lengths are not technically feasible, compensating controls are applied and recorded, and all login attempts to those assets are logged. Assets that cannot support passwords of sufficient strength length are prioritized for upgrade or replacement. This goal is particularly important for organizations that lack widespread implementation of MFA and capabilities to protect against brute-force attacks (such as web application firewalls and third-party content delivery networks) or are unable to adopt passwordless authentication methods. * Modern attacker tools can crack eight-character passwords quickly. Length is a more impactful and important factor in password strength than complexity or frequent password rotations. Long passwords are also easier for users to create and remember. ** OT assets that use a central authentication mechanism (such as Active Directory) are most important to address. Examples of low-risk OT assets that may not be technically feasible include those in remote locations, such as on offshore rigs or wind turbines.",
+      "guidance": "Brute Force - Password Guessing (T1110.001) Brute Force - Password Cracking (T1110.002) Brute Force - Password Spraying (T1110.003) Brute Force - Credential Stuffing (T1110.004)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "CISA Bad Practices, XKCD 936"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-1"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T1110.001",
+            "T1110.002",
+            "T1110.003",
+            "T1110.004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.C",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Unique Credentials",
+      "summary": "Organizations provision unique and separate credentials for similar services and asset access on IT and OT networks. Users do not (or cannot) reuse passwords for accounts, applications, services, etc. Service accounts/machine accounts have unique passwords from all member user accounts.",
+      "guidance": "Valid Accounts (T1078, ICS T0859) Brute Force - Password Guessing (T1110.001)",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-1"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0859",
+            "T1078",
+            "T1110.001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.D",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Revoking Credentials for Departing Employees",
+      "summary": "A defined and enforced administrative process applied to all departing employees by the day of their departure that (1) revokes and securely returns all physical badges, key cards, tokens, etc., and (2) disables all user accounts and access to organizational resources.",
+      "guidance": "Valid Accounts (T1078, ICS T0859)",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-1",
+            "PR.IP-11"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0859",
+            "T1078"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.E",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Separating User and Privileged Accounts",
+      "summary": "No user accounts always have administrator or super-user privileges. Administrators maintain separate user accounts for all actions and activities not associated with the administrator role (e.g., for business email, web browsing). Privileges are reevaluated on a recurring basis to validate continued need for a given set of permissions.",
+      "guidance": "Valid Accounts (T1078, ICS T0859)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-4"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0859",
+            "T1078"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.F",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Network Segmentation",
+      "summary": "All connections to the OT network are denied by default unless explicitly allowed (e.g., by IP address and port) for specific system functionality. Necessary communications paths between the IT and OT networks must pass through an intermediary, such as a properly configured firewall, bastion host, “jump box,” or a demilitarized zone, which is closely monitored, captures network logs, and only allows connections from approved assets.",
+      "guidance": "Network Service Discovery (T1046) Trusted Relationship (T1199) Network Connection Enumeration (ICS T0840) Network Sniffing (T1040, ICS T0842)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "High"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-5",
+            "PR.PT-4"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0840",
+            "T0842",
+            "T1040",
+            "T1046",
+            "T1199"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.G",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Detection of Unsuccessful (Automated) Login Attempts",
+      "summary": "All unsuccessful logins are logged and sent to an organization’s security team or relevant logging system. Security teams are notified (e.g., by an alert) after a specific number of consecutive, unsuccessful login attempts in a short period (e.g., 5 failed attempts over 2 minutes). This alert is logged and stored in the relevant security or ticketing system for retroactive analysis. For IT assets, there is a system-enforced policy that prevents future logins for the suspicious account. For example, this could be for some minimum time or until the account is re-enabled by a privileged user. This configuration is enabled when available on an asset. For example, Windows 11 can automatically lock out accounts for 10 minutes after 10 incorrect logins in a 10-minute period.",
+      "guidance": "Brute Force - Password Guessing (T1110.001) Brute Force - Password Cracking (T1110.002) Brute Force - Password Spraying (T1110.003) Brute Force - Credential Stuffing (T1110.004)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-7"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T1110.001",
+            "T1110.002",
+            "T1110.003",
+            "T1110.004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.H",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Phishing-Resistant Multi-Factor Authentication (MFA)",
+      "summary": "Organizations implement MFA for access to assets using the strongest available method for that asset (see below for scope). MFA options sorted by strength, high to low, are as follows: 1. Hardware-based, phishing-resistant MFA (e.g., FIDO/WebAuthn or PKI- based - see CISA guidance in “Resources”); 2. If such hardware-based MFA is not available, then mobile app-based soft tokens (preferably push notification with number matching) or emerging technology such as FIDO passkeys are used; 3. MFA via SMS or voice only used when no other options are possible. IT: All IT accounts leverage MFA to access organizational resources. Prioritize accounts with highest risk, such as privileged administrative accounts for key IT systems. OT: Within OT environments, MFA is enabled on all accounts and systems that can be accessed remotely, including vendors/maintenance accounts, remotely accessible user and engineering workstations, and remotely accessible human-machine interfaces (HMIs).",
+      "guidance": "Brute Force (T1110) Remote Services - Remote Desktop Protocol (T1021.001) Remote Services - SSH (T1021.004) Valid Accounts (T1078, ICS T0859) External Remote Services (ICS T0822)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium",
+        "free_resources": "CISA Bad Practices"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-1",
+            "PR.AC-7"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0822",
+            "T0859",
+            "T1021.001",
+            "T1021.004",
+            "T1078",
+            "T1110"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.I",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Basic Cybersecurity Training",
+      "summary": "At least annual trainings for all organizational employees and contractors that cover basic security concepts, such as phishing, business email compromise, basic operational security (OPSEC), password security, etc., as well as foster an internal culture of security and cyber awareness. New employees receive initial cybersecurity training within 10 days of onboarding and recurring training on at least an annual basis.",
+      "guidance": "User Training (M1017, ICS M0917)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "CISA Cyber Training"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AT-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.J",
+      "parent": "2",
+      "kind": "goal",
+      "title": "OT Cybersecurity Training",
+      "summary": "In addition to basic cybersecurity training, personnel who maintain or secure OT as part of their regular duties receive OT-specific cybersecurity training on at least an annual basis.",
+      "guidance": "User Training (M1017, ICS M0917)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "CISA ICS Training"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AT-2",
+            "PR.AT-3",
+            "PR.AT-5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.K",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Strong and Agile Encryption",
+      "summary": "Properly configured and up-to-date transport layer security (TLS) is utilized to protect data in transit, when technically feasible. Organizations should also plan to identify any use of outdated or weak encryption, update these to sufficiently strong algorithms, and consider managing implications of post-quantum cryptography. OT: To minimize the impact to latency and availability; encryption is used where feasible, usually for OT communications connecting with remote/external assets.",
+      "guidance": "Threat actor-in-the-Middle (T1557) Automated Collection (T1119) Network Sniffing (T1040, ICS T0842) Wireless Compromise (ICS T0860) Wireness Sniffing (ICS T0887)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.DS-2"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0842",
+            "T0860",
+            "T0887",
+            "T1040",
+            "T1119",
+            "T1557"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.L",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Secure Sensitive Data",
+      "summary": "Sensitive data, including credentials, are not stored in plaintext anywhere in the organization and can only be accessed by authenticated and authorized users. Credentials are stored in a secure manner, such as with a credential/password manager or vault, or other privileged account management solution.",
+      "guidance": "Unsecured Credentials (T1552) Steal or Forge Kerberos Tickets (T1558) OS Credential Dumping (T1003) Data from Information Repositories (ICS T0811) Theft of Operational Information (T0882)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.DS-1",
+            "PR.DS-5"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0811",
+            "T0882",
+            "T1003",
+            "T1552",
+            "T1558"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.M",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Email Security",
+      "summary": "On all corporate email infrastructure (1) STARTTLS is enabled, (2) SPF and DKIM are enabled, and (3) DMARC is enabled and set to “reject.” For further examples and information, see CISA’s past guidance for federal agencies.",
+      "guidance": "Phishing (T1566) Business Email Compromise",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Low",
+        "free_resources": "CISA Binding Operational Directive"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-7",
+            "PR.DS-5"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T1566"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.N",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Disable Macros by Default",
+      "summary": "A system-enforced policy that disables Microsoft Office macros, or similar embedded code, by default on all devices. If macros must be enabled in specific circumstances, there is a policy for authorized users to request that macros are enabled on specific assets.",
+      "guidance": "Phishing - Spearphishing Attachment (T1566.001) User Execution - Malicious FIle (T1204.002)",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.IP-1",
+            "PR.IP-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T1204.002",
+            "T1566.001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.O",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Document Device Configurations",
+      "summary": "Organizations maintain accurate documentation describing the baseline and current configuration details of all critical IT and OT assets to facilitate more effective vulnerability management and response and recovery activities. Periodic reviews and updates are performed and tracked on a recurring basis.",
+      "guidance": "Delayed, insufficient, or incomplete ability to maintain or restore functionality of critical devices and service operations.",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.IP-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.P",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Document Network Topology",
+      "summary": "Organizations maintain accurate documentation describing updated network topology and relevant information across all IT and OT networks. Periodic reviews and updates should be performed and tracked on a recurring basis.",
+      "guidance": "Incomplete or inaccurate understanding of network topology inhibits effective incident response and recovery.",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "ID.AM-3",
+            "PR.IP-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.Q",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Hardware and Software Approval Process",
+      "summary": "Implement an administrative policy or automated process that requires approval before new hardware, firmware, or software/ software version is installed or deployed. Organizations maintain a risk- informed allowlist of approved hardware, firmware, and software that includes specification of approved versions, when technically feasible. For OT assets specifically, these actions should also be aligned with defined change control and testing activities.",
+      "guidance": "Supply Chain Compromise (T1195, ICS T0862) Hardware Additions (T1200) Browser Extensions (T1176) Transient Cyber Asset (ICS T0864)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.IP-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0862",
+            "T0864",
+            "T1176",
+            "T1195",
+            "T1200"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.R",
+      "parent": "2",
+      "kind": "goal",
+      "title": "System Backups",
+      "summary": "All systems that are necessary for operations are backed up on a regular cadence, no less than once per year. Backups are stored separately from the source systems and tested on a recurring basis, no less than once per year. Stored information for OT assets includes at a minimum: configurations, roles, PLC logic, engineering drawings, and tools.",
+      "guidance": "Data Destruction (T1485, ICS T0809) Data Encrypted for Impact (T1486) Disk Wipe (T1561) Inhibit System Recovery (T1490) Denial of Control (ICS T0813) Denial/Loss of View (ICS T0815, T0829) Loss of Availability (T0826) Loss/Manipulation of Control (T0828, T0831)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.IP-4"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0809",
+            "T0813",
+            "T0815",
+            "T0826",
+            "T0828",
+            "T0829",
+            "T0831",
+            "T1485",
+            "T1486",
+            "T1490",
+            "T1561"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.S",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Incident Response (IR) Plans",
+      "summary": "Organizations have, maintain, update, and regularly drill IT and OT cybersecurity incident response plans for both common and organization-specific (e.g., by sector, locality) threat scenarios and TTPs. When conducted, tests or drills are as realistic as feasible. IR plans are drilled at least annually and are updated within a risk-informed time frame following the lessons learned portion of any exercise or drill.",
+      "guidance": "Inability to quickly and effectively contain, mitigate, and communicate about cybersecurity incidents.",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "Table Top Exercise Packages, Critical Infrastructure Exercises"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.IP-10",
+            "PR.IP-9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.T",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Log Collection",
+      "summary": "Access- and security-focused (e.g., IDS/IDPS, firewall, DLP, VPN) logs are collected and stored for use in both detection and incident response activities (e.g., forensics). Security teams are notified when a critical log source is disabled, such as Windows Event Logging. OT: For OT assets where logs are non-standard or not available, network traffic and communications to and from logless assets is collected.",
+      "guidance": "Delayed, insufficient, or incomplete ability to detect and respond to potential cyber incidents. Impair Defenses (T1562)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Medium"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.PT-1"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T1562"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.U",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Secure Log Storage",
+      "summary": "Logs are stored in a central system, such as a security information and event management (SIEM) tool or central database, and can only be accessed or modified by authorized and authenticated users. Logs are stored for a duration informed by risk or pertinent regulatory guidelines.",
+      "guidance": "Indicator Removal on Host - Clear Windows Event Logs (T1070.001) Indicator Removal on Host - Clear Linux or Mac System Logs (T1070.002) Indicator Removal on Host - File Deletion (T1070.004) Indicator Removal on Host (ICS T0872)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.PT-1"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0872",
+            "T1070.001",
+            "T1070.002",
+            "T1070.004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.V",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Prohibit Connection of Unauthorized Devices",
+      "summary": "Organizations maintain policies and processes to ensure that unauthorized media and hardware are not connected to IT and OT assets, such as by limiting use of USB devices and removable media or disabling AutoRun. OT: When feasible, establish procedures to remove, disable, or otherwise secure physical ports to prevent the connection of unauthorized devices, or establish procedures for granting access through approved exceptions.",
+      "guidance": "Hardware Additions (T1200) Replication Through Removable Media (T1091, ICS T0847)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "High"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.PT-2"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0847",
+            "T1091",
+            "T1200"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.W",
+      "parent": "2",
+      "kind": "goal",
+      "title": "No Exploitable Services on the Internet",
+      "summary": "Assets on the public internet expose no exploitable services, such as RDP. Where these services must be exposed, appropriate compensating controls are implemented to prevent common forms of abuse and exploitation. All unnecessary OS applications and network protocols are disabled on internet-facing assets.",
+      "guidance": "Active Scanning - Vulnerability Scanning (T1595.002) Exploit Public-Facing Application (T1190, ICS T0819) Exploitation of Remote Service (T1210, ICS T0866) External Remote Services (T1133, ICS T0822) Remote Services - Remote Desktop Protocol (T1021.001)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "Cyber Hygiene Services, “Stuff Off Search” Guide or email vulnerability@cisa.DHS.gov"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.AC-3"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0819",
+            "T0822",
+            "T0866",
+            "T1021.001",
+            "T1133",
+            "T1190",
+            "T1210",
+            "T1595.002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.X",
+      "parent": "2",
+      "kind": "goal",
+      "title": "Limit OT Connections to Public Internet",
+      "summary": "No OT assets are on the public internet, unless explicitly required for operation. Exceptions must be justified and documented, and excepted assets must have additional protections in place to prevent and detect exploitation attempts (e.g., logging, MFA, mandatory access via proxy or other intermediary).",
+      "guidance": "Active Scanning - Vulnerability Scanning (T1595.002) Exploit Public-Facing Application (T1190, ICS T0819) Exploitation of Remote Service (T1210, ICS T0866) External Remote Services (T1133, ICS T0822)",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Medium",
+        "free_resources": "Cyber Hygiene Services, “Stuff Off Search” Guide or email vulnerability@cisa.DHS.gov"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.PT-4"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0819",
+            "T0822",
+            "T0866",
+            "T1133",
+            "T1190",
+            "T1210",
+            "T1595.002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "kind": "family",
+      "title": "Detect"
+    },
+    {
+      "id": "3.A",
+      "parent": "3",
+      "kind": "goal",
+      "title": "Detecting Relevant Threats and TTPs",
+      "summary": "Organizations have documented a list of threats and cyber threat actor TTPs relevant to their organization (for example, based on industry, sectors, etc.), and have the ability (such as via rules, alerting, or commercial prevention and detection systems) to detect instances of those key threats.",
+      "guidance": "Without the knowledge of relevant threats and ability to detect them, organizations risk that threat actors may exist in their networks undetected for long periods.",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "High"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "DE.CM-1",
+            "ID.RA-2",
+            "ID.RA-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "kind": "family",
+      "title": "Respond"
+    },
+    {
+      "id": "4.A",
+      "parent": "4",
+      "kind": "goal",
+      "title": "Incident Reporting",
+      "summary": "Organizations maintain codified policy and procedures on to whom and how to report all confirmed cybersecurity incidents to appropriate external entities (e.g., state/federal regulators or SRMAs as required, ISAC/ISAO, as well as CISA). Known incidents are reported to CISA and other necessary parties within time frames directed by applicable regulatory guidance or in the absence of guidance, as soon as safely capable. This goal will be revisited following full implementation of the Cyber Incident Reporting for Critical Infrastrcuture Act of 2022 (CIRCIA).",
+      "guidance": "Without timely incident reporting CISA and other groups are less able to assist affected organizations and lack critical insight into the broader threat landscape (such as whether a broader attack is occurring against a specific sector).",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "Incident Reporting and/or contact report@cisa.gov or (888) 282-0870"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "RS.CO-2",
+            "RS.CO-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.B",
+      "parent": "4",
+      "kind": "goal",
+      "title": "Vulnerability Disclosure/Reporting",
+      "summary": "Consistent with NIST SP 800-53 Revision 5, organizations maintain a public, easily discoverable method for security researchers to notify (e.g., via email address or web form) organizations’ security teams of vulnerable, misconfigured, or otherwise exploitable assets. Valid submissions are acknowledged and responded to in a timely manner, taking into account the completeness and complexity of the vulnerability. Validated and exploitable weaknesses are mitigated consistent with their severity. Security researchers sharing vulnerabilities discovered in good faith are protected under Safe Harbor rules. In instances where vulnerabilities are validated and disclosed, public acknowledgement is given to the researcher who originally submitted the notification.",
+      "guidance": "Active Scanning - Vulnerability Scanning (T1595.002) Exploit Public-Facing Application (T1190, ICS T0819) Exploitation of Remote Service (T1210, ICS T0866) Supply Chain Compromise (T1195, ICS T0862)",
+      "attrs": {
+        "impact": "Low",
+        "complexity": "High",
+        "free_resources": "Vulnerability Disclosure Policy Template, Disclose.io Policy Maker, Coordinated Vulnerability Disclosure Process, Vulnerability Reporting; email vulnerability@cisa.dhs.gov"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "RS.AN-5"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0819",
+            "T0862",
+            "T0866",
+            "T1190",
+            "T1195",
+            "T1210",
+            "T1595.002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.C",
+      "parent": "4",
+      "kind": "goal",
+      "title": "Deploy Security.txt Files",
+      "summary": "All public-facing web domains have a security.txt file that conforms to the recommendations in RFC 9116.",
+      "guidance": "Active Scanning - Vulnerability Scanning (T1595.002) Exploit Public-Facing Application (T1190, ICS T0819) Exploitation of Remote Service (T1210, ICS T0866) Supply Chain Compromise (T1195, ICS T0862)",
+      "attrs": {
+        "impact": "High",
+        "complexity": "Low",
+        "free_resources": "https://securitytxt.org"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "RS.AN-5"
+          ]
+        },
+        {
+          "source": "MITRE ATT&CK",
+          "framework": "attack",
+          "ids": [
+            "T0819",
+            "T0862",
+            "T0866",
+            "T1190",
+            "T1195",
+            "T1210",
+            "T1595.002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "kind": "family",
+      "title": "Recover"
+    },
+    {
+      "id": "5.A",
+      "parent": "5",
+      "kind": "goal",
+      "title": "Incident Planning and Preparedness",
+      "summary": "Develop, maintain, and execute plans to recover and restore to service business or mission-critical assets or systems that might be impacted by a cybersecurity incident.",
+      "guidance": "Disruption to availability of an asset, service, or system",
+      "attrs": {
+        "impact": "Medium",
+        "complexity": "Low"
+      },
+      "refs": [
+        {
+          "source": "NIST CSF 1.1",
+          "ids": [
+            "PR.IP-10"
+          ]
+        }
+      ]
+    }
+  ]
+}

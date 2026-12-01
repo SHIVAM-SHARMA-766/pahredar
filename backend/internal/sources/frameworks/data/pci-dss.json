@@ -1,0 +1,879 @@
+{
+  "framework": "pci-dss",
+  "controls": [
+    {
+      "id": "goal-1",
+      "kind": "family",
+      "title": "Build and Maintain a Secure Network and Systems",
+      "summary": "Keep the networks and systems that touch card data locked down: control what traffic can reach them and stop running anything with insecure defaults."
+    },
+    {
+      "id": "1",
+      "parent": "goal-1",
+      "kind": "requirement",
+      "title": "Install and Maintain Network Security Controls",
+      "summary": "Use firewalls and similar network controls to separate the cardholder data environment (CDE) from everything else and allow only the traffic the business needs.",
+      "practice": [
+        "Keep an up-to-date network and data-flow diagram of everything that handles card data",
+        "Default-deny rules with every allowed rule documented and justified",
+        "Review rule sets on a fixed schedule and remove stale ones"
+      ]
+    },
+    {
+      "id": "1.1",
+      "parent": "1",
+      "kind": "control",
+      "title": "Network security governance",
+      "summary": "Document who owns network security controls and how they are run, so the work is repeatable and someone is accountable.",
+      "practice": [
+        "Written procedures for managing firewall and router configuration",
+        "Named owners for each network security control"
+      ]
+    },
+    {
+      "id": "1.2",
+      "parent": "1",
+      "kind": "control",
+      "title": "Network control configuration",
+      "summary": "Configure and maintain network security controls deliberately, with changes approved and the rules reflecting real business need.",
+      "practice": [
+        "Change control for every rule change",
+        "Periodic rule review to retire unused or overly broad rules"
+      ]
+    },
+    {
+      "id": "1.3",
+      "parent": "1",
+      "kind": "control",
+      "title": "Restricting traffic into and out of the CDE",
+      "summary": "Allow only the specific connections the CDE needs and block everything else, in both directions.",
+      "practice": [
+        "Inbound and outbound allow-lists for CDE segments",
+        "Wireless networks kept off the CDE unless strictly controlled"
+      ]
+    },
+    {
+      "id": "1.4",
+      "parent": "1",
+      "kind": "control",
+      "title": "Trusted and untrusted network boundaries",
+      "summary": "Control connections between your internal networks and the internet or other untrusted networks so systems holding card data are not directly exposed.",
+      "practice": [
+        "A DMZ between the internet and internal systems",
+        "No direct public access to systems that store card data"
+      ]
+    },
+    {
+      "id": "1.5",
+      "parent": "1",
+      "kind": "control",
+      "title": "Devices that bridge into the CDE",
+      "summary": "Reduce the risk from laptops and other devices that connect both to untrusted networks and to the CDE.",
+      "practice": [
+        "Host firewalls that users cannot switch off",
+        "Restrictions on split tunnelling for remote devices"
+      ]
+    },
+    {
+      "id": "2",
+      "parent": "goal-1",
+      "kind": "requirement",
+      "title": "Apply Secure Configurations to All System Components",
+      "summary": "Harden every in-scope system: change vendor defaults, remove what is not needed, and build from a known secure configuration.",
+      "practice": [
+        "Hardening standards based on industry benchmarks",
+        "Change or disable all vendor default accounts and passwords",
+        "Disable unnecessary services, protocols and functions"
+      ]
+    },
+    {
+      "id": "2.1",
+      "parent": "2",
+      "kind": "control",
+      "title": "Configuration governance",
+      "summary": "Define and assign responsibility for how system components are securely configured.",
+      "practice": [
+        "Documented configuration standards",
+        "Roles responsible for maintaining them"
+      ]
+    },
+    {
+      "id": "2.2",
+      "parent": "2",
+      "kind": "control",
+      "title": "Secure system configuration",
+      "summary": "Build and manage systems from hardened baselines so default weaknesses never reach production.",
+      "practice": [
+        "Golden images built from a hardening standard",
+        "One primary function per server where practical",
+        "Encrypted administrative access only"
+      ]
+    },
+    {
+      "id": "2.3",
+      "parent": "2",
+      "kind": "control",
+      "title": "Secure wireless configuration",
+      "summary": "Configure wireless networks connected to or carrying card data securely, without vendor defaults.",
+      "practice": [
+        "Change default wireless keys and passwords",
+        "Rotate wireless keys when staff with knowledge of them leave"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "kind": "family",
+      "title": "Protect Account Data",
+      "summary": "Keep as little card data as possible, and make whatever you must keep or send unreadable to anyone who should not see it."
+    },
+    {
+      "id": "3",
+      "parent": "goal-2",
+      "kind": "requirement",
+      "title": "Protect Stored Account Data",
+      "summary": "Store card data only when necessary, never keep sensitive authentication data after authorisation, and render stored card numbers unreadable.",
+      "practice": [
+        "A data-retention policy with automated purging",
+        "Tokenisation or strong encryption of stored card numbers",
+        "Masking card numbers on screens by default"
+      ]
+    },
+    {
+      "id": "3.1",
+      "parent": "3",
+      "kind": "control",
+      "title": "Stored-data protection governance",
+      "summary": "Define and own the processes that protect stored account data.",
+      "practice": [
+        "Documented procedures for data protection",
+        "Assigned roles and responsibilities"
+      ]
+    },
+    {
+      "id": "3.2",
+      "parent": "3",
+      "kind": "control",
+      "title": "Minimising stored account data",
+      "summary": "Keep stored card data to the minimum needed and delete it securely once it is no longer required.",
+      "practice": [
+        "Retention limits defined per data type",
+        "Quarterly checks for data held beyond its retention period"
+      ]
+    },
+    {
+      "id": "3.3",
+      "parent": "3",
+      "kind": "control",
+      "title": "No sensitive authentication data after authorisation",
+      "summary": "Do not retain full track data, card verification codes or PINs once a transaction is authorised.",
+      "practice": [
+        "Scan logs and databases for prohibited data",
+        "Secure deletion of any such data found"
+      ]
+    },
+    {
+      "id": "3.4",
+      "parent": "3",
+      "kind": "control",
+      "title": "Restricting display and copying of card numbers",
+      "summary": "Show full card numbers only to people who need them and prevent them being copied around casually.",
+      "practice": [
+        "Mask all but the first six and last four digits by default",
+        "Technical controls on copying full numbers"
+      ]
+    },
+    {
+      "id": "3.5",
+      "parent": "3",
+      "kind": "control",
+      "title": "Rendering stored card numbers unreadable",
+      "summary": "Protect card numbers wherever they are stored using methods such as strong cryptography, tokenisation or truncation.",
+      "practice": [
+        "Keyed hashing or encryption at field level",
+        "Disk-level encryption only where it meets the extra conditions"
+      ]
+    },
+    {
+      "id": "3.6",
+      "parent": "3",
+      "kind": "control",
+      "title": "Protecting keys for stored data",
+      "summary": "Secure the cryptographic keys that protect stored account data so they cannot be misused or exposed.",
+      "practice": [
+        "Keys stored separately from the data they protect",
+        "Key-encrypting keys at least as strong as data keys"
+      ]
+    },
+    {
+      "id": "3.7",
+      "parent": "3",
+      "kind": "control",
+      "title": "Key management lifecycle",
+      "summary": "Define and run full lifecycle procedures for those keys: generation, distribution, storage, rotation and retirement.",
+      "practice": [
+        "Documented cryptoperiods and rotation",
+        "Split knowledge and dual control for manual key operations"
+      ]
+    },
+    {
+      "id": "4",
+      "parent": "goal-2",
+      "kind": "requirement",
+      "title": "Protect Cardholder Data with Strong Cryptography During Transmission Over Open, Public Networks",
+      "summary": "Encrypt card data whenever it travels over the internet, wireless or other public networks, and never send it via unprotected messaging.",
+      "practice": [
+        "Current TLS with strong cipher suites only",
+        "Inventory of trusted certificates and keys",
+        "Block card numbers in email and chat"
+      ]
+    },
+    {
+      "id": "4.1",
+      "parent": "4",
+      "kind": "control",
+      "title": "Transmission protection governance",
+      "summary": "Define and own the processes for protecting card data in transit.",
+      "practice": [
+        "Documented transmission security procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "4.2",
+      "parent": "4",
+      "kind": "control",
+      "title": "Strong cryptography in transit",
+      "summary": "Protect card numbers with strong cryptography and trusted certificates when sent over open or public networks.",
+      "practice": [
+        "Valid, non-expired certificates from trusted sources",
+        "Disable fallback to insecure protocol versions"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "kind": "family",
+      "title": "Maintain a Vulnerability Management Program",
+      "summary": "Stop malware and find and fix weaknesses in your own and third-party software before attackers use them."
+    },
+    {
+      "id": "5",
+      "parent": "goal-3",
+      "kind": "requirement",
+      "title": "Protect All Systems and Networks from Malicious Software",
+      "summary": "Deploy and maintain anti-malware on systems at risk, and add protections against phishing.",
+      "practice": [
+        "Anti-malware with automatic updates and periodic scans",
+        "Evaluate systems considered not at risk of malware",
+        "Email filtering and phishing protections"
+      ]
+    },
+    {
+      "id": "5.1",
+      "parent": "5",
+      "kind": "control",
+      "title": "Anti-malware governance",
+      "summary": "Define and own the processes for protecting systems against malware.",
+      "practice": [
+        "Documented anti-malware procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "5.2",
+      "parent": "5",
+      "kind": "control",
+      "title": "Preventing and detecting malware",
+      "summary": "Detect, remove or block malware on systems commonly affected by it.",
+      "practice": [
+        "Endpoint protection on all at-risk systems",
+        "Periodic review of systems judged not at risk"
+      ]
+    },
+    {
+      "id": "5.3",
+      "parent": "5",
+      "kind": "control",
+      "title": "Keeping anti-malware working",
+      "summary": "Keep anti-malware current, running and monitored so it cannot be quietly disabled.",
+      "practice": [
+        "Automatic signature and engine updates",
+        "Alerts when protection is disabled"
+      ]
+    },
+    {
+      "id": "5.4",
+      "parent": "5",
+      "kind": "control",
+      "title": "Anti-phishing protection",
+      "summary": "Use technical controls to protect people against phishing attacks.",
+      "practice": [
+        "Email authentication and link scanning",
+        "Quarantine of suspicious messages"
+      ]
+    },
+    {
+      "id": "6",
+      "parent": "goal-3",
+      "kind": "requirement",
+      "title": "Develop and Maintain Secure Systems and Software",
+      "summary": "Build software securely, patch known vulnerabilities promptly, protect public web applications and control changes.",
+      "practice": [
+        "Secure coding training for developers",
+        "Critical patches applied within a defined short window",
+        "Web application firewall or equivalent for public apps"
+      ]
+    },
+    {
+      "id": "6.1",
+      "parent": "6",
+      "kind": "control",
+      "title": "Secure development governance",
+      "summary": "Define and own the processes for developing and maintaining secure systems and software.",
+      "practice": [
+        "Documented secure SDLC",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "6.2",
+      "parent": "6",
+      "kind": "control",
+      "title": "Secure custom software development",
+      "summary": "Develop bespoke and custom software securely, including training, code review and attention to common attack types.",
+      "practice": [
+        "Peer or automated code review before release",
+        "Training on common vulnerabilities"
+      ]
+    },
+    {
+      "id": "6.3",
+      "parent": "6",
+      "kind": "control",
+      "title": "Identifying and fixing vulnerabilities",
+      "summary": "Track new vulnerabilities, rank their risk and patch them, including in third-party components.",
+      "practice": [
+        "Inventory of software components used",
+        "Risk ranking that drives patch timelines"
+      ]
+    },
+    {
+      "id": "6.4",
+      "parent": "6",
+      "kind": "control",
+      "title": "Protecting public-facing web applications",
+      "summary": "Protect internet-facing web applications against attacks, including scripts running on payment pages.",
+      "practice": [
+        "Automated attack detection in front of web apps",
+        "Inventory and integrity checks of payment-page scripts"
+      ]
+    },
+    {
+      "id": "6.5",
+      "parent": "6",
+      "kind": "control",
+      "title": "Managing changes securely",
+      "summary": "Control changes to system components so they are approved, tested and do not weaken security.",
+      "practice": [
+        "Change records with impact and approval",
+        "Separation between production and test environments"
+      ]
+    },
+    {
+      "id": "goal-4",
+      "kind": "family",
+      "title": "Implement Strong Access Control Measures",
+      "summary": "Make sure only the right people, with a provable identity and a real need, can reach card data — logically and physically."
+    },
+    {
+      "id": "7",
+      "parent": "goal-4",
+      "kind": "requirement",
+      "title": "Restrict Access to System Components and Cardholder Data by Business Need to Know",
+      "summary": "Grant access only to people whose job requires it, with the least privilege necessary, and review it regularly.",
+      "practice": [
+        "Role-based access mapped to job functions",
+        "Default-deny access control systems",
+        "Periodic access reviews"
+      ]
+    },
+    {
+      "id": "7.1",
+      "parent": "7",
+      "kind": "control",
+      "title": "Access restriction governance",
+      "summary": "Define and own the processes for restricting access by need to know.",
+      "practice": [
+        "Documented access control procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "7.2",
+      "parent": "7",
+      "kind": "control",
+      "title": "Defining and assigning access",
+      "summary": "Define access needs per role and assign only the privileges each person requires.",
+      "practice": [
+        "Approval for every access grant",
+        "Reviews of user accounts and privileges at least twice a year"
+      ]
+    },
+    {
+      "id": "7.3",
+      "parent": "7",
+      "kind": "control",
+      "title": "Access control systems",
+      "summary": "Enforce access through systems that deny anything not explicitly allowed.",
+      "practice": [
+        "Centralised access control system",
+        "Default-deny configuration"
+      ]
+    },
+    {
+      "id": "8",
+      "parent": "goal-4",
+      "kind": "requirement",
+      "title": "Identify Users and Authenticate Access to System Components",
+      "summary": "Give every user a unique ID, enforce strong authentication, and require multi-factor authentication for access to card data environments.",
+      "practice": [
+        "No shared or generic accounts",
+        "Multi-factor authentication for CDE and remote access",
+        "Lock out accounts after repeated failed attempts"
+      ]
+    },
+    {
+      "id": "8.1",
+      "parent": "8",
+      "kind": "control",
+      "title": "Identification and authentication governance",
+      "summary": "Define and own the processes for identifying users and authenticating access.",
+      "practice": [
+        "Documented identity procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "8.2",
+      "parent": "8",
+      "kind": "control",
+      "title": "Managing user IDs and accounts",
+      "summary": "Manage the full lifecycle of user identities so every action is traceable to one person.",
+      "practice": [
+        "Unique IDs for every user",
+        "Prompt removal of leavers' access"
+      ]
+    },
+    {
+      "id": "8.3",
+      "parent": "8",
+      "kind": "control",
+      "title": "Strong authentication",
+      "summary": "Establish and manage strong authentication factors for users and administrators.",
+      "practice": [
+        "Minimum password length and complexity",
+        "Protect authentication factors in storage and transit"
+      ]
+    },
+    {
+      "id": "8.4",
+      "parent": "8",
+      "kind": "control",
+      "title": "Multi-factor authentication into the CDE",
+      "summary": "Require multi-factor authentication for access into the cardholder data environment.",
+      "practice": [
+        "MFA for all non-console admin access",
+        "MFA for all remote network access"
+      ]
+    },
+    {
+      "id": "8.5",
+      "parent": "8",
+      "kind": "control",
+      "title": "Secure MFA configuration",
+      "summary": "Configure MFA so it cannot be bypassed or replayed.",
+      "practice": [
+        "Resist replay attacks",
+        "Require all factors before granting access"
+      ]
+    },
+    {
+      "id": "8.6",
+      "parent": "8",
+      "kind": "control",
+      "title": "System and application accounts",
+      "summary": "Strictly manage accounts used by systems and applications and the credentials they use.",
+      "practice": [
+        "No hard-coded passwords in scripts or code",
+        "Periodic rotation of application credentials"
+      ]
+    },
+    {
+      "id": "9",
+      "parent": "goal-4",
+      "kind": "requirement",
+      "title": "Restrict Physical Access to Cardholder Data",
+      "summary": "Control who can physically reach systems and media containing card data, and protect card-reading devices from tampering.",
+      "practice": [
+        "Badge access and logging for sensitive areas",
+        "Escorted, logged visitors",
+        "Regular inspection of payment terminals"
+      ]
+    },
+    {
+      "id": "9.1",
+      "parent": "9",
+      "kind": "control",
+      "title": "Physical security governance",
+      "summary": "Define and own the processes for restricting physical access.",
+      "practice": [
+        "Documented physical security procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "9.2",
+      "parent": "9",
+      "kind": "control",
+      "title": "Controlling facility entry",
+      "summary": "Use physical controls to manage entry to facilities and systems that hold card data.",
+      "practice": [
+        "Access cards or locks on server rooms",
+        "Cameras or logs for sensitive areas"
+      ]
+    },
+    {
+      "id": "9.3",
+      "parent": "9",
+      "kind": "control",
+      "title": "Authorising personnel and visitors",
+      "summary": "Authorise and manage physical access for staff and visitors, and revoke it when no longer needed.",
+      "practice": [
+        "Visitor badges that expire",
+        "Prompt revocation for departing staff"
+      ]
+    },
+    {
+      "id": "9.4",
+      "parent": "9",
+      "kind": "control",
+      "title": "Securing media with card data",
+      "summary": "Store, move and destroy media containing card data securely.",
+      "practice": [
+        "Media inventory and secure storage",
+        "Destruction so data cannot be reconstructed"
+      ]
+    },
+    {
+      "id": "9.5",
+      "parent": "9",
+      "kind": "control",
+      "title": "Protecting point-of-interaction devices",
+      "summary": "Protect card-reading devices against tampering and substitution.",
+      "practice": [
+        "Device inventory with locations",
+        "Staff trained to spot tampering"
+      ]
+    },
+    {
+      "id": "goal-5",
+      "kind": "family",
+      "title": "Regularly Monitor and Test Networks",
+      "summary": "Record what happens on in-scope systems, watch those records, and keep testing that your defences actually work."
+    },
+    {
+      "id": "10",
+      "parent": "goal-5",
+      "kind": "requirement",
+      "title": "Log and Monitor All Access to System Components and Cardholder Data",
+      "summary": "Log activity on in-scope systems, protect and review those logs, and detect failures of critical security controls.",
+      "practice": [
+        "Centralised log collection with integrity protection",
+        "Daily review supported by automation",
+        "Synchronised time across systems"
+      ]
+    },
+    {
+      "id": "10.1",
+      "parent": "10",
+      "kind": "control",
+      "title": "Logging and monitoring governance",
+      "summary": "Define and own the processes for logging and monitoring.",
+      "practice": [
+        "Documented logging procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "10.2",
+      "parent": "10",
+      "kind": "control",
+      "title": "Generating audit logs",
+      "summary": "Record the events needed to detect anomalies and reconstruct what happened.",
+      "practice": [
+        "Log user access to card data and admin actions",
+        "Include who, what, when and where in each entry"
+      ]
+    },
+    {
+      "id": "10.3",
+      "parent": "10",
+      "kind": "control",
+      "title": "Protecting audit logs",
+      "summary": "Protect logs from being altered or destroyed.",
+      "practice": [
+        "Write-once or centrally stored logs",
+        "File-integrity monitoring on log files"
+      ]
+    },
+    {
+      "id": "10.4",
+      "parent": "10",
+      "kind": "control",
+      "title": "Reviewing audit logs",
+      "summary": "Review logs to spot anomalies and suspicious activity, prioritising critical systems.",
+      "practice": [
+        "Automated review of security event logs",
+        "Follow-up on exceptions"
+      ]
+    },
+    {
+      "id": "10.5",
+      "parent": "10",
+      "kind": "control",
+      "title": "Retaining audit log history",
+      "summary": "Keep log history long enough for investigations, with recent logs readily available.",
+      "practice": [
+        "Retain at least a year of history",
+        "Keep recent months immediately accessible"
+      ]
+    },
+    {
+      "id": "10.6",
+      "parent": "10",
+      "kind": "control",
+      "title": "Time synchronisation",
+      "summary": "Keep system clocks consistent so events can be correlated reliably.",
+      "practice": [
+        "Designated internal time servers",
+        "Protect time settings from change"
+      ]
+    },
+    {
+      "id": "10.7",
+      "parent": "10",
+      "kind": "control",
+      "title": "Detecting security control failures",
+      "summary": "Detect, report and respond promptly when critical security controls fail.",
+      "practice": [
+        "Alerts when logging or anti-malware stops",
+        "Documented response to control failures"
+      ]
+    },
+    {
+      "id": "11",
+      "parent": "goal-5",
+      "kind": "requirement",
+      "title": "Test Security of Systems and Networks Regularly",
+      "summary": "Regularly test for rogue wireless, vulnerabilities and weaknesses, and detect intrusions and unauthorised changes.",
+      "practice": [
+        "Quarterly internal and external vulnerability scans",
+        "Annual penetration testing including segmentation checks",
+        "Intrusion detection at the CDE perimeter"
+      ]
+    },
+    {
+      "id": "11.1",
+      "parent": "11",
+      "kind": "control",
+      "title": "Security testing governance",
+      "summary": "Define and own the processes for regular security testing.",
+      "practice": [
+        "Documented testing procedures",
+        "Assigned responsibilities"
+      ]
+    },
+    {
+      "id": "11.2",
+      "parent": "11",
+      "kind": "control",
+      "title": "Managing wireless access points",
+      "summary": "Identify and monitor wireless access points, authorised and unauthorised.",
+      "practice": [
+        "Quarterly scans for rogue access points",
+        "Inventory of authorised wireless devices"
+      ]
+    },
+    {
+      "id": "11.3",
+      "parent": "11",
+      "kind": "control",
+      "title": "Vulnerability scanning",
+      "summary": "Find, prioritise and fix internal and external vulnerabilities regularly.",
+      "practice": [
+        "Quarterly scans and rescans until clean",
+        "External scans by an approved scanning vendor"
+      ]
+    },
+    {
+      "id": "11.4",
+      "parent": "11",
+      "kind": "control",
+      "title": "Penetration testing",
+      "summary": "Test defences by simulating real attacks, inside and outside the network.",
+      "practice": [
+        "Defined penetration-testing methodology",
+        "Validate that segmentation controls work"
+      ]
+    },
+    {
+      "id": "11.5",
+      "parent": "11",
+      "kind": "control",
+      "title": "Detecting intrusions and file changes",
+      "summary": "Detect network intrusions and unexpected changes to critical files, and respond to them.",
+      "practice": [
+        "IDS/IPS at key network points",
+        "Change detection on critical files"
+      ]
+    },
+    {
+      "id": "11.6",
+      "parent": "11",
+      "kind": "control",
+      "title": "Detecting payment-page tampering",
+      "summary": "Detect unauthorised changes to payment pages as seen by the customer's browser.",
+      "practice": [
+        "Monitor headers and scripts on payment pages",
+        "Alert on unexpected changes"
+      ]
+    },
+    {
+      "id": "goal-6",
+      "kind": "family",
+      "title": "Maintain an Information Security Policy",
+      "summary": "Run security as an organisational programme: written policy, risk management, trained staff, managed suppliers and a ready incident plan."
+    },
+    {
+      "id": "12",
+      "parent": "goal-6",
+      "kind": "requirement",
+      "title": "Support Information Security with Organizational Policies and Programs",
+      "summary": "Run a security programme with a current policy, risk analysis, awareness training, supplier oversight and incident response.",
+      "practice": [
+        "Annually reviewed security policy",
+        "Targeted risk analyses for flexible requirements",
+        "Tested incident response plan"
+      ]
+    },
+    {
+      "id": "12.1",
+      "parent": "12",
+      "kind": "control",
+      "title": "Information security policy",
+      "summary": "Maintain an information security policy that is known to everyone it applies to and kept current.",
+      "practice": [
+        "Annual policy review",
+        "Executive ownership of security"
+      ]
+    },
+    {
+      "id": "12.2",
+      "parent": "12",
+      "kind": "control",
+      "title": "Acceptable use of end-user technology",
+      "summary": "Define and implement rules for how staff may use end-user technologies.",
+      "practice": [
+        "Approved technologies list",
+        "Explicit management approval for use"
+      ]
+    },
+    {
+      "id": "12.3",
+      "parent": "12",
+      "kind": "control",
+      "title": "Risk identification and management",
+      "summary": "Formally identify, evaluate and manage risks to the cardholder data environment.",
+      "practice": [
+        "Targeted risk analyses where requirements allow flexibility",
+        "Review of cryptography and technology in use"
+      ]
+    },
+    {
+      "id": "12.4",
+      "parent": "12",
+      "kind": "control",
+      "title": "Managing PCI DSS compliance",
+      "summary": "Assign executive responsibility for PCI DSS compliance and check that tasks are actually being done.",
+      "practice": [
+        "Executive accountability for compliance",
+        "Periodic reviews confirming tasks are performed"
+      ]
+    },
+    {
+      "id": "12.5",
+      "parent": "12",
+      "kind": "control",
+      "title": "Documenting and validating scope",
+      "summary": "Document what is in scope for PCI DSS and confirm it regularly.",
+      "practice": [
+        "Inventory of in-scope system components",
+        "Scope confirmation at least annually and after major change"
+      ]
+    },
+    {
+      "id": "12.6",
+      "parent": "12",
+      "kind": "control",
+      "title": "Security awareness",
+      "summary": "Give staff ongoing security awareness education relevant to their role.",
+      "practice": [
+        "Training on hire and at least annually",
+        "Coverage of phishing and social engineering"
+      ]
+    },
+    {
+      "id": "12.7",
+      "parent": "12",
+      "kind": "control",
+      "title": "Personnel screening",
+      "summary": "Screen personnel before they gain access to the cardholder data environment.",
+      "practice": [
+        "Background checks within local law",
+        "Screening appropriate to the role"
+      ]
+    },
+    {
+      "id": "12.8",
+      "parent": "12",
+      "kind": "control",
+      "title": "Managing third-party service providers",
+      "summary": "Manage the risk from service providers that handle card data or can affect its security.",
+      "practice": [
+        "List of providers and services",
+        "Written agreements on security responsibilities"
+      ]
+    },
+    {
+      "id": "12.9",
+      "parent": "12",
+      "kind": "control",
+      "title": "Service provider support for customers",
+      "summary": "Service providers support their customers' compliance by being clear about what they are responsible for.",
+      "practice": [
+        "Written acknowledgement of responsibilities",
+        "Information customers need on request"
+      ]
+    },
+    {
+      "id": "12.10",
+      "parent": "12",
+      "kind": "control",
+      "title": "Incident response",
+      "summary": "Be ready to respond immediately to suspected and confirmed security incidents.",
+      "practice": [
+        "Documented and tested incident response plan",
+        "Staff available to respond around the clock"
+      ]
+    }
+  ]
+}

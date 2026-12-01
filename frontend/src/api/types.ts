@@ -1380,3 +1380,47 @@ export interface ScanSummary {
   score: number
   created_at: string
 }
+
+// Security frameworks in the Standards explorer (800-53, 800-171, SSDF, CPG,
+// and plain-language summaries of ISO 27001, PCI DSS, SOC 2, CIS).
+export interface FrameworkMeta {
+  id: string
+  name: string
+  short: string
+  publisher: string
+  version: string
+  url: string
+  kind: 'official' | 'summary'
+  description: string
+  notice?: string
+  count: number
+}
+
+export interface FrameworkRef {
+  source: string
+  framework?: string
+  ids: string[]
+}
+
+export interface FrameworkControl {
+  id: string
+  parent?: string
+  kind: string
+  title: string
+  statement?: string
+  guidance?: string
+  practice?: string[]
+  related?: string[]
+  refs?: FrameworkRef[]
+  attrs?: Record<string, unknown>
+  children: number
+  attack_count: number
+}
+
+export interface FrameworkControlDetail {
+  control: FrameworkControl
+  ancestors: FrameworkControl[]
+  children: FrameworkControl[]
+  referred_by: { framework: string; id: string; title: string }[]
+  techniques: { id: string; name: string }[]
+}

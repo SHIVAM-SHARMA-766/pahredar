@@ -1,0 +1,1466 @@
+{
+  "framework": "iso-27001",
+  "controls": [
+    {
+      "id": "5",
+      "kind": "family",
+      "title": "Organizational controls",
+      "summary": "Governance, policy, supplier, incident and compliance arrangements that set how the organization manages information security."
+    },
+    {
+      "id": "5.1",
+      "parent": "5",
+      "kind": "control",
+      "title": "Policies for information security",
+      "summary": "Leadership sets an overall security policy plus topic-specific policies, approves them, shares them with the people they apply to and revisits them on a schedule.",
+      "practice": [
+        "A signed top-level security policy plus topic policies (access, backup, acceptable use)",
+        "Annual policy review with change log",
+        "Staff acknowledgement records"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.2",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information security roles and responsibilities",
+      "summary": "Security duties are assigned to named roles so everyone knows who owns which part of protecting information.",
+      "practice": [
+        "RACI matrix for security activities",
+        "Named asset and risk owners",
+        "Role descriptions that include security duties"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.3",
+      "parent": "5",
+      "kind": "control",
+      "title": "Segregation of duties",
+      "summary": "Conflicting tasks are split between different people so no single person can both perform and approve or conceal a sensitive action.",
+      "practice": [
+        "Developers cannot deploy their own code to production unreviewed",
+        "Payment creation and approval held by different users",
+        "Compensating monitoring where splitting is impractical"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.4",
+      "parent": "5",
+      "kind": "control",
+      "title": "Management responsibilities",
+      "summary": "Managers actively require their teams to follow security policies and support them in doing so.",
+      "practice": [
+        "Security objectives in manager scorecards",
+        "Managers enforce training completion",
+        "Leadership communications backing the programme"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.5",
+      "parent": "5",
+      "kind": "control",
+      "title": "Contact with authorities",
+      "summary": "The organization knows which regulators, law enforcement and emergency bodies to contact and keeps those channels current.",
+      "practice": [
+        "Maintained list of regulator and CERT contacts",
+        "Breach-notification procedure naming who calls whom",
+        "Periodic check that contacts are still valid"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.6",
+      "parent": "5",
+      "kind": "control",
+      "title": "Contact with special interest groups",
+      "summary": "Staff stay connected to security communities and forums to learn about threats and good practice.",
+      "practice": [
+        "Membership of an ISAC or industry security group",
+        "Subscriptions to vendor advisories",
+        "Attendance logs for security forums"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.7",
+      "parent": "5",
+      "kind": "control",
+      "title": "Threat intelligence",
+      "summary": "Information about relevant threats is gathered, analysed and turned into actions that improve defences.",
+      "practice": [
+        "Threat feed subscriptions reviewed by the security team",
+        "Threat reports feeding detection rules and risk assessments",
+        "Documented process from intel to action"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective"
+        ],
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "5.8",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information security in project management",
+      "summary": "Security requirements and risks are considered in every project from start to finish, whatever the project type.",
+      "practice": [
+        "Security checkpoint in project gating",
+        "Risk assessment template for new projects",
+        "Security sign-off before go-live"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.9",
+      "parent": "5",
+      "kind": "control",
+      "title": "Inventory of information and other associated assets",
+      "summary": "An up-to-date register of information, systems and related assets exists, each with an accountable owner.",
+      "practice": [
+        "Asset register covering hardware, software, data and cloud services",
+        "Owner field for every asset",
+        "Regular reconciliation against discovery tools"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.10",
+      "parent": "5",
+      "kind": "control",
+      "title": "Acceptable use of information and other associated assets",
+      "summary": "Rules for how people may use and handle information and equipment are written down and followed.",
+      "practice": [
+        "Acceptable-use policy signed at onboarding",
+        "Handling rules per classification level",
+        "Monitoring notice for corporate systems"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.11",
+      "parent": "5",
+      "kind": "control",
+      "title": "Return of assets",
+      "summary": "People leaving or changing roles hand back equipment and information belonging to the organization.",
+      "practice": [
+        "Leaver checklist covering laptops, badges and tokens",
+        "Asset return sign-off by IT",
+        "Recovery of data held on personal devices"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.12",
+      "parent": "5",
+      "kind": "control",
+      "title": "Classification of information",
+      "summary": "Information is categorised by sensitivity and business needs so it can be protected proportionately.",
+      "practice": [
+        "Defined levels such as Public, Internal, Confidential, Restricted",
+        "Classification guidance with examples",
+        "Owners assign classification to data sets"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.13",
+      "parent": "5",
+      "kind": "control",
+      "title": "Labelling of information",
+      "summary": "Information carries visible or metadata labels that reflect its classification.",
+      "practice": [
+        "Document templates with classification headers",
+        "Automatic email and file labelling tools",
+        "Labels on removable media"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.14",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information transfer",
+      "summary": "Rules and safeguards cover sending information to others by any means, electronic or physical.",
+      "practice": [
+        "Encrypted file-sharing platform for external transfers",
+        "Transfer agreements with partners",
+        "Courier procedures for physical media"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.15",
+      "parent": "5",
+      "kind": "control",
+      "title": "Access control",
+      "summary": "Who may access what is governed by documented rules based on business need and security requirements.",
+      "practice": [
+        "Access control policy based on least privilege",
+        "Role-based access model",
+        "Access decisions traceable to approvals"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.16",
+      "parent": "5",
+      "kind": "control",
+      "title": "Identity management",
+      "summary": "Each person, service and device has a managed identity across its whole lifecycle.",
+      "practice": [
+        "Central identity provider",
+        "Unique IDs, no shared accounts without justification",
+        "Joiner-mover-leaver automation"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.17",
+      "parent": "5",
+      "kind": "control",
+      "title": "Authentication information",
+      "summary": "Passwords, keys and other secrets are issued, handled and changed securely, and users know how to protect them.",
+      "practice": [
+        "Password policy and password manager",
+        "Secure delivery of initial credentials",
+        "Secrets kept out of code repositories"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.18",
+      "parent": "5",
+      "kind": "control",
+      "title": "Access rights",
+      "summary": "Access is granted, reviewed, adjusted and removed through a controlled process.",
+      "practice": [
+        "Access request and approval workflow",
+        "Quarterly access recertification",
+        "Same-day removal for leavers"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective"
+        ]
+      }
+    },
+    {
+      "id": "5.19",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information security in supplier relationships",
+      "summary": "Risks from using suppliers are identified and handled through defined processes.",
+      "practice": [
+        "Supplier security risk assessment",
+        "Supplier tiering by criticality",
+        "Security questionnaire at onboarding"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.20",
+      "parent": "5",
+      "kind": "control",
+      "title": "Addressing information security within supplier agreements",
+      "summary": "Contracts with suppliers spell out the security obligations each side must meet.",
+      "practice": [
+        "Security clauses and right-to-audit in contracts",
+        "Breach-notification timelines in agreements",
+        "Data-processing terms"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.21",
+      "parent": "5",
+      "kind": "control",
+      "title": "Managing information security in the ICT supply chain",
+      "summary": "Security risks arising from technology products and services further down the supply chain are managed.",
+      "practice": [
+        "Requirements flowed down to sub-suppliers",
+        "Software bill of materials for key products",
+        "Vetting of hardware and software sources"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.22",
+      "parent": "5",
+      "kind": "control",
+      "title": "Monitoring, review and change management of supplier services",
+      "summary": "Supplier performance and security are checked regularly and changes to their services are assessed.",
+      "practice": [
+        "Periodic supplier reviews and SLA reports",
+        "Review of supplier audit reports such as SOC 2",
+        "Risk reassessment when a supplier changes service"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective"
+        ]
+      }
+    },
+    {
+      "id": "5.23",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information security for use of cloud services",
+      "summary": "Buying, using, managing and leaving cloud services follows defined security requirements.",
+      "practice": [
+        "Cloud usage policy and approved-service list",
+        "Shared-responsibility mapping per provider",
+        "Exit plan for critical cloud services"
+      ],
+      "attrs": {
+        "control_type": "Preventive",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "5.24",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information security incident management planning and preparation",
+      "summary": "The organization prepares for incidents with defined roles, procedures and communication plans.",
+      "practice": [
+        "Incident response plan with roles",
+        "Contact tree and escalation matrix",
+        "Tabletop exercises"
+      ],
+      "attrs": {
+        "control_type": "Corrective"
+      }
+    },
+    {
+      "id": "5.25",
+      "parent": "5",
+      "kind": "control",
+      "title": "Assessment and decision on information security events",
+      "summary": "Reported events are triaged to decide whether they are incidents and how serious they are.",
+      "practice": [
+        "Triage criteria and severity scale",
+        "Ticketing for all reported events",
+        "Decision recorded for each event"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "5.26",
+      "parent": "5",
+      "kind": "control",
+      "title": "Response to information security incidents",
+      "summary": "Incidents are handled following documented procedures to contain, eradicate and recover.",
+      "practice": [
+        "Playbooks for common incident types",
+        "Incident log with timeline",
+        "Communication to stakeholders per plan"
+      ],
+      "attrs": {
+        "control_type": "Corrective"
+      }
+    },
+    {
+      "id": "5.27",
+      "parent": "5",
+      "kind": "control",
+      "title": "Learning from information security incidents",
+      "summary": "Lessons from incidents feed back into improving controls and reducing repeat events.",
+      "practice": [
+        "Post-incident reviews",
+        "Tracked corrective actions",
+        "Trend analysis of incidents"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.28",
+      "parent": "5",
+      "kind": "control",
+      "title": "Collection of evidence",
+      "summary": "Evidence about security events is identified, gathered and preserved so it stays usable, including for legal purposes.",
+      "practice": [
+        "Forensic acquisition procedure",
+        "Chain-of-custody records",
+        "Log retention supporting investigations"
+      ],
+      "attrs": {
+        "control_type": "Corrective"
+      }
+    },
+    {
+      "id": "5.29",
+      "parent": "5",
+      "kind": "control",
+      "title": "Information security during disruption",
+      "summary": "Security is maintained at an appropriate level even when the organization is operating under disruption.",
+      "practice": [
+        "Security requirements in continuity plans",
+        "Fallback access controls during outages",
+        "Testing that controls work in recovery sites"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Corrective"
+        ]
+      }
+    },
+    {
+      "id": "5.30",
+      "parent": "5",
+      "kind": "control",
+      "title": "ICT readiness for business continuity",
+      "summary": "Technology services are planned, tested and maintained so they can be restored within business recovery targets.",
+      "practice": [
+        "Defined RTO and RPO per service",
+        "Disaster-recovery tests with results",
+        "Resilient architecture for critical systems"
+      ],
+      "attrs": {
+        "control_type": "Corrective",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "5.31",
+      "parent": "5",
+      "kind": "control",
+      "title": "Legal, statutory, regulatory and contractual requirements",
+      "summary": "Applicable laws, regulations and contract terms relating to security are identified and kept up to date.",
+      "practice": [
+        "Legal and regulatory register",
+        "Owner responsible for tracking changes",
+        "Mapping of requirements to controls"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.32",
+      "parent": "5",
+      "kind": "control",
+      "title": "Intellectual property rights",
+      "summary": "The organization respects intellectual property, including software licensing obligations.",
+      "practice": [
+        "Software licence inventory",
+        "Approved-software list",
+        "Process to handle third-party IP correctly"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.33",
+      "parent": "5",
+      "kind": "control",
+      "title": "Protection of records",
+      "summary": "Business records are protected against loss, destruction, falsification and unauthorized access or release.",
+      "practice": [
+        "Records retention schedule",
+        "Write-once or versioned storage for key records",
+        "Access restrictions on records archives"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.34",
+      "parent": "5",
+      "kind": "control",
+      "title": "Privacy and protection of personal identifiable information (PII)",
+      "summary": "Personal data is handled in line with privacy laws, regulations and contractual commitments.",
+      "practice": [
+        "Records of processing activities",
+        "Privacy impact assessments",
+        "Data subject request procedure"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "5.35",
+      "parent": "5",
+      "kind": "control",
+      "title": "Independent review of information security",
+      "summary": "The security approach and its implementation are reviewed independently at planned intervals or after major changes.",
+      "practice": [
+        "Internal audit or external assessment programme",
+        "Penetration tests by independent testers",
+        "Review findings reported to management"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "5.36",
+      "parent": "5",
+      "kind": "control",
+      "title": "Compliance with policies, rules and standards for information security",
+      "summary": "Adherence to security policies and standards is checked regularly and gaps are addressed.",
+      "practice": [
+        "Compliance checks and configuration scans",
+        "Manager self-assessments",
+        "Non-conformity tracking"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "5.37",
+      "parent": "5",
+      "kind": "control",
+      "title": "Documented operating procedures",
+      "summary": "Operating procedures for information processing facilities are written down and available to those who need them.",
+      "practice": [
+        "Runbooks for system operations",
+        "Version-controlled procedure library",
+        "Procedures reviewed after changes"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6",
+      "kind": "family",
+      "title": "People controls",
+      "summary": "Measures covering staff before, during and after employment so that people understand and meet their security responsibilities."
+    },
+    {
+      "id": "6.1",
+      "parent": "6",
+      "kind": "control",
+      "title": "Screening",
+      "summary": "Background checks on candidates are carried out before joining, proportionate to the role, law and risk.",
+      "practice": [
+        "Identity, reference and right-to-work checks",
+        "Enhanced checks for privileged roles",
+        "Re-screening policy where required"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6.2",
+      "parent": "6",
+      "kind": "control",
+      "title": "Terms and conditions of employment",
+      "summary": "Employment contracts state the employee's and organization's security responsibilities.",
+      "practice": [
+        "Security and confidentiality clauses in contracts",
+        "Policy acceptance as condition of employment",
+        "Responsibilities that continue after leaving"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6.3",
+      "parent": "6",
+      "kind": "control",
+      "title": "Information security awareness, education and training",
+      "summary": "Staff receive security awareness and role-relevant training, refreshed regularly.",
+      "practice": [
+        "Onboarding security training",
+        "Annual refresher and phishing simulations",
+        "Specialist training for developers and admins"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6.4",
+      "parent": "6",
+      "kind": "control",
+      "title": "Disciplinary process",
+      "summary": "A formal process exists to act on security policy violations.",
+      "practice": [
+        "Documented disciplinary procedure",
+        "Proportionate, fair handling of breaches",
+        "HR and security coordination"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Corrective"
+        ]
+      }
+    },
+    {
+      "id": "6.5",
+      "parent": "6",
+      "kind": "control",
+      "title": "Responsibilities after termination or change of employment",
+      "summary": "Security duties that remain after someone leaves or changes role are defined and communicated.",
+      "practice": [
+        "Exit interviews reminding of confidentiality",
+        "Access adjusted on role change",
+        "Ongoing NDA obligations"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6.6",
+      "parent": "6",
+      "kind": "control",
+      "title": "Confidentiality or non-disclosure agreements",
+      "summary": "Agreements that protect confidential information are in place with staff and external parties and reviewed.",
+      "practice": [
+        "NDA templates for staff, contractors and partners",
+        "Register of signed NDAs",
+        "Periodic review of NDA terms"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6.7",
+      "parent": "6",
+      "kind": "control",
+      "title": "Remote working",
+      "summary": "Security measures protect information accessed, processed or stored while people work away from the office.",
+      "practice": [
+        "Remote-working policy",
+        "VPN or zero-trust access with MFA",
+        "Guidance on home-office privacy"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "6.8",
+      "parent": "6",
+      "kind": "control",
+      "title": "Information security event reporting",
+      "summary": "People have an easy, known way to report observed or suspected security events promptly.",
+      "practice": [
+        "Report-phishing button and security mailbox",
+        "Clear reporting guidance in training",
+        "No-blame reporting culture"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "7",
+      "kind": "family",
+      "title": "Physical controls",
+      "summary": "Protection of sites, rooms, equipment and media against unauthorized physical access, damage and environmental threats."
+    },
+    {
+      "id": "7.1",
+      "parent": "7",
+      "kind": "control",
+      "title": "Physical security perimeters",
+      "summary": "Boundaries are defined and used to protect areas containing information and processing facilities.",
+      "practice": [
+        "Fenced sites and locked entry points",
+        "Defined secure zones",
+        "Perimeter condition checks"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.2",
+      "parent": "7",
+      "kind": "control",
+      "title": "Physical entry",
+      "summary": "Access to secure areas is limited to authorized people through entry controls.",
+      "practice": [
+        "Badge access with logs",
+        "Visitor sign-in and escort",
+        "Prompt removal of leavers' badges"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.3",
+      "parent": "7",
+      "kind": "control",
+      "title": "Securing offices, rooms and facilities",
+      "summary": "Offices, rooms and facilities are designed and run to keep information secure.",
+      "practice": [
+        "Locked server and comms rooms",
+        "Discreet signage for sensitive areas",
+        "Screens positioned away from windows"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.4",
+      "parent": "7",
+      "kind": "control",
+      "title": "Physical security monitoring",
+      "summary": "Premises are continuously watched for unauthorized physical access.",
+      "practice": [
+        "CCTV with retained footage",
+        "Intrusion alarms",
+        "Guard patrols or monitoring service"
+      ],
+      "attrs": {
+        "control_type": "Detective",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "7.5",
+      "parent": "7",
+      "kind": "control",
+      "title": "Protecting against physical and environmental threats",
+      "summary": "Protection is in place against fire, flood, earthquake, unrest and other physical or environmental hazards.",
+      "practice": [
+        "Fire suppression and detection",
+        "Site risk assessment for natural hazards",
+        "Water-leak detection in data rooms"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.6",
+      "parent": "7",
+      "kind": "control",
+      "title": "Working in secure areas",
+      "summary": "Rules govern how people behave and work inside secure areas.",
+      "practice": [
+        "No unsupervised third parties in secure areas",
+        "Restrictions on cameras and phones",
+        "Two-person rules where justified"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.7",
+      "parent": "7",
+      "kind": "control",
+      "title": "Clear desk and clear screen",
+      "summary": "Papers and removable media are put away and screens locked when unattended.",
+      "practice": [
+        "Automatic screen lock",
+        "Lockable storage at desks",
+        "Spot checks of desks"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.8",
+      "parent": "7",
+      "kind": "control",
+      "title": "Equipment siting and protection",
+      "summary": "Equipment is placed and protected to reduce environmental risks and unauthorized access.",
+      "practice": [
+        "Racks in controlled rooms",
+        "Equipment away from water pipes and heat",
+        "Cable locks for exposed devices"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.9",
+      "parent": "7",
+      "kind": "control",
+      "title": "Security of assets off-premises",
+      "summary": "Devices and information taken off-site are protected against loss and misuse.",
+      "practice": [
+        "Full-disk encryption on laptops",
+        "Rules for leaving devices unattended",
+        "Remote wipe capability"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.10",
+      "parent": "7",
+      "kind": "control",
+      "title": "Storage media",
+      "summary": "Storage media are managed through their lifecycle of acquisition, use, transport and disposal.",
+      "practice": [
+        "Media inventory",
+        "Encrypted removable media",
+        "Restrictions on USB storage"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.11",
+      "parent": "7",
+      "kind": "control",
+      "title": "Supporting utilities",
+      "summary": "Facilities are protected against failures of power, cooling and other supporting utilities.",
+      "practice": [
+        "UPS and generator",
+        "Redundant cooling",
+        "Utility maintenance and testing"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.12",
+      "parent": "7",
+      "kind": "control",
+      "title": "Cabling security",
+      "summary": "Power and data cables are protected against interception, interference and damage.",
+      "practice": [
+        "Cables in conduits or locked risers",
+        "Labelled patch panels",
+        "Separation of power and data runs"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.13",
+      "parent": "7",
+      "kind": "control",
+      "title": "Equipment maintenance",
+      "summary": "Equipment is maintained properly so it stays available and secure.",
+      "practice": [
+        "Maintenance schedule from manufacturer guidance",
+        "Authorized maintainers only",
+        "Data protection when equipment leaves for repair"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "7.14",
+      "parent": "7",
+      "kind": "control",
+      "title": "Secure disposal or re-use of equipment",
+      "summary": "Data and licensed software are removed or destroyed before equipment is disposed of or reused.",
+      "practice": [
+        "Certified data wiping or shredding",
+        "Disposal certificates from vendors",
+        "Disposal register"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8",
+      "kind": "family",
+      "title": "Technological controls",
+      "summary": "Technical safeguards for endpoints, identities, networks, software development and operations that protect systems and data."
+    },
+    {
+      "id": "8.1",
+      "parent": "8",
+      "kind": "control",
+      "title": "User endpoint devices",
+      "summary": "Information on and accessed through user devices such as laptops and phones is protected.",
+      "practice": [
+        "Mobile device management enrolment",
+        "Baseline hardening and encryption",
+        "Rules for personal devices"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.2",
+      "parent": "8",
+      "kind": "control",
+      "title": "Privileged access rights",
+      "summary": "Powerful access is tightly restricted, granted on need and closely managed.",
+      "practice": [
+        "Separate admin accounts",
+        "Just-in-time privileged access",
+        "Privileged session logging"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.3",
+      "parent": "8",
+      "kind": "control",
+      "title": "Information access restriction",
+      "summary": "Access to information and application functions is limited according to the access control rules.",
+      "practice": [
+        "Role-based permissions in applications",
+        "Data-level access restrictions",
+        "Default-deny configuration"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.4",
+      "parent": "8",
+      "kind": "control",
+      "title": "Access to source code",
+      "summary": "Read and write access to source code, development tools and libraries is controlled.",
+      "practice": [
+        "Repository permissions by team",
+        "Protected branches",
+        "Audit of repository access"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.5",
+      "parent": "8",
+      "kind": "control",
+      "title": "Secure authentication",
+      "summary": "Authentication methods are strong enough for the sensitivity of the systems and data involved.",
+      "practice": [
+        "MFA for remote and privileged access",
+        "Account lockout and rate limiting",
+        "Phishing-resistant methods for high-risk users"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.6",
+      "parent": "8",
+      "kind": "control",
+      "title": "Capacity management",
+      "summary": "Resource usage is monitored and adjusted to meet current and expected demand.",
+      "practice": [
+        "Capacity dashboards and alerts",
+        "Forecasting for growth",
+        "Auto-scaling where suitable"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective"
+        ]
+      }
+    },
+    {
+      "id": "8.7",
+      "parent": "8",
+      "kind": "control",
+      "title": "Protection against malware",
+      "summary": "Defences against malware are in place and supported by user awareness.",
+      "practice": [
+        "EDR or anti-malware on endpoints and servers",
+        "Email attachment scanning",
+        "User training on malicious files"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective",
+          "Corrective"
+        ]
+      }
+    },
+    {
+      "id": "8.8",
+      "parent": "8",
+      "kind": "control",
+      "title": "Management of technical vulnerabilities",
+      "summary": "Vulnerability information is gathered, exposure is assessed and fixes are applied in good time.",
+      "practice": [
+        "Regular vulnerability scanning",
+        "Patch SLAs by severity",
+        "Tracking of exceptions and compensating controls"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Corrective"
+        ]
+      }
+    },
+    {
+      "id": "8.9",
+      "parent": "8",
+      "kind": "control",
+      "title": "Configuration management",
+      "summary": "Secure configurations for hardware, software, services and networks are defined, applied, monitored and reviewed.",
+      "practice": [
+        "Hardening baselines such as CIS-style benchmarks",
+        "Infrastructure as code with review",
+        "Configuration drift detection"
+      ],
+      "attrs": {
+        "control_type": "Preventive",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.10",
+      "parent": "8",
+      "kind": "control",
+      "title": "Information deletion",
+      "summary": "Information that is no longer needed is deleted from systems, devices and services.",
+      "practice": [
+        "Retention-based deletion jobs",
+        "Verified deletion by service providers",
+        "Deletion records for sensitive data"
+      ],
+      "attrs": {
+        "control_type": "Preventive",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.11",
+      "parent": "8",
+      "kind": "control",
+      "title": "Data masking",
+      "summary": "Sensitive data is masked, pseudonymised or anonymised where full values are not required.",
+      "practice": [
+        "Masked data in test environments",
+        "Partial display of card or ID numbers",
+        "Pseudonymised analytics datasets"
+      ],
+      "attrs": {
+        "control_type": "Preventive",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.12",
+      "parent": "8",
+      "kind": "control",
+      "title": "Data leakage prevention",
+      "summary": "Measures detect and stop unauthorized disclosure or extraction of sensitive information.",
+      "practice": [
+        "DLP rules on email and cloud storage",
+        "Blocking uploads to unapproved services",
+        "Alerts on bulk data exports"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective"
+        ],
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.13",
+      "parent": "8",
+      "kind": "control",
+      "title": "Information backup",
+      "summary": "Backups of information, software and systems are taken and tested according to an agreed approach.",
+      "practice": [
+        "Backup schedule meeting RPOs",
+        "Offline or immutable copies",
+        "Regular restore tests"
+      ],
+      "attrs": {
+        "control_type": "Corrective"
+      }
+    },
+    {
+      "id": "8.14",
+      "parent": "8",
+      "kind": "control",
+      "title": "Redundancy of information processing facilities",
+      "summary": "Enough redundancy is built in to meet availability requirements.",
+      "practice": [
+        "Clustered or multi-zone deployment",
+        "Redundant network links",
+        "Failover testing"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.15",
+      "parent": "8",
+      "kind": "control",
+      "title": "Logging",
+      "summary": "Logs of activities, exceptions, faults and other relevant events are produced, kept, protected and analysed.",
+      "practice": [
+        "Central log platform",
+        "Tamper-resistant log storage",
+        "Defined retention periods"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "8.16",
+      "parent": "8",
+      "kind": "control",
+      "title": "Monitoring activities",
+      "summary": "Networks, systems and applications are watched for unusual behaviour, with action taken on potential incidents.",
+      "practice": [
+        "SIEM correlation rules",
+        "Alert triage process",
+        "Baselines of normal behaviour"
+      ],
+      "attrs": {
+        "control_type": "Detective",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.17",
+      "parent": "8",
+      "kind": "control",
+      "title": "Clock synchronization",
+      "summary": "System clocks are synchronized to approved time sources so events can be correlated.",
+      "practice": [
+        "NTP from trusted sources",
+        "Monitoring for clock drift",
+        "Consistent time zones in logs"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "8.18",
+      "parent": "8",
+      "kind": "control",
+      "title": "Use of privileged utility programs",
+      "summary": "Utilities that can bypass system or application controls are restricted and tightly controlled.",
+      "practice": [
+        "Allow-listing of admin tools",
+        "Restricting utilities to admin accounts",
+        "Logging use of powerful tools"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.19",
+      "parent": "8",
+      "kind": "control",
+      "title": "Installation of software on operational systems",
+      "summary": "Installing software on production systems is controlled through defined procedures.",
+      "practice": [
+        "Approved software catalogue",
+        "Users without local install rights",
+        "Change control for production installs"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.20",
+      "parent": "8",
+      "kind": "control",
+      "title": "Networks security",
+      "summary": "Networks and network devices are secured, managed and controlled to protect information in systems and applications.",
+      "practice": [
+        "Firewall and router hardening",
+        "Network device management on separate plane",
+        "Regular rule reviews"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.21",
+      "parent": "8",
+      "kind": "control",
+      "title": "Security of network services",
+      "summary": "Security features, service levels and requirements of network services are identified and monitored.",
+      "practice": [
+        "Security requirements in network service contracts",
+        "Monitoring of provider performance",
+        "Encryption for managed WAN links"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.22",
+      "parent": "8",
+      "kind": "control",
+      "title": "Segregation of networks",
+      "summary": "Groups of services, users and systems are separated into distinct network segments.",
+      "practice": [
+        "VLANs or subnets by trust level",
+        "Separate guest and corporate Wi-Fi",
+        "Isolated production and test networks"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.23",
+      "parent": "8",
+      "kind": "control",
+      "title": "Web filtering",
+      "summary": "Access to external websites is managed to reduce exposure to malicious content.",
+      "practice": [
+        "DNS or proxy filtering of malicious categories",
+        "Blocking newly registered domains",
+        "Logging of web access"
+      ],
+      "attrs": {
+        "control_type": "Preventive",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.24",
+      "parent": "8",
+      "kind": "control",
+      "title": "Use of cryptography",
+      "summary": "Rules for effective use of cryptography, including key management, are defined and applied.",
+      "practice": [
+        "Cryptography standard listing approved algorithms",
+        "Key management system or HSM",
+        "Key rotation and revocation procedures"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.25",
+      "parent": "8",
+      "kind": "control",
+      "title": "Secure development life cycle",
+      "summary": "Security is built into every stage of software and system development.",
+      "practice": [
+        "Secure SDLC policy",
+        "Threat modelling in design",
+        "Security gates in the pipeline"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.26",
+      "parent": "8",
+      "kind": "control",
+      "title": "Application security requirements",
+      "summary": "Security requirements are identified, specified and approved when building or buying applications.",
+      "practice": [
+        "Security requirements in user stories",
+        "Use of a standard such as ASVS",
+        "Requirements checked at acceptance"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.27",
+      "parent": "8",
+      "kind": "control",
+      "title": "Secure system architecture and engineering principles",
+      "summary": "Principles for designing secure systems are set, documented and applied.",
+      "practice": [
+        "Documented secure-design principles",
+        "Defence in depth and least privilege in designs",
+        "Architecture reviews"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.28",
+      "parent": "8",
+      "kind": "control",
+      "title": "Secure coding",
+      "summary": "Secure coding practices are applied when developing software.",
+      "practice": [
+        "Secure coding guidelines",
+        "SAST and dependency scanning",
+        "Peer code review with security focus"
+      ],
+      "attrs": {
+        "control_type": "Preventive",
+        "new_in_2022": true
+      }
+    },
+    {
+      "id": "8.29",
+      "parent": "8",
+      "kind": "control",
+      "title": "Security testing in development and acceptance",
+      "summary": "Security testing is planned and carried out during development and before acceptance.",
+      "practice": [
+        "Automated security tests in CI",
+        "Penetration testing before major releases",
+        "Acceptance criteria including security tests"
+      ],
+      "attrs": {
+        "control_type": "Detective"
+      }
+    },
+    {
+      "id": "8.30",
+      "parent": "8",
+      "kind": "control",
+      "title": "Outsourced development",
+      "summary": "Development done by external parties is directed, monitored and reviewed.",
+      "practice": [
+        "Secure development terms in contracts",
+        "Code review of supplier deliverables",
+        "Supplier security testing evidence"
+      ],
+      "attrs": {
+        "control_type": [
+          "Preventive",
+          "Detective"
+        ]
+      }
+    },
+    {
+      "id": "8.31",
+      "parent": "8",
+      "kind": "control",
+      "title": "Separation of development, test and production environments",
+      "summary": "Development, testing and production environments are kept apart and secured.",
+      "practice": [
+        "Separate accounts or subscriptions per environment",
+        "No production data in dev without masking",
+        "Restricted production access for developers"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.32",
+      "parent": "8",
+      "kind": "control",
+      "title": "Change management",
+      "summary": "Changes to systems and facilities go through a controlled change process.",
+      "practice": [
+        "Change requests with risk assessment and approval",
+        "Rollback plans",
+        "Post-change verification"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.33",
+      "parent": "8",
+      "kind": "control",
+      "title": "Test information",
+      "summary": "Data used for testing is chosen carefully, protected and managed.",
+      "practice": [
+        "Synthetic or masked test data",
+        "Approval to use production data",
+        "Removal of test data after use"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    },
+    {
+      "id": "8.34",
+      "parent": "8",
+      "kind": "control",
+      "title": "Protection of information systems during audit testing",
+      "summary": "Audit and assurance testing on live systems is planned and agreed so it does not disrupt operations.",
+      "practice": [
+        "Agreed scope and timing with system owners",
+        "Read-only access for auditors",
+        "Monitoring during audit activities"
+      ],
+      "attrs": {
+        "control_type": "Preventive"
+      }
+    }
+  ]
+}

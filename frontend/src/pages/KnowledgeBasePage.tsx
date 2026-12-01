@@ -31,7 +31,7 @@ const CHAIN: { label: string; to: string; verb: string }[] = [
   { label: 'ATT&CK', to: '/attack', verb: 'countered by' },
   { label: 'D3FEND', to: '/d3fend', verb: 'detected by' },
   { label: 'CAR', to: '/car', verb: 'mitigated by' },
-  { label: '800-53', to: '/compliance/800-53', verb: '' },
+  { label: '800-53', to: '/compliance/frameworks/nist-800-53', verb: '' },
 ]
 
 function hitLink(h: KBHit): string {
@@ -43,7 +43,7 @@ function hitLink(h: KBHit): string {
     case 'car': return '/car'
     case 'csf': return `/compliance/csf?q=${encodeURIComponent(h.id)}`
     case 'asvs': return '/owasp/asvs'
-    case 'control': return `/compliance/800-53/${encodeURIComponent(h.id)}`
+    case 'control': return `/compliance/frameworks/nist-800-53/${encodeURIComponent(h.id)}`
     default: return '/kb'
   }
 }

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, StrictMode, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider, Navigate } from 'react-router'
+import { createBrowserRouter, RouterProvider, Navigate, useLocation, useParams } from 'react-router'
 import { LoginModal } from './components/LoginModal'
 import { Layout } from './components/Layout'
 import { AuthProvider } from './lib/auth'
@@ -45,8 +45,9 @@ const CompliancePage = lazy(() => import('./pages/CompliancePage').then((m) => (
 const KnowledgeBasePage = lazy(() => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.KnowledgeBasePage })))
 const OpenCrePage = lazy(() => import('./pages/OpenCrePage').then((m) => ({ default: m.OpenCrePage })))
 const CsfPage = lazy(() => import('./pages/CsfPage').then((m) => ({ default: m.CsfPage })))
-const ControlsPage = lazy(() => import('./pages/ControlsPage').then((m) => ({ default: m.ControlsPage })))
-const ControlDetailPage = lazy(() => import('./pages/ControlDetailPage').then((m) => ({ default: m.ControlDetailPage })))
+const FrameworksPage = lazy(() => import('./pages/FrameworksPages').then((m) => ({ default: m.FrameworksPage })))
+const FrameworkPage = lazy(() => import('./pages/FrameworksPages').then((m) => ({ default: m.FrameworkPage })))
+const FrameworkControlPage = lazy(() => import('./pages/FrameworksPages').then((m) => ({ default: m.FrameworkControlPage })))
 const CarPage = lazy(() => import('./pages/CarPage').then((m) => ({ default: m.CarPage })))
 const CarListPage = lazy(() => import('./pages/CarListPage').then((m) => ({ default: m.CarListPage })))
 const CarDetailPage = lazy(() => import('./pages/CarDetailPage').then((m) => ({ default: m.CarDetailPage })))
@@ -72,6 +73,16 @@ const page = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>
 
 // The ATT&CK explorer serves three matrices from one set of pages; each page
 // reads its domain from the route prefix.
+// The ATT&CK-mapped 800-53 pages became part of the full 800-53 framework.
+function Legacy80053() {
+  const { id } = useParams()
+  const { search } = useLocation()
+  const params = new URLSearchParams(search)
+  const q = params.get('q')
+  const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(params.get('family') ? { family: params.get('family')! } : {}) }).toString()
+  return <Navigate to={`/compliance/frameworks/nist-800-53${id ? `/${encodeURIComponent(id)}` : ''}${qs ? `?${qs}` : ''}`} replace />
+}
+
 const attackRoutes = ['attack', 'attack/ics', 'attack/mobile'].flatMap((b) => [
   { path: b, element: page(<AttackPage />) },
   { path: `${b}/tactics`, element: page(<AttackTacticsPage />) },
@@ -129,8 +140,11 @@ const router = createBrowserRouter([
       { path: 'asvs', element: <Navigate to="/owasp/asvs" replace /> },
       { path: 'd3fend', element: page(<D3fendPage />) },
       { path: 'compliance', element: page(<CompliancePage />) },
-      { path: 'compliance/800-53', element: page(<ControlsPage />) },
-      { path: 'compliance/800-53/:id', element: page(<ControlDetailPage />) },
+      { path: 'compliance/frameworks', element: page(<FrameworksPage />) },
+      { path: 'compliance/frameworks/:fw', element: page(<FrameworkPage />) },
+      { path: 'compliance/frameworks/:fw/:id', element: page(<FrameworkControlPage />) },
+      { path: 'compliance/800-53', element: <Legacy80053 /> },
+      { path: 'compliance/800-53/:id', element: <Legacy80053 /> },
       { path: 'compliance/csf', element: page(<CsfPage />) },
       { path: 'compliance/opencre', element: page(<OpenCrePage />) },
       { path: 'opencre', element: <Navigate to="/compliance/opencre" replace /> },

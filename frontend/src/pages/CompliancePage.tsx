@@ -3,6 +3,7 @@ import { BadgeCheck, CheckCircle2, Clock3, FileText, Grid3x3, Info, Layers, Link
 import { useMemo } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api } from '../api/client'
+import { useAuth } from '../lib/auth'
 import { ActionLink, IconTile, Loading, StatCard } from '../components/AttackKit'
 import { Card, Column, Metric, QuickAction } from '../components/HubKit'
 import type { HubRow as Row } from '../components/HubKit'
@@ -22,7 +23,8 @@ export function CompliancePage() {
   const cre = useOpenCre()
   const controls = useControls()
   const cpg = useFrameworkControls('cisa-cpg')
-  const sync = useQuery({ queryKey: ['sync-status'], queryFn: () => api.syncStatus(), staleTime: 60_000 })
+  const { isAuthenticated } = useAuth()
+  const sync = useQuery({ queryKey: ['sync-status'], queryFn: () => api.syncStatus(), staleTime: 60_000, enabled: isAuthenticated })
 
   const stats = useMemo(() => {
     const csfOutcomes = (csf.data?.items ?? []).filter((e) => e.kind === 'subcategory').length
@@ -134,7 +136,7 @@ export function CompliancePage() {
           </div>
         </Card>
 
-        <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/sync">Sync status</ActionLink>}>
+        {isAuthenticated && <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/compliance/sources">Sources</ActionLink>}>
           <ul className="space-y-2.5">
             {updated.map((u) => (
               <li key={u.source} className="flex items-center gap-3 text-sm">
@@ -144,7 +146,7 @@ export function CompliancePage() {
               </li>
             ))}
           </ul>
-        </Card>
+        </Card>}
       </div>
 
       <section className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 py-4">

@@ -3,6 +3,7 @@ import { Activity, ArrowRight, BadgeCheck, BookOpen, Bug, CheckCircle2, ChevronR
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
+import { useAuth } from '../lib/auth'
 import type { KBHit } from '../api/types'
 import { ActionLink, StatCard } from '../components/AttackKit'
 import { Card, Column, QuickAction } from '../components/HubKit'
@@ -55,7 +56,8 @@ export function KnowledgeBasePage() {
   const masvs = useMasvs()
   const wstg = useWstg()
   const fws = useFrameworks()
-  const sync = useQuery({ queryKey: ['sync-status'], queryFn: () => api.syncStatus(), staleTime: 60_000 })
+  const { isAuthenticated } = useAuth()
+  const sync = useQuery({ queryKey: ['sync-status'], queryFn: () => api.syncStatus(), staleTime: 60_000, enabled: isAuthenticated })
   const [query, setQuery] = useState('')
   const q = query.trim()
   const search = useQuery({ queryKey: ['kb-search', q], queryFn: () => api.kbSearch(q), enabled: q.length >= 2 })
@@ -196,7 +198,7 @@ export function KnowledgeBasePage() {
           <p className="mt-4 text-center text-xs text-zinc-500">Open any CVE to follow this chain: its CWE, the CAPEC patterns and ATT&CK techniques behind it, then the D3FEND countermeasures, CAR analytics and 800-53 controls.</p>
       </Card>
 
-      <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/sync">Sync status</ActionLink>}>
+      {isAuthenticated && <Card title="Recently Updated" icon={Clock3} tone="emerald" action={<ActionLink to="/kb/sources">Sources</ActionLink>}>
           <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {updated.map((u) => (
               <li key={u.source} className="flex items-center gap-3 text-sm">
@@ -206,7 +208,7 @@ export function KnowledgeBasePage() {
               </li>
             ))}
           </ul>
-      </Card>
+      </Card>}
 
       <section className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-5 py-4">
         <span className="mr-2 flex items-center gap-2 text-sm font-semibold text-zinc-100"><Zap className="h-5 w-5 text-violet-400" />Quick actions</span>

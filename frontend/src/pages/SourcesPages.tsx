@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, Rss } from 'lucide-react'
+import { ExternalLink, Lock, Rss } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { api } from '../api/client'
 import type { FeedInfo } from '../api/types'
@@ -15,6 +16,21 @@ import { fmtNumber, relativeTime } from '../lib/format'
 import { AdvisoryShell } from './AdvisoriesPage'
 import { NewsShell } from './NewsPage'
 
+// SignedIn shows the sources only to signed-in users; visitors get a
+// sign-in prompt (the tab itself is hidden from them).
+function SignedIn({ children }: { children: ReactNode }) {
+  const { isAuthenticated, openLogin } = useAuth()
+  if (isAuthenticated) return <>{children}</>
+  return (
+    <section className="flex flex-col items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-6 py-14 text-center">
+      <Lock className="h-7 w-7 text-sky-400" />
+      <h2 className="text-lg font-semibold text-white">Sign in to see data sources</h2>
+      <p className="max-w-md text-sm text-zinc-400">Source health, sync history and feed activity are available to signed-in users.</p>
+      <button onClick={openLogin} className="mt-1 rounded-lg bg-sky-500/15 px-4 py-2 text-sm font-medium text-sky-100 ring-1 ring-sky-400/40 hover:bg-sky-500/25">Sign in</button>
+    </section>
+  )
+}
+
 // Per-section "Sources" pages: the sync health of the sources behind each
 // section, plus, where a source is really many feeds (news/advisories,
 // threat intel), each feed's own activity.
@@ -22,7 +38,9 @@ import { NewsShell } from './NewsPage'
 export function CveSourcesPage() {
   return (
     <CveShell title="Data sources" subtitle="Where CVE records, scores, exploitation status, exploits and detection rules come from — and how fresh each one is." crumbs={[{ label: 'Sources' }]}>
+      <SignedIn>
       <SourcesPanel groups={['cve', 'exploits', 'detection', 'derived']} title="CVE data sources" />
+      </SignedIn>
     </CveShell>
   )
 }
@@ -30,7 +48,9 @@ export function CveSourcesPage() {
 export function KbSourcesPage() {
   return (
     <KbHubShell title="Library sources" subtitle="The knowledge bases behind the Library — ATT&CK, CWE, CAPEC, D3FEND, CAR — and the mappings between them." crumbs={[{ label: 'Sources' }]}>
+      <SignedIn>
       <SourcesPanel groups={['kb', 'standards']} title="Library data sources" />
+      </SignedIn>
     </KbHubShell>
   )
 }
@@ -38,7 +58,9 @@ export function KbSourcesPage() {
 export function StandardsSourcesPage() {
   return (
     <StandardsShell title="Standards sources" subtitle="Where each framework, catalogue and cross-reference comes from." crumbs={[{ label: 'Sources' }]}>
+      <SignedIn>
       <SourcesPanel groups={['standards']} title="Standards data sources" />
+      </SignedIn>
     </StandardsShell>
   )
 }
@@ -48,6 +70,7 @@ export function ThreatSourcesPage() {
   const facets = useQuery({ queryKey: ['threat-facets', ''], queryFn: () => api.threatFacets(''), staleTime: 60_000, enabled: isAuthenticated })
   return (
     <ThreatShell type="sources" title="Threat intel sources" subtitle="The abuse.ch feeds behind the indicators, the sync that pulls them, and how much each feed contributes." crumbs={[{ label: 'Sources' }]}>
+      <SignedIn>
       <SourcesPanel groups={['threat']} title="Threat intelligence sync" />
       <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
         <div className="flex items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3.5">
@@ -72,6 +95,7 @@ export function ThreatSourcesPage() {
         </ul>
         {!isAuthenticated && <p className="border-t border-zinc-800/70 px-5 py-2.5 text-xs text-zinc-500">Sign in to see how many indicators each feed holds.</p>}
       </section>
+      </SignedIn>
     </ThreatShell>
   )
 }
@@ -79,8 +103,10 @@ export function ThreatSourcesPage() {
 export function NewsSourcesPage() {
   return (
     <NewsShell view="sources" crumbs={[{ label: 'Sources' }]}>
+      <SignedIn>
       <SourcesPanel groups={['feeds']} title="Feed sync" intro="All news, research and advisory feeds are read in one sync, hourly; articles are tagged and mapped after each run." />
       <FeedTable kinds={['news', 'research']} title="News & research outlets" accent="blue" />
+      </SignedIn>
     </NewsShell>
   )
 }
@@ -88,8 +114,10 @@ export function NewsSourcesPage() {
 export function AdvisorySourcesPage() {
   return (
     <AdvisoryShell view="sources" crumbs={[{ label: 'Sources' }]}>
+      <SignedIn>
       <SourcesPanel groups={['feeds', 'cve']} title="Advisory sources" intro="Vendor and government bulletins come from the feed sync; open-source package advisories from the GitHub Advisory Database sync." />
       <FeedTable kinds={['vendor', 'government']} title="Vendor & government publishers" accent="teal" />
+      </SignedIn>
     </AdvisoryShell>
   )
 }

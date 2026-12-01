@@ -2,6 +2,7 @@ import { Activity, BookOpen, Bug, Building2, ClipboardCheck, Database, FileText,
 import { useFrameworks } from '../lib/standards'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
+import { useAuth } from '../lib/auth'
 import { MitreShell } from './AttackKit'
 import type { Crumb } from './AttackKit'
 
@@ -118,6 +119,7 @@ export function OwaspShell({ title, subtitle, url, crumbs, children }: ShellProp
 
 export function StandardsShell({ title, subtitle, url, crumbs, children, brand = 'nist', brandName }: ShellProps & { brand?: 'nist' | 'opencre'; brandName?: string }) {
   const { pathname, search } = useLocation()
+  const { isAuthenticated } = useAuth()
   const fws = useFrameworks()
   // Which section a page belongs to: catalogue ?category=, a framework's own
   // category, CSF (a framework) or OpenCRE (cross-references).
@@ -146,7 +148,7 @@ export function StandardsShell({ title, subtitle, url, crumbs, children, brand =
         { to: '/compliance/frameworks?category=catalogue', label: 'Control Catalogues', icon: ShieldPlus, active: section === 'catalogue' },
         { to: '/compliance/frameworks?category=standard', label: 'Standards', icon: FileText, active: section === 'standard' },
         { to: '/compliance/opencre', label: 'Cross-References', icon: Network, active: section === 'crossref' },
-        { to: '/compliance/sources', label: 'Sources', icon: Database, active: pathname === '/compliance/sources' },
+        ...(isAuthenticated ? [{ to: '/compliance/sources', label: 'Sources', icon: Database, active: pathname === '/compliance/sources' }] : []),
       ]}
       root={{ label: 'Standards', to: '/compliance' }}
       crumbs={crumbs}
@@ -160,6 +162,7 @@ export function StandardsShell({ title, subtitle, url, crumbs, children, brand =
 // knowledge-base sections.
 export function KbHubShell({ title, subtitle, crumbs, children }: ShellProps) {
   const { pathname } = useLocation()
+  const { isAuthenticated } = useAuth()
   return (
     <MitreShell
       brand="kb"
@@ -175,7 +178,7 @@ export function KbHubShell({ title, subtitle, crumbs, children }: ShellProps) {
         { to: '/attack', label: 'MITRE', icon: Grid3x3, active: false },
         { to: '/owasp', label: 'OWASP', icon: BookOpen, active: false },
         { to: '/compliance', label: 'Standards', icon: Scale, active: false },
-        { to: '/kb/sources', label: 'Sources', icon: Database, active: pathname === '/kb/sources' },
+        ...(isAuthenticated ? [{ to: '/kb/sources', label: 'Sources', icon: Database, active: pathname === '/kb/sources' }] : []),
       ]}
       root={{ label: 'Library', to: '/kb' }}
       crumbs={crumbs}
@@ -189,6 +192,7 @@ export function KbHubShell({ title, subtitle, crumbs, children }: ShellProps) {
 // CVE details, and the vendors and products CVEs affect.
 export function CveShell({ title, subtitle, url, crumbs, children }: ShellProps) {
   const { pathname } = useLocation()
+  const { isAuthenticated } = useAuth()
   const section = pathname.startsWith('/cves/vendors') ? (pathname.includes('/products/') ? 'products' : 'vendors')
     : pathname.startsWith('/cves/products') ? 'products' : pathname.startsWith('/cves/sources') ? 'sources' : 'cves'
   return (
@@ -207,7 +211,7 @@ export function CveShell({ title, subtitle, url, crumbs, children }: ShellProps)
         { to: '/cves', label: 'CVE Explorer', icon: Bug, active: section === 'cves' },
         { to: '/cves/vendors', label: 'Vendors', icon: Building2, active: section === 'vendors' },
         { to: '/cves/products', label: 'Products', icon: Package, active: section === 'products' },
-        { to: '/cves/sources', label: 'Sources', icon: Database, active: section === 'sources' },
+        ...(isAuthenticated ? [{ to: '/cves/sources', label: 'Sources', icon: Database, active: section === 'sources' }] : []),
       ]}
       root={{ label: 'CVE Explorer', to: '/cves' }}
       crumbs={crumbs}

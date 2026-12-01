@@ -177,7 +177,7 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
   onClose: () => void
   drawer: boolean
 }) {
-  const { can } = useAuth()
+  const { can, isAuthenticated } = useAuth()
   const sections = SECTIONS.filter((s) => !s.minRole || can(s.minRole))
     .map((s) => ({ ...s, items: s.items.filter((i) => !i.minRole || can(i.minRole)) }))
   return (
@@ -215,7 +215,7 @@ function Sidebar({ collapsed, location, onToggle, onClose, drawer }: {
 
       <div className="space-y-2 border-t border-zinc-800 p-3">
         <UserChip collapsed={collapsed} />
-        <SyncCard collapsed={collapsed} />
+        {isAuthenticated && <SyncCard collapsed={collapsed} />}
         <button
           onClick={onToggle}
           className={`hidden w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 lg:flex ${collapsed ? 'justify-center' : ''}`}

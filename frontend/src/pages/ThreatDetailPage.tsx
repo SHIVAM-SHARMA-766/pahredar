@@ -5,7 +5,6 @@ import { Link, useParams } from 'react-router'
 import { api, ApiError } from '../api/client'
 import type { IOC, IOCDetail } from '../api/types'
 import { Chip, Empty, ErrorPanel, FactList, Loading, ROW, SideCard, TD, Table } from '../components/AttackKit'
-import { Gauge } from '../components/Gauge'
 import { TONE } from '../lib/attack'
 import { fmtDate, fmtNumber, relativeTime } from '../lib/format'
 import { CopyButton, Panel, ThreatShell, fmtBytes, sourceName, threatLabel, typeMeta } from '../components/ThreatKit'
@@ -57,12 +56,12 @@ export function ThreatDetailPage() {
           </div>
         </section>
         <SideCard icon={GaugeIcon} title="Confidence">
-          <div className="flex items-center gap-4">
-            <Gauge value={d.confidence} max={100} display={d.confidence ? `${d.confidence}%` : '—'} caption="feed confidence" color={d.confidence >= 75 ? '#34d399' : d.confidence >= 50 ? '#fbbf24' : '#a1a1aa'} risk={d.confidence >= 75 ? 'High' : d.confidence >= 50 ? 'Medium' : 'Low'} />
+          <ConfidenceMeter value={d.confidence} source={sourceName(d.source)} />
+          <div className="mt-4 border-t border-zinc-800 pt-4">
             <FactList rows={[
               ['Feed', sourceName(d.source)],
               ['First seen', d.first_seen ? fmtDate(d.first_seen) : '—'],
-              ['Last seen', d.last_seen ? relativeTime(d.last_seen) : '—'],
+              ['Last seen', d.last_seen ? relativeTime(d.last_seen) : <span className="text-zinc-500">not reported</span>],
               ['Synced', relativeTime(d.synced_at)],
             ]} />
           </div>
@@ -103,6 +102,28 @@ export function ThreatDetailPage() {
         </Panel>
       )}
     </ThreatShell>
+  )
+}
+
+// ConfidenceMeter: the feed's confidence as a number, a verdict and a
+// ten-step bar.
+function ConfidenceMeter({ value, source }: { value: number; source: string }) {
+  const level = !value ? { label: 'Not rated', text: 'text-zinc-400', pill: 'bg-zinc-800 text-zinc-300 ring-zinc-700', bar: 'bg-zinc-500' }
+    : value >= 75 ? { label: 'High confidence', text: 'text-emerald-300', pill: 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30', bar: 'bg-emerald-500' }
+    : value >= 50 ? { label: 'Medium confidence', text: 'text-amber-300', pill: 'bg-amber-500/10 text-amber-300 ring-amber-500/30', bar: 'bg-amber-500' }
+    : { label: 'Low confidence', text: 'text-zinc-300', pill: 'bg-zinc-800 text-zinc-300 ring-zinc-700', bar: 'bg-zinc-400' }
+  const filled = Math.round(value / 10)
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`text-4xl font-bold tracking-tight tabular-nums ${level.text}`}>{value ? `${value}%` : '—'}</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${level.pill}`}>{level.label}</span>
+      </div>
+      <div className="mt-3 flex gap-1" aria-hidden>
+        {Array.from({ length: 10 }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-sm ${i < filled ? level.bar : 'bg-zinc-800'}`} />)}
+      </div>
+      <p className="mt-2 text-xs text-zinc-500">{value ? `How sure ${source} is that this indicator is malicious.` : `${source} gives no confidence score for this indicator.`}</p>
+    </div>
   )
 }
 

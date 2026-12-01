@@ -18,6 +18,12 @@ func TestParseFeodo(t *testing.T) {
 	if i.FirstSeen == nil || i.LastSeen == nil {
 		t.Errorf("timestamps not parsed: %+v", i)
 	}
+	if i.Detail["port"] != 443 || i.Detail["status"] != "online" {
+		t.Errorf("feodo detail = %+v", i.Detail)
+	}
+	if _, ok := i.Detail["hostname"]; ok {
+		t.Error("empty hostname should be dropped from detail")
+	}
 }
 
 func TestParseThreatFox(t *testing.T) {
@@ -33,7 +39,7 @@ func TestParseThreatFox(t *testing.T) {
 	for _, i := range got {
 		byVal[i.Value] = i
 	}
-	if ip := byVal["5.6.7.8"]; ip.Type != "ip" || ip.Confidence != 90 { // port stripped
+	if ip := byVal["5.6.7.8"]; ip.Type != "ip" || ip.Confidence != 90 || ip.Detail["port"] != 1234 { // port kept in detail
 		t.Errorf("ip:port = %+v", ip)
 	}
 	if d := byVal["evil.example.com"]; d.Type != "domain" || d.Malware != "Emotet" {

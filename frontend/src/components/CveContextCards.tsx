@@ -1,137 +1,17 @@
-// CVE page cards for attack context (ATT&CK, CAPEC), NVD change history,
-// fix commits, and Debian status.
+// CVE page cards: NVD change history, fix commits and Debian status. (The
+// ATT&CK/CAPEC context lives in the Library tab.)
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link as RouterLink } from 'react-router'
 import { api } from '../api/client'
-import type { CapecPattern, CveDetail, DebianStatus, HistoryChange } from '../api/types'
+import type { CveDetail, DebianStatus } from '../api/types'
 import { fmtDate } from '../lib/format'
 import { Spinner, Tag } from './ui'
 import { Card } from './CveCard'
+import { HistoryTimeline } from './CveTimeline'
 
 const link = 'text-amber-300 hover:text-amber-200'
-const label = 'mb-1 text-xs font-semibold tracking-wider text-zinc-500 uppercase'
 
 export function useAttack(id: string) {
   return useQuery({ queryKey: ['attack', id], queryFn: () => api.getAttack(id), staleTime: 10 * 60_000 })
-}
-
-const techniqueUrl = (id: string) => `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`
-
-const mappingLabel: Record<string, string> = {
-  exploitation_technique: 'How it is exploited',
-  primary_impact: 'Primary impact',
-  secondary_impact: 'Secondary impact',
-  uncategorized: 'Other',
-}
-
-export function AttackCard({ c }: { c: CveDetail }) {
-  const q = useAttack(c.id)
-  if (q.isPending) return <Card title="MITRE ATT&CK"><Spinner /></Card>
-  if (q.isError) return <Card title="MITRE ATT&CK"><p className="text-sm text-zinc-500">Could not load attack mappings.</p></Card>
-  const { mappings, capec, controls } = q.data
-  const groups = Object.keys(mappingLabel).map((k) => [k, mappings.filter((m) => m.mapping_type === k)] as const).filter(([, l]) => l.length)
-  // Techniques reached through CAPEC, for CVEs without a CTID mapping.
-  const viaCapec = new Map<string, string>()
-  for (const p of capec) for (const t of p.attack) viaCapec.set(t.id, t.name)
-  const capability = mappings.find((m) => m.capability_group)?.capability_group
-  // CTID often repeats one comment across a CVE's techniques; show each once.
-  const firstWithComment = new Map<string, string>()
-  for (const m of mappings) if (m.comments && !firstWithComment.has(m.comments)) firstWithComment.set(m.comments, m.technique_id + m.mapping_type)
-
-  return (
-    <div className="space-y-6">
-      <Card title="MITRE ATT&CK">
-        {mappings.length > 0 ? (
-          <div className="space-y-4 text-sm">
-            <p className="text-xs text-zinc-500">
-              Mapped by the Center for Threat-Informed Defense (KEV mappings).{capability && <> Capability: <span className="text-zinc-300">{capability}</span>.</>}
-            </p>
-            {groups.map(([k, list]) => (
-              <div key={k}>
-                <div className={label}>{mappingLabel[k]}</div>
-                <ul className="space-y-2">
-                  {list.map((m) => (
-                    <li key={m.technique_id + m.mapping_type}>
-                      <a href={techniqueUrl(m.technique_id)} target="_blank" rel="noreferrer" className={`font-mono text-xs ${link}`}>{m.technique_id}</a>
-                      <span className="ml-2 text-zinc-200">{m.technique_name}</span>
-                      {m.comments && firstWithComment.get(m.comments) === m.technique_id + m.mapping_type && <p className="mt-0.5 text-zinc-400">{m.comments}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        ) : viaCapec.size > 0 ? (
-          <div className="text-sm">
-            <p className="mb-2 text-xs text-zinc-500">No CTID mapping for this CVE (those cover CISA KEV entries). Techniques linked to its weakness through CAPEC:</p>
-            <ul className="flex flex-wrap gap-1.5">
-              {[...viaCapec].map(([id, name]) => (
-                <li key={id}><a href={techniqueUrl(id)} target="_blank" rel="noreferrer"><Tag tone="cyan">{id} · {name}</Tag></a></li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p className="text-sm text-zinc-500">No ATT&CK mapping for this CVE or its weakness.</p>
-        )}
-      </Card>
-      <Card title={`Attack patterns (CAPEC)${capec.length ? ` · ${capec.length}` : ''}`}>
-        {capec.length ? (
-          <>
-            <p className="mb-3 text-xs text-zinc-500">MITRE CAPEC patterns for this CVE's weaknesses ({c.cwes.map((w) => w.id).join(', ')}), most specific first. How the attack generally works, what it needs, how to spot it, and how to stop it.</p>
-            <ul className="space-y-2">{capec.map((p) => <CapecItem key={p.id} p={p} />)}</ul>
-          </>
-        ) : (
-          <p className="text-sm text-zinc-500">{c.cwes.length ? 'No CAPEC pattern is linked to this CVE\'s weaknesses.' : 'The CVE has no CWE, so no attack pattern can be linked.'}</p>
-        )}
-      </Card>
-      {controls && controls.length > 0 && (
-        <Card title={`NIST 800-53 controls · ${controls.length}`}>
-          <p className="mb-2 text-xs text-zinc-500">Controls that mitigate this CVE's mapped ATT&CK techniques (Center for Threat-Informed Defense 800-53 mappings).</p>
-          <div className="flex flex-wrap gap-1.5">
-            {controls.map((ct) => (
-              <RouterLink key={ct.id} to={`/compliance/frameworks/nist-800-53/${encodeURIComponent(ct.id)}`} title={ct.name} className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300 hover:bg-zinc-700 hover:text-amber-200">
-                <span className="font-mono text-emerald-300">{ct.id}</span> {ct.name}
-              </RouterLink>
-            ))}
-          </div>
-        </Card>
-      )}
-    </div>
-  )
-}
-
-function CapecItem({ p }: { p: CapecPattern }) {
-  const sections: [string, string[]][] = [
-    ['How it works', p.execution_flow],
-    ['Prerequisites', p.prerequisites],
-    ['Indicators', p.indicators],
-    ['Mitigations', p.mitigations],
-  ]
-  return (
-    <li className="rounded-md border border-zinc-800 px-3 py-2 text-sm">
-      <details>
-        <summary className="cursor-pointer list-none">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <a href={`https://capec.mitre.org/data/definitions/${p.id.slice(6)}.html`} target="_blank" rel="noreferrer" className={`font-mono text-xs ${link}`} onClick={(e) => e.stopPropagation()}>{p.id}</a>
-            <span className="font-medium text-zinc-100">{p.name}</span>
-            {p.likelihood && <Tag>likelihood {p.likelihood.toLowerCase()}</Tag>}
-            {p.severity && <Tag>severity {p.severity.toLowerCase()}</Tag>}
-          </div>
-          {p.attack.length > 0 && <div className="mt-0.5 text-xs text-zinc-500">ATT&CK: {p.attack.map((t) => `${t.id} ${t.name}`).join(' · ')}</div>}
-        </summary>
-        <div className="mt-3 space-y-3">
-          {p.description && <p className="leading-relaxed text-zinc-300">{p.description}</p>}
-          {sections.filter(([, items]) => items.length).map(([title, items]) => (
-            <div key={title}>
-              <div className={label}>{title}</div>
-              <ul className="list-disc space-y-0.5 pl-5 text-zinc-400">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </details>
-    </li>
-  )
 }
 
 function useReport(id: string, source: 'history' | 'commits') {
@@ -140,7 +20,6 @@ function useReport(id: string, source: 'history' | 'commits') {
 
 export function HistoryCard({ id }: { id: string }) {
   const q = useReport(id, 'history')
-  const [all, setAll] = useState(false)
   if (q.isPending) return <Card title="Change history (NVD)"><Spinner label="Loading NVD change history…" /></Card>
   const status = q.data?.sources[0]
   const changes = q.data?.reports.history ?? []
@@ -151,51 +30,7 @@ export function HistoryCard({ id }: { id: string }) {
       </Card>
     )
   }
-  // NVD logs bulk edits (e.g. a CPE rename) as one change per item; fold
-  // consecutive changes with the same event, source, and day into one.
-  const groups: { first: HistoryChange; count: number; details: HistoryChange['details'] }[] = []
-  for (const ch of changes) {
-    const last = groups[groups.length - 1]
-    if (last && last.first.event === ch.event && last.first.source === ch.source && last.first.created.slice(0, 10) === ch.created.slice(0, 10)) {
-      last.count++
-      last.details.push(...ch.details)
-    } else {
-      groups.push({ first: ch, count: 1, details: [...ch.details] })
-    }
-  }
-  const shown = all ? groups : groups.slice(0, 15)
-  return (
-    <Card title={`Change history (NVD) · ${changes.length}`}>
-      <p className="mb-3 text-xs text-zinc-500">Every change NVD recorded, newest first: analysis, score and CPE changes, references, KEV updates.</p>
-      <ol className="relative space-y-4 border-l border-zinc-800 pl-4 text-sm">
-        {shown.map(({ first: ch, count, details }, i) => (
-          <li key={i}>
-            <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-zinc-600" />
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-medium text-zinc-100">{ch.event}</span>
-              {count > 1 && <span className="text-xs text-zinc-500">× {count}</span>}
-              <span className="text-xs text-zinc-500 tabular-nums">{fmtDate(ch.created)}</span>
-              {ch.source && <span className="text-xs text-zinc-600">{ch.source}</span>}
-            </div>
-            {details.length > 0 && (
-              <ul className="mt-1 space-y-1">
-                {details.slice(0, count > 1 ? 4 : 12).map((d, j) => (
-                  <li key={j} className="text-xs">
-                    <span className={d.action === 'Removed' ? 'text-zinc-500' : d.action === 'Added' ? 'text-emerald-300/90' : 'text-amber-200/90'}>{d.action}</span>
-                    <span className="text-zinc-400"> {d.type}</span>
-                    {d.old && <div className="font-mono break-all text-zinc-500 line-through decoration-zinc-600">{d.old}</div>}
-                    {d.new && <div className="font-mono break-all whitespace-pre-wrap text-zinc-300">{d.new}</div>}
-                  </li>
-                ))}
-                {details.length > (count > 1 ? 4 : 12) && <li className="text-xs text-zinc-500">+ {details.length - (count > 1 ? 4 : 12)} more changes</li>}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ol>
-      {groups.length > shown.length && <button className={`mt-3 text-sm ${link}`} onClick={() => setAll(true)}>Show all {groups.length}</button>}
-    </Card>
-  )
+  return <HistoryTimeline changes={changes} />
 }
 
 function DiffLine({ line }: { line: string }) {

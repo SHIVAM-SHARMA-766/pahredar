@@ -34,6 +34,7 @@ import type {
   EasmChangeSet,
   IOCPage,
   IOCStats,
+  IOCDetail,
   AdvisoryPage,
   CWEItem,
   CWEDetail,
@@ -264,6 +265,7 @@ export const api = {
     return request<IOCPage>(`/api/v1/threats?${qs.toString()}`)
   },
   threatStats: () => request<IOCStats>('/api/v1/threats/stats'),
+  threat: (id: string) => request<IOCDetail>(`/api/v1/threats/${enc(id)}`),
   advisories: (params: { severity?: string; ecosystem?: string; q?: string; limit?: number; offset?: number }) => {
     const qs = new URLSearchParams()
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v))

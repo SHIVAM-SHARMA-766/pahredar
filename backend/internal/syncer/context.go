@@ -171,7 +171,7 @@ func (e *Enrichment) SyncIOC(ctx context.Context, authKey string) error {
 			rows[i] = db.IOC{
 				Type: in.Type, Value: in.Value, Source: in.Source, ThreatType: in.ThreatType,
 				Malware: in.Malware, Confidence: in.Confidence, Reference: in.Reference,
-				FirstSeen: in.FirstSeen, LastSeen: in.LastSeen,
+				FirstSeen: in.FirstSeen, LastSeen: in.LastSeen, Detail: in.Detail,
 			}
 		}
 		ins, upd, err := e.store.UpsertIOCs(ctx, rows)

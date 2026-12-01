@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, ArrowUp, Bomb, BookOpen, Bug, CalendarDays, CodeXml, Crosshair, ExternalLink, Gauge as Gauge2, LayoutDashboard, Link2, Newspaper, Package, Radar, RotateCcw, ShieldAlert, ShieldCheck, ShieldQuestion, SlidersHorizontal, TrendingUp, Wrench } from 'lucide-react'
+import { AlertTriangle, ArrowUp, Bomb, BookOpen, Bug, CalendarDays, CodeXml, ExternalLink, Gauge as Gauge2, LayoutDashboard, Link2, Newspaper, Package, Radar, RotateCcw, ShieldAlert, ShieldCheck, ShieldQuestion, SlidersHorizontal, TrendingUp, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -7,7 +7,8 @@ import { api, ApiError } from '../api/client'
 import type { Affected, CveDetail, Metric, Reference } from '../api/types'
 import { EpssChart } from '../components/charts'
 import { NewsCard, RelatedCard, VendorAdvisoriesCard } from '../components/CveIntelCards'
-import { AttackCard, CommitsCard, DebianCard, HistoryCard, useAttack } from '../components/CveContextCards'
+import { CommitsCard, DebianCard, HistoryCard, useAttack } from '../components/CveContextCards'
+import { TimelineCard } from '../components/CveTimeline'
 import { DetectionCard, useDetection } from '../components/DetectionCard'
 import { NotYetPublished, useArticles } from '../components/FeedCards'
 import { ReportsCard } from '../components/ReportsCard'
@@ -53,13 +54,12 @@ export function CveDetailPage() {
   )
 }
 
-type TabKey = 'overview' | 'library' | 'detection' | 'attack' | 'remediation' | 'exploits' | 'intel' | 'technical' | 'history' | 'references'
+type TabKey = 'overview' | 'library' | 'detection' | 'remediation' | 'exploits' | 'intel' | 'technical' | 'history' | 'references'
 
 const TABS: [TabKey, string, LucideIcon][] = [
   ['overview', 'Overview', LayoutDashboard],
   ['library', 'Library', BookOpen],
   ['detection', 'Detection', Radar],
-  ['attack', 'ATT&CK', Crosshair],
   ['remediation', 'Remediation', Wrench],
   ['exploits', 'Exploits', Bomb],
   ['intel', 'Reports & news', Newspaper],
@@ -89,7 +89,9 @@ function CveTabs({ c }: { c: CveDetail }) {
       window.removeEventListener('resize', check)
     }
   }, [])
-  const tab = TABS.find(([k]) => k === params.get('tab'))?.[0] ?? 'overview'
+  // The ATT&CK tab became part of Library; old ?tab=attack links land there.
+  const raw = params.get('tab') === 'attack' ? 'library' : params.get('tab')
+  const tab = TABS.find(([k]) => k === raw)?.[0] ?? 'overview'
   const open = (k: TabKey) => {
     setParams(k === 'overview' ? {} : { tab: k }, { replace: true })
     const nav = navRef.current
@@ -183,7 +185,6 @@ function CveTabs({ c }: { c: CveDetail }) {
       )}
       {tab === 'library' && <CveLibraryTab id={c.id} />}
       {tab === 'detection' && <DetectionCard c={c} />}
-      {tab === 'attack' && <AttackCard c={c} />}
       {tab === 'history' && <HistoryCard id={c.id} />}
       {tab === 'remediation' && (
         <div className="space-y-6">
@@ -250,7 +251,7 @@ function AtAGlance({ c, onOpen }: { c: CveDetail; onOpen: (tab: TabKey) => void 
     ['What', <>{c.cwes.length ? c.cwes.map((w) => w.name ?? w.id).join('; ') : 'Weakness not classified'}{how && <div className="text-xs text-zinc-500">{how}</div>}</>, 'technical'],
     ['Affected', products.length ? <>{products.slice(0, 4).join(', ')}{products.length > 4 && <span className="text-zinc-500"> +{products.length - 4} more</span>}<span className="text-zinc-500"> · {vendors.size} vendor{vendors.size === 1 ? '' : 's'}</span></> : 'No products listed', 'technical'],
     ['Exploitation', <>{exploitationLabel[c.assessment.exploitation]}{c.kev && <> · in CISA KEV since {fmtDate(c.kev.date_added)}</>}{c.euvd && <> · ENISA EUVD exploited{c.euvd.exploited_since && <> since {fmtDate(c.euvd.exploited_since)}</>}</>}{!c.kev && !c.euvd && c.vulncheck && <> · in VulnCheck KEV{c.vulncheck.date_added && <> since {fmtDate(c.vulncheck.date_added)}</>}</>}{(c.kev?.known_ransomware_use === 'Known' || c.vulncheck?.ransomware) && <> · used by ransomware</>}{(modules || pocs) ? <span className="text-zinc-500"> · {modules} module{modules === 1 ? '' : 's'}, {pocs} GitHub PoC{pocs === 1 ? '' : 's'}</span> : null}</>, 'exploits'],
-    ['ATT&CK', attackSummary, 'attack'],
+    ['ATT&CK', attackSummary, 'library'],
     ['Detect', det.isPending ? 'Loading…' : (scanCount || ids || sigma || yara) ? [scanCount && `${scanCount} active check${scanCount === 1 ? '' : 's'}`, ids && `${ids} network rule${ids === 1 ? '' : 's'}`, sigma && `${sigma} log / SIEM rule${sigma === 1 ? '' : 's'}`, yara && `${yara} YARA rule${yara === 1 ? '' : 's'}`].filter(Boolean).join(' · ') : 'No ready-made rule; version checks and hunting hints available', 'detection'],
     ['Fix', fixes.length ? `Fixed versions listed for ${fixes.length} product${fixes.length === 1 ? '' : 's'}` : c.advisory.solutions.length ? 'Vendor solution published' : c.advisory.workarounds.length ? 'Workaround only' : 'No fix listed in the record; check vendor advisories', 'remediation'],
     ['Coverage', articles.isPending ? 'Loading…' : `${articles.data?.items.length ?? 0} article${articles.data?.items.length === 1 ? '' : 's'} in Pahredar's feeds`, 'intel'],
@@ -773,7 +774,7 @@ function AdvisoryCard({ c }: { c: CveDetail }) {
             <ul className="space-y-1">
               {a.capec.map((p) => (
                 <li key={p.id}>
-                  <a href={`https://capec.mitre.org/data/definitions/${p.id.replace(/^CAPEC-/i, '')}.html`} target="_blank" rel="noreferrer" className={link}>{p.id}</a>
+                  <Link to={`/capec/${p.id.toUpperCase()}`} className={link}>{p.id}</Link>
                   <span className="text-zinc-400"> {p.description.replace(new RegExp(`^${p.id}\\s*`, 'i'), '')}</span>
                 </li>
               ))}
@@ -846,7 +847,7 @@ function WeaknessCard({ c }: { c: CveDetail }) {
       <ul className="space-y-2 text-sm">
         {c.cwes.map((w) => (
           <li key={w.id}>
-            <a href={`https://cwe.mitre.org/data/definitions/${w.id.slice(4)}.html`} target="_blank" rel="noreferrer" className={`font-mono text-xs ${link}`}>{w.id}</a>
+            <Link to={`/cwe/${w.id}`} className={`font-mono text-xs ${link}`}>{w.id}</Link>
             <div className="text-zinc-300">{w.name ?? <span className="text-zinc-500">name not in MITRE's research view</span>}</div>
           </li>
         ))}
@@ -939,31 +940,3 @@ function EpssCard({ c }: { c: CveDetail }) {
   )
 }
 
-const eventLabel: Record<string, string> = {
-  reserved: 'ID reserved',
-  published: 'Published',
-  kev_added: 'Added to KEV',
-  kev_due: 'KEV due date',
-  exploit_published: 'Exploit published',
-  epss_spike: 'EPSS spike',
-  updated: 'Last updated',
-}
-
-function TimelineCard({ c }: { c: CveDetail }) {
-  return (
-    <Card title="Timeline">
-      <ol className="relative space-y-3 border-l border-zinc-800 pl-4 text-sm">
-        {c.timeline.map((e, i) => (
-          <li key={i}>
-            <span className={`absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full ${e.type.startsWith('kev') ? 'bg-red-400' : e.type === 'exploit_published' ? 'bg-violet-400' : 'bg-zinc-500'}`} />
-            <div className="text-xs text-zinc-500">{fmtDate(e.date)}</div>
-            <div className="font-medium">{eventLabel[e.type] ?? e.type}</div>
-            {e.detail && e.type !== 'kev_added' && e.type !== 'kev_due' && e.type !== 'updated' && (
-              <div className="text-zinc-400">{e.detail}</div>
-            )}
-          </li>
-        ))}
-      </ol>
-    </Card>
-  )
-}

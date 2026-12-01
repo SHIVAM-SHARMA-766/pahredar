@@ -2,6 +2,10 @@ package db
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+
+	"github.com/jackc/pgx/v5"
 	"sort"
 	"strconv"
 	"strings"
@@ -10,17 +14,18 @@ import (
 
 // IOC is one threat-intelligence indicator of compromise.
 type IOC struct {
-	ID         int64      `json:"id"`
-	Type       string     `json:"type"`
-	Value      string     `json:"value"`
-	Source     string     `json:"source"`
-	ThreatType string     `json:"threat_type,omitempty"`
-	Malware    string     `json:"malware,omitempty"`
-	Confidence int        `json:"confidence"`
-	Reference  string     `json:"reference,omitempty"`
-	FirstSeen  *time.Time `json:"first_seen,omitempty"`
-	LastSeen   *time.Time `json:"last_seen,omitempty"`
-	SyncedAt   time.Time  `json:"synced_at"`
+	ID         int64          `json:"id"`
+	Type       string         `json:"type"`
+	Value      string         `json:"value"`
+	Source     string         `json:"source"`
+	ThreatType string         `json:"threat_type,omitempty"`
+	Malware    string         `json:"malware,omitempty"`
+	Confidence int            `json:"confidence"`
+	Reference  string         `json:"reference,omitempty"`
+	FirstSeen  *time.Time     `json:"first_seen,omitempty"`
+	LastSeen   *time.Time     `json:"last_seen,omitempty"`
+	SyncedAt   time.Time      `json:"synced_at"`
+	Detail     map[string]any `json:"detail,omitempty"`
 }
 
 // UpsertIOCs inserts or refreshes indicators (deduped on type+value+source).
@@ -40,17 +45,18 @@ func (s *Store) UpsertIOCs(ctx context.Context, iocs []IOC) (inserted, updated i
 		}
 		var isNew bool
 		err := tx.QueryRow(ctx, `
-			INSERT INTO ioc (type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, synced_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9, now())
+			INSERT INTO ioc (type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, detail, synced_at)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, now())
 			ON CONFLICT (type, value, source) DO UPDATE SET
 				threat_type = EXCLUDED.threat_type,
 				malware     = EXCLUDED.malware,
 				confidence  = EXCLUDED.confidence,
 				reference   = EXCLUDED.reference,
 				last_seen   = COALESCE(EXCLUDED.last_seen, ioc.last_seen),
+				detail      = CASE WHEN EXCLUDED.detail = '{}' THEN ioc.detail ELSE EXCLUDED.detail END,
 				synced_at   = now()
 			RETURNING (xmax = 0)`,
-			i.Type, i.Value, i.Source, i.ThreatType, i.Malware, i.Confidence, i.Reference, i.FirstSeen, i.LastSeen).Scan(&isNew)
+			i.Type, i.Value, i.Source, i.ThreatType, i.Malware, i.Confidence, i.Reference, i.FirstSeen, i.LastSeen, detailJSON(i.Detail)).Scan(&isNew)
 		if err != nil {
 			return inserted, updated, err
 		}
@@ -259,4 +265,98 @@ func (s *Store) IOCInsights(ctx context.Context) (*IOCInsights, error) {
 		       max(synced_at)
 		FROM ioc`).Scan(&out.New24h, &out.New7d, &out.HighConfidence, &out.LastSynced)
 	return out, err
+}
+
+func detailJSON(m map[string]any) []byte {
+	if len(m) == 0 {
+		return []byte("{}")
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return []byte("{}")
+	}
+	return b
+}
+
+// IOCDetail is one indicator with what it connects to: the same value from
+// other feeds, other indicators of the same malware, and the monitored assets
+// it matches.
+type IOCDetail struct {
+	IOC
+	OtherSources []IOC      `json:"other_sources"`
+	SameMalware  []IOC      `json:"same_malware"`
+	MalwareTotal int        `json:"malware_total"`
+	Assets       []IOCAsset `json:"assets"`
+}
+
+type IOCAsset struct {
+	ID    int64  `json:"id"`
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
+
+const iocCols = `id, type, value, source, threat_type, malware, confidence, reference, first_seen, last_seen, synced_at`
+
+func (s *Store) iocRows(ctx context.Context, q string, args ...any) ([]IOC, error) {
+	rows, err := s.pool.Query(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []IOC{}
+	for rows.Next() {
+		var i IOC
+		if err := rows.Scan(&i.ID, &i.Type, &i.Value, &i.Source, &i.ThreatType, &i.Malware, &i.Confidence, &i.Reference, &i.FirstSeen, &i.LastSeen, &i.SyncedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, i)
+	}
+	return out, rows.Err()
+}
+
+// GetIOC returns one indicator with its connections, or nil when absent.
+func (s *Store) GetIOC(ctx context.Context, id int64) (*IOCDetail, error) {
+	var d IOCDetail
+	var detail []byte
+	err := s.pool.QueryRow(ctx, `SELECT `+iocCols+`, detail FROM ioc WHERE id = $1`, id).Scan(
+		&d.ID, &d.Type, &d.Value, &d.Source, &d.ThreatType, &d.Malware, &d.Confidence, &d.Reference, &d.FirstSeen, &d.LastSeen, &d.SyncedAt, &detail)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	_ = json.Unmarshal(detail, &d.Detail)
+	if d.OtherSources, err = s.iocRows(ctx, `SELECT `+iocCols+` FROM ioc WHERE value = $1 AND id <> $2`, d.Value, d.ID); err != nil {
+		return nil, err
+	}
+	d.SameMalware = []IOC{}
+	if d.Malware != "" && !strings.HasPrefix(d.Malware, "Unknown") {
+		if d.SameMalware, err = s.iocRows(ctx, `SELECT `+iocCols+` FROM ioc WHERE malware = $1 AND id <> $2
+			ORDER BY COALESCE(last_seen, first_seen) DESC NULLS LAST LIMIT 12`, d.Malware, d.ID); err != nil {
+			return nil, err
+		}
+		if err = s.pool.QueryRow(ctx, `SELECT count(*) FROM ioc WHERE malware = $1`, d.Malware).Scan(&d.MalwareTotal); err != nil {
+			return nil, err
+		}
+	}
+	// Assets whose value is the indicator, or (for a URL) whose host is in it.
+	rows, err := s.pool.Query(ctx, `
+		SELECT id, kind, value, label FROM asset
+		WHERE lower(value) = lower($1) OR ($2 = 'url' AND position(lower(value) in lower($1)) > 0)
+		ORDER BY id LIMIT 20`, d.Value, d.Type)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	d.Assets = []IOCAsset{}
+	for rows.Next() {
+		var a IOCAsset
+		if err := rows.Scan(&a.ID, &a.Kind, &a.Value, &a.Label); err != nil {
+			return nil, err
+		}
+		d.Assets = append(d.Assets, a)
+	}
+	return &d, rows.Err()
 }

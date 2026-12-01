@@ -5,6 +5,8 @@ import { useDeferredValue, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { IOC, IOCStats } from '../api/types'
+import type { Crumb, NavItem } from '../components/AttackKit'
+import { Link } from 'react-router'
 import { AboutCard, Empty, ErrorPanel, FilterSelect, Loading, MitreShell, Pager, ROW, StatCard, TD, Table, Toolbar } from '../components/AttackKit'
 import { TONE } from '../lib/attack'
 import type { Tone } from '../lib/attack'
@@ -15,13 +17,13 @@ import { fmtNumber, relativeTime } from '../lib/format'
 // malware family, threat type, confidence and freshness. Filters live in the
 // URL (?type= &source= &malware= &threat= &q=) so a view can be shared.
 
-const TYPES: { key: string; label: string; plural: string; icon: LucideIcon; tone: Tone }[] = [
+export const TYPES: { key: string; label: string; plural: string; icon: LucideIcon; tone: Tone }[] = [
   { key: 'ip', label: 'IP', plural: 'IP addresses', icon: Server, tone: 'red' },
   { key: 'domain', label: 'Domain', plural: 'Domains', icon: Globe, tone: 'amber' },
   { key: 'url', label: 'URL', plural: 'URLs', icon: Link2, tone: 'violet' },
   { key: 'hash', label: 'Hash', plural: 'File hashes', icon: FileCode2, tone: 'cyan' },
 ]
-const typeMeta = (t: string) => TYPES.find((x) => x.key === t) ?? { key: t, label: t, plural: t, icon: Crosshair, tone: 'zinc' as Tone }
+export const typeMeta = (t: string) => TYPES.find((x) => x.key === t) ?? { key: t, label: t, plural: t, icon: Crosshair, tone: 'zinc' as Tone }
 
 const THREAT_LABEL: Record<string, string> = {
   botnet_cc: 'Botnet C2',
@@ -29,7 +31,7 @@ const THREAT_LABEL: Record<string, string> = {
   payload_delivery: 'Payload delivery',
   cc_skimming: 'Card skimming',
 }
-const threatLabel = (t: string) => THREAT_LABEL[t] ?? t.replace(/_/g, ' ')
+export const threatLabel = (t: string) => THREAT_LABEL[t] ?? t.replace(/_/g, ' ')
 
 export function ThreatsPage() {
   const [params, setParams] = useSearchParams()
@@ -59,22 +61,10 @@ export function ThreatsPage() {
   const ins = s?.insights
   const filtered = !!(type || source || malware || threat || q)
 
-  const nav = [
-    { to: '/threats', label: 'All indicators', icon: Database, active: !type },
-    ...TYPES.map((t) => ({ to: `/threats?type=${t.key}`, label: t.plural, icon: t.icon, active: type === t.key })),
-  ]
+  const nav = threatNav(type)
 
   return (
-    <MitreShell
-      brand="threat"
-      art="radar"
-      mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 ring-1 ring-rose-500/30 sm:h-16 sm:w-16"><Radar className="h-8 w-8 text-rose-400" /></span>}
-      title="Threat intelligence"
-      subtitle="Indicators of compromise from public feeds — malicious IPs, domains, URLs and file hashes, with the malware behind them, how confident the feed is, and how fresh."
-      url="https://threatfox.abuse.ch/"
-      nav={nav}
-      root={{ label: 'Threat intelligence', to: '/threats' }}
-    >
+    <ThreatShell nav={nav}>
       {stats.isError ? <ErrorPanel error={stats.error} /> : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_1.6fr]">
@@ -146,11 +136,37 @@ export function ThreatsPage() {
           </div>
         )}
       </section>
+    </ThreatShell>
+  )
+}
+
+// ThreatShell is the banner frame for the threat-intel pages.
+export function ThreatShell({ nav, crumbs, children }: { nav: NavItem[]; crumbs?: Crumb[]; children: React.ReactNode }) {
+  return (
+    <MitreShell
+      brand="threat"
+      art="radar"
+      mark={<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 ring-1 ring-rose-500/30 sm:h-16 sm:w-16"><Radar className="h-8 w-8 text-rose-400" /></span>}
+      title="Threat intelligence"
+      subtitle="Indicators of compromise from public feeds — malicious IPs, domains, URLs and file hashes, with the malware behind them, how confident the feed is, and how fresh."
+      url="https://threatfox.abuse.ch/"
+      nav={nav}
+      root={{ label: 'Threat intelligence', to: '/threats' }}
+      crumbs={crumbs}
+    >
+      {children}
     </MitreShell>
   )
 }
 
-function Panel({ icon: Icon, title, action, flush, children }: { icon: LucideIcon; title: string; action?: React.ReactNode; flush?: boolean; children: React.ReactNode }) {
+export function threatNav(type: string): NavItem[] {
+  return [
+    { to: '/threats', label: 'All indicators', icon: Database, active: !type },
+    ...TYPES.map((t) => ({ to: `/threats?type=${t.key}`, label: t.plural, icon: t.icon, active: type === t.key })),
+  ]
+}
+
+export function Panel({ icon: Icon, title, action, flush, children }: { icon: LucideIcon; title: string; action?: React.ReactNode; flush?: boolean; children: React.ReactNode }) {
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
       <div className="flex items-center gap-2.5 border-b border-zinc-800/70 px-5 py-3.5">
@@ -274,7 +290,7 @@ function IocTable({ items, onMalware }: { items: IOC[]; onMalware: (m: string) =
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ${TONE[t.tone].tile}`} title={t.label}><Icon className={`h-4 w-4 ${TONE[t.tone].text}`} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate font-mono text-[13px] text-zinc-100" title={i.value}>{i.value}</span>
+                    <Link to={`/threats/${i.id}`} className="truncate font-mono text-[13px] text-zinc-100 hover:text-rose-200" title={i.value}>{i.value}</Link>
                     <CopyButton value={i.value} />
                     {i.reference && <a href={i.reference} target="_blank" rel="noreferrer" title="Open the feed’s report" className="shrink-0 text-zinc-500 hover:text-rose-300"><ExternalLink className="h-3.5 w-3.5" /></a>}
                   </div>
@@ -303,7 +319,7 @@ function IocTable({ items, onMalware }: { items: IOC[]; onMalware: (m: string) =
   )
 }
 
-function CopyButton({ value }: { value: string }) {
+export function CopyButton({ value }: { value: string }) {
   const [done, setDone] = useState(false)
   return (
     <button

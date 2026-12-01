@@ -1216,6 +1216,14 @@ export interface IOC {
   first_seen?: string
   last_seen?: string
   synced_at: string
+  detail?: Record<string, unknown>
+}
+
+export interface IOCDetail extends IOC {
+  other_sources: IOC[]
+  same_malware: IOC[]
+  malware_total: number
+  assets: { id: number; kind: string; value: string; label: string }[]
 }
 
 export interface IOCPage {
@@ -1442,8 +1450,9 @@ export interface FrameworkControlDetail {
 // plus OpenCRE topics covering the CWEs.
 export interface CveLibLink { id: string; name: string; group?: string; count: number }
 export interface CveLibrary {
+  mappings: { technique_id: string; mapping_type: string; technique_name: string; capability_group: string | null; comments: string | null }[]
   cwes: { id: string; name: string; abstraction?: string; cve_count: number }[]
-  capec: { id: string; name: string; severity: string | null; likelihood: string | null; via_cwe: string[]; techniques: string[] }[]
+  capec: { id: string; name: string; abstraction: string | null; severity: string | null; likelihood: string | null; description: string | null; execution_flow: string[]; prerequisites: string[]; indicators: string[]; mitigations: string[]; via_cwe: string[]; techniques: string[] }[]
   techniques: { id: string; name: string; tactics: string[]; direct: boolean; mapping_types: string[]; via_capec: string[] }[]
   d3fend: CveLibLink[]
   car: CveLibLink[]

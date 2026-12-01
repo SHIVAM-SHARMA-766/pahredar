@@ -5,6 +5,7 @@ package threatintel
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
@@ -19,6 +20,7 @@ func (s *Service) Name() string { return "threatintel" }
 func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/threats", platform.Guard(platform.RoleViewer, s.list))
 	mux.HandleFunc("GET /api/v1/threats/stats", platform.Guard(platform.RoleViewer, s.stats))
+	mux.HandleFunc("GET /api/v1/threats/{id}", platform.Guard(platform.RoleViewer, s.get))
 }
 
 // list returns IOCs filtered by type/source/query, with pagination + total.
@@ -55,4 +57,23 @@ func (s *Service) stats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"total": total, "by_type": byType, "by_source": bySource, "insights": ins})
+}
+
+// get returns one indicator with its feed detail and connections.
+func (s *Service) get(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		platform.WriteError(w, http.StatusBadRequest, "invalid id")
+		return
+	}
+	d, err := s.Store.GetIOC(r.Context(), id)
+	if err != nil {
+		platform.InternalError(w, r, err)
+		return
+	}
+	if d == nil {
+		platform.WriteError(w, http.StatusNotFound, "indicator not found")
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, d)
 }

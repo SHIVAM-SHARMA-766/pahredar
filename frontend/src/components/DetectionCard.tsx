@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, Copy, Download, ExternalLink } from 'lucide-react'
+import { Check, ChevronRight, Copy, Crosshair, Download, ExternalLink, FileSearch, Info, Network as NetworkIcon, ScrollText, Search, ServerCog } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { TONE, type Tone } from '../lib/attack'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link as RouterLink } from 'react-router'
 import { api } from '../api/client'
 import type { CveDetail, DetectionRule } from '../api/types'
 import {
@@ -63,12 +66,20 @@ function Commands({ items }: { items: Command[] }) {
   return <ul className="space-y-2.5">{items.map((c, i) => <CommandRow key={i} c={c} />)}</ul>
 }
 
-function Section({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+function Section({ title, hint, children, defaultOpen = true }: { title: string; hint?: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen)
   return (
-    <div>
-      <div className="mb-1.5 text-xs font-semibold tracking-wider text-zinc-500 uppercase">{title}</div>
-      {hint && <p className="mb-2 text-xs text-zinc-500">{hint}</p>}
-      {children}
+    <div className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950/30">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 px-4 py-2.5 text-left hover:bg-zinc-900/60">
+        <ChevronRight className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${open ? 'rotate-90' : ''}`} />
+        <span className="text-sm font-semibold text-zinc-200">{title}</span>
+      </button>
+      {open && (
+        <div className="border-t border-zinc-800/70 px-4 py-3">
+          {hint && <p className="mb-3 flex gap-2 text-xs leading-relaxed text-zinc-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />{hint}</p>}
+          {children}
+        </div>
+      )}
     </div>
   )
 }
@@ -99,7 +110,7 @@ function SigmaRule({ r }: { r: DetectionRule }) {
             {ls && <span>Log source: {[ls.product, ls.service, ls.category].filter(Boolean).join(' / ')}</span>}
             {r.meta.attack?.length ? (
               <span>ATT&CK: {r.meta.attack.map((t, i) => (
-                <a key={t} href={`https://attack.mitre.org/techniques/${t.replace('.', '/')}/`} target="_blank" rel="noreferrer" className={link} onClick={(e) => e.stopPropagation()}>{i > 0 && ', '}{t}</a>
+                <RouterLink key={t} to={`/attack/techniques/${t}`} className={link} onClick={(e) => e.stopPropagation()}>{i > 0 && ', '}{t}</RouterLink>
               ))}</span>
             ) : null}
             <span className="text-amber-300/80">Show rule and commands</span>
@@ -479,13 +490,13 @@ export function DetectionCard({ c }: { c: CveDetail }) {
     libraries.length > 0 && `${libraries.length} ${libraries.length === 1 ? 'library' : 'libraries'}`,
   ].filter(Boolean) as string[]
 
-  const tabs: { key: Tab; label: string; count?: number }[] = [
-    { key: 'exposure', label: 'Am I affected?', count: versionChecks.length || undefined },
-    { key: 'scan', label: 'Active scan', count: scanCount },
-    { key: 'network', label: 'Network IDS', count: networkRules },
-    { key: 'logs', label: 'Logs / SIEM', count: logRules },
-    { key: 'files', label: 'Files (YARA)', count: yara.length },
-    { key: 'hunt', label: 'What to look for', count: hints.length || undefined },
+  const tabs: { key: Tab; label: string; purpose: string; icon: LucideIcon; tone: Tone; count?: number; detail?: string }[] = [
+    { key: 'exposure', label: 'Am I affected?', purpose: 'Check installed versions', icon: ServerCog, tone: 'emerald', count: versionChecks.length || undefined, detail: versionChecks.join(' · ') },
+    { key: 'scan', label: 'Active scan', purpose: 'Probe a host you own', icon: Crosshair, tone: 'red', count: scanCount, detail: greenbone.length ? `${scans.length} checks · ${greenbone.length} Greenbone` : undefined },
+    { key: 'network', label: 'Network IDS', purpose: 'Catch it on the wire', icon: NetworkIcon, tone: 'sky', count: networkRules, detail: [suricata.length && `${suricata.length} Suricata`, snort.length && `${snort.length} Snort`].filter(Boolean).join(' · ') },
+    { key: 'logs', label: 'Logs / SIEM', purpose: 'Alert in your SIEM', icon: ScrollText, tone: 'violet', count: logRules, detail: [sigma.length && `${sigma.length} Sigma`, splunk.length && `${splunk.length} Splunk`, elastic.length && `${elastic.length} Elastic`].filter(Boolean).join(' · ') },
+    { key: 'files', label: 'Files (YARA)', purpose: 'Find dropped artefacts', icon: FileSearch, tone: 'amber', count: yara.length },
+    { key: 'hunt', label: 'What to look for', purpose: 'Hunt without a rule', icon: Search, tone: 'zinc', count: hints.length || undefined },
   ]
   const firstWithData = tabs.find((t) => t.key !== 'exposure' && t.key !== 'hunt' && t.count)?.key
   const [tab, setTab] = useState<Tab | null>(null)
@@ -503,13 +514,6 @@ export function DetectionCard({ c }: { c: CveDetail }) {
   if (yara.length) steps.push([`scan files with ${yara.length} YARA rule${yara.length > 1 ? 's' : ''}`, 'files'])
   if (!steps.length && hints.length) steps.push(['hunt for the weakness class indicators', 'hunt'])
 
-  const coverage: [string, boolean, string, Tab][] = [
-    ['Version check', versionChecks.length > 0, versionChecks.join(' · ') || (pending ? 'loading…' : 'none'), 'exposure'],
-    ['Scan', scanCount > 0, scanCount ? [scans.length && String(scans.length), greenbone.length && `${greenbone.length} Greenbone`].filter(Boolean).join(' · ') : 'none', 'scan'],
-    ['Network IDS', networkRules > 0, networkRules ? String(networkRules) : 'none', 'network'],
-    ['Logs / SIEM', logRules > 0, logRules ? String(logRules) : 'none', 'logs'],
-    ['Files (YARA)', yara.length > 0, yara.length ? String(yara.length) : 'none', 'files'],
-  ]
 
   return (
     <Card
@@ -526,46 +530,43 @@ export function DetectionCard({ c }: { c: CveDetail }) {
         </label>
       }
     >
-      <div className="mb-4 space-y-2">
-        <div className="flex flex-wrap gap-1.5">
-          {coverage.map(([label, ok, detail, t]) => (
-            <button
-              key={label}
-              onClick={() => setTab(t)}
-              className={`inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-md border px-2 py-1 text-left text-xs ${ok ? 'border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-100' : 'border-zinc-800 text-zinc-500'}`}
-            >
-              <span aria-hidden>{ok ? '✓' : '✗'}</span>
-              <span className="font-medium whitespace-nowrap">{label}</span>
-              <span className={ok ? 'text-emerald-200/70' : 'text-zinc-600'}>{detail}</span>
-            </button>
+      {steps.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-amber-500/[0.06] px-4 py-3 ring-1 ring-amber-500/20">
+          <span className="mr-1 text-xs font-semibold tracking-wider text-amber-300/80 uppercase">Recommended path</span>
+          {steps.slice(0, 3).map(([text, t], i) => (
+            <span key={t} className="flex items-center gap-2">
+              {i > 0 && <ChevronRight className="h-4 w-4 text-zinc-600" />}
+              <button onClick={() => setTab(t)} className="flex items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-sm text-zinc-200 hover:bg-amber-500/10 hover:text-white">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-[11px] font-bold text-amber-200">{i + 1}</span>
+                <span className="first-letter:uppercase">{text}</span>
+              </button>
+            </span>
           ))}
         </div>
-        {steps.length > 0 && (
-          <p className="text-sm text-zinc-300">
-            <span className="font-semibold text-zinc-100">Start here: </span>
-            {steps.slice(0, 2).map(([text, t], i) => (
-              // Links, not buttons: a button is an atomic box and would wrap
-              // as a whole on narrow screens.
-              <span key={t}>{i > 0 && ', then '}<a href={`#${t}`} className={link} onClick={(e) => { e.preventDefault(); setTab(t) }}>{text}</a></span>
-            ))}.
-          </p>
-        )}
+      )}
+
+      <div className="mb-5 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6" role="tablist">
+        {tabs.map((t) => {
+          const on = current === t.key
+          const has = !!t.count
+          const I = t.icon
+          return (
+            <button key={t.key} role="tab" aria-selected={on} onClick={() => setTab(t.key)}
+              className={`flex flex-col gap-2 rounded-xl border p-3 text-left transition-colors ${on ? `border-transparent ring-2 ${TONE[t.tone].tile}` : has ? 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700' : 'border-zinc-800/60 bg-zinc-950/20 opacity-60 hover:opacity-90'}`}>
+              <div className="flex items-center justify-between">
+                <span className={`flex h-8 w-8 items-center justify-center rounded-lg ring-1 ${TONE[t.tone].tile}`}><I className={`h-4 w-4 ${TONE[t.tone].text}`} /></span>
+                <span className={`text-lg font-bold tabular-nums ${has ? 'text-white' : 'text-zinc-600'}`}>{has ? t.count : (t.key === 'exposure' && pending ? '…' : '—')}</span>
+              </div>
+              <div className="min-w-0">
+                <div className={`truncate text-sm font-medium ${on ? 'text-white' : 'text-zinc-200'}`}>{t.label}</div>
+                <div className="truncate text-[11px] text-zinc-500" title={t.detail || t.purpose}>{t.detail || t.purpose}</div>
+              </div>
+            </button>
+          )
+        })}
       </div>
 
-      <div className="no-scrollbar mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-zinc-800">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`-mb-px shrink-0 border-b-2 px-3 py-1.5 text-sm whitespace-nowrap ${current === t.key ? 'border-amber-400 text-zinc-100' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
-          >
-            {t.label}
-            {t.count !== undefined && <span className={`ml-1.5 text-xs ${t.count ? 'text-zinc-400' : 'text-zinc-600'}`}>{t.count}</span>}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-6 text-sm">
+      <div className="space-y-3 text-sm">
         {current === 'exposure' && (
           <>
             {pending && <p className="text-xs text-zinc-500">Loading package data from OSV, Ubuntu, Red Hat, and MSRC…</p>}
@@ -573,9 +574,9 @@ export function DetectionCard({ c }: { c: CveDetail }) {
             {redhat && <RhelSection id={c.id} fixedIn={redhat.fixed_in} />}
             {(builds.length > 0 || kbs.length > 0) && (builds.length > 0 ? <WindowsSection id={c.id} builds={builds} kbs={kbs} /> : <Section title="Microsoft updates (KB)" hint="MSRC lists these updates without a Windows build to compare (often .NET, Office, or other products). If Get-HotFix returns nothing, the update is missing or was replaced by a later one."><Commands items={kbs} /></Section>)}
             {libraries.length > 0 && <LibrarySection packages={libraries} />}
-            {lookups.length > 0 && <Section title="Scanners" hint="Look the CVE up with a vulnerability scanner across a source tree, containers, a cluster, or a host."><Commands items={lookups} /></Section>}
+            {lookups.length > 0 && <Section defaultOpen={false} title="Scanners" hint="Look the CVE up with a vulnerability scanner across a source tree, containers, a cluster, or a host."><Commands items={lookups} /></Section>}
             {network && (
-              <Section title="Network fingerprint" hint="Finds the service and version listening on the target and lists CVEs known for that version (Nmap's vulners script).">
+              <Section defaultOpen={false} title="Network fingerprint" hint="Finds the service and version listening on the target and lists CVEs known for that version (Nmap's vulners script).">
                 <Commands items={[{ label: 'Service version and known CVEs', cmd: `nmap -sV --script vulners ${host.replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '')}` }]} />
               </Section>
             )}
@@ -605,7 +606,7 @@ export function DetectionCard({ c }: { c: CveDetail }) {
             <>
               {suricata.length > 0 && (
                 <>
-                  <Section title="Suricata: deploy and hunt"><Commands items={suricataCommands(rules)} /></Section>
+                  <Section defaultOpen={false} title="Suricata: deploy and hunt"><Commands items={suricataCommands(rules)} /></Section>
                   <Section title={`Suricata rules · ET Open (${suricata.length})`} hint="Proofpoint Emerging Threats Open ruleset. Click a rule to see it.">
                     <ul>{suricata.slice(0, allSuricata ? undefined : 15).map((r) => <SuricataRule key={r.rule_id} r={r} />)}</ul>
                     {!allSuricata && suricata.length > 15 && <button className={`mt-2 text-sm ${link}`} onClick={() => setAllSuricata(true)}>Show all {suricata.length} rules</button>}
@@ -614,7 +615,7 @@ export function DetectionCard({ c }: { c: CveDetail }) {
               )}
               {snort.length > 0 && (
                 <>
-                  <Section title="Snort 3: deploy and hunt"><Commands items={snortCommands(snort)} /></Section>
+                  <Section defaultOpen={false} title="Snort 3: deploy and hunt"><Commands items={snortCommands(snort)} /></Section>
                   <Section title={`Snort 3 community rules (${snort.length})`} hint="Cisco Talos community ruleset (GPLv2). Rules shipped commented out are marked.">
                     <ul>{snort.slice(0, allSnort ? undefined : 15).map((r) => <SnortRule key={r.rule_id} r={r} />)}</ul>
                     {!allSnort && snort.length > 15 && <button className={`mt-2 text-sm ${link}`} onClick={() => setAllSnort(true)}>Show all {snort.length} rules</button>}

@@ -101,7 +101,9 @@ export function CveLibraryTab({ id }: { id: string }) {
         </Section>
       </div>
 
-      <Section id="lib-capec" icon={Swords} tone="orange" title="Attack patterns" sub="CAPEC — how attackers exploit these weaknesses" count={lib.capec.length}>
+      {lib.mappings.length > 0 && <HowExploited lib={lib} />}
+
+      <Section id="lib-capec" icon={Swords} tone="orange" title="Attack patterns" sub="CAPEC — how attackers exploit these weaknesses, most specific first · click to expand" count={lib.capec.length}>
         {lib.capec.length === 0 ? <Empty>No CAPEC pattern targets these weaknesses.</Empty> : <CapecTable rows={lib.capec} />}
       </Section>
 
@@ -200,22 +202,82 @@ function useLimit(total: number, step: number) {
 }
 
 function CapecTable({ rows }: { rows: CveLibrary['capec'] }) {
-  const [n, more] = useLimit(rows.length, 10)
+  const [open, setOpen] = useState<string | null>(null)
   return (
-    <>
-      <Table columns={[{ label: 'ID', className: 'w-28' }, { label: 'Attack pattern' }, { label: 'Severity', className: 'hidden sm:table-cell' }, { label: 'Via weakness', className: 'hidden md:table-cell' }, { label: 'ATT&CK', className: 'text-right hidden lg:table-cell' }]}>
-        {rows.slice(0, n).map((p) => (
-          <tr key={p.id} className={ROW}>
-            <td className={TD}><Link to={`/capec/${p.id}`} className="font-mono text-sm font-medium whitespace-nowrap text-orange-300 hover:text-orange-200">{p.id}</Link></td>
-            <td className={TD}><Link to={`/capec/${p.id}`} className="text-zinc-200 hover:text-white">{p.name}</Link></td>
-            <td className={`${TD} hidden sm:table-cell`}>{p.severity ? <Chip tone={severityTone(p.severity)}>{p.severity}</Chip> : <span className="text-zinc-600">—</span>}</td>
-            <td className={`${TD} hidden md:table-cell`}><div className="flex flex-wrap gap-1">{p.via_cwe.map((w) => <Link key={w} to={`/cwe/${w}`} className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20 hover:bg-rose-500/20">{w}</Link>)}</div></td>
-            <td className={`${TD} hidden text-right text-zinc-400 tabular-nums lg:table-cell`}>{p.techniques.length || '—'}</td>
-          </tr>
+    <ul className="divide-y divide-zinc-800/70">
+      {rows.map((p) => {
+        const on = open === p.id
+        const sections: [string, string[]][] = [['How it works', p.execution_flow], ['Needs', p.prerequisites], ['How to spot it', p.indicators], ['How to stop it', p.mitigations]]
+        return (
+          <li key={p.id}>
+            <button onClick={() => setOpen(on ? null : p.id)} aria-expanded={on} className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-left transition-colors ${on ? 'bg-orange-500/[0.05]' : 'hover:bg-zinc-800/40'}`}>
+              <ChevronRight className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${on ? 'rotate-90' : ''}`} />
+              <span className="w-24 shrink-0 font-mono text-sm font-medium text-orange-300">{p.id}</span>
+              <span className="min-w-0 flex-1 text-sm text-zinc-200">{p.name}</span>
+              {p.severity && <Chip tone={severityTone(p.severity)}>{p.severity}</Chip>}
+              <span className="hidden gap-1 md:flex">{p.via_cwe.map((w) => <span key={w} className="rounded bg-rose-500/10 px-1.5 py-px font-mono text-[11px] text-rose-300 ring-1 ring-rose-500/20">{w}</span>)}</span>
+            </button>
+            {on && (
+              <div className="space-y-4 border-t border-zinc-800/50 bg-zinc-950/30 px-5 py-4 pl-12">
+                {p.description && <p className="max-w-4xl text-sm leading-relaxed text-zinc-300">{p.description}</p>}
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {sections.filter(([, l]) => l.length).map(([t, l]) => (
+                    <div key={t}>
+                      <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{t}</div>
+                      <ul className="space-y-1 text-sm text-zinc-400">{l.slice(0, 6).map((x, i) => <li key={i} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-orange-400/70" />{x}</li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {p.techniques.map((t) => <Link key={t} to={`/attack/techniques/${t}`}><Chip tone="red">{t}</Chip></Link>)}
+                  <Link to={`/capec/${p.id}`} className="ml-auto inline-flex items-center gap-1 text-sm text-orange-300 hover:text-orange-200">Full pattern <ArrowRight className="h-3.5 w-3.5" /></Link>
+                </div>
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+const MAP_TONE: Record<string, Tone> = { exploitation_technique: 'red', primary_impact: 'orange', secondary_impact: 'amber', uncategorized: 'zinc' }
+const MAP_HEAD: Record<string, string> = { exploitation_technique: 'How it is exploited', primary_impact: 'Primary impact', secondary_impact: 'Secondary impact', uncategorized: 'Other' }
+
+// HowExploited: CTID's analyst mapping — the steps from exploitation to impact.
+function HowExploited({ lib }: { lib: CveLibrary }) {
+  const capability = lib.mappings.find((m) => m.capability_group)?.capability_group
+  const order = ['exploitation_technique', 'primary_impact', 'secondary_impact', 'uncategorized']
+  const groups = order.map((k) => [k, lib.mappings.filter((m) => m.mapping_type === k)] as const).filter(([, l]) => l.length)
+  const seen = new Set<string>()
+  return (
+    <Section icon={Target} tone="red" title="How it is exploited" sub={`Analyst mapping by the Center for Threat-Informed Defense${capability ? ` · capability: ${capability}` : ''}`}>
+      <ol className="grid gap-3 p-5 lg:grid-cols-3">
+        {groups.map(([k, list], i) => (
+          <li key={k} className="relative rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
+            <div className="flex items-center gap-2">
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ring-1 ${TONE[MAP_TONE[k]].tile} ${TONE[MAP_TONE[k]].text}`}>{i + 1}</span>
+              <span className={`text-xs font-semibold tracking-wider uppercase ${TONE[MAP_TONE[k]].text}`}>{MAP_HEAD[k]}</span>
+            </div>
+            <ul className="mt-3 space-y-2.5">
+              {list.map((m) => {
+                const note = m.comments && !seen.has(m.comments) ? (seen.add(m.comments), m.comments) : null
+                return (
+                  <li key={m.technique_id}>
+                    <Link to={`/attack/techniques/${m.technique_id}`} className="group flex items-baseline gap-2">
+                      <span className="font-mono text-xs text-red-300">{m.technique_id}</span>
+                      <span className="text-sm text-zinc-200 group-hover:text-white">{m.technique_name}</span>
+                    </Link>
+                    {note && <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-zinc-500" title={note}>{note}</p>}
+                  </li>
+                )
+              })}
+            </ul>
+            {i < groups.length - 1 && <ChevronRight className="absolute top-1/2 -right-3 z-10 hidden h-5 w-5 -translate-y-1/2 text-zinc-600 lg:block" />}
+          </li>
         ))}
-      </Table>
-      {more}
-    </>
+      </ol>
+    </Section>
   )
 }
 

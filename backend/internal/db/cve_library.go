@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"sort"
 	"strings"
 )
@@ -12,6 +13,7 @@ import (
 // D3FEND countermeasures, CAR analytics and NIST 800-53 controls — plus the
 // OpenCRE topics that cover the CWEs.
 type CVELibrary struct {
+	Mappings   []AttackOut    `json:"mappings"` // CTID's narrative per technique
 	CWEs       []LibCWE       `json:"cwes"`
 	CAPEC      []LibCAPEC     `json:"capec"`
 	Techniques []LibTechnique `json:"techniques"`
@@ -29,12 +31,18 @@ type LibCWE struct {
 }
 
 type LibCAPEC struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	Severity   *string  `json:"severity"`
-	Likelihood *string  `json:"likelihood"`
-	ViaCWE     []string `json:"via_cwe"`
-	Techniques []string `json:"techniques"`
+	ID            string   `json:"id"`
+	Name          string   `json:"name"`
+	Abstraction   *string  `json:"abstraction"`
+	Severity      *string  `json:"severity"`
+	Likelihood    *string  `json:"likelihood"`
+	Description   *string  `json:"description"`
+	ExecutionFlow []string `json:"execution_flow"`
+	Prerequisites []string `json:"prerequisites"`
+	Indicators    []string `json:"indicators"`
+	Mitigations   []string `json:"mitigations"`
+	ViaCWE        []string `json:"via_cwe"`
+	Techniques    []string `json:"techniques"`
 }
 
 type LibTechnique struct {
@@ -78,24 +86,40 @@ func (s *Store) CVELibrary(ctx context.Context, cveID string, cweIDs []string) (
 	}
 	rows.Close()
 
-	rows, err = s.pool.Query(ctx, `
-		SELECT id, name, severity, likelihood,
-		       ARRAY(SELECT w FROM unnest(cwes) w WHERE w = ANY($1)),
-		       ARRAY(SELECT a->>'id' FROM jsonb_array_elements(attack) a)
-		FROM capec WHERE cwes && $1
-		ORDER BY `+severityRank+` NULLS LAST, (substr(id, 7))::int`, cweIDs)
+	// Attack patterns: the same relevance ranking as the ATT&CK view, so
+	// patterns reached only through a very generic CWE (CWE-20) drop out.
+	patterns, err := s.CAPECForCWEs(ctx, cweIDs, 15)
 	if err != nil {
 		return nil, err
 	}
-	for rows.Next() {
-		var p LibCAPEC
-		if err := rows.Scan(&p.ID, &p.Name, &p.Severity, &p.Likelihood, &p.ViaCWE, &p.Techniques); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		out.CAPEC = append(out.CAPEC, p)
+	inCVE := map[string]bool{}
+	for _, w := range cweIDs {
+		inCVE[w] = true
 	}
-	rows.Close()
+	for _, p := range patterns {
+		lp := LibCAPEC{ID: p.ID, Name: p.Name, Abstraction: p.Abstraction, Severity: p.Severity, Likelihood: p.Likelihood, Description: p.Description,
+			ExecutionFlow: nonNil(p.ExecutionFlow), Prerequisites: nonNil(p.Prerequisites), Indicators: nonNil(p.Indicators), Mitigations: nonNil(p.Mitigations),
+			ViaCWE: []string{}, Techniques: []string{}}
+		for _, w := range p.CWEs {
+			if inCVE[w] {
+				lp.ViaCWE = append(lp.ViaCWE, w)
+			}
+		}
+		var atk []struct {
+			ID string `json:"id"`
+		}
+		_ = json.Unmarshal(p.Attack, &atk)
+		for _, a := range atk {
+			lp.Techniques = append(lp.Techniques, a.ID)
+		}
+		out.CAPEC = append(out.CAPEC, lp)
+	}
+	if out.Mappings, err = s.AttackMappings(ctx, cveID); err != nil {
+		return nil, err
+	}
+	if out.Mappings == nil {
+		out.Mappings = []AttackOut{}
+	}
 
 	// Techniques: CTID's direct mapping first, then those reached via CAPEC.
 	techs := map[string]*LibTechnique{}
@@ -224,4 +248,11 @@ func (s *Store) CVELibrary(ctx context.Context, cveID string, cweIDs []string) (
 		}
 	}
 	return out, nil
+}
+
+func nonNil(v []string) []string {
+	if v == nil {
+		return []string{}
+	}
+	return v
 }

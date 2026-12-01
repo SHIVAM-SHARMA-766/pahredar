@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -32,6 +33,30 @@ type Indicator struct {
 	Reference  string
 	FirstSeen  *time.Time
 	LastSeen   *time.Time
+	Detail     map[string]any // extra feed fields (port, asn, tags, …)
+}
+
+// compact drops empty values so stored detail stays small.
+func compact(m map[string]any) map[string]any {
+	for k, v := range m {
+		switch x := v.(type) {
+		case string:
+			if x == "" {
+				delete(m, k)
+			}
+		case int:
+			if x == 0 {
+				delete(m, k)
+			}
+		case []string:
+			if len(x) == 0 {
+				delete(m, k)
+			}
+		case nil:
+			delete(m, k)
+		}
+	}
+	return m
 }
 
 // Fetch pulls indicators from the enabled feeds. A per-feed failure is tolerated
@@ -60,6 +85,11 @@ func fetchFeodo(ctx context.Context, client *http.Client, authKey string) ([]Ind
 
 type feodoEntry struct {
 	IP        string `json:"ip_address"`
+	Port      int    `json:"port"`
+	Hostname  string `json:"hostname"`
+	ASNumber  int    `json:"as_number"`
+	ASName    string `json:"as_name"`
+	Country   string `json:"country"`
 	Status    string `json:"status"`
 	Malware   string `json:"malware"`
 	FirstSeen string `json:"first_seen"`
@@ -81,13 +111,14 @@ func parseFeodo(body []byte) []Indicator {
 			ThreatType: "botnet_cc", Malware: e.Malware, Confidence: 100,
 			Reference: "https://feodotracker.abuse.ch/browse/host/" + e.IP + "/",
 			FirstSeen: parseTime(e.FirstSeen), LastSeen: parseTime(e.LastOnl),
+			Detail: compact(map[string]any{"port": e.Port, "hostname": e.Hostname, "as_number": e.ASNumber, "as_name": e.ASName, "country": e.Country, "status": e.Status}),
 		})
 	}
 	return out
 }
 
 func fetchThreatFox(ctx context.Context, client *http.Client, authKey string) ([]Indicator, error) {
-	reqBody, _ := json.Marshal(map[string]any{"query": "get_iocs", "days": 1})
+	reqBody, _ := json.Marshal(map[string]any{"query": "get_iocs", "days": 3})
 	body, err := get(ctx, client, http.MethodPost, threatfoxURL, authKey, reqBody)
 	if err != nil {
 		return nil, err
@@ -96,13 +127,21 @@ func fetchThreatFox(ctx context.Context, client *http.Client, authKey string) ([
 }
 
 type tfEntry struct {
-	IOC        string `json:"ioc"`
-	IOCType    string `json:"ioc_type"`
-	ThreatType string `json:"threat_type"`
-	Malware    string `json:"malware_printable"`
-	Confidence int    `json:"confidence_level"`
-	FirstSeen  string `json:"first_seen"`
-	Reference  string `json:"reference"`
+	ID             string   `json:"id"`
+	IOC            string   `json:"ioc"`
+	IOCType        string   `json:"ioc_type"`
+	IOCTypeDesc    string   `json:"ioc_type_desc"`
+	ThreatType     string   `json:"threat_type"`
+	ThreatTypeDesc string   `json:"threat_type_desc"`
+	Malware        string   `json:"malware_printable"`
+	MalwareAlias   string   `json:"malware_alias"`
+	Malpedia       string   `json:"malware_malpedia"`
+	Confidence     int      `json:"confidence_level"`
+	FirstSeen      string   `json:"first_seen"`
+	LastSeen       string   `json:"last_seen"`
+	Reference      string   `json:"reference"`
+	Reporter       string   `json:"reporter"`
+	Tags           []string `json:"tags"`
 }
 
 func parseThreatFox(body []byte) []Indicator {
@@ -119,10 +158,23 @@ func parseThreatFox(body []byte) []Indicator {
 		if typ == "" || val == "" {
 			continue
 		}
+		port := 0
+		if e.IOCType == "ip:port" && len(val) < len(e.IOC) {
+			port, _ = strconv.Atoi(e.IOC[len(val)+1:])
+		}
+		feed := ""
+		if e.ID != "" {
+			feed = "https://threatfox.abuse.ch/ioc/" + e.ID + "/"
+		}
 		out = append(out, Indicator{
 			Type: typ, Value: val, Source: SourceThreatFox,
 			ThreatType: e.ThreatType, Malware: e.Malware, Confidence: e.Confidence,
-			Reference: e.Reference, FirstSeen: parseTime(e.FirstSeen),
+			Reference: e.Reference, FirstSeen: parseTime(e.FirstSeen), LastSeen: parseTime(e.LastSeen),
+			Detail: compact(map[string]any{
+				"feed_id": e.ID, "feed_url": feed, "ioc_type": e.IOCType, "ioc_type_desc": e.IOCTypeDesc, "port": port,
+				"threat_type_desc": e.ThreatTypeDesc, "malware_alias": e.MalwareAlias, "malpedia": e.Malpedia,
+				"reporter": e.Reporter, "tags": e.Tags,
+			}),
 		})
 	}
 	return out

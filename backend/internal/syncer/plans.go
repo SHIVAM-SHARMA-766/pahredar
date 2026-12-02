@@ -26,6 +26,16 @@ const gh = "https://raw.githubusercontent.com/"
 
 // Plans is the description of every source the scheduler knows.
 var Plans = map[string]Plan{
+	"oci": {Mode: "snapshot", Writes: []string{"asset (compute: packages, kernel, services, ports, ingress rules)", "sbom (when the package set changes)", "asset_change"},
+		Steps: []Step{
+			get("https://iaas.{region}.oraclecloud.com/20160918/instances/{id}", "Each active compute asset whose identifier is an OCI instance OCID: state and shape"),
+			get("https://iaas.{region}.oraclecloud.com/20160918/vnicAttachments · vnics · networkSecurityGroups/{id}/securityRules · securityLists/{id}", "IPs and every ingress rule that reaches the instance"),
+			post("https://iaas.{region}.oraclecloud.com/20180530/instanceAgentCommands", "Run Command: uname, os-release, reboot flag, apt upgradable count, running services, listening ports (ss), dpkg-query — all read-only, as the agent's unprivileged user"),
+			get("https://objectstorage.{region}.oraclecloud.com/n/{ns}/b/pahredar-collect/o/inventory/{host}/{time}.txt", "The command output the instance wrote"),
+			post("https://api.osv.dev/v1/querybatch", "New OS SBOM checked against OSV, only when the package set changed"),
+		},
+		Needs: "OCI_COLLECT_TENANCY, OCI_COLLECT_USER, OCI_COLLECT_FINGERPRINT, OCI_COLLECT_REGION, OCI_COLLECT_NAMESPACE, OCI_COLLECT_KEY; the pahredar-collector user and the pahredar-collect-targets dynamic group (infra/stacks/oci/pahredar.tf)",
+		Notes: "No SSH: the Oracle Cloud Agent's Run Command plugin must be running on each instance. Paused and offboarded clients and retired assets are skipped."},
 	SourceCVEList: {Mode: "incremental", Writes: []string{"cve", "cve_affected"},
 		Steps: []Step{
 			get("https://github.com/CVEProject/cvelistV5/releases", "Bootstrap: the daily baseline release (all CVE JSON 5 records)"),

@@ -414,3 +414,34 @@ func (s *Store) HasAssetSBOM(ctx context.Context, assetID int64, version string)
 	err := s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM sbom WHERE asset_id = $1 AND version = $2)`, assetID, version).Scan(&ok)
 	return ok, err
 }
+
+// OCIComputeTargets returns the active compute assets that record an OCI
+// instance (identifier ocid1.instance…) of clients that are not paused or
+// offboarded — what the OCI collector refreshes.
+func (s *Store) OCIComputeTargets(ctx context.Context) ([]Asset, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+assetCols+`
+		FROM asset a LEFT JOIN scan sc ON sc.id = a.last_scan_id
+		WHERE a.kind = 'compute' AND a.value LIKE 'ocid1.instance.%' AND a.status = 'active'
+		  AND NOT EXISTS (SELECT 1 FROM client c WHERE c.id = a.client_id AND c.status IN ('paused', 'offboarded'))
+		ORDER BY a.value, a.id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Asset{}
+	for rows.Next() {
+		a, err := scanAsset(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+// TouchAssetVerified sets verified_at without a history entry (an automatic
+// collector confirming the record on every run would flood the history).
+func (s *Store) TouchAssetVerified(ctx context.Context, id int64) error {
+	_, err := s.pool.Exec(ctx, `UPDATE asset SET verified_at = now() WHERE id = $1`, id)
+	return err
+}

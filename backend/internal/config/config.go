@@ -3,6 +3,7 @@
 package config
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -65,6 +66,13 @@ type Config struct {
 	DataDir     string
 	SyncEnabled bool
 	Intervals   Intervals
+
+	// OCI inventory collector (all set, or it is off). The key is PEM, or
+	// base64 of the PEM so it fits on one .env line.
+	OCICollect struct {
+		Tenancy, User, Fingerprint, Region, PrivateKey, Namespace, Bucket string
+		Interval                                                          time.Duration
+	}
 }
 
 // Intervals is how often each sync source runs.
@@ -120,6 +128,20 @@ func Load() (Config, error) {
 	if err := cfg.LogLevel.UnmarshalText([]byte(strings.ToUpper(getenv("LOG_LEVEL", "info")))); err != nil {
 		return Config{}, errors.New("LOG_LEVEL must be one of debug, info, warn, error")
 	}
+	cfg.OCICollect.Tenancy = os.Getenv("OCI_COLLECT_TENANCY")
+	cfg.OCICollect.User = os.Getenv("OCI_COLLECT_USER")
+	cfg.OCICollect.Fingerprint = os.Getenv("OCI_COLLECT_FINGERPRINT")
+	cfg.OCICollect.Region = os.Getenv("OCI_COLLECT_REGION")
+	cfg.OCICollect.Namespace = os.Getenv("OCI_COLLECT_NAMESPACE")
+	cfg.OCICollect.Bucket = getenv("OCI_COLLECT_BUCKET", "pahredar-collect")
+	if k := strings.TrimSpace(os.Getenv("OCI_COLLECT_KEY")); k != "" {
+		if !strings.HasPrefix(k, "-----BEGIN") {
+			if dec, derr := base64.StdEncoding.DecodeString(k); derr == nil {
+				k = string(dec)
+			}
+		}
+		cfg.OCICollect.PrivateKey = k
+	}
 	var err error
 	if cfg.SyncEnabled, err = strconv.ParseBool(getenv("SYNC_ENABLED", "true")); err != nil {
 		return Config{}, errors.New("SYNC_ENABLED must be true or false")
@@ -152,6 +174,7 @@ func Load() (Config, error) {
 		{"IOC_SYNC_INTERVAL", &cfg.Intervals.IOC, time.Hour},
 		{"DETECTION_SYNC_INTERVAL", &cfg.Intervals.Detection, 24 * time.Hour},
 		{"CONTEXT_SYNC_INTERVAL", &cfg.Intervals.Context, 24 * time.Hour},
+		{"OCI_COLLECT_INTERVAL", &cfg.OCICollect.Interval, 24 * time.Hour},
 		{"GREENBONE_SYNC_INTERVAL", &cfg.Intervals.Greenbone, 7 * 24 * time.Hour},
 		{"ASSET_RESCAN_INTERVAL", &cfg.AssetRescanInterval, 24 * time.Hour},
 		{"AUTH_SESSION_TTL", &cfg.AuthSessionTTL, 168 * time.Hour},

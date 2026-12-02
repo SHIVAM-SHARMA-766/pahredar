@@ -19,7 +19,7 @@ import type { SourceRole } from './sourceRoles'
 // health against the schedule, the last 20 runs, what each source holds and
 // a "Sync now" for admins. Backed by GET /api/v1/sync/sources.
 
-export type SourceGroup = 'cve' | 'exploits' | 'detection' | 'threat' | 'feeds' | 'kb' | 'standards' | 'derived'
+export type SourceGroup = 'cve' | 'exploits' | 'detection' | 'threat' | 'feeds' | 'kb' | 'standards' | 'derived' | 'collect'
 
 export const SOURCE_META: Record<string, { label: string; group: SourceGroup; blurb: string; unit: string; url?: string }> = {
   cvelist: { label: 'CVE List', group: 'cve', blurb: 'Every CVE record from the CVE Program (cvelistV5).', unit: 'CVE records', url: 'https://github.com/CVEProject/cvelistV5' },
@@ -30,6 +30,7 @@ export const SOURCE_META: Record<string, { label: string; group: SourceGroup; bl
   vulncheck: { label: 'VulnCheck KEV', group: 'cve', blurb: 'VulnCheck’s wider exploited list (needs an API token).', unit: 'exploited CVEs', url: 'https://vulncheck.com/kev' },
   ghsa: { label: 'GitHub Advisories', group: 'cve', blurb: 'Reviewed open-source package advisories (GHSA).', unit: 'advisories', url: 'https://github.com/advisories' },
   debian: { label: 'Debian Security Tracker', group: 'cve', blurb: 'Per-release fix status for Debian packages.', unit: 'package statuses', url: 'https://security-tracker.debian.org/' },
+  oci: { label: 'OCI inventory collector', group: 'collect', blurb: 'Refreshes OCI VMs in the inventory through Run Command: packages, kernel, services, ports, ingress rules and the OS SBOM. No SSH.', unit: 'assets collected', url: 'https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/runningcommands.htm' },
   stats: { label: 'Vendor & product stats', group: 'derived', blurb: 'Rollups behind the vendor and product pages.', unit: 'vendors' },
   rederive: { label: 'Re-derive', group: 'derived', blurb: 'Recomputes derived CVE fields after model changes.', unit: '' },
   exploitdb: { label: 'Exploit-DB', group: 'exploits', blurb: 'Public exploits from Offensive Security’s archive.', unit: 'exploits', url: 'https://www.exploit-db.com/' },
@@ -66,12 +67,12 @@ export const SOURCE_META: Record<string, { label: string; group: SourceGroup; bl
 
 // GROUP_SECTION: the Data sync tab (?section=) each group is shown under.
 export const GROUP_SECTION: Record<SourceGroup, string> = {
-  cve: 'cve', exploits: 'cve', derived: 'cve', detection: 'detection', threat: 'threat', feeds: 'news', kb: 'library', standards: 'standards',
+  cve: 'cve', exploits: 'cve', derived: 'cve', detection: 'detection', threat: 'threat', feeds: 'news', kb: 'library', standards: 'standards', collect: 'inventory',
 }
 
 export const GROUP_LABEL: Record<SourceGroup, string> = {
   cve: 'Vulnerability records', exploits: 'Exploits & PoCs', detection: 'Detection rules', threat: 'Threat intelligence',
-  feeds: 'News & advisory feeds', kb: 'Knowledge bases', standards: 'Standards & mappings', derived: 'Derived data',
+  feeds: 'News & advisory feeds', kb: 'Knowledge bases', standards: 'Standards & mappings', derived: 'Derived data', collect: 'Inventory collectors',
 }
 
 export type Health = 'healthy' | 'running' | 'stale' | 'failing' | 'never' | 'manual' | 'paused'
@@ -491,6 +492,7 @@ export function HealthSummary() {
     ['News & advisories', ['feeds'], '/sync?section=news'],
     ['Library', ['kb'], '/sync?section=library'],
     ['Standards', ['standards'], '/sync?section=standards'],
+    ['Inventory collectors', ['collect'], '/sync?section=inventory'],
   ]
   return (
     <ul className="divide-y divide-zinc-800/70">

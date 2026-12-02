@@ -20,11 +20,13 @@ import (
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/api"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/assets"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/auth"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/collect"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/config"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/easm"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/incidents"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/jobs"
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/oci"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/scan"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/cvelist"
@@ -168,6 +170,15 @@ func syncTasks(cfg config.Config, store *db.Store, bootstrap bool) ([]syncer.Tas
 	if cfg.AbuseCHKey != "" {
 		tasks = append(tasks, syncer.Task{Name: syncer.SourceIOC, Interval: cfg.Intervals.IOC,
 			Fn: func(ctx context.Context) error { return enrich.SyncIOC(ctx, cfg.AbuseCHKey) }})
+	}
+	if oc := cfg.OCICollect; oc.Namespace != "" {
+		occ := oci.Config{Tenancy: oc.Tenancy, User: oc.User, Fingerprint: oc.Fingerprint, Region: oc.Region, PrivateKey: oc.PrivateKey}
+		if client, err := oci.New(occ); err == nil && occ.Valid() {
+			col := collect.NewOCI(store, runner, client, oc.Namespace, oc.Bucket)
+			tasks = append(tasks, syncer.Task{Name: collect.Source, Interval: oc.Interval, Fn: col.Sync})
+		} else {
+			slog.Warn("OCI collector disabled: incomplete OCI_COLLECT_* settings", "err", err)
+		}
 	}
 	if cfg.GitHubToken != "" {
 		tasks = append(tasks, syncer.Task{Name: syncer.SourceGHSA, Interval: cfg.Intervals.Context,

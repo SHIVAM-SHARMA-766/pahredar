@@ -175,6 +175,7 @@ var sourceRecords = map[string]string{
 	"feeds":          `SELECT count(*) FROM feed_article`,
 	"ioc":            `SELECT count(*) FROM ioc`,
 	"stats":          `SELECT count(*) FROM vendor_stats`,
+	"oci":            `SELECT count(*) FROM asset WHERE attrs ? 'collected_at'`,
 }
 
 // SourceRecords counts the rows each source holds. A failing count (a table

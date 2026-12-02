@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Bug, ExternalLink, Layers, Lock, Newspaper, Radar, RefreshCw, Rss, ScrollText, ShieldCheck } from 'lucide-react'
+import { BookOpen, Bug, ExternalLink, Layers, Lock, Newspaper, Radar, RefreshCw, Rss, ScrollText, Server, ShieldCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -27,6 +27,7 @@ export const SECTIONS: { key: string; label: string; icon: LucideIcon; groups: S
   { key: 'news', label: 'News & advisories', icon: Newspaper, groups: ['feeds'], intro: 'All news, research, vendor and government feeds are read in one sync, hourly; articles are tagged and mapped after each run.' },
   { key: 'library', label: 'Library', icon: BookOpen, groups: ['kb'], intro: 'ATT&CK, CWE, CAPEC, D3FEND, CAR and the mappings between them.' },
   { key: 'standards', label: 'Standards', icon: ScrollText, groups: ['standards'], intro: 'Frameworks, catalogues and control mappings behind Standards & compliance.' },
+  { key: 'inventory', label: 'Inventory', icon: Server, groups: ['collect'], intro: 'Collectors that refresh client inventory from the infrastructure itself — VMs’ packages, kernel, services, open ports and OS SBOMs.' },
 ]
 
 export function SyncPage() {

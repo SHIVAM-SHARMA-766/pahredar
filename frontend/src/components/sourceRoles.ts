@@ -49,6 +49,11 @@ export const SOURCE_ROLE: Record<string, SourceRole> = {
     shows: [['CVE explorer', '/cves']],
     down: 'Debian fix status on CVE pages goes stale.',
   },
+  oci: {
+    gives: ['installed packages', 'running kernel & reboot flag', 'services & listening ports', 'ingress rules', 'OS SBOM'],
+    shows: [['Clients', '/clients']],
+    down: 'VM details and OS SBOMs in client inventories stop refreshing; reboot-pending and open ports go stale.',
+  },
   stats: {
     gives: ['vendor and product rollups', 'CVE counts', 'severity mix'],
     shows: [['Vendors', '/cves/vendors'], ['Products', '/cves/products']],

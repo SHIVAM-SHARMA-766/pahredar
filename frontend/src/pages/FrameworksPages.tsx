@@ -7,6 +7,7 @@ import { api } from '../api/client'
 import type { FrameworkControl, FrameworkMeta } from '../api/types'
 import { AttackHeatmap } from '../components/AttackHeatmap'
 import { TacticSpread, TechniqueTable } from '../components/AttackEntity'
+import { FrameworkGuideNav, GuidanceAudit, GuidanceDocuments, GuidanceEvidenceList, GuidanceImplement, GuidanceMappings, GuidanceOverview } from '../components/ControlGuidance'
 import {
   AboutCard, ActionLink, Chip, CountBadge, DetailHero, Empty, ErrorPanel, ExtLink, FactList, FilterSelect, IconTile, IdLink, LinkRows,
   Loading, Pager, Panel, ROW, SectionTabs, SideCard, StatCard, TD, Table, Toolbar, usePaged, useTab, ViewDetails,
@@ -194,6 +195,8 @@ export function FrameworkPage() {
   const fws = useFrameworks()
   const meta = fws.byId.get(fw)
   const q = useFrameworkControls(fw)
+  const guide = useQuery({ queryKey: ['framework-guide', fw], queryFn: () => api.frameworkGuide(fw), retry: false, staleTime: 3600_000 })
+  const detailed = useMemo(() => new Set(guide.data?.detailed ?? []), [guide.data])
   const [params, setParams] = useSearchParams()
   const set = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
 
@@ -234,6 +237,7 @@ export function FrameworkPage() {
   return (
     <StandardsShell brandName={wordmark(meta)} title={meta?.name ?? 'Framework'} subtitle={meta?.description} url={meta?.url} crumbs={[{ label: CATEGORY[meta?.category ?? '']?.title ?? 'Frameworks', to: `${base}?category=${meta?.category ?? ''}` }, { label: meta?.short ?? fw }]}>
       <SummaryNotice meta={meta} />
+      {guide.data && <FrameworkGuideNav fw={fw} active="controls" />}
 
       <Toolbar query={query} onQuery={(v) => { set('q', v); p.setPage(1) }} placeholder={`Search ${meta?.short ?? ''} by ID, name or text…`} onClear={() => setParams({}, { replace: true })} canClear={filtering}>
         {families.length > 0 && <FilterSelect label="Family" value={family} onChange={(v) => { set('family', v); p.setPage(1) }} options={families.map((f) => ({ value: f.id, label: `${f.id} · ${f.title}` }))} />}
@@ -275,6 +279,7 @@ export function FrameworkPage() {
                 <td className={`${TD} align-top`}><IdLink to={ctlPath(fw, c.id)}>{c.id}</IdLink></td>
                 <td className={`${TD} max-w-xl`}>
                   <Link to={ctlPath(fw, c.id)} className="font-medium text-zinc-100 hover:text-sky-200">{c.title || c.id}</Link>
+                  {detailed.has(c.id) && <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-px align-middle text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">FULL GUIDE</span>}
                   {c.statement && c.statement !== c.title && <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">{c.statement.trim()}</p>}
                 </td>
                 <td className={`${TD} hidden text-xs text-zinc-400 xl:table-cell`}>{famTitle.get(familyOf.get(c.id) ?? '') ?? '—'}</td>
@@ -314,8 +319,17 @@ export function FrameworkControlPage() {
     return [...ids].sort()
   }, [d, c])
 
+  const g = d?.detail
+  const guide = useQuery({ queryKey: ['framework-guide', fw], queryFn: () => api.frameworkGuide(fw), retry: false, staleTime: 3600_000 })
   const tabs: SectionTab[] = [
     { key: 'overview', label: 'Overview', icon: Info },
+    ...(g ? [
+      { key: 'implement', label: 'Implement', icon: ListOrdered },
+      { key: 'documents', label: 'Documents', icon: FileText, count: g.documents.length },
+      { key: 'evidence', label: 'Evidence', icon: ClipboardCheck, count: g.evidence.length },
+      { key: 'audit', label: 'Audit', icon: BadgeCheck, count: g.audit.questions.length },
+      { key: 'mappings', label: 'Mappings', icon: Link2 },
+    ] : []),
     ...(attackIds.length ? [{ key: 'attack', label: 'ATT&CK techniques', icon: Grid3x3, count: attackIds.length }, { key: 'matrix', label: 'Matrix', icon: BarChart3 }] : []),
   ]
   const [tab, setTab] = useTab(tabs)
@@ -362,9 +376,26 @@ export function FrameworkControlPage() {
         <ControlTags fw={fw} c={c} />
       </DetailHero>
 
+      {guide.data && <FrameworkGuideNav fw={fw} active="controls" />}
+
       <SectionTabs tabs={tabs} active={tab} onChange={setTab} />
 
-      {tab === 'overview' && (
+      {g && tab === 'overview' && (
+        <GuidanceOverview d={g} side={
+          d.children.length > 0 ? (
+            <Panel title={`${CHILDREN_TITLE[fw] ?? 'Sub-items'} (${d.children.length})`} icon={GitBranch}>
+              <LinkRows icon={Layers} tone="sky" limit={40} items={d.children.map((k) => ({ to: ctlPath(fw, k.id), id: k.id, name: k.title }))} />
+            </Panel>
+          ) : undefined
+        } />
+      )}
+      {g && tab === 'implement' && <GuidanceImplement d={g} />}
+      {g && tab === 'documents' && <GuidanceDocuments fw={fw} d={g} />}
+      {g && tab === 'evidence' && <GuidanceEvidenceList d={g} />}
+      {g && tab === 'audit' && <GuidanceAudit d={g} />}
+      {g && tab === 'mappings' && <GuidanceMappings fw={fw} d={g} />}
+
+      {!g && tab === 'overview' && (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="min-w-0 space-y-5">
             <Panel title={STATEMENT_TITLE[fw] ?? (meta?.kind === 'summary' ? 'Summary' : 'Statement')} icon={FileText}><Statement text={c.statement} /></Panel>

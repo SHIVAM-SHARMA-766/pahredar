@@ -3,6 +3,7 @@ package intel
 import (
 	"net/http"
 
+	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/db"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/platform"
 	"github.com/SHIVAM-SHARMA-766/pahredar/backend/internal/sources/frameworks"
 )
@@ -71,6 +72,38 @@ func (s *Service) frameworkControl(w http.ResponseWriter, r *http.Request) {
 	d, err := s.Store.GetFrameworkControl(r.Context(), fw, r.PathValue("id"))
 	if err != nil {
 		platform.WriteError(w, http.StatusNotFound, "control not found")
+		return
+	}
+	// The written guidance (implement, documents, evidence, audit) rides along.
+	out := struct {
+		*db.FrameworkControlDetail
+		Detail *frameworks.Detail `json:"detail,omitempty"`
+	}{FrameworkControlDetail: d}
+	if det, ok := frameworks.ControlDetail(fw, d.Control.ID); ok {
+		out.Detail = det
+	}
+	platform.WriteJSON(w, http.StatusOK, out)
+}
+
+// frameworkGuide is the framework walkthrough: certification journey,
+// audits, roles, and which controls have detailed guidance.
+func (s *Service) frameworkGuide(w http.ResponseWriter, r *http.Request) {
+	g, ok := frameworks.FrameworkGuide(r.PathValue("framework"))
+	if !ok {
+		platform.WriteError(w, http.StatusNotFound, "no guide for this framework")
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, g)
+}
+
+func (s *Service) frameworkDocuments(w http.ResponseWriter, r *http.Request) {
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"items": frameworks.Documents(r.PathValue("framework"))})
+}
+
+func (s *Service) frameworkDocument(w http.ResponseWriter, r *http.Request) {
+	d, ok := frameworks.DocumentBySlug(r.PathValue("framework"), r.PathValue("slug"))
+	if !ok {
+		platform.WriteError(w, http.StatusNotFound, "document not found")
 		return
 	}
 	platform.WriteJSON(w, http.StatusOK, d)

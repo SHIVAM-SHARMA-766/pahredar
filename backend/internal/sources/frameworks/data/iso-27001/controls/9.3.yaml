@@ -1,0 +1,299 @@
+id: "9.3"
+summary: >-
+  Top management must review the ISMS at planned intervals to confirm it is
+  still suitable, adequate and effective. The review has to consider a set of
+  inputs — status of actions from earlier reviews, changes in external and
+  internal issues and in interested parties' needs, feedback on security
+  performance (nonconformities and corrective actions, monitoring and
+  measurement results, audit results, achievement of objectives), feedback
+  from interested parties, results of risk assessment and the status of risk
+  treatment, and opportunities for improvement. It must produce decisions on
+  improvement and on any changes needed to the ISMS, and the results must be
+  kept as documented information.
+intent: >-
+  Management review is where the people who own the business take ownership
+  of the ISMS. It converts monitoring, audit and risk information into
+  decisions — money, people, priorities, risk acceptance, changes of
+  direction — and is the main evidence that top management leadership
+  (clause 5) is real rather than a signature on a policy.
+requirements:
+  - Hold management reviews at planned intervals (commonly twice a year for a young ISMS, at least annually once stable) and when significant change demands it.
+  - Ensure top management participates — the people with authority to allocate resources and accept risk.
+  - Consider the status of actions from previous management reviews.
+  - Consider changes in external and internal issues relevant to the ISMS (4.1).
+  - Consider changes in the needs and expectations of interested parties (4.2).
+  - Consider feedback on information security performance, including trends in nonconformities and corrective actions, monitoring and measurement results, audit results and fulfilment of security objectives.
+  - Consider feedback from interested parties (customers, regulators, staff, suppliers).
+  - Consider results of risk assessment and the status of the risk treatment plan.
+  - Consider opportunities for continual improvement.
+  - Produce outputs — decisions on continual improvement opportunities and any need for changes to the ISMS (scope, policy, objectives, resources, risk acceptance).
+  - Keep documented information as evidence of the results (minutes with inputs, decisions and actions with owners and dates).
+risks:
+  - Top management never sees the true state of security, so under-resourced controls fail and residual risks are accepted by default.
+  - The review becomes a slide show with no decisions, giving the auditor no evidence of leadership commitment.
+  - Required inputs are skipped (commonly changes in context and interested-party feedback), leading to a nonconformity.
+  - Actions from the last review are never followed up, so the same problems reappear each cycle.
+  - Risk acceptance is done informally by engineers rather than by management with authority.
+  - The ISMS drifts away from business strategy because changes in the business are not discussed.
+attributes:
+  control_type: [Directive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 9.3 cannot be excluded and at least one management review must be
+    completed, covering every required input, before the Stage 2 audit. The
+    format is flexible: a dedicated meeting, a standing agenda item in an
+    existing leadership meeting, or several shorter sessions — provided all
+    inputs are covered within the planned interval, top management takes
+    part, and decisions are recorded.
+  examples:
+    - "Acceptable: a 90-minute review every six months chaired by the CEO with CTO, Finance head, ISMS Manager and Head of Engineering, using a fixed agenda that maps to every required input."
+    - "Acceptable: ISMS items covered across monthly leadership meetings, with a cross-reference table showing every input was considered within six months."
+    - "Not acceptable: the ISMS Manager emails a report to the CEO and receives 'looks good' — no review, no decisions."
+implement:
+  small:
+    - Set the cadence — every six months while the ISMS is new, with the first review at least four weeks before Stage 2 — and put the dates in the calendar for the year.
+    - Use a fixed agenda whose items match every required input one-for-one, so nothing is forgotten and the auditor can tick them off (see the management review minutes template).
+    - Have the ISMS Manager prepare an input pack one week ahead — previous actions, context changes, metrics report, audit results, CA register summary, objectives status, risk register changes, interested-party feedback, improvement ideas.
+    - Make sure the CEO chairs or attends; include the CTO and Finance head so resource decisions can be taken on the spot.
+    - Record decisions explicitly — approved, rejected, deferred — with an owner and due date for every action, and minute any risk acceptance by name.
+    - Circulate minutes within 5 working days, add actions to the tracker, and open the next review with their status.
+  growing:
+    - Feed the review from live data — export the metrics dashboard, CA register and risk register on a cut-off date so figures are consistent.
+    - Add a short pre-read executive summary — three things going well, three concerns, decisions requested.
+    - Hold a one-off extraordinary review after a major incident, acquisition, new regulation or loss of a key supplier.
+    - Track management review actions in Jira with a label so overdue ones are visible between reviews.
+    - Include customer security questionnaire trends and lost deals due to security as interested-party feedback.
+  enterprise:
+    - Run a tiered review — operational security committee monthly, executive ISMS review quarterly, board risk committee annually — with documented escalation between tiers.
+    - Integrate with enterprise risk management so risk appetite and accepted residual risks are approved at the right level.
+    - Combine with other management system reviews (ISO 9001, 22301, 27701) using a shared agenda with standard-specific sections.
+    - Report management review outcomes to the board or audit committee.
+  examples:
+    - title: Agenda mapped to the required inputs
+      text: >-
+        1 Actions from previous review · 2 Changes in internal and external issues · 3 Changes in
+        interested parties' needs · 4 Monitoring and measurement results · 5 Nonconformities and
+        corrective actions · 6 Internal and external audit results · 7 Security objectives status ·
+        8 Interested-party feedback · 9 Risk assessment results and treatment status ·
+        10 Opportunities for improvement · 11 Resources · 12 Decisions and changes to the ISMS.
+        Items 11 and 12 are the outputs; keep them separate so decisions stand out.
+    - title: Pull consistent input figures on a cut-off date
+      text: Export the registers on one date so every figure in the pack agrees.
+      code: |
+        # Jira: open corrective actions and MR actions at cut-off
+        curl -s -u "$JIRA_USER:$JIRA_TOKEN" \
+          "https://example-co.atlassian.net/rest/api/3/search?jql=project=ISMS%20AND%20labels%20in%20(corrective-action,mr-action)%20AND%20statusCategory!=Done&fields=key,summary,duedate,assignee" \
+          | jq -r '.issues[] | [.key, .fields.summary, .fields.duedate] | @tsv' > mr-2026-02_open-actions.tsv
+        # GitHub: open security advisories / Dependabot alerts count for the pack
+        gh api /orgs/example-co/dependabot/alerts --paginate -q '[.[] | select(.state=="open")] | length'
+    - title: Minuting a risk acceptance decision
+      text: >-
+        "R-11 (single SRE with production root access out of hours) — residual risk 12 (Medium-High),
+        above appetite of 9. The CEO accepted the risk until 2027-03-31 on the condition that a
+        second on-call SRE is hired by then (budget approved, owner CTO). Re-review at MR-2027-01."
+    - title: Writing outputs as decisions, not discussion
+      text: >-
+        Weak — "Backups were discussed." Strong — "Decision D-4: approve 3 days of SRE time in
+        November to add failed-backup alerting to PagerDuty (owner SRE lead, due 2026-11-30);
+        track via CA-2026-014; ISMS Manager to report effectiveness at MR-2027-01."
+maturity:
+  - level: 0
+    name: None
+    text: Top management has never formally reviewed the ISMS.
+  - level: 1
+    name: Informal
+    text: Security is mentioned occasionally in leadership meetings; no set agenda, inputs missing, no recorded decisions.
+  - level: 2
+    name: Defined
+    text: Reviews are held at a planned interval with top management, a fixed agenda covering every required input, and minutes recording decisions and actions.
+  - level: 3
+    name: Managed
+    text: Input packs are prepared from consistent data, actions are tracked to closure between reviews, risk acceptance and resources are decided in the review, and extraordinary reviews follow major change.
+  - level: 4
+    name: Optimised
+    text: The review drives strategy — security investment, objectives and risk appetite are set there, outcomes reach the board, and the effectiveness of past decisions is measured.
+documents:
+  - slug: management-review-minutes
+    mandatory: true
+    why: The documented information the clause requires as evidence of the review's results — inputs considered, decisions and actions.
+  - slug: security-metrics
+    mandatory: true
+    why: The monitoring and measurement results input to the review.
+  - slug: internal-audit-report
+    mandatory: true
+    why: The audit results input to the review.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Supplies nonconformity and corrective action trends as an input and records actions decided at the review.
+  - slug: risk-register
+    mandatory: true
+    why: Supplies risk assessment results and is updated with risk acceptance decisions taken at the review.
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: Supplies the status of risk treatment as an input.
+  - slug: security-objectives
+    mandatory: true
+    why: Supplies the status of objectives and is revised when the review changes them.
+  - slug: context-and-interested-parties
+    mandatory: false
+    why: Source of changes in issues and interested parties' needs considered at the review.
+evidence:
+  - id: mr-schedule
+    name: Planned management review schedule
+    type: document
+    good: Review dates for the year are set in advance (calendar or ISMS plan), with the interval stated in the ISMS manual or policy, and reviews took place on or close to those dates.
+    collect:
+      - Export the calendar series or the ISMS annual plan showing review dates.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Review | Planned | Held | Chair |
+      |---|---|---|---|
+      | MR-2026-01 | 2026-04-15 | 2026-04-16 | CEO |
+      | MR-2026-02 | 2026-10-15 | 2026-10-21 | CEO |
+      | MR-2027-01 | 2027-04-14 | — | CEO |
+  - id: mr-input-pack
+    name: Management review input pack
+    type: report
+    good: Prepared before the meeting, covering every required input with data as at a stated cut-off date — previous actions, context and interested-party changes, metrics, NC/CA trends, audit results, objectives, feedback, risk results and treatment status, improvement opportunities.
+    collect:
+      - Save the pack (slides or Confluence page) with its cut-off date and circulation email.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-02 pack (cut-off 2026-10-10): 4 prior actions (3 closed, 1 open); new CERT-In
+      advisory on log retention; 2 enterprise customers now require annual pen test report;
+      12 metrics (9 green, 2 amber, 1 red); 7 CAs opened, 6 closed, 86% on time; IA-2026-02/03
+      3 minor NCs; objectives 4/5 on track; 2 new risks, 1 above appetite; 5 improvement ideas.
+  - id: mr-minutes
+    name: Signed management review minutes
+    type: record
+    good: Lists attendees including top management, records discussion of every required input, states decisions and changes to the ISMS, and lists actions with owner and due date; approved by the chair.
+    collect:
+      - Export the approved minutes (ISMS-DOC-17) with approval record.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years (certification cycle) minimum
+    sample: |
+      MR-2026-02 — 2026-10-21 — Chair CEO; present CTO, Finance head, Head of Engineering,
+      ISMS Manager. Inputs 1–10 covered. Decisions: D-1 pen test budget INR 6,00,000 approved;
+      D-2 OBJ-03 target raised to 95%; D-3 R-11 accepted until 2027-03-31; D-4 backup alerting.
+  - id: mr-action-tracker
+    name: Management review action tracker
+    type: ticket
+    good: Every action from the minutes appears in a tracker with owner and due date; status is reported at the next review; overdue actions are escalated.
+    collect:
+      - Export Jira issues with label mr-action, including closed ones for the period.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Key | Action | Owner | Due | Status |
+      |---|---|---|---|---|
+      | ISMS-231 | Contract annual pen test | CTO | 2026-12-15 | In progress |
+      | ISMS-232 | Update objectives doc to OBJ-03 = 95% | ISMS Manager | 2026-10-31 | Done |
+  - id: mr-changes-applied
+    name: Evidence that review decisions were implemented
+    type: record
+    good: Documents changed as a result of the review (objectives, risk register, policy, scope, budget) show a revision citing the review reference.
+    collect:
+      - Pick two decisions and pull the version history of the documents they changed.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Security Objectives ISMS-DOC-09 v1.4, 2026-10-28: "OBJ-03 target 90%→95% per MR-2026-02 D-2".
+      Risk Register ISMS-DOC-07, R-11: "Accepted by CEO, MR-2026-02 D-3, expires 2027-03-31".
+  - id: mr-attendance
+    name: Top management attendance record
+    type: record
+    good: Shows that the people defined as top management in the roles document attended (or formally delegated with authority) each review.
+    collect:
+      - Attendance list from the minutes or calendar acceptance report.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Review | CEO | CTO | Finance head | ISMS Mgr | Head of Eng |
+      |---|---|---|---|---|---|
+      | MR-2026-01 | ✔ | ✔ | ✔ | ✔ | Apologies (deputy SRE lead) |
+      | MR-2026-02 | ✔ | ✔ | ✔ | ✔ | ✔ |
+  - id: extraordinary-review
+    name: Extraordinary review after significant change
+    type: record
+    good: When a major incident, acquisition, new regulation or key supplier change occurred, an additional review (or documented decision not to hold one) took place.
+    collect:
+      - List significant changes in the period and the corresponding review record.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-X1 (2026-07-08), after SEV-1 incident INC-2026-031 (6-hour API outage):
+      CEO approved second region DR test and CERT-In reporting drill; 3 actions raised.
+audit:
+  questions:
+    - How often does management review the ISMS, and who attends?
+    - Show me the minutes of the last review. Where is each required input covered?
+    - What changed in your context or interested parties since the last review, and how was that considered?
+    - What feedback have customers or regulators given on security, and how did it reach this review?
+    - How were risk assessment results and the risk treatment plan considered? Who accepted residual risks?
+    - What decisions came out of the review? Show me one that has been implemented.
+    - What happened to the actions from the previous review?
+    - Did any significant change prompt an extra review?
+    - How did the review conclude that the ISMS is suitable, adequate and effective?
+  inspect:
+    - Minutes of the last one or two management reviews and the input pack.
+    - The action tracker and status of previous actions.
+    - Documents changed as a result of review decisions (objectives, risk register, budget).
+    - The roles document defining top management, compared to attendance.
+  sampling: >-
+    The auditor checks every required input against the latest minutes (it is a closed list, so
+    coverage is tested in full), then samples two or three decisions or actions and traces them
+    to implementation. They also interview a top management member about what was decided.
+  nonconformities:
+    major:
+      - No management review held before Stage 2, or none within the planned interval.
+      - Top management does not participate; the review is held only by the ISMS team.
+    minor:
+      - One or more required inputs not covered (often changes in issues, interested-party feedback, or risk treatment status).
+      - Minutes lack decisions or actions, or actions have no owner or due date.
+      - Actions from the previous review not followed up.
+      - Review decisions not reflected in the ISMS documents they affect.
+  tips:
+    - Number the agenda items to match the required inputs and reuse the same numbering every time.
+    - Have the CEO, not the ISMS Manager, answer the auditor's questions about review decisions.
+    - Record "no change" explicitly when an input had nothing new — silence looks like omission.
+    - Minute a clear conclusion on suitability, adequacy and effectiveness.
+pitfalls:
+  - Treating the review as a status update with no decisions.
+  - Skipping inputs that seem to have no news.
+  - Holding the first review the week before Stage 2, with no time to act on its outputs.
+  - Risk acceptance done outside the review by whoever owns the system.
+  - Minutes written months later from memory.
+  - Not linking review decisions back into objectives, risk register and resources.
+related: ["4.1", "4.2", "5.1", "6.1", "6.2", "9.1", "9.2", "10.1", "10.2"]
+mappings:
+  soc2: ["CC1.2 (board oversight)", "CC4.2 (communicating deficiencies)", "CC3.4 (assessing changes)"]
+  nist-csf: ["GV.OV-01", "GV.OV-02", "GV.OV-03", "GV.RR-01"]
+  nist-800-53: ["PM-09", "PM-06", "PM-29"]
+  iso-27701: ["5.7.3"]
+pahredar:
+  - feature: Incidents
+    provides: Incident counts, severity and resolution times for the performance and nonconformity inputs.
+    path: /incidents
+  - feature: News & advisories
+    provides: New regulatory and threat developments (e.g. CERT-In advisories) for the changes-in-external-issues input.
+    path: /advisories
+  - feature: Endpoint scanner
+    provides: Trend of external exposure findings for the monitoring results input.
+    path: /scan
+  - feature: Data sync
+    provides: Freshness and failures of monitoring sources, to show the review that the data behind the metrics is reliable.
+    path: /sync

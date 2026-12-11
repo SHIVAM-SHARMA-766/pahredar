@@ -1,0 +1,271 @@
+id: "8.1"
+summary: >-
+  Run the ISMS for real. In practice this clause asks you to plan, implement
+  and control the processes needed to meet your security requirements and to
+  carry out the actions decided in clause 6 — risk treatment, objectives and
+  ISMS changes. That means setting criteria for each process (what "done
+  correctly" looks like), operating the processes to those criteria, keeping
+  enough records to be confident they ran as planned, controlling planned
+  changes and reviewing the consequences of unintended ones (taking action
+  to limit any harm), and making sure that processes, products or services
+  provided by outside parties that are relevant to the ISMS are controlled
+  too. It is the bridge between the plans of clause 6 and the day-to-day
+  operation of controls.
+intent: >-
+  A beautiful risk register and SoA mean nothing if access reviews are not
+  done, backups are not tested and suppliers are never checked. Clause 8.1
+  makes the organisation show that ISMS processes have defined criteria, run
+  on schedule, produce records, survive change and extend to outsourced
+  parts. Auditors use it to move from "you planned it" to "show me it
+  happens".
+requirements:
+  - Plan, implement and control the processes needed to meet information security requirements and to implement the actions determined in clause 6.
+  - Establish criteria for those processes and implement control of the processes in accordance with the criteria.
+  - Keep documented information to the extent necessary to have confidence that processes have been carried out as planned.
+  - Control planned changes and review the consequences of unintended changes, taking action to mitigate any adverse effects as necessary.
+  - Ensure that externally provided processes, products or services that are relevant to the ISMS are controlled.
+risks:
+  - Controls documented in the SoA are not operated, or are operated inconsistently, and nobody notices until an incident or audit.
+  - Recurring activities (access reviews, restore tests, log reviews, supplier reviews) are missed because there is no calendar or owner.
+  - Changes to ISMS processes or to systems in scope introduce gaps (e.g. a migration disables logging) with no review of consequences.
+  - Outsourced processes (cloud hosting, payroll, managed SOC, contract developers) are assumed to be secure but never controlled or checked.
+  - Too little record keeping means you cannot prove processes ran; too much means records nobody can maintain.
+attributes:
+  control_type: [Preventive, Detective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect, Detect]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 8.1 is mandatory. You decide which processes need written criteria
+    and how many records are "enough for confidence"; a small company may use
+    an ISMS calendar plus tickets as records. Outsourcing a process does not
+    take it out of the ISMS — you must decide how you control it (contract
+    terms, assurance reports, monitoring), but the control can be light where
+    the risk is low.
+  examples:
+    - "Outsourced and controlled: production hosting at OCI controlled through the cloud provider's ISO 27001/SOC 2 reports reviewed yearly, the shared responsibility matrix and Example Co's own configuration monitoring."
+    - "Not acceptable: 'payroll is done by a provider so it is not our concern' — the provider processes employee personal data and must be under supplier controls."
+implement:
+  small:
+    - "Build an ISMS operating calendar (Confluence or a shared calendar) listing every recurring process with owner, frequency and where the record goes — access reviews quarterly, restore test quarterly, supplier review yearly, internal audit yearly, management review yearly, risk review semiannual."
+    - "For each key process write short criteria — e.g. 'access review complete when every user in OCI, GitHub, Workspace admin and PagerDuty has been confirmed by their manager and leavers removed within 2 business days'."
+    - "Use Jira recurring tickets for each calendar item so completion is recorded with evidence attached."
+    - "Track risk treatment actions (8.3) and objectives (6.2) on one board so execution of clause 6 plans is visible."
+    - "List outsourced processes and suppliers relevant to the ISMS (OCI, AWS, Google, GitHub, PagerDuty, payroll provider) with how each is controlled."
+    - "Route changes to ISMS processes through the ISMS change record (6.3) and system changes through pull requests and change tickets (A.8.32)."
+  growing:
+    - "Define a process catalogue for the ISMS (risk management, access management, vulnerability management, incident response, supplier management, change management, backup) with owner, inputs, outputs, criteria and KPIs."
+    - "Add control self-assessments: each control owner confirms quarterly that their controls ran, with evidence links."
+    - "Monitor for unintended changes — configuration drift, disabled logging, new public endpoints — and review each with a short impact assessment."
+    - "Tier suppliers by risk and apply proportional controls (contract clauses, assurance reports, questionnaires, right-to-audit)."
+    - "Automate evidence capture where possible (CI exports, cloud config snapshots) so records exist without manual effort."
+  enterprise:
+    - "Run a control testing programme (first-line self-test, second-line review) with continuous control monitoring for technical controls."
+    - "Manage outsourced processes through a third-party risk management platform with onboarding due diligence, continuous monitoring and periodic reassessment."
+    - "Integrate ISMS operations with ITSM (ServiceNow or similar) so changes, incidents and problems carry security assessment fields."
+    - "Use a control effectiveness dashboard per business unit fed from automated tests."
+  examples:
+    - title: ISMS operating calendar (excerpt)
+      text: The single schedule that proves clause 6 plans turn into recurring operations.
+      code: |
+        | Process                    | Frequency  | Owner          | Criteria (done when…)                              | Record            |
+        |----------------------------|------------|----------------|----------------------------------------------------|-------------------|
+        | User access review         | Quarterly  | CTO            | All in-scope systems reviewed; leavers removed ≤2d | Jira SEC-AR-Qn    |
+        | Backup restore test        | Quarterly  | SRE lead       | Prod DB restored in AWS ≤8 h; checksum verified    | Restore log + ticket |
+        | Vulnerability scan review  | Weekly     | Head of Eng    | Critical ≤7 d, High ≤30 d, exceptions approved     | Scanner export    |
+        | Log retention check        | Monthly    | SRE lead       | ≥180 days of logs present in ap-mumbai-1           | Script output     |
+        | Supplier assurance review  | Annual     | ISMS Manager   | Tier-1 suppliers' ISO/SOC reports reviewed         | Supplier register |
+        | Risk register review       | Semiannual | ISMS Manager   | All risks re-scored; treatment status updated      | Register snapshot |
+        | Internal audit             | Annual     | ISMS Manager   | Programme coverage met                             | Audit report      |
+        | Management review          | Annual     | CEO            | All 9.3 inputs covered                             | Minutes           |
+    - title: Check that a process ran — log retention criterion
+      text: A monthly check proving the 180-day CERT-In retention criterion is met in OCI Object Storage.
+      code: |
+        # Oldest archived log object in the log-archive bucket (should be ≥180 days old)
+        oci os object list -bn example-log-archive --all --fields timeCreated \
+          --query 'sort_by(data,&"time-created")[0]."time-created"' --raw-output
+        # OCI Logging: confirm audit retention setting
+        oci audit config get --compartment-id $TENANCY_OCID --query 'data."retention-period-days"'
+    - title: Outsourced process control table
+      text: How Example Co controls each externally provided process relevant to the ISMS.
+      code: |
+        | External process          | Supplier          | Tier | Control                                                   |
+        |---------------------------|-------------------|------|-----------------------------------------------------------|
+        | Production hosting        | Oracle Cloud      | 1    | ISO 27001/SOC 2 reports yearly; shared-responsibility matrix; own config monitoring |
+        | Backup / DR hosting       | AWS               | 1    | SOC 2 report yearly; Object Lock; restore tests           |
+        | Identity and email        | Google Workspace  | 1    | ISO certs; admin audit log export; security-key policy    |
+        | Source code and CI        | GitHub            | 1    | SOC 2 report; org security settings baseline monthly      |
+        | Payroll                   | {{Payroll provider}} | 2 | DPA with breach clause; annual questionnaire              |
+        | Penetration testing       | {{Pentest firm}}  | 2    | NDA; scope letter; tester credentials removed after test  |
+maturity:
+  - level: 0
+    name: None
+    text: Controls run when someone remembers; no schedule, criteria or records; outsourced processes unmanaged.
+  - level: 1
+    name: Informal
+    text: Some recurring activities happen with partial records; criteria are unwritten; suppliers are only checked at contract signature.
+  - level: 2
+    name: Defined
+    text: An ISMS calendar with owners and criteria, records for each recurring process, ISMS changes controlled, and a list of outsourced processes with defined controls.
+  - level: 3
+    name: Managed
+    text: Process completion is tracked in tickets with evidence; control owners self-assess; unintended changes are detected and reviewed; suppliers are tiered and reviewed on schedule.
+  - level: 4
+    name: Optimised
+    text: Technical controls are continuously monitored, evidence is captured automatically, control effectiveness is measured and outsourced processes are monitored continuously.
+documents:
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: 8.1 requires the actions from clause 6 to be implemented; the treatment plan is the main list of those actions and their status.
+  - slug: security-objectives
+    mandatory: true
+    why: Objectives and their plans are also clause 6 actions whose execution 8.1 controls.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Lists the controls whose processes must operate to their criteria; auditors pick SoA rows and ask for operating records.
+  - slug: document-control-procedure
+    mandatory: false
+    why: Defines how operating procedures and records are controlled, supporting the "documented information to have confidence" requirement.
+evidence:
+  - id: isms-calendar
+    name: ISMS operating calendar with completion status
+    type: record
+    good: Every recurring ISMS process with owner, frequency, criteria and record location, showing completion status for the past 12 months with no unexplained gaps.
+    collect:
+      - Export the calendar or the Jira filter of recurring ISMS tickets with completion dates.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Activity | Q1 2026 | Q2 2026 | Q3 2026 |
+      |---|---|---|---|
+      | Access review | Done 03-28 (SEC-412) | Done 06-26 (SEC-488) | Due 09-30 |
+      | Restore test | Done 03-19, 6h10m | Done 06-17, 5h40m | Due 09-15 |
+      | Supplier review | — | Done 05-30 (6/6 tier-1) | — |
+  - id: process-criteria
+    name: Documented process criteria and procedures
+    type: document
+    good: Key ISMS processes have written criteria (frequency, scope, completion definition, timelines) that match how they are actually run.
+    collect:
+      - Export the procedures (access management, vulnerability management, backup, incident response) from Confluence with version info.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for 3 years
+    sample: |
+      Vulnerability Management Procedure v1.4 §3: "Critical findings on internet-facing systems fixed or
+      mitigated within 7 calendar days; High within 30; exceptions approved by CTO and logged in SEC-EXC."
+  - id: operating-records
+    name: Records that processes ran as planned
+    type: ticket
+    good: For sampled processes, tickets or logs show the activity happened on time, by the right person, met its criteria, with evidence attached.
+    collect:
+      - Pull the Jira tickets for the period for the sampled activities with attachments.
+    frequency: continuous
+    owner: Control owners
+    retention: 3 years
+    sample: |
+      SEC-488 "Q2 access review" — closed 2026-06-26 by CTO. Attachments: oci-users-2026-06-20.csv,
+      github-members.csv, workspace-admins.csv. Result: 2 accounts removed (leaver 06-10, contractor end).
+  - id: change-control-records
+    name: Planned change records and unintended change reviews
+    type: ticket
+    good: Planned changes to ISMS processes and in-scope systems have approval and testing; unintended changes (drift, failed changes) have a review of consequences and mitigation.
+    collect:
+      - Export merged pull requests with reviews for infrastructure repositories.
+      - Export drift or incident tickets marked 'unintended change' with impact notes.
+    frequency: continuous
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      SEC-501 "Unintended change: OCI security list opened 22/tcp to 0.0.0.0/0 (console edit 2026-07-03)"
+      Detected by weekly inventory diff 07-04 09:10; reverted 09:25; logs checked — no logins from public IPs;
+      cause: break-glass console use; action: Terraform-only policy reminder + IAM policy tightened.
+  - id: outsourced-control
+    name: Control of externally provided processes
+    type: record
+    good: List of outsourced processes relevant to the ISMS, each with a defined control method, the last review date and outcome (e.g. assurance report reviewed, exceptions noted).
+    collect:
+      - Export the supplier register filtered to ISMS-relevant suppliers.
+      - Attach the latest assurance report review notes for tier-1 suppliers.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Supplier | Process | Assurance | Reviewed | Outcome |
+      |---|---|---|---|---|
+      | Oracle Cloud | Hosting | SOC 2 Type II (2025) | 2026-05-21 | No exceptions relevant to IaaS used |
+      | {{Payroll provider}} | Payroll | Questionnaire + DPA | 2026-04-18 | MFA gap — fixed by supplier 2026-05-30 |
+  - id: control-self-assessment
+    name: Control owner self-assessments
+    type: record
+    good: Quarterly confirmation by each control owner that controls operated, with evidence links and exceptions noted.
+    collect:
+      - Export the self-assessment form responses for the quarter.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q2 2026 CSA — 22 controls, 21 operated as designed, 1 exception: A.8.15 log export for PagerDuty failed 06-02..06-09 (fixed, SEC-497).
+audit:
+  questions:
+    - How do you make sure the actions from your risk treatment plan and objectives actually get done?
+    - Show me your schedule of recurring security activities. Which ones were late last quarter?
+    - What are the criteria for this process, and how do you know it met them?
+    - Show me the records for the last two access reviews / restore tests.
+    - How do you control changes to your ISMS processes and to in-scope systems?
+    - Tell me about an unintended change and how you reviewed its consequences.
+    - Which processes are outsourced, and how do you control each one?
+    - How do you decide how many records are enough?
+  inspect:
+    - ISMS calendar and recurring tickets with completion evidence.
+    - Process procedures with criteria.
+    - Change records (pull requests, tickets) and unintended-change reviews.
+    - Supplier register and assurance reviews for outsourced processes.
+    - Risk treatment plan and objectives tracking.
+  sampling: >-
+    Auditors pick 3–6 operational processes or SoA controls and request records for 2–3
+    occurrences within the audit period (e.g. two quarterly access reviews, three weekly
+    scan reviews). For changes, they sample 5–10 changes from the change log or repository
+    history. For suppliers, they sample 2–3 tier-1 suppliers.
+  nonconformities:
+    major:
+      - Key ISMS processes are not operated at all (no access reviews, no backups tested, no supplier controls) despite being claimed in the SoA.
+      - A critical outsourced process is completely uncontrolled.
+    minor:
+      - Recurring activities missed or late without explanation.
+      - Process criteria not defined or not followed.
+      - Insufficient records to show a process was carried out.
+      - Unintended changes not reviewed for consequences.
+      - Supplier assurance reviews overdue.
+  tips:
+    - The ISMS calendar with ticket links is the fastest way to answer most 8.1 questions.
+    - Admitting a late activity with a recorded reason and catch-up date goes down better than gaps discovered by sampling.
+    - Have your shared-responsibility matrix for each cloud provider ready — auditors often ask what you control versus the provider.
+pitfalls:
+  - Writing procedures that describe an ideal process nobody follows.
+  - Assuming cloud and SaaS providers' certifications cover your own configuration.
+  - Keeping records in personal inboxes where they cannot be found at audit time.
+  - Treating 8.1 as only "change management" and forgetting criteria and outsourcing.
+  - Not reviewing unintended changes, because nobody detects them.
+related: ["6.1", "6.2", "6.3", "7.5", "8.2", "8.3", "9.1", "A.5.19", "A.5.22", "A.5.23", "A.8.32"]
+mappings:
+  soc2: ["CC5.3", "CC8.1", "CC9.2", "CC4.1"]
+  nist-csf: ["GV.SC-07", "ID.RA-07", "PR.PS-01", "DE.CM-09"]
+  nist-800-53: ["PL-02", "CM-03", "SA-09", "SR-06"]
+  iso-27701: ["5.6.1"]
+pahredar:
+  - feature: OCI inventory collector
+    provides: 24-hour refresh of VM packages, open ports and ingress rules — detects unintended changes so their consequences can be reviewed.
+    path: /sync?section=inventory
+  - feature: Asset history
+    provides: Per-asset change log (who, when, what) to show planned changes were recorded and to investigate unintended ones.
+    path: /clients
+  - feature: Data sync
+    provides: Freshness, runs and failures of data sources — a record that automated monitoring processes are actually running.
+    path: /sync
+  - feature: Clients → Accounts & assets
+    provides: Inventory of cloud accounts, SaaS apps and services including those run by suppliers, with owners — the basis for listing externally provided processes.
+    path: /clients

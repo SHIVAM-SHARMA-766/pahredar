@@ -1,0 +1,286 @@
+id: "4.4"
+summary: >-
+  Set up the information security management system as a working set of
+  processes — not a pile of documents — then run it, keep it up to date and
+  keep improving it. In practice that means naming the ISMS processes (context
+  and scope, risk assessment and treatment, policy and document control,
+  competence and awareness, operations and change, monitoring and
+  measurement, internal audit, management review, corrective action and
+  improvement), saying for each who owns it, what goes in, what comes out,
+  when it runs and how it hands over to the next, and showing how they fit
+  together in a process map. The 2022 revision makes the "processes and their
+  interactions" part explicit, so auditors now ask to see that map and to
+  follow one thread through it.
+intent: >-
+  Clause 4.4 is the umbrella that turns the other clauses into a system. A
+  company can have every document and still fail if the risk assessment
+  never feeds the SoA, audit findings never reach corrective action, and
+  management review never changes anything. Defining processes and their
+  interactions, and running the plan-do-check-act loop, is what makes the
+  ISMS self-correcting and keeps it alive after the certificate arrives.
+requirements:
+  - Establish the ISMS in line with the requirements of the standard (clauses 4–10) and the chosen Annex A controls.
+  - Determine the processes needed for the ISMS and how they interact — inputs, outputs, sequence, owners and handovers.
+  - Implement the processes so they actually run with the intended frequency and produce records.
+  - Maintain the ISMS — keep processes, documents and controls current as the organisation, risks and technology change.
+  - Continually improve the ISMS — use monitoring, audit, incidents and review results to make it more suitable, adequate and effective over time.
+  - Integrate ISMS processes with existing business processes (change management, HR onboarding, procurement, incident response) rather than running a parallel bureaucracy.
+risks:
+  - The ISMS exists on paper only — documents written for certification, processes not operated, records fabricated before audits.
+  - Outputs of one process do not feed the next (e.g. risk treatment decisions never update the SoA; audit findings never reach corrective action).
+  - Processes depend on one person (the ISMS Manager); when they leave, the system stops.
+  - ISMS work is bolted on beside normal operations, creating duplicate tickets and resistance from engineers.
+  - No improvement over time — the same nonconformities recur at each surveillance audit.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect, Detect, Respond, Recover]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 4.4 is mandatory and underpins the whole standard; it cannot be
+    excluded. You have full freedom in how processes are designed, named and
+    documented — a small company may describe all of them in one ISMS manual
+    page with a single-diagram process map; a larger one may keep formal
+    process descriptions in a BPM tool. What is not optional is that the
+    processes exist, interact and are operated and improved.
+  examples:
+    - "Small: one Confluence page 'How our ISMS works' with a process map, a table of 12 processes (owner, inputs, outputs, frequency, record) and the annual ISMS calendar."
+    - "Enterprise: ISMS processes embedded in the corporate process architecture (ServiceNow GRC), each with a process owner, KPIs and documented interfaces to ITSM, HR and procurement processes."
+implement:
+  small:
+    - List the ISMS processes — typically 10–14 — and give each an owner (role, not name), its trigger or frequency, inputs, outputs and the record it produces.
+    - Draw a one-page process map showing the PDCA flow - context → scope → risk assessment → treatment/SoA → operation → monitoring → audit → management review → improvement → back to context.
+    - Build an ISMS calendar for the year (quarterly access reviews, risk review, internal audit, management review, DR test, awareness campaign) and put the dates in a shared calendar with reminders.
+    - Hook ISMS steps into processes you already run - security review in the GitHub pull-request template, onboarding/offboarding checklists in HR, supplier check in procurement.
+    - Track ISMS actions (risks treatments, audit findings, MR actions) in one Jira project so nothing lives only in spreadsheets.
+    - After the first full cycle, hold a short retrospective - which processes ran late, produced no record, or duplicated work - and fix them.
+  growing:
+    - Write a short process description for each ISMS process (purpose, owner, RACI, steps, inputs, outputs, KPIs, records) in the ISMS manual.
+    - Define interfaces explicitly - e.g. incident management outputs (lessons learned) feed risk assessment and corrective action within 10 working days.
+    - Set KPIs per process (e.g. % of risk treatment actions on time, audit programme completion, access review completion) and report them quarterly.
+    - Name a deputy for each process owner so the ISMS survives absence and attrition.
+    - Keep an improvement log capturing opportunities from audits, incidents, staff suggestions and benchmarking, with decisions and outcomes.
+  enterprise:
+    - Model ISMS processes in the enterprise process architecture with defined process owners, SLAs and automated workflows in the GRC/ITSM platform.
+    - Integrate with other management systems (ISO 9001, 22301, 27701, 20000-1) using a shared high-level structure — one document control, one internal audit, one management review.
+    - Measure process maturity periodically (e.g. against a 0–4 scale) and set improvement targets per process.
+    - Use automation for continuous control monitoring and evidence collection so processes produce records as a by-product.
+  examples:
+    - title: ISMS process map (one page)
+      text: Plan-do-check-act with the main hand-offs; each box is a process with an owner.
+      code: |
+        PLAN                                   DO
+        [4.1/4.2 Context & parties] --issues/reqs--> [4.3 Scope]
+                 |                                        |
+                 v                                        v
+        [6.1 Risk assessment] --risks--> [6.1.3 Treatment + SoA] --controls--> [8 Operation:
+                 ^                                 |                            change, access,
+                 |                         [6.2 Objectives]                     incidents, suppliers]
+                 |                                                                   |
+        ACT      |                                 CHECK                             v
+        [10 Corrective action & improvement] <--findings-- [9.2 Internal audit] <-- [9.1 Monitoring
+                 ^                                                                    & metrics]
+                 |                                                                    |
+                 +------decisions/actions------ [9.3 Management review] <--KPIs------+
+        Support (feeds all): 5 Leadership · 7.1 Resources · 7.2 Competence · 7.3 Awareness
+                             7.4 Communication · 7.5 Document control
+    - title: Process register (excerpt)
+      text: Each process has an owner, trigger, inputs, outputs and the record that proves it ran.
+      code: |
+        | Process | Owner | Trigger/frequency | Inputs | Outputs | Record |
+        |---|---|---|---|---|---|
+        | Risk assessment | ISMS Manager | Annual + on major change | Issues, assets, incidents, threats | Risk register | ISMS-DOC-07 |
+        | Risk treatment & SoA | ISMS Manager + risk owners | After assessment | Risk register | RTP, SoA | ISMS-DOC-08, -06 |
+        | Change management | Head of Engineering | Every production change | PR, risk notes | Approved/deployed change | GitHub PR + Actions log |
+        | Access review | SRE lead | Quarterly | IdP/OCI/AWS user lists | Removed access, sign-off | Jira ISMS-xxx |
+        | Incident management | SRE lead | Per event | Alerts, reports | Resolved incident, lessons | PagerDuty + postmortem |
+        | Internal audit | ISMS Manager (independent auditor) | Programme, annual | Audit programme | Audit report, findings | ISMS-DOC-15, -16 |
+        | Management review | CEO | Semiannual | KPIs, audits, risks, feedback | Decisions, actions | ISMS-DOC-17 |
+        | Corrective action | ISMS Manager | Per nonconformity | Findings, incidents | Root cause, fix, verification | ISMS-DOC-18 |
+    - title: Annual ISMS calendar
+      text: >-
+        Jan — management review #1, risk register review. Feb — awareness campaign (phishing
+        simulation). Mar — Q1 access review, context review. Apr — DR restore test. May —
+        supplier review. Jun — Q2 access review, policy review. Jul — internal audit (part 1).
+        Aug — management review #2. Sep — Q3 access review, pen test. Oct — internal audit
+        (part 2). Nov — surveillance audit. Dec — Q4 access review, budget for next year.
+    - title: Wire the ISMS into GitHub pull requests
+      text: A security checklist in the PR template makes change management produce evidence by default.
+      code: |
+        # .github/pull_request_template.md
+        ## Security checklist (ISMS change management)
+        - [ ] Touches authentication, authorisation, secrets or customer data? If yes, security reviewer added
+        - [ ] New third-party dependency? SBOM/OSV check passed
+        - [ ] Infra change? Terraform plan attached and reviewed
+        - [ ] Rollback plan described
+maturity:
+  - level: 0
+    name: None
+    text: No ISMS processes; security activities are ad hoc and depend on individuals.
+  - level: 1
+    name: Initial
+    text: Some processes run (e.g. incident handling, access requests), but they are not defined as an ISMS, owners are unclear and outputs do not feed each other.
+  - level: 2
+    name: Defined
+    text: All ISMS processes are listed with owners, inputs, outputs and records; a process map and annual calendar exist and the first full cycle has run.
+  - level: 3
+    name: Managed
+    text: Processes run on schedule with KPIs, deputies and integration into business processes; audit and review results visibly lead to changes.
+  - level: 4
+    name: Optimised
+    text: Process performance is measured and improved year on year, evidence is collected automatically, and the ISMS is integrated with other management systems.
+documents:
+  - slug: isms-scope
+    mandatory: true
+    why: Establishing the ISMS starts with its boundary; the auditor checks that processes cover everything in scope.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Shows each ISMS process has an owner and a RACI, which is how the auditor tests that processes are actually operated.
+  - slug: information-security-policy
+    mandatory: true
+    why: The policy commits to continual improvement and sets the framework the processes implement.
+  - slug: corrective-action-register
+    mandatory: true
+    why: The clearest evidence of continual improvement — nonconformities and opportunities tracked to closure.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows the check-act loop closing at top-management level, with decisions that change the ISMS.
+evidence:
+  - id: process-map
+    name: ISMS process map and process register
+    type: document
+    good: >-
+      A diagram and table naming every ISMS process with owner, trigger/frequency, inputs, outputs,
+      records and interfaces, covering clauses 4–10 and the main operational processes; approved
+      and version-controlled.
+    collect:
+      - Export the "How our ISMS works" page or ISMS manual section with its version history.
+      - Check each listed record actually exists for the last period.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions for 3 years
+    sample: |
+      ISMS Manual §3 "Processes" v1.4 (approved CEO 2026-01-22): 13 processes, map in Fig. 3.1.
+      | # | Process | Owner | Freq | Record |
+      |---|---|---|---|---|
+      | P05 | Risk assessment | ISMS Manager | Annual | ISMS-DOC-07 |
+      | P09 | Internal audit | ISMS Manager | Annual | ISMS-DOC-16 |
+      | P12 | Corrective action | ISMS Manager | Per event | ISMS-DOC-18 |
+  - id: isms-calendar
+    name: ISMS calendar and completion status
+    type: report
+    good: The planned annual schedule of ISMS activities with actual completion dates, showing the cycle runs as planned and slippages are explained.
+    collect:
+      - Export the ISMS calendar or Jira epic with planned vs actual dates.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Activity | Planned | Done | Evidence |
+      |---|---|---|---|
+      | Q1 access review | 2026-03-31 | 2026-03-27 | ISMS-412 |
+      | DR restore test | 2026-04-30 | 2026-05-08 | ISMS-430 (late: OCI quota) |
+      | Internal audit part 1 | 2026-07-15 | — | scheduled |
+  - id: interaction-trace
+    name: End-to-end trace across processes
+    type: record
+    good: A worked example following one item through several processes — e.g. an incident to lessons learned to a new risk to a treatment action to an SoA update to verification at audit.
+    collect:
+      - Pick one recent incident or audit finding and collect the linked tickets and document versions.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      INC-2026-007 (leaked GitHub PAT, 2026-02-11) → postmortem PM-07 → risk R-19 "long-lived tokens"
+      (score 12) → RTP action: enforce fine-grained PATs + 30-day expiry (ISMS-455, done 2026-03-20)
+      → SoA A.8.5 note updated v1.5 → verified in internal audit IA-2026-03 finding closed.
+  - id: improvement-log
+    name: Continual improvement log
+    type: record
+    good: Opportunities for improvement from audits, incidents, metrics, staff and customers, each with decision, owner and outcome; shows measurable improvement over cycles.
+    collect:
+      - Export the improvement log or Jira filter labelled "isms-improvement".
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | ID | Source | Opportunity | Decision | Outcome |
+      |---|---|---|---|---|
+      | OFI-11 | Internal audit | Automate quarterly access review export | Approved | Script in CI, 3h→20min |
+      | OFI-14 | Staff idea | Slack bot for policy acknowledgement | Approved | 98% ack in 5 days |
+      | OFI-15 | MR-2026-01 | Merge supplier and risk review | Deferred to FY27 | — |
+  - id: process-kpis
+    name: ISMS process performance indicators
+    type: report
+    good: KPIs per process reported to management, with trends across at least two periods and actions where targets are missed.
+    collect:
+      - Export the quarterly ISMS KPI report.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | KPI | Target | Q4-25 | Q1-26 |
+      |---|---|---|---|
+      | Risk treatment actions on time | ≥85% | 71% | 88% |
+      | Access reviews completed on time | 100% | 100% | 100% |
+      | Corrective actions closed within 60 days | ≥80% | 64% | 82% |
+audit:
+  questions:
+    - Walk me through how your ISMS works — what are its processes and how do they connect?
+    - Show me the process map. Who owns this process, and what record does it produce?
+    - Take this recent incident or audit finding — where did it go next, and what changed as a result?
+    - How are ISMS activities built into your normal engineering, HR and procurement processes?
+    - What has improved in the ISMS since the last audit, and how do you know?
+    - What happens to the ISMS if the ISMS Manager is away for a month?
+    - How do you keep the ISMS current when the business changes?
+    - Which processes ran late this year, and why?
+  inspect:
+    - Process map, process register and ISMS manual.
+    - ISMS calendar with planned vs actual dates.
+    - Linked records across processes (incident → risk → treatment → SoA → audit).
+    - Improvement log and corrective action register.
+    - KPI reports and management review minutes.
+  sampling: >-
+    Auditors treat 4.4 as an overall judgement built from the whole audit, but they typically
+    test it by following 1–3 threads end-to-end across processes and by checking that each
+    process on the map produced its expected record in the last cycle.
+  nonconformities:
+    major:
+      - The ISMS is not operated — processes exist only on paper, records are missing across several clauses, or the PDCA cycle has not completed (no audit, no management review).
+      - Systemic failure of interactions, e.g. risk treatment never reflected in the SoA or controls, across the board.
+    minor:
+      - Processes and interactions not determined or documented (no process map or equivalent).
+      - Individual processes not run at the planned frequency without justification.
+      - No evidence of improvement; the same findings recur from previous audits.
+  tips:
+    - Expect the auditor to ask an engineer, not just the ISMS Manager, how a change or access request works — the answer should match the documented process.
+    - A good process map fits on one page; if you need ten, it is a manual, not a map.
+    - Show improvement with numbers — fewer late actions, faster access reviews, closed findings.
+pitfalls:
+  - Writing documents first and processes never; documentation should describe what actually happens.
+  - Running the ISMS as a once-a-year audit preparation sprint.
+  - Creating a separate ISMS bureaucracy instead of adding steps to existing workflows.
+  - Process owners who do not know they own a process.
+  - Confusing continual improvement with constant change — improvements should be decided, tracked and measured.
+related: ["4.3", "5.1", "5.3", "6.1", "8.1", "9.1", "9.3", "10.1"]
+mappings:
+  soc2: ["CC1.1", "CC2.1", "CC4.1", "CC5.3"]
+  nist-csf: ["GV.OV-01", "GV.OV-02", "GV.OV-03", "ID.IM-01"]
+  nist-800-53: ["PM-01", "PM-14", "PM-31"]
+  iso-27701: ["5.2.4"]
+pahredar:
+  - feature: Incidents
+    provides: Grouped alerts with acknowledge/resolve and escalation — the operational incident process whose outputs feed lessons learned and risk updates.
+    path: /incidents
+  - feature: Client Activity
+    provides: A who/when/what log of client and asset changes, evidence that change and inventory processes run continuously.
+    path: /clients
+  - feature: Data sync
+    provides: Source freshness, runs and failures — evidence that automated monitoring processes are operating and are themselves monitored.
+    path: /sync
+  - feature: Standards library
+    provides: This guidance and the document templates, giving process owners a shared reference for each ISMS process.
+    path: /compliance

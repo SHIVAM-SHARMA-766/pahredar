@@ -1,0 +1,298 @@
+id: "9.1"
+summary: >-
+  Decide what you will measure to know whether information security and the
+  ISMS are actually working, then do it on a schedule. For each thing you
+  monitor you must settle the method (so results are comparable over time),
+  when it is measured, who measures it, when the numbers are analysed and
+  evaluated, and who does that analysis. The results must be kept as
+  documented information, and you must reach a conclusion — not just collect
+  numbers — about both how well security is performing and how effective the
+  ISMS is as a management system.
+intent: >-
+  Without measurement the ISMS runs on opinion. This clause turns the
+  objectives from 6.2, the risk treatments from 6.1.3 and the controls in the
+  Statement of Applicability into a small set of numbers with targets, owners
+  and a rhythm, so that management review (9.3) decides on evidence and
+  drift is caught before an incident or an auditor finds it.
+requirements:
+  - Decide what needs to be monitored and measured — information security processes and controls, objectives, risk treatment progress and the ISMS processes themselves.
+  - For each measure, fix the method of monitoring, measurement, analysis and evaluation so that results are comparable and reproducible (same data source, same formula, same period).
+  - Decide when monitoring and measurement are performed (frequency or trigger).
+  - Decide who monitors and measures (data owner) and who analyses and evaluates the results (usually a different, accountable person).
+  - Decide when results are analysed and evaluated — a fixed cadence that feeds management review.
+  - Keep the results as documented information (dashboards exported and dated, quarterly reports, raw data where needed).
+  - Evaluate both information security performance (are controls doing their job?) and ISMS effectiveness (is the management system delivering its intended outcomes?).
+risks:
+  - Management review is held on anecdotes, so resources go to the loudest issue rather than the biggest risk.
+  - Controls silently decay (backups failing, MFA exceptions growing, patches lagging) and nobody notices until an incident.
+  - Metrics are vanity numbers (count of policies, number of scans run) that always look green and never trigger action.
+  - The definition of a metric changes from quarter to quarter, so trends are meaningless and the auditor cannot verify the result.
+  - Objectives in 6.2 cannot be shown as achieved or missed because nobody measures them.
+  - Results are shown on a live dashboard but never stored, so there is no evidence of past performance at audit.
+attributes:
+  control_type: [Detective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Detect, Identify]
+  capabilities: [Governance, Information_security_assurance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 9.1 is a management-system requirement and cannot be excluded.
+    The flexibility is in what you choose to measure and how much: a 45-person
+    company is better served by 10–15 well-defined metrics tied to objectives
+    and top risks than by a 60-row dashboard. Methods may be manual
+    (a spreadsheet updated monthly) or automated; both are acceptable if they
+    are defined, repeatable and retained.
+  examples:
+    - "Acceptable: 12 metrics in a catalogue, each with formula, source, owner, target and frequency; quarterly report signed off by the ISMS Manager and presented at management review."
+    - "Not acceptable: 'we monitor everything in Grafana' with no defined measures, targets or stored results."
+implement:
+  small:
+    - Start from the security objectives (6.2) and the top 10 risks — pick one or two measures that would show each objective is being met or each top risk is under control.
+    - Add a few ISMS-process measures — audit programme completion, corrective action timeliness, training completion, risk review on time.
+    - Write each metric as a row in the metrics catalogue (ISMS-DOC-14) with ID, formula, data source, frequency, collector, analyst, target, threshold (amber/red) and the objective or risk it serves.
+    - Collect monthly where the source is automated (MFA, patching, backups) and quarterly for the rest; keep a dated copy of each collection.
+    - Have the ISMS Manager write a one-page quarterly analysis — trend, cause of any red, proposed action — and present it at management review.
+    - Raise a corrective action (10.2) for any metric that is red two periods in a row.
+  growing:
+    - Automate collection with scripts or APIs (Google Workspace admin reports, OCI Cloud Guard, GitHub API, MDM exports) writing to a shared sheet or small database.
+    - Separate leading indicators (patch latency, phishing click rate) from lagging ones (incidents, customer-reported vulnerabilities).
+    - Define data quality checks — denominator sanity (does the user count match HR headcount?), missing months, manual overrides logged.
+    - Give each control owner a monthly view of their own metrics so action happens before the quarterly report.
+    - Review the catalogue yearly — retire metrics that never move or drive no decision, add ones for new risks.
+  enterprise:
+    - Build a metrics data pipeline (warehouse + BI) with versioned metric definitions and lineage back to source systems.
+    - Tie metrics to risk appetite statements and key risk indicators with board-level reporting.
+    - Use statistical process control (control limits) on high-volume metrics to distinguish noise from real change.
+    - Have second-line risk or internal audit independently validate metric calculations annually.
+  examples:
+    - title: Metric definition, one row of the catalogue
+      text: >-
+        M-03 Critical patch latency. Formula: median days from vendor release to deployment
+        for critical/high CVEs on production hosts, over the month. Source: OCI inventory
+        collector package versions + CVE explorer publication dates. Collected by SRE lead,
+        monthly. Analysed by ISMS Manager, quarterly. Target: 14 days or less; amber 15–21; red
+        above 21. Serves objective OBJ-02 and risk R-04.
+    - title: Worked calculation — MFA coverage
+      text: >-
+        Google Workspace shows 47 active user accounts; 2 are service accounts excluded by
+        definition (documented in the catalogue). Of 45 human accounts, 44 have 2-Step
+        Verification enforced. MFA coverage = 44 / 45 = 97.8%. Target 100%, red below 98% —
+        result is RED; the analyst finds the gap is a new joiner within the 7-day enrolment
+        grace window and records "explained, no action" with the account ID. The method
+        (exclusions, grace window) must be written down so the next quarter is computed the same way.
+    - title: Collect MFA enrolment from Google Workspace
+      text: Pull enrolment state for all users with GAM (open-source Google Workspace admin tool) and compute the ratio.
+      code: |
+        gam print users fields primaryemail,isenrolledin2sv,isenforcedin2sv,suspended > users.csv
+        # human, active accounts only (service accounts tagged in orgUnit /Service)
+        awk -F, 'NR>1 && $4=="False"' users.csv | wc -l          # active
+        awk -F, 'NR>1 && $4=="False" && $2=="True"' users.csv | wc -l   # enrolled
+    - title: Collect backup success from OCI and AWS
+      text: Count failed backup jobs for the month as an input to M-05.
+      code: |
+        oci db autonomous-database-backup list --autonomous-database-id "$ADB_OCID" --all \
+          --query 'data[?"lifecycle-state"!=`ACTIVE`].{name:"display-name",state:"lifecycle-state"}' --output table
+        aws backup list-backup-jobs --by-state FAILED --by-created-after 2026-11-01 \
+          --region ap-south-1 --query 'BackupJobs[].[BackupJobId,ResourceArn,StatusMessage]' --output table
+    - title: Evaluating ISMS effectiveness, not just control performance
+      text: >-
+        Alongside control metrics, include process metrics such as "corrective actions closed
+        by due date" (target 85%), "internal audit programme completed as planned" (target
+        100% of scheduled audits), "risk register reviewed on schedule" and "objectives on track".
+        These answer whether the management system itself works.
+maturity:
+  - level: 0
+    name: None
+    text: Nothing is measured; questions about security performance get opinions or anecdotes.
+  - level: 1
+    name: Informal
+    text: A few numbers are looked at ad hoc (e.g. a scan count), with no definitions, targets or stored results.
+  - level: 2
+    name: Defined
+    text: A metrics catalogue exists with formula, source, owner, frequency and target for each measure, linked to objectives and top risks; results are collected and stored.
+  - level: 3
+    name: Managed
+    text: Results are analysed quarterly with trends and causes, reported to management review, and red metrics trigger corrective actions; the catalogue is reviewed yearly.
+  - level: 4
+    name: Optimised
+    text: Collection is automated with data-quality checks, metric definitions are versioned, thresholds tie to risk appetite, and metrics demonstrably change decisions and investment.
+documents:
+  - slug: security-metrics
+    mandatory: true
+    why: Holds the defined measures, methods, frequencies and owners, plus the retained results that the clause requires as documented information.
+  - slug: security-objectives
+    mandatory: true
+    why: The auditor traces each objective to a metric to see how achievement is measured.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows monitoring and measurement results were presented to and evaluated by top management.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Shows that metrics outside threshold led to action rather than being noted and forgotten.
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: Risk treatment progress is one of the things monitored; the plan supplies the baseline.
+evidence:
+  - id: metrics-catalogue
+    name: Metrics catalogue with defined methods
+    type: document
+    good: >-
+      Every metric has an ID, purpose, formula with numerator and denominator, inclusion and
+      exclusion rules, data source, collection frequency, collector, analyst, target, amber and
+      red thresholds and the objective or risk it serves; the catalogue is approved and versioned.
+    collect:
+      - Export the current approved catalogue from the document register.
+      - Check that every objective in ISMS-DOC-09 has at least one metric.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions for the certification cycle (3 years)
+    sample: |
+      | ID | Metric | Formula | Source | Freq | Target |
+      |---|---|---|---|---|---|
+      | M-01 | MFA coverage | humans with 2SV enforced / active humans | Google Workspace | Monthly | 100% |
+      | M-03 | Critical patch latency | median days release→deploy | OCI inventory | Monthly | ≤14 d |
+      | M-09 | CA on time | CAs closed by due / CAs due | CA register | Quarterly | ≥85% |
+  - id: quarterly-results
+    name: Quarterly security performance report
+    type: report
+    good: >-
+      Dated report showing each metric's value, target, RAG status and trend over at least four
+      periods, a written analysis of every amber/red result with cause and proposed action, and
+      an overall evaluation of ISMS effectiveness signed by the analyst.
+    collect:
+      - Export the quarterly report as PDF from Confluence with its page history.
+      - Keep the raw data snapshot used for the calculations alongside it.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      **Q3 2026 Security Performance (SAMPLE)** — analysed by ISMS Manager 2026-10-08
+      | ID | Q4-25 | Q1-26 | Q2-26 | Q3-26 | Target | RAG |
+      |---|---|---|---|---|---|---|
+      | M-01 | 93% | 96% | 100% | 97.8% | 100% | Amber (explained) |
+      | M-03 | 26 d | 19 d | 15 d | 11 d | ≤14 d | Green |
+      | M-05 | 98.1% | 99.6% | 100% | 97.4% | ≥99% | Red → CA-2026-014 |
+  - id: raw-data
+    name: Raw measurement data snapshots
+    type: export
+    good: The underlying exports (CSV, API output, screenshots) for each period are stored with collection date and collector, so the auditor can recompute any number.
+    collect:
+      - Save each monthly collection into a dated folder (e.g. ISMS/metrics/2026-11/).
+      - Record who collected it and any manual adjustment in a collection log.
+    frequency: monthly
+    owner: Metric collectors (SRE lead, HR manager, Support lead)
+    retention: 3 years
+    sample: |
+      ISMS/metrics/2026-11/
+        M-01_gam_users_2026-11-30.csv     (collected by SRE lead)
+        M-03_patch_latency_2026-11-30.csv (OCI inventory export)
+        M-05_aws_backup_jobs_2026-11.json
+        collection-log.md  -> "M-01: excluded svc-ci@, svc-backup@ per catalogue rule 2"
+  - id: mr-metrics-input
+    name: Metrics presented at management review
+    type: record
+    good: Management review minutes show the metrics report as an input, the discussion of red items and decisions taken (resources, target changes, actions).
+    collect:
+      - Extract the metrics section of the latest management review minutes.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-02, item 4 "Monitoring results": Q3 report reviewed. Backup success red (97.4%).
+      Decision: approve SRE time for backup alerting; CA-2026-014 owner SRE lead due 2026-11-30.
+  - id: red-metric-actions
+    name: Corrective actions raised from metrics
+    type: ticket
+    good: Each metric that breached its red threshold has a linked corrective action or a documented, approved reason for no action.
+    collect:
+      - Filter the corrective action register by source = "Metric".
+      - Pick two red results and trace them to actions.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | CA | Source | Metric | Status |
+      |---|---|---|---|
+      | CA-2026-014 | Metric M-05 Q3 red | Backup success 97.4% | Closed, effective (Nov 100%) |
+      | CA-2026-009 | Metric M-07 Q2 red | Phishing click rate 14% | Closed, effective (Q3 6%) |
+  - id: catalogue-review
+    name: Annual review of the metrics catalogue
+    type: record
+    good: Record showing each metric was reviewed for usefulness, metrics added or retired with reasons, and definitions changed only with version control and a note on comparability.
+    collect:
+      - Export the catalogue's version history and the review meeting notes.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Catalogue v2.0 (2026-04-02): retired M-12 "policies published" (no decisions driven);
+      added M-14 "CERT-In reportable incidents reported within 6 h"; M-03 definition changed
+      from mean to median — Q1 recalculated for comparability.
+audit:
+  questions:
+    - What have you decided to monitor and measure, and why those things?
+    - How does each security objective get measured? Show me the metric for this objective.
+    - Walk me through how this number was calculated — what is the source, the formula, the exclusions?
+    - Who collects the data and who analyses it? Are they the same person?
+    - When are results analysed and evaluated, and where do the results go?
+    - This metric is red — what did you conclude and what did you do?
+    - How do you evaluate whether the ISMS as a whole is effective, not only individual controls?
+    - Show me the stored results for the last four quarters.
+    - When did a metric last change management's decision?
+    - Has any metric definition changed? How did you keep trends comparable?
+  inspect:
+    - The metrics catalogue and its approval/version history.
+    - The last two to four quarterly reports and the raw data behind one sampled metric.
+    - Management review minutes for the metrics input and resulting decisions.
+    - The corrective action register entries sourced from metrics.
+    - The security objectives (6.2) for traceability to metrics.
+  sampling: >-
+    The auditor typically picks 2–3 metrics (one automated, one manual, one tied to an objective)
+    and recomputes one period from the raw data, then traces any red result to analysis and
+    action. They also check one objective end-to-end from 6.2 through the metric to management
+    review.
+  nonconformities:
+    major:
+      - No defined monitoring and measurement at all, or no retained results — performance cannot be evaluated.
+      - Results are never analysed or evaluated, so management review has no performance input.
+    minor:
+      - Metrics exist but methods are undefined, so results cannot be reproduced.
+      - Some objectives have no way of being measured.
+      - Red results recorded with no analysis or action.
+      - Results shown on a dashboard but no dated copies kept.
+  tips:
+    - Write the exclusions into the metric definition — the auditor will ask why the denominator differs from headcount.
+    - Keep the person who analyses a metric different from the person whose performance it measures where possible.
+    - A red metric with a good corrective action impresses more than an all-green dashboard.
+    - Show trends over four or more periods; a single snapshot says little.
+pitfalls:
+  - Measuring activity (scans run, policies written) instead of outcome (vulnerabilities fixed within SLA).
+  - Too many metrics; nobody reads a 50-row report.
+  - Changing formulas quietly, breaking trends.
+  - Collecting results but never writing the analysis or conclusion.
+  - Targets set at whatever was achieved last quarter, so everything is always green.
+  - Forgetting ISMS-process metrics, so only control performance is evaluated.
+related: ["6.1.3", "6.2", "9.2", "9.3", "10.1", "10.2", "A.5.36", "A.8.16"]
+mappings:
+  soc2: ["CC4.1 (ongoing and separate evaluations)", "CC4.2 (communicating deficiencies)"]
+  nist-csf: ["GV.OV-03", "ID.IM-01", "DE.CM-01"]
+  nist-800-53: ["CA-07", "PM-06", "PM-31"]
+  iso-27701: ["5.7.1"]
+pahredar:
+  - feature: Endpoint scanner
+    provides: Repeatable TLS, header and exposed-CVE findings per endpoint over time — a ready data source for external exposure metrics.
+    path: /scan
+  - feature: OCI inventory collector
+    provides: Daily package, kernel and open-port data per VM, the source for patch latency and exposed-port metrics.
+    path: /sync?section=inventory
+  - feature: Incidents
+    provides: Counts and timings of acknowledged and resolved incidents for mean-time-to-acknowledge and mean-time-to-resolve metrics.
+    path: /incidents
+  - feature: SBOM scanner
+    provides: Number and age of known-vulnerable dependencies per application for a dependency hygiene metric.
+    path: /sbom
+  - feature: Asset history and Mark verified
+    provides: Share of assets verified within 90 days — an inventory accuracy metric.
+    path: /clients

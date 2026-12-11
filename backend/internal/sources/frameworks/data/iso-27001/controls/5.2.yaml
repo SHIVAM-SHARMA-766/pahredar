@@ -1,0 +1,256 @@
+id: "5.2"
+summary: >-
+  Top management sets the information security policy — the short, top-level
+  statement of what the organisation is trying to achieve with security and
+  how it intends to behave. It has to fit the purpose of the organisation,
+  either contain security objectives or set out how objectives will be set,
+  commit to meeting applicable requirements (legal, contractual, internal) and
+  commit to continual improvement of the ISMS. It must be kept as documented
+  information, communicated inside the organisation so people know it applies
+  to them, and made available to interested parties where appropriate (for
+  example on request to customers, or a public summary on the website). This
+  clause is about the one top-level policy; the detailed topic-specific
+  policies (access control, cryptography, acceptable use and so on) sit under
+  it and are covered by control A.5.1.
+intent: >-
+  The policy is top management's statement of direction: it tells staff,
+  customers and auditors what the organisation stands for in security and
+  gives every lower-level policy, objective and control a reference point.
+  Without it, decisions are inconsistent and nobody can tell whether a
+  practice is allowed. A policy that nobody has read, or that promises things
+  the company does not do, is worse than useless — it creates false assurance
+  and audit findings.
+requirements:
+  - Establish an information security policy appropriate to the organisation's purpose, size and context.
+  - Include information security objectives or provide the framework for setting them (linking to 6.2).
+  - Include a commitment to satisfy applicable requirements related to information security (legal, regulatory, contractual, and the organisation's own).
+  - Include a commitment to continual improvement of the ISMS.
+  - Keep the policy as documented information — versioned, approved by top management, under document control (7.5).
+  - Communicate the policy within the organisation so staff and contractors understand it applies to them.
+  - Make the policy available to interested parties as appropriate (customers, suppliers, auditors, the public), deciding what is shared and how.
+risks:
+  - Staff are unaware of the policy and act inconsistently; disciplinary action for breaches is not enforceable because the rules were never communicated.
+  - The policy is a copied template with commitments the company does not meet, creating contractual or reputational exposure when a customer reads it.
+  - The policy is out of date (refers to retired systems, old roles, wrong regulations) and loses credibility.
+  - Customers cannot obtain the policy during due diligence and assume the worst, lengthening sales cycles.
+  - Topic-specific policies contradict the top-level policy because there is no hierarchy.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    The information security policy is a mandatory documented information
+    requirement and cannot be excluded. You decide its length and format —
+    one to three pages is typical and best — whether objectives are written
+    in it or set in a separate document under a framework it defines, and how
+    much is shared externally (many companies publish a summary and give the
+    full policy to customers under NDA).
+  examples:
+    - "Short policy (2 pages) with an objectives framework section pointing to the Security Objectives document (ISMS-DOC-09), signed by the CEO."
+    - "External availability: public 'Security at Example Co' page summarising the policy; full policy shared with customers under NDA via the trust portal."
+implement:
+  small:
+    - Write a 1–3 page policy in plain language - purpose, scope (refer to ISMS-DOC-01), security principles, objectives framework, the two required commitments, roles in brief, list of topic-specific policies, consequences of breaches, review cycle.
+    - Avoid technical detail in the top policy; put rules like password length or encryption algorithms in topic-specific policies or standards.
+    - Have the CEO approve and sign it (approval in the document tool, e-signature or recorded minute), with version and date.
+    - Communicate it - CEO email to all staff, presentation at all-hands, link from the employee handbook and intranet, and include it in onboarding.
+    - Collect acknowledgement from every employee and contractor (HR system, Google Form or e-sign) at joining and after each significant revision.
+    - Decide external availability - publish a summary on the website/trust page and record who may share the full version with customers.
+  growing:
+    - Build a policy hierarchy - top-level policy → topic-specific policies (A.5.1) → standards → procedures — with an index and owners.
+    - Track acknowledgements automatically through the HR system or awareness platform, with reminders and a dashboard for completion.
+    - Review the policy yearly and on significant change (new product line, new regulation, acquisition), recording "no change" reviews too.
+    - Translate or simplify for audiences where needed (e.g. a one-page summary for support staff, Hindi version for facility staff).
+    - Include the policy in supplier onboarding packs where suppliers access information or systems.
+  enterprise:
+    - Govern the policy through a policy management framework with a policy on policies, standard templates, approval levels and exception handling.
+    - Align a single top-level policy across group entities with local addenda for jurisdiction-specific requirements.
+    - Measure policy awareness with quiz results or surveys rather than acknowledgement only.
+    - Publish policy summaries in a public trust centre with change notifications to subscribed customers.
+  examples:
+    - title: Policy commitments (sample wording)
+      text: >-
+        "Example Co commits to meet all information security requirements that apply to us —
+        including the Digital Personal Data Protection Act 2023, CERT-In directions, our contracts
+        with customers and suppliers and our own policies — and to continually improve our
+        information security management system." Write commitments in your own words; the
+        auditor checks the meaning, not exact phrasing.
+    - title: Objectives framework clause (sample wording)
+      text: >-
+        "Each year top management sets measurable information security objectives that follow from
+        this policy, the results of risk assessment and the needs of our customers. Objectives are
+        recorded in the Security Objectives document (ISMS-DOC-09) with an owner, target, deadline
+        and measure, and are reviewed at every management review."
+    - title: Track policy acknowledgement from a Google Form export
+      text: Compare the acknowledgement export with the active staff list to find people who have not acknowledged.
+      code: |
+        # staff.csv: email (from Google Workspace), acks.csv: email,version,timestamp
+        gam print users query "isSuspended=False" fields primaryemail \
+          | tail -n +2 | sort > staff.txt
+        awk -F, '$2=="3.0"{print $1}' acks.csv | sort -u > acked.txt
+        comm -23 staff.txt acked.txt > missing.txt
+        echo "Missing acknowledgements: $(wc -l < missing.txt) of $(wc -l < staff.txt)"
+    - title: Policy hierarchy at Example Co
+      text: >-
+        Level 1 — Information Security Policy (ISMS-DOC-03, CEO). Level 2 — topic policies: Access
+        Control, Acceptable Use, Cryptography, Secure Development, Supplier Security, Incident
+        Management, Backup, Logging & Monitoring, Remote Working, Data Protection (owners: CTO, ISMS
+        Manager, HR manager). Level 3 — standards (e.g. OCI hardening baseline). Level 4 —
+        procedures/runbooks (e.g. offboarding checklist, DR runbook).
+maturity:
+  - level: 0
+    name: None
+    text: No information security policy exists, or it exists only as an unapproved draft.
+  - level: 1
+    name: Template
+    text: A generic policy copied from a template, not tailored, not communicated, possibly unsigned.
+  - level: 2
+    name: Defined
+    text: Tailored policy with objectives framework and both commitments, approved by top management, communicated and acknowledged by staff.
+  - level: 3
+    name: Managed
+    text: Policy reviewed yearly and on change, part of a clear policy hierarchy, acknowledgement tracked to near 100%, external availability decided and working.
+  - level: 4
+    name: Optimised
+    text: Awareness of the policy measured (quizzes, surveys), policy content informed by metrics and feedback, published summary in a trust centre with change notifications.
+documents:
+  - slug: information-security-policy
+    mandatory: true
+    why: This is the documented information the clause requires; the auditor reviews its content, approval, version and review date.
+  - slug: security-objectives
+    mandatory: true
+    why: Where objectives are set under the policy's framework rather than inside it, this shows the framework is used.
+  - slug: communication-plan
+    mandatory: false
+    why: Shows how and when the policy is communicated internally and made available externally.
+  - slug: awareness-programme
+    mandatory: false
+    why: Policy awareness and acknowledgement are usually delivered and tracked through the awareness programme.
+evidence:
+  - id: approved-policy
+    name: Approved information security policy
+    type: document
+    good: >-
+      Tailored to the organisation; contains objectives or an objectives framework, a commitment
+      to applicable requirements and a commitment to continual improvement; shows version, owner,
+      approval by top management and date, and next review; consistent with scope and SoA.
+    collect:
+      - Export the current version as PDF with its metadata and approval record.
+      - Check the approval date is before or at publication and within the last 12 months (or a recorded review).
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      Information Security Policy — ISMS-DOC-03 v3.0 · Owner: ISMS Manager · Approved: CEO, 2026-01-22
+      (Confluence approval workflow, page history id 88412) · Next review: 2027-01-22
+      §4 Objectives framework ✔ · §5 Commitments (requirements ✔, continual improvement ✔)
+  - id: policy-acknowledgements
+    name: Staff and contractor policy acknowledgements
+    type: export
+    good: An export showing every current employee and contractor acknowledged the current policy version, with dates; joiners acknowledge within their first week; missing ones are chased.
+    collect:
+      - Export acknowledgements from the HR system or awareness platform.
+      - Reconcile against the active staff list from Google Workspace and HR records.
+    frequency: annual
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      | Person | Role | Version | Acknowledged |
+      |---|---|---|---|
+      | emp-0012 | SRE | 3.0 | 2026-01-24 |
+      | emp-0031 | Support agent | 3.0 | 2026-01-27 |
+      | ctr-0004 | Contractor dev | 3.0 | 2026-02-03 |
+      Coverage: 47/47 (45 staff + 2 contractors) — 100% as of 2026-02-10
+  - id: policy-communication
+    name: Record of policy communication
+    type: record
+    good: Dated evidence that the policy was communicated to all staff (announcement, all-hands, onboarding pack) and where it is permanently available internally.
+    collect:
+      - Save the announcement email/Slack post, all-hands slide and the intranet link.
+      - Screenshot the onboarding checklist step that includes the policy.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Slack #announcements 2026-01-23 10:04 — CEO: "Information Security Policy v3.0 is approved.
+      Key changes: AI tools section, DPDP Act. Please read and acknowledge by 7 Feb: <confluence link>"
+      Onboarding checklist (HR) step 6: "Read & acknowledge ISMS-DOC-03" — mandatory.
+  - id: external-availability
+    name: Policy availability to interested parties
+    type: screenshot
+    good: Shows how interested parties can obtain the policy — public summary on the website or trust page, process for sharing the full version with customers, auditors and suppliers — and records of requests fulfilled.
+    collect:
+      - Screenshot the public security page and the trust portal listing.
+      - Export the log of customer document requests for the period.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      https://example.co/security — "Our security policy" summary, updated 2026-01-30.
+      Trust portal requests Q1-2026: 9 (Acme Bank, Globex, 7 prospects) — full policy shared under NDA.
+  - id: policy-review-record
+    name: Policy review record
+    type: record
+    good: Evidence of the yearly review (or review on significant change) with what was considered and the outcome, even when no changes were made.
+    collect:
+      - Export the document version history and the review minute.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Version | Date | Change | Approved |
+      |---|---|---|---|
+      | 3.0 | 2026-01-22 | Added AI tools use, DPDP Act, updated policy index | CEO |
+      | 2.1 | 2025-07-15 | Annual review — role titles updated | CEO |
+      | 2.0 | 2025-01-10 | Aligned to ISO/IEC 27001:2022 | CEO |
+audit:
+  questions:
+    - Show me the information security policy. Who approved it and when?
+    - Where does the policy set or point to your security objectives?
+    - Where are the commitments to meeting requirements and to continual improvement?
+    - (To any staff member) Do you know the security policy? Where would you find it? What does it ask of you?
+    - How do new joiners and contractors learn about the policy?
+    - How can a customer or supplier get a copy of the policy?
+    - When was it last reviewed, and what changed?
+  inspect:
+    - The policy document, version history and approval record.
+    - Acknowledgement records reconciled to the staff list.
+    - Communication records (announcement, onboarding checklist, intranet).
+    - Public summary/trust page and customer request log.
+    - Topic-specific policy index, for consistency with the top-level policy.
+  sampling: >-
+    The policy is a single document reviewed in full; auditors then sample 3–5 staff (often
+    across functions and including recent joiners and contractors) to check awareness, and 5–10
+    names from the HR list against acknowledgement records.
+  nonconformities:
+    major:
+      - No information security policy, or a policy not approved by top management.
+    minor:
+      - Policy missing the commitment to applicable requirements or to continual improvement, or no objectives/framework.
+      - Policy not communicated — staff interviewed are unaware of it, or acknowledgements missing for a significant share of staff.
+      - Policy not reviewed for more than a year or after significant change; refers to outdated roles or systems.
+      - No decision on availability to interested parties.
+  tips:
+    - Staff do not need to recite the policy; they should know it exists, where it is, and its main expectations of them.
+    - Keep the top-level policy short; auditors and customers read two pages, not twenty.
+    - Make sure the scope wording referenced in the policy matches the scope document exactly.
+pitfalls:
+  - Using a generic template with commitments you cannot keep (e.g. "all data encrypted with customer-managed keys").
+  - Burying technical rules in the top-level policy so it needs constant revision.
+  - Collecting acknowledgements once and never again after major revisions.
+  - Forgetting contractors and interns in communication and acknowledgement.
+  - Never deciding how external parties can get the policy, then improvising during a sales deal.
+related: ["5.1", "5.3", "6.2", "7.3", "7.4", "7.5", "A.5.1"]
+mappings:
+  soc2: ["CC1.1", "CC2.2", "CC5.3"]
+  nist-csf: ["GV.PO-01", "GV.PO-02"]
+  nist-800-53: ["PL-01", "PM-01"]
+  iso-27701: ["6.2.1.1"]
+pahredar:
+  - feature: Standards library
+    provides: The information security policy template and topic guidance used to draft and review the policy.
+    path: /compliance

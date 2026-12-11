@@ -1,0 +1,934 @@
+overview: |
+  ISO/IEC 27001 is the international standard for an information security management system (ISMS).
+  It does not tell you which firewall to buy or how long a password must be. It asks you to run
+  security as a managed business process: understand your context, decide what you are protecting
+  and from what, assess the risks, choose and run controls that bring those risks down to a level
+  leadership accepts, measure whether it works, audit yourself, review it at the top, and keep
+  improving. An independent, accredited certification body can then audit you and issue a
+  certificate that customers, partners and regulators recognise worldwide.
+
+  The standard has two parts that work very differently:
+
+  - **The management system (clauses 4 to 10).** These are mandatory. Every requirement in
+    clauses 4 (context), 5 (leadership), 6 (planning), 7 (support), 8 (operation), 9 (performance
+    evaluation) and 10 (improvement) must be met; none can be excluded. Clauses 0 to 3 are
+    introduction, references and terms and contain no requirements.
+  - **Annex A (93 reference controls).** A catalogue of security controls grouped into four themes:
+    organizational (37 controls, A.5), people (8, A.6), physical (14, A.7) and technological
+    (34, A.8). You compare the controls you chose through risk treatment against this list so
+    nothing important is overlooked, and you record the result in the Statement of Applicability
+    (SoA): for each control whether it applies, why, and whether it is implemented. Controls can
+    be excluded when there is a justified reason, for example no physical data centre of your own.
+
+  **What certification means.** A certificate says that, at the time of audit and on a sample
+  basis, an accredited auditor found your ISMS meeting the requirements of the standard for a
+  stated scope. It is not a guarantee that you cannot be breached, and it only covers what is in the
+  scope statement, which is printed on the certificate, so customers read it. Certificates run in a
+  three-year cycle: an initial two-stage audit, surveillance audits in years one and two, and a
+  recertification audit before the end of year three.
+
+  **The 2022 revision.** ISO/IEC 27001:2022 replaced the 2013 edition. The management-system
+  clauses changed modestly (clearer planning of ISMS changes in a new 6.3, explicit monitoring of
+  objectives, process thinking in 4.4 and 8.1, and an amendment in 2024 asking organisations to
+  consider whether climate change is a relevant issue in 4.1 and 4.2). Annex A was rebuilt: 114
+  controls in 14 domains became 93 controls in 4 themes, many were merged, and 11 new controls were
+  added, including threat intelligence, information security for use of cloud services, ICT
+  readiness for business continuity, physical security monitoring, configuration management,
+  information deletion, data masking, data leakage prevention, monitoring activities, web filtering
+  and secure coding. The transition period ended on 31 October 2025: certificates against the 2013
+  edition have expired, so every valid certificate today is against the 2022 edition.
+
+  **Related standards.** ISO/IEC 27002:2022 is the companion guidance for the Annex A controls: for
+  each control it explains purpose and implementation advice and offers attributes (control type,
+  security properties, cybersecurity concepts, operational capabilities, security domains) for
+  sorting them. You are certified against 27001, never against 27002, but auditors expect you to
+  have read it. ISO/IEC 27701 extends the approach to privacy (a privacy information management
+  system for PII controllers and processors); its 2025 edition can be implemented on its own or
+  alongside 27001, and many SaaS companies add it once 27001 is stable, especially where personal
+  data laws such as India's Digital Personal Data Protection Act 2023 or the GDPR apply. Other
+  family members worth knowing are 27005 (risk management guidance), 27017 and 27018 (cloud
+  security and PII in public cloud) and 27006 (rules for certification bodies).
+
+  This guide walks a small-to-mid company, using the fictional Example Co Pvt Ltd (45 people,
+  ExampleCloud SaaS on Oracle Cloud with AWS backups) as the running example, from the decision to
+  certify through to recertification in year three. Each clause in Pahredar has its own detailed
+  page, and the sample documents referred to below are in the Standards library.
+
+structure:
+  - title: How the standard is laid out
+    text: >-
+      The 2022 edition follows the harmonized structure shared by all ISO management-system
+      standards (ISO 9001, 14001, 22301, 27701 and others). The same ten-clause skeleton means a
+      company running more than one standard can share processes such as document control, internal
+      audit, management review and corrective action. Clauses 4 to 10 hold the requirements, Annex A
+      holds the reference control set, and the Statement of Applicability connects the two.
+    items:
+      - "Clauses 0 to 3: introduction, scope of the standard, normative references and terms (definitions come from ISO/IEC 27000). No requirements to implement."
+      - "Clauses 4 to 10: the management system. All mandatory, no exclusions."
+      - "Annex A: 93 controls in four themes (A.5 organizational, A.6 people, A.7 physical, A.8 technological). Applicability decided by risk and justified in the SoA."
+      - "The loop runs as plan (4, 5, 6, 7), do (8), check (9), act (10), year after year."
+  - title: Clause 4 — Context of the organization
+    text: >-
+      Before you protect anything you need to know who you are and what matters. Clause 4 asks you
+      to understand the internal and external issues that affect your ability to achieve secure
+      outcomes (market, regulation, technology, people, suppliers, and since the 2024 amendment a
+      conscious decision on whether climate change is relevant), to identify the interested parties
+      (customers, regulators, staff, investors, suppliers) and which of their requirements you will
+      address through the ISMS, to fix the boundary of the ISMS as a documented scope, and to
+      establish the ISMS as a set of interacting processes. For Example Co this is the context and
+      interested parties register and the scope statement covering ExampleCloud, its engineering
+      and operations, the Pune office and remote staff.
+    items:
+      - "4.1 Understanding the organization and its context: internal and external issues."
+      - "4.2 Understanding the needs and expectations of interested parties: who cares, what they need, which of those needs the ISMS handles."
+      - "4.3 Determining the scope: documented boundary with justified exclusions (sample: isms-scope)."
+      - "4.4 The ISMS itself: establish, implement, maintain and continually improve it, including the processes it needs."
+  - title: Clause 5 — Leadership
+    text: >-
+      Security that is owned only by the IT team fails at the first budget or deadline conflict.
+      Clause 5 makes top management accountable: they must show commitment (resources, integration
+      into business processes, direction to staff, promoting improvement), approve an information
+      security policy that fits the business and contains or links to objectives and commitments,
+      and assign responsibilities and authorities for the ISMS, including who reports ISMS
+      performance to them. Auditors interview the CEO directly; a CEO who cannot explain why the
+      company has an ISMS or what its top risks are is a finding.
+    items:
+      - "5.1 Leadership and commitment: visible, resourced, integrated with business processes."
+      - "5.2 Policy: approved, communicated, available to interested parties as appropriate (sample: information-security-policy)."
+      - "5.3 Roles, responsibilities and authorities: assigned and communicated, including ISMS conformity and reporting (sample: roles-and-responsibilities)."
+  - title: Clause 6 — Planning
+    text: >-
+      Planning is the engine room of ISO 27001. You decide how you will assess risk (criteria for
+      likelihood, impact and acceptance) and then apply that method so the results are consistent
+      and repeatable. For each risk you pick a treatment (modify, avoid, share, retain), choose the
+      controls needed, compare them against Annex A, produce the Statement of Applicability and a
+      risk treatment plan, and get risk owners to approve the plan and accept the residual risk. You
+      also set measurable security objectives with owners, resources and deadlines, and since 2022
+      you must plan changes to the ISMS in a controlled way rather than letting them happen ad hoc.
+    items:
+      - "6.1.1 General: address risks and opportunities to the ISMS itself, not only information risks."
+      - "6.1.2 Information security risk assessment: defined criteria, repeatable method, identified owners, analysed and evaluated risks (sample: risk-methodology, risk-register)."
+      - "6.1.3 Information security risk treatment: options, controls, Annex A comparison, SoA, treatment plan, owner approval (samples: statement-of-applicability, risk-treatment-plan)."
+      - "6.2 Information security objectives and planning to achieve them: measurable, monitored, communicated (sample: security-objectives)."
+      - "6.3 Planning of changes: changes to the ISMS carried out in a planned manner."
+  - title: Clause 7 — Support
+    text: >-
+      Clause 7 covers the resources that keep the system alive: budget and people, competence (know
+      what skills each ISMS role needs, close gaps by training or hiring, keep evidence),
+      awareness (everyone knows the policy, how they contribute and what happens if they do not
+      follow it), communication (what is communicated, when, to whom, by whom) and documented
+      information (create, update and control documents and records so the right version is
+      available where needed and is protected). Document control is where many small companies
+      over-engineer: a wiki with page history, owners and a review date is usually enough.
+    items:
+      - "7.1 Resources: people, time, tools and budget for the ISMS."
+      - "7.2 Competence: required competence defined per role, gaps closed, evidence retained (sample: competence-records)."
+      - "7.3 Awareness: policy, contribution and consequences understood by all staff (sample: awareness-programme)."
+      - "7.4 Communication: internal and external communication planned (sample: communication-plan)."
+      - "7.5 Documented information: creating, updating and controlling documents and records (sample: document-control-procedure)."
+  - title: Clause 8 — Operation
+    text: >-
+      Clause 8 is short in the standard but long in practice: run the plans. Plan, implement and
+      control the processes needed for security, including outsourced processes and services from
+      cloud providers; perform risk assessments at planned intervals and when significant changes
+      happen; and implement the risk treatment plan. The auditor will look here for evidence that
+      the SoA is not just a spreadsheet: change tickets, access reviews, backup restore tests,
+      supplier reviews, vulnerability scans, incident records.
+    items:
+      - "8.1 Operational planning and control: criteria for processes, control of planned changes, control of externally provided processes."
+      - "8.2 Information security risk assessment: performed at planned intervals and on significant change, results retained (sample: risk-register)."
+      - "8.3 Information security risk treatment: the plan implemented and results retained (sample: risk-treatment-plan)."
+  - title: Clause 9 — Performance evaluation
+    text: >-
+      The check phase. You decide what to monitor and measure (control effectiveness and ISMS
+      performance), how, when, who analyses it and who acts on it; you run an internal audit
+      programme that covers the whole ISMS over a cycle with objective auditors; and top management
+      reviews the ISMS at planned intervals with defined inputs (status of previous actions,
+      changes, feedback, metrics, audit results, risk status, improvement opportunities) and
+      decides on improvements and changes. These three produce some of the most scrutinised
+      records in the certification audit.
+    items:
+      - "9.1 Monitoring, measurement, analysis and evaluation (sample: security-metrics)."
+      - "9.2 Internal audit: 9.2.1 general, 9.2.2 audit programme (samples: internal-audit-programme, internal-audit-report)."
+      - "9.3 Management review: 9.3.1 general, 9.3.2 inputs, 9.3.3 results (sample: management-review-minutes)."
+  - title: Clause 10 — Improvement
+    text: >-
+      When something goes wrong, whether an audit finding, an incident, a missed objective or a
+      control that did not work, you react (contain it, deal with the consequences), find the root
+      cause, decide whether similar problems could exist elsewhere, take corrective action, check
+      that it worked and keep records. Separately you must continually improve the suitability,
+      adequacy and effectiveness of the ISMS. In 2022 the order of 10.1 and 10.2 was swapped so
+      that continual improvement comes first.
+    items:
+      - "10.1 Continual improvement: evidence that the ISMS gets better over time, not just stays compliant."
+      - "10.2 Nonconformity and corrective action: react, root cause, correct, verify effectiveness, record (sample: corrective-action-register)."
+  - title: Annex A theme A.5 — Organizational controls (37)
+    text: >-
+      The largest theme and the backbone of governance. It covers policies, roles and segregation of
+      duties, management responsibilities, contact with authorities and special interest groups,
+      threat intelligence, security in project management, asset inventory and acceptable use,
+      classification and labelling, information transfer, access control and identity management,
+      authentication information and access rights, supplier relationships and agreements, ICT
+      supply chain, use of cloud services, incident management end to end (planning, assessment,
+      response, learning, evidence), security during disruption and ICT readiness for continuity,
+      legal and contractual requirements, intellectual property, protection of records, privacy and
+      PII, independent review, compliance with policies and documented operating procedures.
+    items:
+      - "Typical SaaS evidence: policy set, asset inventory, access review records, supplier register with security assessments, incident log and post-incident reviews, BCP/DR test report, legal and regulatory register."
+      - "Commonly justified as not applicable: very few. Most A.5 controls apply to any company with staff, suppliers and data."
+  - title: Annex A theme A.6 — People controls (8)
+    text: >-
+      Controls over the employee life cycle: screening before hire, terms and conditions of
+      employment that include security responsibilities, awareness, education and training, a
+      disciplinary process, responsibilities that continue after termination or change of role,
+      confidentiality or non-disclosure agreements, secure remote working, and a way for people to
+      report security events. For a remote-friendly company like Example Co, remote working and
+      event reporting deserve particular attention.
+    items:
+      - "Typical evidence: background check records (within local law), signed contracts and NDAs, training completion reports, offboarding checklists, remote working standard, a reporting channel that people actually use."
+  - title: Annex A theme A.7 — Physical controls (14)
+    text: >-
+      Physical perimeters, entry controls, securing offices and facilities, physical security
+      monitoring, protection against environmental threats, working in secure areas, clear desk and
+      clear screen, equipment siting and protection, security of assets off-premises, storage media,
+      supporting utilities, cabling security, equipment maintenance and secure disposal or re-use of
+      equipment. A cloud-first company inherits data-centre physical security from its provider
+      (rely on the provider's certifications and record that in the SoA) but still owns the office,
+      laptops and media.
+    items:
+      - "Often justified as not applicable or inherited for cloud-only companies: cabling security and supporting utilities for a data centre you do not run. Keep the office side in scope."
+      - "Typical evidence: office access logs or visitor register, CCTV notice, clear-desk walk-through notes, laptop disposal certificates, cloud provider SOC 2 or ISO certificates."
+  - title: Annex A theme A.8 — Technological controls (34)
+    text: >-
+      The technical layer: user endpoint devices, privileged access, restriction of access to
+      information, access to source code, secure authentication, capacity management, protection
+      against malware, management of technical vulnerabilities, configuration management,
+      information deletion, data masking, data leakage prevention, backup, redundancy, logging,
+      monitoring activities, clock synchronisation, use of privileged utility programs, software
+      installation on operational systems, network security, security of network services,
+      segregation of networks, web filtering, use of cryptography, secure development life cycle,
+      application security requirements, secure architecture and engineering principles, secure
+      coding, security testing, outsourced development, separation of development, test and
+      production environments, change management, test information, and protection of systems
+      during audit testing.
+    items:
+      - "Typical SaaS evidence: MDM compliance export, IAM and MFA configuration, vulnerability scan reports with remediation tickets, backup job logs and restore tests, central logging with retention, branch protection and code review settings, CI security scans, change tickets."
+      - "Pahredar helps here: SBOM scanner (/sbom), endpoint scanner (/scan), OCI inventory collector (/sync?section=inventory) and incidents (/incidents)."
+  - title: Mandatory documented information
+    text: >-
+      The standard says in many places that information must be available as documented
+      information. Some of these are documents (kept current, version controlled) and some are
+      records (evidence that something happened, kept unchanged). Auditors start Stage 1 by checking
+      that each exists. Beyond this list you need whatever documentation your own ISMS requires to
+      be effective (7.5.1 b), which in practice includes most Annex A policies and procedures you
+      claim to operate. Pahredar's Standards library has a sample for each item below.
+    items:
+      - "Scope of the ISMS (4.3) — isms-scope (ISMS-DOC-01)."
+      - "Information security policy (5.2) — information-security-policy (ISMS-DOC-03)."
+      - "Risk assessment process, including criteria (6.1.2) — risk-methodology (ISMS-DOC-05)."
+      - "Risk treatment process (6.1.3) — covered in risk-methodology (ISMS-DOC-05)."
+      - "Statement of Applicability (6.1.3 d) — statement-of-applicability (ISMS-DOC-06)."
+      - "Information security objectives (6.2) — security-objectives (ISMS-DOC-09)."
+      - "Evidence of competence (7.2) — competence-records (ISMS-DOC-10)."
+      - "Documented information the organization decides is necessary (7.5.1 b) — policies, procedures, runbooks; controlled per document-control-procedure (ISMS-DOC-13)."
+      - "Operational planning and control information, to the extent needed to have confidence processes ran as planned (8.1)."
+      - "Results of risk assessments (8.2) — risk-register (ISMS-DOC-07)."
+      - "Results of risk treatment (8.3) — risk-treatment-plan (ISMS-DOC-08)."
+      - "Evidence of monitoring and measurement results (9.1) — security-metrics (ISMS-DOC-14)."
+      - "Audit programme and audit results (9.2) — internal-audit-programme (ISMS-DOC-15), internal-audit-report (ISMS-DOC-16)."
+      - "Results of management reviews (9.3) — management-review-minutes (ISMS-DOC-17)."
+      - "Nature of nonconformities, actions taken and results of corrective action (10.2) — corrective-action-register (ISMS-DOC-18)."
+      - "Not mandatory but expected by almost every auditor: context and interested parties register (ISMS-DOC-02), roles and responsibilities (ISMS-DOC-04), awareness programme (ISMS-DOC-11), communication plan (ISMS-DOC-12)."
+
+journey:
+  - key: decide
+    title: Decide and get commitment
+    duration: 1–2 weeks
+    what: >-
+      Make a conscious business decision to build an ISMS and certify, with the CEO as sponsor.
+      Most small SaaS companies start because enterprise customers or a large prospect ask for the
+      certificate in security questionnaires. Without real commitment the project stalls at the
+      first release crunch, and the CEO interview at Stage 2 exposes it.
+    steps:
+      - "Write a one-page business case: which deals or customers need the certificate, what it unlocks (shorter questionnaires, tender eligibility), and what it will cost in people time and external fees."
+      - "Name the executive sponsor (CEO at Example Co) and the ISMS Manager who will run the project day to day, with an explicit time allocation (for a 45-person company, roughly half of one person's time for the build year)."
+      - "Agree a target certification window and work backwards; 6 to 9 months is realistic from a standing start for a company that already has decent engineering hygiene."
+      - "Decide the budget envelope for the certification body, any consultant or compliance tooling, training, and technical gaps (for example MDM, logging, a scanner)."
+      - "Decide whether to pursue anything alongside (ISO 27701, SOC 2) and record the decision so scope and controls can be designed once."
+      - "Brief the leadership team (CTO, Head of Engineering, HR, Finance, Support) on what will be asked of them and when."
+      - "Announce the project to all staff in a company meeting: why, what changes for them, who to ask."
+    outputs:
+      - "Approved business case and project charter with sponsor, ISMS Manager and target dates."
+      - "Initial project plan (feeds the timeline below)."
+      - "First entry in the management review minutes or a leadership meeting record showing the decision (evidence for 5.1)."
+    clauses: ["4.4", "5.1", "7.1"]
+    tips:
+      - "Tie the project to revenue. 'Unblocks the three enterprise deals in the pipeline' sustains attention far better than 'best practice'."
+      - "Do not appoint the most junior engineer as ISMS Manager. The role needs authority to chase leaders for evidence."
+      - "Ask two or three certification bodies for indicative quotes early; their audit-day estimates help the budget."
+  - key: scope
+    title: Define context and scope
+    duration: 2–3 weeks
+    what: >-
+      Understand the organisation's context and interested parties, then draw the ISMS boundary.
+      The scope decides what will be audited and what appears on the certificate, so it is a
+      commercial decision as much as a technical one.
+    steps:
+      - "Run a context workshop with leadership: list internal and external issues (growth, remote work, cloud dependency, DPDP Act 2023, CERT-In directions, talent market, climate relevance) and record them."
+      - "List interested parties and their security-related requirements: customers (contracts, DPAs, questionnaires), regulators (CERT-In 6-hour reporting, log retention), staff, investors, cloud providers, payment processor."
+      - "Decide which requirements the ISMS will address and link each to a control, process or document."
+      - "Inventory what is in play: products, teams, locations (Pune office, remote), OCI tenancy example-prod, AWS backup account, Google Workspace, GitHub org example-co, Jira/Confluence, PagerDuty, laptops."
+      - "Draw a boundary diagram marking what is inside, what is a dependency managed through supplier controls, and what is excluded."
+      - "Write the scope statement with justified exclusions and get CEO approval."
+      - "Share the draft scope with the shortlisted certification bodies so audit-day quotes are based on the real scope."
+    outputs:
+      - "context-and-interested-parties (ISMS-DOC-02)"
+      - "isms-scope (ISMS-DOC-01), approved"
+      - "Initial asset inventory (Pahredar Clients, Accounts and assets)"
+    clauses: ["4.1", "4.2", "4.3", "4.4"]
+    tips:
+      - "Scope to what customers buy. A certificate that excludes production is worthless in a security questionnaire."
+      - "Do not exclude remote staff or the cloud tenancy to make life easier; auditors will challenge it at Stage 1."
+      - "Record the CERT-In and DPDP obligations here; they will drive several Annex A decisions later."
+  - key: gap
+    title: Gap assessment
+    duration: 2–3 weeks
+    what: >-
+      Measure where you are today against every clause of 4 to 10 and every Annex A control, so
+      the work plan is based on evidence rather than guesses. Most engineering-led SaaS companies
+      find the technical controls partly in place and the management-system clauses largely
+      missing.
+    steps:
+      - "Build a gap sheet with one row per clause and per Annex A control: current state, evidence available, gap, effort estimate, owner."
+      - "Interview the owners of each area (CTO, SRE lead, HR manager, Support lead, Finance head) for 30 to 60 minutes each."
+      - "Check technical reality, not just intentions: MFA coverage in Google Workspace, branch protection on GitHub, OCI IAM policies, backup jobs, logging retention, MDM enrolment."
+      - "Rate each item (not in place, partial, in place but not evidenced, in place and evidenced)."
+      - "Group gaps into work packages (policies, risk, HR life cycle, access, logging, suppliers, BCP, secure development)."
+      - "Estimate effort and sequence the packages into the project plan; flag anything with long lead time such as MDM rollout or supplier contract changes."
+      - "Present the result to leadership and confirm the target date still holds."
+    outputs:
+      - "Gap assessment report and work-package plan"
+      - "Draft list of candidate Annex A exclusions to test in risk treatment"
+    clauses: ["4.4", "6.1.1"]
+    tips:
+      - "Use Pahredar's endpoint scanner and SBOM scanner to get quick objective data on exposed services and vulnerable dependencies."
+      - "A gap assessment is not the risk assessment. It tells you what is missing against the standard, not which threats matter most."
+      - "Keep the gap sheet; it later becomes a useful input to the first management review."
+  - key: foundations
+    title: Build ISMS foundations
+    duration: 3–4 weeks
+    what: >-
+      Put in place the skeleton every other activity depends on: the policy, roles, document
+      control, communication and the core records you will need. Keep it lean; documentation that
+      nobody reads is a liability at audit.
+    steps:
+      - "Write the information security policy (two to three pages) with objectives framework and commitments; CEO approves and signs."
+      - "Define ISMS roles and responsibilities (top management, ISMS Manager, risk owners, control owners, internal auditor, all staff) and communicate them."
+      - "Set up document control in Confluence: a document register, owners, approvers, versions, review dates, classification labels, a restricted space for sensitive records."
+      - "Write the communication plan: what is communicated internally and externally, how often, by whom (security updates, incident notices, customer communications)."
+      - "Draft the topic-specific policies the gap assessment showed you need (access control, acceptable use, cryptography, supplier security, incident management, backup, secure development, remote working)."
+      - "Agree how evidence will be stored: a folder or Confluence page per clause or control, with naming conventions and retention."
+      - "Set up the corrective action register now so issues found during the build are tracked from day one."
+    outputs:
+      - "information-security-policy (ISMS-DOC-03), approved"
+      - "roles-and-responsibilities (ISMS-DOC-04)"
+      - "document-control-procedure (ISMS-DOC-13) and the document register"
+      - "communication-plan (ISMS-DOC-12)"
+      - "corrective-action-register (ISMS-DOC-18), opened"
+      - "Topic-specific policies (drafts)"
+    clauses: ["5.1", "5.2", "5.3", "7.4", "7.5"]
+    tips:
+      - "Write policies to match what you do or will genuinely do. An auditor tests you against your own words; every 'must' is a potential nonconformity."
+      - "One policy per topic is easier to maintain than a 60-page handbook."
+      - "Use role titles, never personal names, in documents so they survive staff changes."
+  - key: risk-assessment
+    title: Risk assessment
+    duration: 3–4 weeks
+    what: >-
+      Define how you assess risk, then apply it consistently across the scope. This is the heart of
+      the ISMS: every control decision later must trace back to a risk or a requirement.
+    steps:
+      - "Write the risk methodology: asset-based or scenario-based approach, likelihood and impact scales (for example 1 to 5 each), how they combine into a score, and the acceptance threshold leadership signs off."
+      - "Identify risks with each area owner using the asset inventory and threat sources (external attackers, insiders, supplier failure, outages, human error, legal change)."
+      - "Assign a risk owner for each risk, someone with authority to approve treatment and accept residual risk, usually a department head."
+      - "Analyse each risk: existing controls, likelihood, impact on confidentiality, integrity and availability, and score it."
+      - "Evaluate against the acceptance criteria and prioritise; expect 30 to 60 risks for a company of 45 people."
+      - "Record opportunities for the ISMS too (6.1.1), for example automating evidence collection."
+      - "Review the draft register with the CTO and CEO; make sure the top risks match their intuition or understand why they do not."
+    outputs:
+      - "risk-methodology (ISMS-DOC-05), approved"
+      - "risk-register (ISMS-DOC-07), first full version"
+    clauses: ["6.1.1", "6.1.2", "8.2"]
+    tips:
+      - "Keep scales simple and described in business terms (rupee loss, customer impact, regulatory exposure) so different owners score the same way."
+      - "Auditors test repeatability: two people using your method on the same risk should reach a similar score."
+      - "Re-run the assessment on significant change (new region, new product, acquisition) and at least yearly."
+  - key: risk-treatment
+    title: Risk treatment and Statement of Applicability
+    duration: 2–3 weeks
+    what: >-
+      Decide what to do about each risk above the threshold, choose controls, compare them with
+      Annex A, produce the Statement of Applicability and a treatment plan, and get risk owners to
+      approve the plan and accept residual risk.
+    steps:
+      - "For each risk choose a treatment option: modify (add controls), avoid (stop the activity), share (insurance, contracts, supplier) or retain (accept with justification)."
+      - "Select the controls needed, from Annex A or elsewhere, and note which risk or requirement each addresses."
+      - "Walk through all 93 Annex A controls and confirm nothing necessary was missed."
+      - "Build the SoA: for every control, applicable or not, justification for inclusion or exclusion, implementation status, and a pointer to the policy or evidence."
+      - "Write the treatment plan with actions, owners, target dates and resources, and estimate the residual risk after treatment."
+      - "Hold a sign-off meeting where risk owners approve the plan and formally accept the residual risks."
+      - "Version and approve the SoA; it is the single most referenced document in the audit."
+    outputs:
+      - "statement-of-applicability (ISMS-DOC-06), version 1.0"
+      - "risk-treatment-plan (ISMS-DOC-08)"
+      - "Updated risk-register (ISMS-DOC-07) with residual scores and acceptance records"
+    clauses: ["6.1.3", "8.3"]
+    tips:
+      - "Exclusions need a reason grounded in scope or risk, not 'too hard'. Example Co excludes nothing in A.8 and inherits data-centre controls in A.7 from OCI and AWS, citing their certifications."
+      - "Mark controls as applicable even if not fully implemented yet; status and plan are what matters."
+      - "Keep the SoA and the risk register cross-referenced so auditors can trace in both directions."
+  - key: implement
+    title: Implement controls
+    duration: 8–12 weeks (overlaps with later stages)
+    what: >-
+      Execute the treatment plan: close the technical and process gaps and make sure each control
+      produces evidence as it runs. This is where most of the effort goes.
+    steps:
+      - "Prioritise by risk and by audit-critical evidence: access control, MFA, logging, backups, vulnerability management, change management, supplier security and incident response usually come first."
+      - "Roll out or tighten technical controls: MDM on all laptops, SSO and MFA everywhere, OCI and AWS IAM least privilege, branch protection and mandatory review in GitHub, centralised logs retained 180 days in India per CERT-In."
+      - "Stand up recurring processes with calendars and owners: quarterly access reviews, monthly vulnerability review, backup restore tests, supplier reviews."
+      - "Define incident response with severity levels, PagerDuty escalation and the CERT-In 6-hour reporting path; run a tabletop exercise."
+      - "Write the business continuity and DR plan and test a restore from AWS backups."
+      - "Update HR processes: screening, contract clauses, NDAs, onboarding and offboarding checklists."
+      - "Track every action in Jira with a link to the treatment plan and close it only when evidence exists."
+      - "Use Pahredar to keep the asset inventory, SBOMs, scans and incidents current so evidence accumulates automatically."
+    outputs:
+      - "Approved topic-specific policies and procedures"
+      - "Operational records: access reviews, scan reports, backup tests, change tickets, supplier assessments, incident tabletop report"
+      - "Updated statement-of-applicability (ISMS-DOC-06) implementation status"
+    clauses: ["8.1", "8.3", "7.1", "6.3"]
+    tips:
+      - "A control without records is, for an auditor, a control that does not operate. Design evidence into each process."
+      - "Automate evidence where you can (exports, scheduled reports) rather than screenshots taken the week before the audit."
+      - "Changes to the ISMS itself (new policy, new role) go through the planned-change process of 6.3."
+  - key: awareness
+    title: Competence, awareness and training
+    duration: 2–4 weeks (then ongoing)
+    what: >-
+      Make sure people in ISMS roles are competent and that everyone knows the policy, their part
+      in it and the consequences of not following it. Auditors interview random staff, so this has
+      to be real.
+    steps:
+      - "Define required competence for each ISMS role (ISMS Manager, internal auditor, SRE, developers, support) and record how each person meets it."
+      - "Close gaps: for example ISO 27001 lead implementer or internal auditor training for the ISMS Manager, secure coding training for developers."
+      - "Run all-staff security awareness: policy walk-through, phishing, data handling, remote working, how to report an event."
+      - "Run a phishing simulation and track results."
+      - "Add security induction to onboarding and annual refreshers to the calendar."
+      - "Record attendance and completion, and keep certificates and CVs as competence evidence."
+    outputs:
+      - "competence-records (ISMS-DOC-10)"
+      - "awareness-programme (ISMS-DOC-11) with completion records"
+    clauses: ["7.2", "7.3"]
+    tips:
+      - "Short, role-specific sessions beat one long annual slideshow."
+      - "Test understanding: ask three random people where the policy is and how to report an incident, before the auditor does."
+  - key: operate
+    title: Operate and measure
+    duration: About 3 months
+    what: >-
+      Run the ISMS as designed long enough to produce a track record. Certification auditors want
+      to see controls operating over time, not freshly created. Three months is a common practical
+      minimum before Stage 2.
+    steps:
+      - "Run each recurring control at its defined frequency and file the evidence."
+      - "Set measurable security objectives with owners and targets, for example 100% MFA, critical vulnerabilities fixed within 14 days, 100% training completion."
+      - "Define metrics and report them monthly to leadership (security-metrics dashboard)."
+      - "Log incidents, events and near misses and follow the corrective action process for anything that goes wrong."
+      - "Keep the risk register alive: review it monthly and update it on change."
+      - "Hold a monthly ISMS check-in with control owners to catch slipping evidence."
+    outputs:
+      - "security-objectives (ISMS-DOC-09)"
+      - "security-metrics (ISMS-DOC-14) with at least three months of data"
+      - "Operational records accumulated for all applicable controls"
+      - "corrective-action-register (ISMS-DOC-18) entries"
+    clauses: ["6.2", "8.1", "8.2", "9.1", "10.1", "10.2"]
+    tips:
+      - "Metrics that never move or are always green are suspicious. Show a trend and an action you took because of it."
+      - "Missed evidence during this period is normal; record it as a nonconformity and fix it, which itself demonstrates clause 10."
+  - key: internal-audit
+    title: Internal audit
+    duration: 2–3 weeks
+    what: >-
+      Audit the whole ISMS (all of clauses 4 to 10 and the applicable Annex A controls) before
+      certification, using an auditor who is objective and does not audit their own work.
+    steps:
+      - "Write the internal audit programme for the three-year cycle: which areas, how often, which criteria, who audits."
+      - "Select an internal auditor: a trained staff member from outside the audited areas, or an external auditor for the first cycle in a small company where independence is hard."
+      - "Plan the audit with a schedule, interviews and sampling approach, and notify auditees."
+      - "Conduct the audit: interview owners, inspect documents and records, sample evidence, and observe controls in practice."
+      - "Report findings graded as nonconformities (major or minor), observations and opportunities for improvement."
+      - "Raise corrective actions for every nonconformity with root cause and target date, and track them in the register."
+    outputs:
+      - "internal-audit-programme (ISMS-DOC-15)"
+      - "internal-audit-report (ISMS-DOC-16)"
+      - "corrective-action-register (ISMS-DOC-18) updated"
+    clauses: ["9.2", "10.2"]
+    tips:
+      - "The internal audit must have happened, and its findings be acted on, before Stage 2; missing it is a classic major nonconformity."
+      - "A good internal audit finds real issues. A report with zero findings looks like it was not done seriously."
+      - "The ISMS Manager cannot audit the ISMS processes they run; use a peer or an external auditor for those."
+  - key: management-review
+    title: Management review
+    duration: 1–2 weeks
+    what: >-
+      Top management formally reviews the ISMS with all required inputs and makes decisions. This
+      must happen before Stage 2 and the minutes are always inspected.
+    steps:
+      - "Prepare the input pack: status of previous actions, internal and external changes, interested-party feedback, metrics and objective results, nonconformities and corrective actions, audit results, risk assessment and treatment status, improvement opportunities."
+      - "Schedule a 60 to 90 minute meeting with the CEO, CTO and other leaders."
+      - "Walk through each input, discuss and record decisions on improvements, changes to the ISMS and resource needs."
+      - "Assign actions with owners and dates and add them to the corrective action register or project tracker."
+      - "Approve and file the minutes."
+    outputs:
+      - "management-review-minutes (ISMS-DOC-17)"
+      - "Actions in corrective-action-register (ISMS-DOC-18)"
+    clauses: ["9.3", "5.1", "10.1"]
+    tips:
+      - "Use an agenda that mirrors the required inputs so nothing is missed; auditors check each input."
+      - "Record decisions, not just discussion. 'Noted' is not a decision."
+  - key: choose-cb
+    title: Choose a certification body
+    duration: 2–4 weeks (start in parallel, around month 2–3)
+    what: >-
+      Select an accredited certification body (CB), agree scope and audit days, and book Stage 1
+      and Stage 2 dates. Good CBs book up months ahead, so start early.
+    steps:
+      - "Shortlist three CBs that are accredited for ISO/IEC 27001:2022 by a body that is a signatory to the IAF multilateral recognition arrangement, such as NABCB in India, UKAS in the UK or ANAB in the US."
+      - "Verify accreditation independently on the accreditation body's website or the IAF CertSearch database, not just the CB's marketing."
+      - "Send each the scope, headcount, number of sites, and a short description of technology and complexity, and request a quote for the full three-year cycle."
+      - "Compare audit days (they should be similar if based on IAF MD 5), auditor experience with SaaS and cloud, travel costs, and remote-audit options."
+      - "Sign the contract and agree Stage 1 and Stage 2 dates, typically 2 to 6 weeks apart."
+    outputs:
+      - "Signed certification agreement and three-year audit programme from the CB"
+      - "Confirmed Stage 1 and Stage 2 dates"
+    clauses: ["4.3"]
+    tips:
+      - "Be wary of certificates offered quickly with very few audit days or from unaccredited bodies; customers increasingly check."
+      - "A CB cannot also consult for you; if a consultant offers both, that is a red flag."
+  - key: stage1
+    title: Stage 1 audit
+    duration: 1–2 auditor-days, then 2–6 weeks to Stage 2
+    what: >-
+      The certification body reviews your documentation and readiness: is the ISMS designed
+      correctly and are you ready for the full audit? Stage 1 is often partly remote.
+    steps:
+      - "Send the requested documents in advance: scope, policy, risk methodology, risk register, SoA, treatment plan, objectives, internal audit report, management review minutes."
+      - "Prepare a short opening presentation: company, product, scope boundary, architecture and key risks."
+      - "Walk the auditor through the mandatory documented information and how processes link together."
+      - "Answer questions on scope, context, legal requirements and planning for Stage 2."
+      - "Receive the Stage 1 report listing areas of concern that could become nonconformities at Stage 2."
+      - "Fix every area of concern before Stage 2 and keep evidence of the fix."
+    outputs:
+      - "Stage 1 report from the CB"
+      - "Actions for areas of concern in corrective-action-register (ISMS-DOC-18)"
+    clauses: ["4.3", "5.2", "6.1.2", "6.1.3", "9.2", "9.3"]
+    tips:
+      - "Treat Stage 1 concerns as mandatory homework; the Stage 2 auditor will check every one."
+      - "If Stage 1 finds you not ready, it is better to move Stage 2 than to fail it."
+  - key: stage2
+    title: Stage 2 certification audit
+    duration: About 4–6 auditor-days on site or remote, then 4–8 weeks to certificate
+    what: >-
+      The main audit: the auditor tests whether the ISMS is implemented and effective, sampling
+      evidence across all clauses and a selection of Annex A controls and interviewing people at
+      every level.
+    steps:
+      - "Agree the audit plan: who is interviewed when, which areas, which systems."
+      - "Prepare evidence folders by clause and control, and ensure owners are available and know where their evidence is."
+      - "Opening meeting with top management present."
+      - "Support interviews and live demonstrations: access reviews, Google Workspace MFA settings, GitHub branch protection, OCI IAM, backup restore records, incident tickets."
+      - "Track auditor requests in a shared list and respond quickly."
+      - "Closing meeting: findings are presented and graded; agree the timeline for corrective action plans."
+      - "Submit root cause and corrective action plans for any nonconformities within the CB's deadline (often 30 to 90 days, majors closed and verified before certification)."
+      - "Receive the certificate once the CB's independent technical review approves the recommendation."
+    outputs:
+      - "Stage 2 audit report"
+      - "Corrective action plans in corrective-action-register (ISMS-DOC-18)"
+      - "ISO/IEC 27001:2022 certificate (valid for three years, subject to surveillance)"
+    clauses: ["4.1", "5.1", "6.1.3", "7.2", "8.1", "9.1", "9.2", "9.3", "10.2"]
+    tips:
+      - "Answer the question asked, show the evidence, and do not volunteer speculation. 'I will check and come back' is fine."
+      - "Never create or backdate records during the audit."
+      - "Check the certificate scope wording before it is issued; changing it later costs time."
+  - key: surveillance
+    title: Surveillance audits (years 1 and 2)
+    duration: About one third of the initial audit time each year
+    what: >-
+      Keep the ISMS running and pass annual surveillance audits, which sample a subset of the ISMS
+      and always cover internal audit, management review, corrective actions and changes.
+    steps:
+      - "Keep the ISMS calendar running: recurring controls, monthly metrics, quarterly access reviews, annual risk assessment refresh, training."
+      - "Run the internal audit programme so that all areas are covered over the cycle."
+      - "Hold at least one management review per year before each surveillance audit."
+      - "Close the previous audit's findings and verify effectiveness."
+      - "Tell the CB about significant changes (scope, headcount, new sites, acquisitions) in advance."
+      - "Host the surveillance audit and close any findings."
+    outputs:
+      - "Updated risk-register, statement-of-applicability, security-metrics"
+      - "Annual internal-audit-report and management-review-minutes"
+      - "Surveillance audit reports"
+    clauses: ["8.2", "9.1", "9.2", "9.3", "10.1", "10.2"]
+    tips:
+      - "The real test of an ISMS is year two, when the project energy is gone. Put recurring tasks in calendars and Jira, not in people's heads."
+      - "Missing a surveillance audit can lead to suspension of the certificate."
+  - key: recertification
+    title: Recertification (year 3)
+    duration: About two thirds of the initial audit time, before the certificate expires
+    what: >-
+      A full reassessment of the whole ISMS before the three-year certificate expires, starting a
+      new cycle. It looks back at performance over the whole cycle.
+    steps:
+      - "Plan the recertification date with the CB well before expiry so a new certificate can be issued without a gap."
+      - "Review the full cycle: are all areas audited internally, are all findings closed, has the ISMS improved?"
+      - "Refresh the scope, context, risk assessment and SoA for the next cycle."
+      - "Host the recertification audit and close findings in time for the decision before expiry."
+      - "Consider the next step: ISO 27701 for privacy, extending scope to new products, or aligning SOC 2."
+    outputs:
+      - "Recertification audit report and new three-year certificate"
+      - "Updated three-year internal-audit-programme (ISMS-DOC-15)"
+    clauses: ["4.3", "6.1.2", "9.2", "9.3", "10.1"]
+    tips:
+      - "Majors at recertification must be closed before expiry or the certificate lapses and you start again from Stage 1."
+      - "Use the cycle's metrics trends in the management review to show continual improvement."
+
+audits:
+  - title: Stage 1 versus Stage 2
+    text: >-
+      Initial certification is always in two stages. Stage 1 is a readiness and documentation
+      review: the auditor confirms the scope, understands the business and its legal context,
+      checks that the mandatory documented information exists and is coherent, sees that internal
+      audit and management review have happened, and plans Stage 2. It can be partly remote and
+      usually ends with a list of areas of concern rather than formal nonconformities. Stage 2 is
+      the evaluation of implementation and effectiveness: interviews at all levels, inspection of
+      records, sampling and observation across all of clauses 4 to 10 and the applicable Annex A
+      controls. Stage 2 must follow Stage 1 closely enough that Stage 1 conclusions still hold,
+      typically two to six weeks, rarely more than a few months.
+    items:
+      - "Stage 1 focus: scope, context, policy, risk methodology and results, SoA, objectives, internal audit, management review, readiness."
+      - "Stage 2 focus: does what is written actually happen, consistently, and does it work?"
+      - "Stage 1 concerns not fixed by Stage 2 commonly become nonconformities."
+  - title: What auditors sample and how
+    text: >-
+      Auditors cannot see everything, so they sample. They pick a few items from each population
+      and test them in depth, and they follow audit trails across processes (for example, from a
+      risk in the register to its control in the SoA, to the policy, to the operational records,
+      to the metric reported to management). Expect them to ask for lists and then choose items
+      themselves.
+    items:
+      - "People: leavers and joiners in the period, checking screening, contracts, training, account creation and timely removal."
+      - "Access: a sample of user accounts in Google Workspace, GitHub, OCI and AWS checked against the latest access review and HR records."
+      - "Changes: a handful of production deployments or pull requests checked for review, approval and testing."
+      - "Vulnerabilities: a few critical or high findings traced from detection to fix within the policy deadline."
+      - "Incidents: the incident log and two or three tickets with root cause and lessons learned."
+      - "Suppliers: the supplier register and the assessment and contract of key suppliers such as the cloud providers."
+      - "Backups and continuity: backup logs and the most recent restore test and DR exercise."
+      - "Interviews: the CEO on leadership and risk, the ISMS Manager on processes, control owners on their controls, random staff on awareness and incident reporting."
+  - title: Audit duration and IAF MD 5
+    text: >-
+      Audit time is not negotiated freely. Accredited certification bodies calculate it using IAF
+      Mandatory Document 5 (IAF MD 5), which sets a base number of auditor-days from the effective
+      number of personnel working under the ISMS, then adjusts it up or down for complexity: the
+      type of business and its regulatory exposure, the number of sites, the IT environment,
+      reliance on outsourcing, the extent of development, and how mature the ISMS already is. Part-
+      time staff and contractors count in proportion to the hours they work. For a company of
+      around 45 people with one office, remote staff and a moderately complex cloud environment,
+      the initial certification (Stage 1 plus Stage 2) typically lands in the region of 6 to 8
+      auditor-days in total, with Stage 1 taking around a quarter to a third of that. Each
+      surveillance audit is roughly one third of the initial effort and recertification roughly
+      two thirds. Treat these as orientation, not a quote; the certification body applies the
+      current table and justifies its adjustments in writing.
+    items:
+      - "Quotes from different accredited bodies for the same scope should show similar audit days; a much lower figure deserves a question."
+      - "Remote auditing is allowed within limits; the CB decides how much and explains it in the audit plan."
+      - "Headcount, sites and scope changes must be reported to the CB because they change audit time."
+  - title: Nonconformities, major and minor
+    text: >-
+      A nonconformity is a failure to meet a requirement of the standard or of your own ISMS. A
+      major nonconformity is one that affects the capability of the ISMS to achieve its intended
+      results, or raises significant doubt that a requirement is being met at all: for example no
+      internal audit was performed, no management review, no risk assessment, the SoA missing, or
+      a systemic failure such as access reviews never happening across the board. A minor
+      nonconformity is an isolated lapse that does not undermine the system: one leaver whose
+      account was removed late, one policy past its review date, one training record missing.
+      Several related minors in the same area can be graded as a major. Observations and
+      opportunities for improvement are not nonconformities and do not need formal action, but
+      wise organisations respond to them.
+    items:
+      - "Majors at initial certification: the certificate is not issued until corrective action is taken and verified, often by a short follow-up audit or document review."
+      - "Minors: you submit an accepted root cause and corrective action plan within the CB's deadline; implementation is checked at the next audit."
+      - "A good response has containment (fix the instance), root cause (why it happened), corrective action (stop it happening again), and an effectiveness check."
+      - "Record every finding in the corrective-action-register (ISMS-DOC-18) with evidence of closure."
+  - title: Surveillance and recertification cadence
+    text: >-
+      A certificate is valid for three years. The first surveillance audit must take place within
+      twelve months of the Stage 2 certification decision date; the second follows about a year
+      later. Surveillance samples part of the ISMS but always looks at internal audit, management
+      review, corrective actions from previous findings, complaints, changes and the use of the
+      certificate and logo. Recertification happens before expiry and covers the whole ISMS again,
+      with a review of performance across the full cycle.
+    items:
+      - "Year 0: Stage 1 and Stage 2, certificate issued."
+      - "Year 1: surveillance audit 1."
+      - "Year 2: surveillance audit 2."
+      - "Year 3: recertification audit before expiry, new certificate."
+      - "Missing a surveillance date or not closing majors can lead to suspension or withdrawal."
+  - title: Choosing an accredited certification body
+    text: >-
+      Only certificates issued under accreditation carry broad international recognition. The
+      certification body should be accredited for ISO/IEC 27001 by a national accreditation body
+      that is a signatory of the IAF multilateral recognition arrangement, for example NABCB in
+      India, UKAS in the United Kingdom, ANAB in the United States or DAkkS in Germany, and its
+      certificates should carry that accreditation mark. Unaccredited certificates are cheap and
+      quick, and often rejected by enterprise procurement teams.
+    items:
+      - "Verify accreditation on the accreditation body's directory and look up issued certificates in IAF CertSearch."
+      - "Check that the accreditation scope covers ISO/IEC 27001 and that the CB has auditors with SaaS and cloud experience."
+      - "Ask how they calculate audit days and how they handle remote auditing and multi-year pricing."
+      - "Ensure independence: a CB must not provide consultancy on the ISMS it certifies."
+      - "Consider auditor continuity and language, and the CB's reputation with your target customers and regions."
+
+roles:
+  - title: Top management (CEO and leadership team)
+    text: >-
+      Own the ISMS. At Example Co this is the CEO with the leadership team. They set direction,
+      provide resources and are personally interviewed in Stage 2.
+    items:
+      - "Approve the information security policy, scope, risk acceptance criteria and objectives."
+      - "Provide budget, people and time; remove blockers."
+      - "Make sure security is part of business processes such as product planning, hiring and supplier selection."
+      - "Chair the management review at least annually and make decisions on improvements."
+      - "Communicate the importance of security to all staff."
+  - title: ISMS Manager
+    text: >-
+      Runs the ISMS day to day and reports its performance to top management. In a company of 45
+      this is usually one person part-time to full-time, supported by owners across the business.
+    items:
+      - "Maintain the scope, policies, risk methodology, SoA, document register and ISMS calendar."
+      - "Coordinate risk assessments and treatment planning with risk owners."
+      - "Track control operation and evidence, metrics and objectives."
+      - "Coordinate internal audits, management reviews and corrective actions."
+      - "Serve as the main contact for the certification body and customer security questionnaires."
+  - title: Risk owners
+    text: >-
+      Leaders with authority and accountability to manage specific risks, for example the CTO for
+      platform risks, the HR manager for people risks, the Finance head for fraud and supplier
+      payment risks.
+    items:
+      - "Agree risk scores and choose treatment options."
+      - "Approve treatment plans and formally accept residual risk."
+      - "Review their risks when things change and at least yearly."
+  - title: Control owners
+    text: >-
+      The people who run individual controls and produce their evidence, for example the SRE lead
+      for backups and logging, the Head of Engineering for change management and secure development,
+      the Support lead for customer data handling.
+    items:
+      - "Operate the control at the defined frequency."
+      - "Keep evidence complete and filed where the auditor can find it."
+      - "Report failures and propose improvements; raise corrective actions."
+      - "Explain the control to auditors during interviews and demonstrations."
+  - title: Internal auditor
+    text: >-
+      Provides an objective check of the ISMS. Can be a trained employee from another area or an
+      external auditor contracted for the purpose.
+    items:
+      - "Plan and conduct audits according to the internal audit programme."
+      - "Stay objective and impartial; never audit their own work."
+      - "Report findings with evidence and grade them consistently."
+      - "Follow up corrective actions and verify their effectiveness."
+  - title: All staff and contractors
+    text: >-
+      Everyone working under the ISMS has responsibilities, and auditors interview a random sample.
+    items:
+      - "Know and follow the information security policy and topic policies relevant to their role."
+      - "Complete induction and annual awareness training."
+      - "Protect company devices, accounts and data, including when working remotely."
+      - "Report security events, weaknesses and incidents promptly through the agreed channel."
+
+timeline:
+  - title: Month 1 — Decide, scope and assess
+    text: >-
+      Example Co's CEO approves the business case in the first week and names the ISMS Manager.
+      Context workshop, interested parties and scope follow, and the gap assessment runs in parallel
+      in weeks 3 and 4.
+    items:
+      - "Business case, charter and project plan approved."
+      - "context-and-interested-parties and isms-scope drafted and approved."
+      - "Gap assessment completed and presented."
+      - "Indicative quotes requested from three accredited certification bodies."
+  - title: Month 2 — Foundations and risk methodology
+    text: >-
+      The skeleton goes in: policy, roles, document control and communication, plus the risk method.
+    items:
+      - "information-security-policy approved and published; roles-and-responsibilities communicated."
+      - "document-control-procedure and document register in Confluence."
+      - "risk-methodology approved; risk identification workshops start."
+      - "Certification body selected; Stage 1 and Stage 2 dates provisionally booked for months 7 and 8."
+  - title: Month 3 — Risk assessment, treatment and SoA
+    text: >-
+      Risks are identified and scored, treatment decided and the first SoA approved.
+    items:
+      - "risk-register version 1 with about 40 risks and owners."
+      - "statement-of-applicability and risk-treatment-plan approved by risk owners."
+      - "Topic-specific policies drafted and reviewed."
+      - "Competence requirements defined; ISMS Manager and internal auditor training booked."
+  - title: Months 3 to 5 — Implement controls
+    text: >-
+      The heaviest phase. Technical and process gaps are closed in priority order and recurring
+      controls start producing records.
+    items:
+      - "MDM on all laptops, MFA enforced everywhere, OCI and AWS IAM reviewed, GitHub branch protection mandatory."
+      - "Central logging with 180-day retention; vulnerability management and SBOM scanning running via Pahredar."
+      - "Incident response procedure with CERT-In reporting path; tabletop exercise held."
+      - "BCP/DR plan written and a restore from AWS backups tested."
+      - "HR life cycle updated: screening, NDAs, onboarding and offboarding checklists."
+      - "All-staff awareness training and first phishing simulation completed."
+  - title: Months 4 to 6 — Operate and measure
+    text: >-
+      The ISMS runs for about three months to build a track record before Stage 2.
+    items:
+      - "security-objectives set; security-metrics reported monthly to leadership."
+      - "First quarterly access review completed and evidenced."
+      - "Monthly ISMS check-ins with control owners; corrective actions logged."
+  - title: Month 6 — Internal audit and management review
+    text: >-
+      The full ISMS is audited internally, findings are actioned, and leadership reviews the
+      system.
+    items:
+      - "internal-audit-programme approved; internal audit conducted by an external auditor or trained peer."
+      - "internal-audit-report issued; corrective actions raised and the majority closed."
+      - "management-review-minutes recording decisions and actions."
+  - title: Month 7 — Stage 1 audit
+    text: >-
+      The certification body reviews documentation and readiness, and areas of concern are fixed.
+    items:
+      - "Stage 1 audit (about 1.5 to 2 auditor-days)."
+      - "Areas of concern closed with evidence within two to four weeks."
+  - title: Month 8 — Stage 2 audit
+    text: >-
+      The certification audit tests implementation and effectiveness across the ISMS.
+    items:
+      - "Stage 2 audit (about 4 to 6 auditor-days, part on site in Pune, part remote)."
+      - "Corrective action plans for any nonconformities submitted."
+  - title: Month 9 — Certificate and handover to business as usual
+    text: >-
+      The certification body completes its technical review and issues the certificate. The ISMS
+      moves from project to routine.
+    items:
+      - "Certificate issued; scope wording checked; certificate shared with sales and customers."
+      - "ISMS calendar for the next 12 months published, with the first surveillance audit before the anniversary."
+      - "Retrospective: what to simplify and automate for year one."
+  - title: Faster or slower variants
+    text: >-
+      A company with strong engineering hygiene and existing SOC 2 controls can compress this to
+      about six months by overlapping implementation and operation. A company starting with no
+      MFA, no MDM and no documented processes should plan for nine to twelve months. The three-
+      month operating period is the hardest to compress because it produces the evidence.
+
+faq:
+  - title: Can a small company really do ISO 27001?
+    text: >-
+      Yes. The standard scales with the organisation; a 20 to 50 person company runs the same
+      clauses with fewer documents, simpler risk methods and fewer people in each role. What it
+      cannot avoid is the time: the ISMS Manager, leadership and control owners must give real
+      hours, and one person often holds several roles. Keep processes lightweight and automate
+      evidence collection.
+  - title: What drives the cost?
+    text: >-
+      There is no fixed price. The main drivers are internal people time (usually the largest
+      cost), certification body audit days (driven by headcount and complexity through IAF MD 5,
+      plus travel), any consultant or compliance platform, training and certification of the ISMS
+      Manager and internal auditor, an external internal auditor if used, and technical gaps that
+      need tools such as MDM, logging or scanning. Narrower scope and better existing hygiene
+      reduce all of them; low-cost unaccredited certificates save money but may not be accepted
+      by customers.
+  - title: Can we exclude Annex A controls?
+    text: >-
+      Yes, when the control is not needed given your scope and risk, and the SoA records a
+      justification. Typical examples are data-centre physical controls for a cloud-only company,
+      or outsourced development if you never outsource development. You cannot exclude any of
+      clauses 4 to 10, and you cannot exclude a control just because it is inconvenient or not yet
+      implemented; in that case mark it applicable with a plan.
+  - title: Do we need all 93 controls fully implemented before Stage 2?
+    text: >-
+      Applicable controls should be implemented and operating, with evidence. Auditors may accept
+      a small number in progress if the risk is understood, the treatment plan has realistic dates
+      and the risk owner accepted the interim residual risk, but core controls such as access
+      control, logging, backups, incident management and vulnerability management must be working.
+  - title: How long must we keep records?
+    text: >-
+      The standard does not set retention periods; you decide them based on legal, contractual and
+      business needs, write them down, and follow them. A practical minimum is to keep ISMS
+      records for at least the three-year certification cycle so auditors can see the full history.
+      Indian context adds specific requirements, for example CERT-In directions require ICT system
+      logs to be kept for 180 days within India, and other laws or contracts may require longer.
+  - title: How does ISO 27001 relate to SOC 2?
+    text: >-
+      SOC 2 is an attestation report by a CPA firm against the AICPA Trust Services Criteria, most
+      common with US customers; ISO 27001 is a certification against an international standard,
+      preferred in Europe, India and much of Asia. They overlap heavily, perhaps 70 to 80 percent
+      of controls, so a well-designed ISMS supports both. Key differences: ISO 27001 requires the
+      management system (risk process, internal audit, management review) and gives a public
+      certificate; SOC 2 Type II tests operating effectiveness over a period and gives a detailed
+      restricted report. Many SaaS companies do ISO 27001 first and add SOC 2 when US demand grows.
+  - title: How long does certification take?
+    text: >-
+      From a standing start, six to nine months is typical for a 45-person SaaS company, with about
+      three months of the ISMS running before Stage 2. Then add four to eight weeks after Stage 2
+      for corrective action plans and the certification body's decision.
+  - title: Do we need a consultant?
+    text: >-
+      No. Many small companies succeed with a capable ISMS Manager, good templates (such as those in
+      the Pahredar Standards library) and lead implementer training. A consultant can speed up the
+      first cycle and help with the risk method and internal audit, but the organisation must own
+      the ISMS; auditors notice when nobody internally understands it.
+  - title: Who can do our internal audit?
+    text: >-
+      Anyone competent and objective. In a small company, a trained employee from another
+      department, a peer from a partner company, or an external auditor can do it. The ISMS Manager
+      should not audit the processes they run. Keep evidence of the auditor's competence such as an
+      internal auditor or lead auditor course certificate.
+  - title: How often do we have to redo the risk assessment?
+    text: >-
+      At planned intervals you define (yearly is common) and whenever significant changes happen,
+      such as a new product, new cloud region, acquisition, major supplier change or significant
+      incident. Keep each version so you can show how risks changed over time.
+  - title: Does the certificate cover our cloud providers?
+    text: >-
+      No. Your certificate covers your ISMS and your use of the cloud. Your providers have their
+      own certifications, which you review and rely on as part of supplier and cloud-service
+      controls. You remain responsible for your side of the shared responsibility model:
+      identities, configuration, data, applications and how you monitor them.
+  - title: What happens if we fail Stage 2?
+    text: >-
+      Strictly you do not fail; you receive nonconformities. Minors need accepted corrective
+      action plans. Majors must be corrected and verified before the certificate can be issued,
+      which may require a follow-up visit. If corrective action takes too long, typically beyond
+      six months, the certification body may require Stage 2 to be repeated.
+  - title: Can remote-first companies get certified?
+    text: >-
+      Yes. Scope includes remote working, and controls focus on device management, identity, secure
+      remote access, home-working guidance and awareness. Audits can be partly or wholly remote if
+      the certification body agrees and the technology supports it, but auditors may still visit
+      the office.
+  - title: Should we add ISO 27701 for privacy?
+    text: >-
+      If you process personal data for customers, especially with obligations under the DPDP Act
+      2023 or the GDPR, 27701 provides a certifiable privacy management system that reuses most of
+      your ISMS processes. Many companies add it in the first surveillance year once 27001 is stable,
+      often with the same certification body to combine audits.
+  - title: Can we use the ISO logo or say we are ISO certified?
+    text: >-
+      You may say you are certified to ISO/IEC 27001:2022 for the stated scope and use the
+      certification body's mark under its rules. You may not use the ISO logo itself, and you must
+      not suggest that the certificate covers products or parts of the business outside the scope.

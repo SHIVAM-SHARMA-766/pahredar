@@ -1,0 +1,253 @@
+id: "4.2"
+summary: >-
+  Identify the people and organisations that have a stake in your information
+  security — customers, regulators, employees, investors, suppliers, insurers,
+  the certification body and others — work out what each of them actually
+  requires from you, and decide which of those requirements the ISMS will
+  address. Requirements can be legal (DPDP Act, CERT-In directions),
+  contractual (MSA security schedules, DPAs, SLAs) or expectations you choose
+  to commit to (a published security page). The 2022 revision also expects you
+  to decide how these requirements are handled through the ISMS, so each one
+  should point to a control, process or decision. Keep the list current; it
+  feeds the scope, risk assessment and objectives.
+intent: >-
+  Security exists to meet somebody's needs. Without knowing who depends on
+  you and what they have been promised, you cannot tell which risks matter,
+  which controls are obligations rather than nice-to-haves, or whether the
+  ISMS is succeeding. It is also how you avoid nasty surprises — a contract
+  clause promising 24-hour breach notification that nobody in Operations
+  knows about.
+requirements:
+  - Identify the interested parties relevant to the ISMS (external and internal).
+  - Determine the relevant information security requirements of each party — legal, regulatory, contractual and stated expectations.
+  - Decide which of these requirements will be addressed through the ISMS, and record how (control, process, policy, objective).
+  - Feed the requirements into the scope (4.3), the risk assessment and treatment (6.1), objectives (6.2) and the Statement of Applicability.
+  - Monitor and review the parties and their requirements, including at management review, where changes in needs and expectations of interested parties are an input.
+  - Keep evidence of the analysis; legal, regulatory and contractual requirements also need to be identified and kept up to date under control A.5.31.
+risks:
+  - A contractual obligation (notification time, data residency, right to audit, encryption standard) is breached because nobody turned it into a control.
+  - A regulator's requirement (CERT-In 6-hour reporting, 180-day log retention in India, DPDP breach notification to the Data Protection Board) is missed.
+  - Employees' or customers' personal data is handled in ways that breach the DPDP Act consent and purpose rules.
+  - Customer security questionnaires are answered inconsistently because no one source of truth exists.
+  - The cyber insurance claim is denied because the warranted controls (MFA, offline backups) were not in place.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance, Legal_and_compliance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 4.2 is mandatory and cannot be excluded. You choose which
+    interested parties are relevant and which of their requirements the ISMS
+    will address — but a deliberate decision not to address a legal or
+    contractual requirement is rarely defensible and should be documented with
+    the reason and the risk owner's acceptance.
+  examples:
+    - "Relevant: enterprise customers (MSA security schedule), Data Protection Board of India (DPDP Act), CERT-In, employees, OCI/AWS (shared-responsibility terms), cyber insurer."
+    - "Usually not relevant for the ISMS: the local municipality (no information security requirements), unless it is a party to a data-sharing agreement."
+implement:
+  small:
+    - Brainstorm interested parties with the CEO and CTO using a checklist - customers, prospects, employees, contractors, investors/board, regulators (CERT-In, Data Protection Board), cloud and SaaS suppliers, insurers, auditors/certification body, partners, the public.
+    - For each party, write two or three concrete requirements with their source ("MSA §9.2 — notify security incidents within 24 hours").
+    - Read your top 5–10 customer contracts and DPAs and extract every security clause into the register; this is where most real requirements live.
+    - Mark each requirement "addressed by" — a policy, an Annex A control, a process, an objective — or explicitly "not addressed" with the reason.
+    - Keep it in section 2 of the Context and Interested Parties register (ISMS-DOC-02) and review it yearly and when a major contract or law changes.
+  growing:
+    - Ask Sales/Legal to flag non-standard security clauses during contract review and add them to the register before signature.
+    - Maintain a legal and regulatory requirements register (A.5.31) and link it to the interested-parties register instead of duplicating.
+    - Collect expectations from customer security questionnaires and recurring audit requests; the same questions repeatedly mean an implicit requirement.
+    - Classify each requirement - mandatory (law/contract) or voluntary (expectation we commit to) — so the risk owner knows which can be traded off.
+    - Assign an owner per party (e.g. Support lead for customers' support expectations, HR manager for employees) who keeps requirements current.
+  enterprise:
+    - Run a contract obligation management tool that extracts security clauses from contracts and maps them to controls.
+    - Maintain a single regulatory library across jurisdictions with legal sign-off and change alerts.
+    - Hold periodic stakeholder engagements (customer advisory boards, regulator meetings, works council) and record the security expectations raised.
+    - Report compliance status against interested-party requirements to the security committee with KPIs (e.g. % contractual obligations with a mapped control).
+  examples:
+    - title: Interested parties register rows (excerpt)
+      text: One row per party-requirement pair, with source and how it is addressed.
+      code: |
+        | ID | Party | Requirement | Source | Type | Addressed by |
+        |----|-------|-------------|--------|------|--------------|
+        | IP-01 | Enterprise customers | Notify security incidents within 24h | MSA §9.2 | Contract | IR procedure, A.5.24–5.26 |
+        | IP-02 | Enterprise customers | Data stored only in India | MSA §11.1 | Contract | Scope (OCI ap-mumbai-1, AWS ap-south-1), A.5.23 |
+        | IP-05 | CERT-In | Report specified incidents within 6h; keep ICT logs 180 days in India | CERT-In directions 2022 | Law | IR runbook, A.8.15 log retention 180d |
+        | IP-06 | Data Protection Board | Notify personal data breaches; lawful processing | DPDP Act 2023 | Law | Privacy notice, IR procedure, A.5.34 |
+        | IP-09 | Cyber insurer | MFA on email/remote access; offline backups | Policy warranties | Contract | A.8.5, A.8.13 |
+        | IP-11 | Employees | Privacy of HR data; clear rules on monitoring | DPDP Act, expectations | Law/expectation | HR privacy notice, A.6.x |
+    - title: Extract security clauses from contracts quickly
+      text: >-
+        Search the contract folder for typical security keywords, then read each hit in context
+        and record it in the register. A text search is a starting point, not a substitute for reading.
+      code: |
+        # Contracts exported as PDF to ./contracts
+        for f in contracts/*.pdf; do
+          pdftotext "$f" - | grep -n -i -E \
+            'breach|incident|notif|encrypt|audit|residen|subprocessor|ISO 27001|SOC 2|penetration|retention|delete' \
+            | sed "s|^|$(basename "$f"): |"
+        done > clause-hits.txt
+        wc -l clause-hits.txt
+    - title: Recording a requirement you decide not to address
+      text: >-
+        "IP-14 — Prospect B asks for on-premise key management (BYOK with their HSM). Not addressed
+        in the current ISMS: product does not support it; risk of losing the deal accepted by CEO on
+        2026-04-10; revisit when product roadmap item PRD-212 ships."
+maturity:
+  - level: 0
+    name: None
+    text: No list of interested parties; contractual and legal security obligations are unknown to the people who must meet them.
+  - level: 1
+    name: Informal
+    text: Founders know the main customers and laws, but requirements are not written down or traced to controls.
+  - level: 2
+    name: Defined
+    text: A register of interested parties and their requirements exists with sources, and each requirement says how it is addressed.
+  - level: 3
+    name: Managed
+    text: The register is fed by contract review and regulatory watch, owned per party, reviewed at management review, and linked to the SoA and risk register.
+  - level: 4
+    name: Optimised
+    text: Obligations are managed as data with automated mapping to controls and compliance KPIs; stakeholder feedback is actively sought and used to improve the ISMS.
+documents:
+  - slug: context-and-interested-parties
+    mandatory: false
+    why: Holds the interested-parties register — the auditor's primary evidence that parties and requirements were identified and that each requirement is addressed.
+  - slug: isms-scope
+    mandatory: true
+    why: The scope must take the requirements into account; data-residency and contractual commitments often determine what is in scope.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Legal and contractual requirements are one of the justifications for including controls; the auditor cross-checks them.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Show that changes in interested parties' needs and expectations are reviewed by top management.
+evidence:
+  - id: ip-register
+    name: Interested parties and requirements register
+    type: document
+    good: >-
+      Lists each relevant interested party with specific requirements, their source (contract
+      clause, law, questionnaire), whether mandatory or voluntary, and how each is addressed
+      through the ISMS; dated, owned and reviewed.
+    collect:
+      - Export section 2 of the Context and Interested Parties register (ISMS-DOC-02).
+      - Include the version history and last review date.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions for 3 years
+    sample: |
+      | Party | Requirement | Source | Addressed by | Owner |
+      |---|---|---|---|---|
+      | Customer: Acme Bank | Annual pen test report shared | MSA Sch.3 §4 | A.8.8, pen test plan | CTO |
+      | CERT-In | 6h incident report | Directions 28-Apr-2022 | IR runbook step 4 | ISMS Manager |
+      | Employees | HR data confidentiality | DPDP Act; HR policy | A.5.34, HR access group | HR manager |
+  - id: contract-clause-log
+    name: Contract security clause extraction
+    type: record
+    good: A log showing that security clauses of customer and supplier contracts were read and recorded, including non-standard clauses flagged during contract review.
+    collect:
+      - Export the contract review tracker filtered to security clauses.
+      - Sample 3 recent contracts and check their clauses appear in the register.
+    frequency: per-event
+    owner: Finance head (contract owner) with ISMS Manager
+    retention: Life of contract plus 3 years
+    sample: |
+      | Contract | Signed | Security clause | Standard? | Register ID |
+      |---|---|---|---|---|
+      | Acme Bank MSA | 2026-01-20 | Incident notice 24h | Yes | IP-01 |
+      | Acme Bank MSA | 2026-01-20 | Right to audit annually, 30 days notice | No | IP-12 |
+      | Globex DPA | 2026-03-02 | Subprocessor change notice 30 days | Yes | IP-07 |
+  - id: legal-register
+    name: Legal and regulatory requirements register
+    type: document
+    good: Lists applicable laws and regulations (DPDP Act 2023, IT Act 2000 and rules, CERT-In directions, sector rules for customers) with the obligation, owner and how it is met; reviewed at least yearly.
+    collect:
+      - Export the legal register with its last review date and reviewer.
+    frequency: annual
+    owner: ISMS Manager with legal counsel
+    retention: 3 years
+    sample: |
+      | Law | Obligation | Owner | Met by |
+      |---|---|---|---|
+      | CERT-In directions 2022 | ICT logs kept 180 days within India | SRE lead | OCI Logging retention 190d, ap-mumbai-1 |
+      | DPDP Act 2023 | Breach notice to Board and affected principals | ISMS Manager | IR procedure §7 |
+      | IT Act 2000 s.43A | Reasonable security practices for sensitive data | CTO | ISO 27001 ISMS |
+  - id: requirement-trace
+    name: Requirement-to-control traceability
+    type: export
+    good: Every mandatory requirement maps to at least one control, process or objective, and the mapped item exists and is operating (spot-check evidence linked).
+    collect:
+      - Export the register's "addressed by" column joined with the SoA control status.
+      - List any mandatory requirement without a mapping (should be zero).
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Mandatory requirements: 22 · mapped: 22 · mapped to implemented control: 20
+      Gaps: IP-12 right-to-audit process (procedure drafted, due 2026-06-30);
+      IP-15 annual DR test report to customers (first test scheduled 2026-05).
+  - id: mr-ip-input
+    name: Management review input on interested parties
+    type: record
+    good: Management review minutes record changes in interested parties' needs (new laws, new contract terms, customer feedback) with decisions.
+    collect:
+      - Extract the relevant agenda item from the latest management review minutes.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-01 item 3: Two new enterprise customers require SOC 2 Type II in addition to ISO 27001.
+      Decision: CEO approves SOC 2 readiness assessment in FY27 budget (₹{{6,00,000}}); owner CTO.
+audit:
+  questions:
+    - Who are the interested parties relevant to your ISMS, and how did you decide?
+    - What does your biggest customer require from you in terms of security, and where is that written?
+    - Show me how this contractual requirement (pick one) is met in practice.
+    - Which laws and regulations apply to your information security, and who keeps that list current?
+    - How do new contracts with non-standard security clauses reach the ISMS team?
+    - Are there requirements you have decided not to address? Who accepted that?
+    - How do you learn about changes in what interested parties expect?
+  inspect:
+    - The interested-parties register and legal register.
+    - A sample of customer contracts/DPAs and supplier agreements.
+    - The SoA and risk register, to confirm requirements drive controls.
+    - Management review minutes.
+  sampling: >-
+    Auditors typically pick 2–3 customer contracts (often the largest or newest), read their
+    security clauses and check each appears in the register and is demonstrably met; they also
+    pick 1–2 laws and ask the owner how compliance is assured.
+  nonconformities:
+    major:
+      - No identification of interested parties or their requirements, or a clear contractual/legal security obligation is systematically not met.
+    minor:
+      - Register omits an obvious party (e.g. CERT-In for an Indian service provider, or the cyber insurer) or a recent major contract.
+      - Requirements recorded without saying how they are addressed through the ISMS.
+      - Register not reviewed after a new law or significant contract.
+  tips:
+    - Write requirements, not party names — "customers" alone tells the auditor nothing; "customers require 99.9% availability and 24h breach notice" does.
+    - Auditors love to read one real contract; make sure your largest customer's security schedule is fully traced.
+    - Use the same register to answer customer questionnaires — consistency is itself evidence.
+pitfalls:
+  - Listing parties without their requirements, or requirements without a source.
+  - Forgetting internal parties — employees, the board, the engineering team that has to live with the controls.
+  - Not reading the actual contracts and relying on what Sales remembers.
+  - Treating the register as static; new contracts and laws arrive every quarter.
+  - Duplicating the legal register and the interested-parties register so they drift apart.
+related: ["4.1", "4.3", "6.1", "6.2", "9.3", "A.5.31", "A.5.34", "A.5.20"]
+mappings:
+  soc2: ["CC2.3", "CC3.1"]
+  nist-csf: ["GV.OC-02", "GV.OC-03"]
+  nist-800-53: ["PM-09", "PM-28", "SA-04"]
+  iso-27701: ["5.2.2"]
+pahredar:
+  - feature: Clients → client page
+    provides: Engagement details and onboarding workflow per client, a natural place to record each customer's security requirements and contract references.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Shows who can access each client's data — evidence for customer requirements on restricted access to their information.
+    path: /clients
+  - feature: News & advisories
+    provides: Advisories and regulatory news feeding changes in regulator expectations.
+    path: /advisories

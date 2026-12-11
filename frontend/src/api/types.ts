@@ -1662,6 +1662,73 @@ export interface FrameworkControlDetail {
   children: FrameworkControl[]
   referred_by: { framework: string; id: string; title: string }[]
   techniques: { id: string; name: string }[]
+  detail?: ControlGuidance
+}
+
+// Pahredar's written guidance for one control (backend frameworks.Detail).
+export interface ControlGuidance {
+  id: string
+  summary: string
+  intent: string
+  requirements: string[]
+  risks: string[]
+  attributes: Record<string, string[] | string>
+  applicability: { exclusion: 'never' | 'rare' | 'possible'; notes: string; examples: string[] }
+  implement: { small: string[]; growing: string[]; enterprise: string[]; examples: GuidanceExample[] }
+  maturity: { level: number; name: string; text: string }[]
+  documents: { slug: string; mandatory: boolean; why: string }[]
+  evidence: GuidanceEvidence[]
+  audit: { questions: string[]; inspect: string[]; sampling: string; nonconformities: { major: string[]; minor: string[] }; tips: string[] }
+  pitfalls: string[]
+  related: string[]
+  mappings: Record<string, string[]>
+  pahredar: { feature: string; provides: string; path: string }[]
+}
+
+export interface GuidanceExample { title: string; text: string; code?: string }
+
+export interface GuidanceEvidence {
+  id: string
+  name: string
+  type: string
+  good: string
+  collect: string[]
+  commands?: GuidanceExample[]
+  frequency: string
+  owner: string
+  retention: string
+  sample: string
+}
+
+export interface FrameworkDocument {
+  slug: string
+  title: string
+  kind: string
+  mandatory: boolean
+  clauses: string[]
+  controls: string[]
+  owner: string
+  approver: string
+  review: string
+  purpose: string
+  audience: string
+  tips: string[]
+  body?: string
+  used_by: string[]
+}
+
+export interface GuideSection { title: string; text: string; items?: string[] }
+
+export interface FrameworkGuide {
+  overview: string
+  structure: GuideSection[]
+  journey: { key: string; title: string; duration: string; what: string; steps: string[]; outputs: string[]; clauses: string[]; tips: string[] }[]
+  audits: GuideSection[]
+  roles: GuideSection[]
+  timeline: GuideSection[]
+  faq: GuideSection[]
+  detailed: string[]
+  mandatory_documents: FrameworkDocument[]
 }
 
 // CveLibrary is what a CVE connects to in the knowledge base: CWE → CAPEC →

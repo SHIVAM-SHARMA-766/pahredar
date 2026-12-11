@@ -1,0 +1,219 @@
+id: "6.3"
+summary: >-
+  When the ISMS itself needs to change — a new scope, a reorganisation, a new
+  product line, a merger, a new ISMS Manager, a move to a new GRC tool, a
+  change to the risk method or a big policy rewrite — make the change in a
+  planned way rather than letting it happen by accident. In practice that
+  means recognising that a change to the management system is coming,
+  thinking through its purpose and consequences, making sure the ISMS keeps
+  working during the transition, checking that people and budget are
+  available, and deciding who is responsible and when things happen. This
+  clause is new in the 2022 edition and is about changes to the management
+  system, not day-to-day IT changes (those belong to Annex A change
+  management, A.8.32).
+intent: >-
+  Many ISMS failures happen during transitions: the ISMS Manager leaves and
+  the audit programme stops, a new acquisition is added to the scope but its
+  risks are never assessed, a policy rewrite silently drops a commitment
+  customers rely on. Planning changes keeps the ISMS intact and effective
+  while it evolves and gives auditors evidence that changes were deliberate.
+requirements:
+  - Identify when a change to the ISMS is needed (from management review, audits, risk assessment, context changes, incidents or business decisions).
+  - Carry out ISMS changes in a planned manner — define the purpose of the change and its potential consequences.
+  - Consider the integrity of the ISMS during and after the change so that no required process, control or record lapses.
+  - Consider the availability of resources and the allocation or reallocation of responsibilities and authorities.
+  - Keep a record of the change plan, its approval and its completion so the change can be shown to have been controlled.
+risks:
+  - A scope extension (new product, subsidiary or region) is announced but risk assessment, SoA and controls are not extended.
+  - A key ISMS role changes hands and recurring activities (internal audit, access reviews, management review) are missed.
+  - A policy or methodology rewrite drops obligations or makes historical risk scores incomparable.
+  - Tool migrations (spreadsheet to GRC platform) lose evidence history needed for the surveillance audit.
+  - Reorganisations leave risks, controls or documents with owners who no longer exist.
+attributes:
+  control_type: [Preventive, Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 6.3 is mandatory. It does not require a formal change advisory
+    board or a heavy procedure: a small company can satisfy it with a short
+    ISMS change record (purpose, consequences, resources, responsibilities,
+    timeline, approval) for each significant change. Minor document
+    corrections do not need a change plan; decide and document your own
+    threshold for what counts as an ISMS change.
+  examples:
+    - "Needs a plan: adding the new ExampleCloud Analytics product to the scope; replacing the ISMS Manager; switching the risk method from 3x3 to 5x5."
+    - "Does not need a plan: fixing a typo in a policy; updating a supplier contact; a routine production deployment (handled by A.8.32 change management)."
+implement:
+  small:
+    - "Write a 1-page rule for ISMS changes in the ISMS manual: what counts as an ISMS change (scope, structure, roles, policy framework, risk method, tooling, certification body) and what does not."
+    - "Use a simple ISMS change record (Confluence page or Jira issue type 'ISMS change') with fields — purpose, consequences, affected documents/controls/processes, integrity safeguards, resources, responsibilities, timeline, approver."
+    - "Add a standing item 'ISMS changes needed?' to the management review and the monthly security forum."
+    - "For role handovers, keep an ISMS calendar of recurring activities so the successor can see what is due."
+    - "After each change, confirm completion — documents updated, staff told, certification body notified if the scope changed."
+  growing:
+    - "Map triggers to required actions: new product → update scope, risk assessment, SoA; new region → data residency check, CERT-In logging; acquisition → gap assessment and integration plan."
+    - "Do a short impact assessment for each change listing which ISMS documents, risks, SoA rows, objectives and audit programme items are affected."
+    - "Run transitions in parallel where needed (old and new tool both hold evidence until the next surveillance audit is passed)."
+    - "Link the ISMS change record to the corrective action register when a change is driven by a nonconformity."
+  enterprise:
+    - "Integrate ISMS changes into the corporate change governance (portfolio board, M&A integration playbooks) with an ISMS sign-off gate."
+    - "Maintain a multi-year ISMS roadmap (scope extensions, new certifications, framework mergers) approved by the steering committee."
+    - "Agree transition plans with the certification body for scope changes, multi-site additions or certificate transfers."
+    - "Measure change outcomes after 3–6 months (did the change achieve its purpose without control lapses?)."
+  examples:
+    - title: ISMS change record — adding a product to the scope
+      text: A complete record for a significant change.
+      code: |
+        ISMS-CHG-2026-03  Add "ExampleCloud Analytics" to ISMS scope
+        Purpose        : Enterprise customers require the analytics module to be certified (3 RFPs Q2).
+        Consequences   : New OCI compartment `analytics-prod`, 2 new suppliers (BI vendor, email API),
+                         new personal-data flows; certification audit days may increase.
+        Affected       : ISMS-DOC-01 scope, -05/-07 risk assessment, -06 SoA, asset inventory,
+                         supplier register, internal audit programme 2026-27.
+        Integrity      : Module stays out of scope until risk assessment + SoA update approved;
+                         no marketing claim of certification before CB confirms.
+        Resources      : ISMS Manager 6 days; SRE lead 3 days; CB extension fee ₹60,000.
+        Responsibilities: ISMS Manager (lead); Head of Engineering (controls); CEO (approval).
+        Timeline       : Risk workshop 2026-05-12 → SoA v1.4 2026-05-30 → notify CB 2026-06-05
+                         → verify at surveillance audit 2026-09.
+        Approved       : CEO, 2026-04-28.   Closed: 2026-06-05 (CB acknowledgement attached).
+    - title: Trigger-to-action table
+      text: Keep this in the ISMS manual so changes are spotted early.
+      code: |
+        | Trigger                       | ISMS actions                                                      |
+        |-------------------------------|-------------------------------------------------------------------|
+        | New product / service         | Scope review, risk assessment, SoA update, objectives check       |
+        | New cloud region or account   | Scope, data residency (customer MSA), log retention, asset inventory |
+        | Key ISMS role leaves          | Handover checklist, ISMS calendar review, deputy assigned          |
+        | Acquisition                   | Gap assessment, integration plan, CB notification                 |
+        | Risk method change            | Re-score register, keep old scores for comparison, retrain owners |
+        | New law (e.g. DPDP rules)     | Legal register, risk assessment, policy update, awareness         |
+maturity:
+  - level: 0
+    name: None
+    text: ISMS changes happen ad hoc; nobody notices when scope or roles change until the auditor does.
+  - level: 1
+    name: Informal
+    text: Significant changes are discussed in meetings, but there is no record of purpose, consequences, resources or responsibilities.
+  - level: 2
+    name: Defined
+    text: A documented definition of ISMS change and a change record covering purpose, consequences, integrity, resources and responsibilities, used for each significant change.
+  - level: 3
+    name: Managed
+    text: Triggers are mapped to actions, impact assessments list affected documents and controls, changes are reviewed at management review and closure is verified.
+  - level: 4
+    name: Optimised
+    text: ISMS changes are part of corporate change and M&A governance, follow a multi-year roadmap, and their outcomes are measured after implementation.
+documents:
+  - slug: document-control-procedure
+    mandatory: false
+    why: Changes to ISMS documents are made through document control; the auditor checks updated versions, approvals and history after a change.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Management review is where the need for ISMS changes is decided; the minutes show decisions and the resources allocated to them.
+  - slug: isms-scope
+    mandatory: true
+    why: Scope changes are the most common significant ISMS change; the scope version history shows they were planned and approved.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Shows reallocation of responsibilities and authorities when roles change as part of an ISMS change.
+evidence:
+  - id: isms-change-records
+    name: ISMS change records
+    type: record
+    good: >-
+      One record per significant ISMS change, stating purpose, potential consequences,
+      affected documents/controls/processes, how ISMS integrity is protected, resources,
+      responsibilities, timeline, approval and closure.
+    collect:
+      - Export the Jira 'ISMS change' issues or Confluence change pages for the period.
+      - Attach closure evidence (updated document versions, CB notification).
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | ID | Change | Approved | Closed | Status |
+      |---|---|---|---|---|
+      | ISMS-CHG-2026-01 | New ISMS Manager handover | CEO 2026-01-08 | 2026-02-15 | Closed |
+      | ISMS-CHG-2026-02 | Risk method 3x3 → 5x5 | CEO 2026-01-20 | 2026-03-12 | Closed |
+      | ISMS-CHG-2026-03 | Add ExampleCloud Analytics to scope | CEO 2026-04-28 | 2026-06-05 | Closed |
+  - id: change-impact-assessment
+    name: Impact assessment for an ISMS change
+    type: document
+    good: Lists ISMS elements affected by the change (scope, risks, SoA rows, objectives, audit programme, roles) and the action for each; shows no element was left inconsistent.
+    collect:
+      - Keep the impact table attached to the change record.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-CHG-2026-02 impact: register re-scored (14 risks, old scores kept in column 'v1 score');
+      ISMS-DOC-05 v2.0; acceptance thresholds re-approved; risk owners briefed 2026-02-03; SoA unchanged.
+  - id: role-handover
+    name: Handover record for ISMS role changes
+    type: record
+    good: Checklist showing recurring ISMS activities, open actions, access and document ownership transferred to the new role holder, with dates and sign-off from both parties.
+    collect:
+      - Save the completed handover checklist and the updated roles document version.
+    frequency: per-event
+    owner: CEO
+    retention: 3 years
+    sample: |
+      Handover ISMS Manager — 2026-01-15: ISMS calendar ✔, open CAPAs (4) ✔, risk register ownership ✔,
+      CB contact changed ✔, Confluence space admin ✔, PagerDuty security rota ✔. Signed outgoing + incoming + CEO.
+  - id: mr-change-decisions
+    name: Management review decisions on ISMS changes
+    type: record
+    good: Minutes record which ISMS changes were identified as needed, the decision, owner and resources allocated.
+    collect:
+      - Extract the 'changes to the ISMS' item from management review minutes.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR 2026-01-20, item 8 "Changes needed": approve 5x5 risk method (ISMS-CHG-2026-02); evaluate GRC tool for Q4 — budget ₹0, use Pahredar standards library.
+audit:
+  questions:
+    - What significant changes to the ISMS have happened since the last audit?
+    - How did you plan this change — what was its purpose and what consequences did you consider?
+    - How did you make sure nothing lapsed during the change (audits, reviews, controls)?
+    - Who decided the resources and responsibilities for the change?
+    - How do you decide whether something counts as an ISMS change?
+    - When the ISMS Manager changed, how was the handover controlled?
+  inspect:
+    - ISMS change records and impact assessments.
+    - Management review minutes on changes.
+    - Version histories of scope, SoA, policy and methodology around the change dates.
+    - Role handover checklists.
+  sampling: >-
+    The auditor picks one or two significant changes (often found by comparing this year's
+    scope, org chart or SoA with last year's) and traces each through the plan, approval,
+    affected documents and closure.
+  nonconformities:
+    major:
+      - A significant ISMS change (e.g. scope extended to a new business unit) was made with no risk assessment or SoA update, leaving controls missing across the new area.
+    minor:
+      - ISMS changes are made without any record of purpose, consequences or responsibilities.
+      - A role change left recurring ISMS activities unassigned for a period.
+      - Documents not updated consistently after a change (scope updated, SoA still old).
+  tips:
+    - Keep a simple log of ISMS changes; auditors find changes anyway by comparing documents year to year.
+    - Do not confuse 6.3 with IT change management — have an answer for both.
+pitfalls:
+  - Treating 6.3 as covered by the IT change process (A.8.32) — it is about the management system.
+  - Changing the risk method and overwriting old scores so trends disappear.
+  - Not telling the certification body about scope changes before the surveillance audit.
+  - Letting a departing ISMS Manager take the only knowledge of the ISMS calendar with them.
+related: ["4.3", "5.3", "6.1", "7.5", "8.1", "9.3", "10.1", "A.8.32"]
+mappings:
+  soc2: ["CC3.4", "CC2.2"]
+  nist-csf: ["GV.OV-02", "GV.RM-03", "ID.IM-03"]
+  nist-800-53: ["PM-01", "PL-02"]
+pahredar:
+  - feature: Client Activity
+    provides: Timeline of client and asset changes (who, when, what) that helps spot when scope-relevant change — new accounts or applications — has happened and needs an ISMS change.
+    path: /clients

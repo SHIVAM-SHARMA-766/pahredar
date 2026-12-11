@@ -1,0 +1,278 @@
+id: "5.3"
+summary: >-
+  Top management makes sure that the roles relevant to information security
+  are defined, that responsibilities and authorities for them are assigned to
+  named roles, and that people know about them. Two assignments are singled
+  out: someone must have the responsibility and authority to make sure the
+  ISMS conforms to the standard, and someone must report on how the ISMS is
+  performing to top management. In a small company that is usually one ISMS
+  Manager who reports directly to the CEO; but the clause also covers risk
+  owners, asset owners, process owners, control operators, the internal
+  auditor and incident roles. Assigning a role on paper is not enough — the
+  person needs real authority (to stop a release, to require a fix, to
+  escalate), time to do it and visibility to top management.
+intent: >-
+  Security fails in the gaps between people: the access review that everyone
+  thought someone else was doing, the risk with no owner, the ISMS Manager
+  who can write findings but cannot get them fixed. Clause 5.3 closes those
+  gaps by making top management assign clear responsibilities and matching
+  authority, and by guaranteeing a direct reporting line on ISMS performance
+  so problems reach the people who can resolve them.
+requirements:
+  - Define the roles relevant to information security (ISMS Manager, risk owners, asset owners, process owners, control operators, internal auditor, incident commander, data protection contact, top management).
+  - Assign responsibilities and authorities for these roles to specific roles or people.
+  - Communicate the assignments within the organisation so people know their own and others' responsibilities.
+  - Assign the responsibility and authority for ensuring the ISMS conforms to the requirements of ISO/IEC 27001.
+  - Assign the responsibility and authority for reporting on ISMS performance to top management.
+  - Ensure the authority is real — the role holder can make or escalate decisions, access the information they need and has the time to perform the role.
+risks:
+  - The ISMS Manager has responsibility but no authority — findings are ignored, releases ship with known high-risk issues.
+  - Risks and assets have no owners, so treatment decisions and acceptances are never made by someone accountable.
+  - Conflicting duties (e.g. the same person deploys to production and approves their own access) enable undetected errors or fraud.
+  - Key security roles depend on one person with no deputy; during leave or attrition the ISMS stops.
+  - Top management is not told about ISMS performance and learns of problems from customers or the auditor.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 5.3 is mandatory and cannot be excluded. The roles can be
+    combined to fit a small organisation (the CTO may also be the ISMS
+    Manager, the Head of Engineering may own most technical risks) as long as
+    conflicts of interest are managed — for example, the internal auditor
+    must not audit their own work, which often means using an external or
+    peer auditor. Annex A control A.5.2 (roles and responsibilities) and
+    A.5.3 (segregation of duties) extend this to operational security roles.
+  examples:
+    - "Small: ISMS Manager is a 60% role held by a senior engineer, reports to the CEO monthly; CTO is backup; internal audit outsourced to an independent consultant."
+    - "Large: CISO reports to the CEO with a dotted line to the Board risk committee; ISMS Manager in the CISO team owns conformance; risk owners are business-unit heads."
+implement:
+  small:
+    - Appoint the ISMS Manager in writing - a short appointment letter or leadership minute from the CEO stating responsibilities, authorities, time allocation and reporting line.
+    - Make the authority explicit - e.g. may require any team to provide evidence within 5 working days; may escalate any overdue high-risk action directly to the CEO; may recommend stopping a release that introduces an unaccepted high risk.
+    - Name a deputy for the ISMS Manager (often the CTO or SRE lead).
+    - Write an ISMS roles table and a RACI for the main ISMS processes in the Roles and Responsibilities document (ISMS-DOC-04).
+    - Assign an owner to every risk in the risk register and every asset/asset group in the inventory — use roles, not team names.
+    - Communicate - publish the roles document on the intranet, cover it in onboarding, tell each role holder individually and record their acceptance.
+    - Schedule the ISMS Manager's performance report to top management (monthly at the leadership meeting, and formally at management review).
+  growing:
+    - Add security responsibilities to job descriptions for all roles with ISMS duties and include them in performance objectives.
+    - Set up a security steering group with terms of reference for decisions that cross functions.
+    - Map segregation-of-duties conflicts (deploy vs approve, create user vs review access, request vs approve payment) and record compensating controls where separation is not possible.
+    - Train role holders for their role (risk owners on risk acceptance, asset owners on classification and access approval).
+    - Review role assignments at each management review and when people join, move or leave.
+  enterprise:
+    - Formal delegation-of-authority matrix covering risk acceptance thresholds, policy exceptions and security spend by level.
+    - Independent reporting line for the CISO to the board or audit committee to protect objectivity.
+    - Role-based access in IAM aligned to the defined security roles, with periodic attestation of role holders.
+    - Succession planning for critical security roles and regular verification that role holders still have the competence and capacity.
+  examples:
+    - title: ISMS Manager appointment (sample wording)
+      text: >-
+        "With effect from 2025-10-01 the ISMS Manager role is assigned to the Senior Security Engineer,
+        allocated 60% of working time. The ISMS Manager is responsible for ensuring the ISMS conforms to
+        ISO/IEC 27001 and for reporting ISMS performance to the CEO monthly and at each management
+        review. The ISMS Manager has authority to request information and evidence from any team, to
+        raise nonconformities and require corrective action plans within 10 working days, to escalate
+        overdue high risks directly to the CEO, and to recommend halting a production change that
+        introduces an unaccepted high risk. Deputy: CTO." — CEO, 2025-09-22
+    - title: RACI excerpt for ISMS processes
+      text: R = does the work, A = accountable (one per row), C = consulted, I = informed.
+      code: |
+        | Process | CEO | CTO | ISMS Mgr | Head Eng | SRE lead | HR mgr | Risk owner |
+        |---|---|---|---|---|---|---|---|
+        | Approve IS policy | A | C | R | I | I | I | I |
+        | Risk assessment | I | C | A/R | C | C | C | R |
+        | Risk acceptance (residual high) | A | C | R | I | I | I | R |
+        | Access review (prod) | I | A | C | R | R | I | I |
+        | Joiner/leaver | I | I | C | C | R | A/R | I |
+        | Incident response | I | A | C | R | R | I | I |
+        | Internal audit | I | I | A | C | C | C | C |
+        | Management review | A/R | R | R | C | I | I | I |
+    - title: ISMS performance report to top management (monthly, one page)
+      text: >-
+        Header: period, author ISMS Manager. Sections — 1) KPIs vs targets (MFA coverage 100%, patch
+        SLA 92% vs 95%, phishing click rate 4%). 2) Objectives status (O-01..O-05 RAG). 3) Top risks
+        and overdue treatment actions. 4) Incidents and near misses. 5) Audit/assessment findings
+        open. 6) Decisions needed from leadership. Archived in Confluence "ISMS reports" with date.
+    - title: Find access that conflicts with segregation of duties (GitHub)
+      text: List people who are both repository admins and in the release-approvers team, a typical deploy/approve conflict to review.
+      code: |
+        gh api orgs/example-co/teams/release-approvers/members --paginate -q '.[].login' | sort > approvers.txt
+        gh api repos/example-co/examplecloud/collaborators --paginate \
+          -q '.[] | select(.permissions.admin==true) | .login' | sort > admins.txt
+        comm -12 approvers.txt admins.txt   # both: review and record compensating control
+maturity:
+  - level: 0
+    name: None
+    text: Nobody is assigned to the ISMS; security responsibilities are assumed rather than defined.
+  - level: 1
+    name: Implicit
+    text: An informal "security person" exists, but responsibilities, authorities and reporting line are not written down and other roles are unclear.
+  - level: 2
+    name: Defined
+    text: ISMS Manager appointed in writing with authority and reporting line; roles table and RACI exist; risks and assets have owners; assignments communicated.
+  - level: 3
+    name: Managed
+    text: Security duties in job descriptions and objectives; deputies named; regular performance reports reach top management; segregation conflicts mapped; roles reviewed at management review.
+  - level: 4
+    name: Optimised
+    text: Delegation-of-authority matrix in force, role holders trained and attested, IAM roles aligned to security roles, independent reporting line to the board, succession planned.
+documents:
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: The main evidence of defined roles, responsibilities, authorities and RACI; the auditor uses it to choose whom to interview.
+  - slug: information-security-policy
+    mandatory: true
+    why: The policy usually summarises key roles and the authority of the ISMS Manager, approved by top management.
+  - slug: risk-register
+    mandatory: true
+    why: Shows every risk has an assigned owner with authority to accept or treat it.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows the ISMS Manager reports performance to top management and that role assignments are reviewed.
+evidence:
+  - id: ismsm-appointment
+    name: ISMS Manager appointment with authority and reporting line
+    type: record
+    good: >-
+      A dated appointment by top management stating responsibility for conformance to the
+      standard and for reporting performance to top management, the specific authorities granted,
+      time allocation, reporting line and deputy; acknowledged by the appointee.
+    collect:
+      - Save the appointment letter or leadership minute and the appointee's acceptance.
+    frequency: per-event
+    owner: CEO
+    retention: Duration of appointment plus 3 years
+    sample: |
+      Leadership minute LM-2025-09 item 2 (2025-09-22): "ISMS Manager role assigned to Senior Security
+      Engineer, 60% allocation, reports to CEO; authorities per ISMS-DOC-04 §3.1; deputy CTO."
+      Accepted by appointee via Confluence comment 2025-09-23.
+  - id: roles-raci
+    name: ISMS roles table and RACI
+    type: document
+    good: Lists all ISMS-relevant roles with responsibilities and authorities, and a RACI with exactly one accountable role per process; approved, current and consistent with the org chart.
+    collect:
+      - Export the Roles and Responsibilities document (ISMS-DOC-04) with version and approval.
+      - Compare role holders with the current org chart and HR records.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions for 3 years
+    sample: |
+      ISMS-DOC-04 v1.2 approved CEO 2026-01-22 — 12 roles, RACI for 14 processes.
+      Spot check 2026-04-01: SRE lead role holder changed 2026-03-15 — document updated v1.3 on 2026-03-18.
+  - id: performance-reports
+    name: ISMS performance reports to top management
+    type: report
+    good: Regular reports from the ISMS Manager to top management with KPIs, objectives, risks, incidents and audit results, and evidence they were discussed (minutes, decisions).
+    collect:
+      - Export the last 6 monthly reports and the matching leadership meeting minutes.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS report 2026-03 → leadership meeting 2026-04-14:
+      KPIs 9/11 green; overdue: R-04 SSO on admin panel (due 2026-03-31, now 2026-05-15 — CEO approved);
+      incidents: 1 P3 (phishing, contained). Decision: CEO asked for weekly update on R-04.
+  - id: owner-assignment
+    name: Risk and asset owner assignments
+    type: export
+    good: Every risk in the risk register and every asset or asset group in the inventory has an owner expressed as a role, and owners have confirmed their ownership.
+    collect:
+      - Export risk register and asset inventory owner columns; count blanks (target zero).
+      - Collect owner confirmations (sign-off on risk treatment plan or asset review).
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Risk register 2026-Q1: 24 risks, 24 with owner (CTO 9, Head Eng 7, SRE lead 4, HR mgr 2, Finance head 2).
+      Asset inventory: 138 assets, 2 without owner → fixed 2026-04-03 (ISMS-471).
+  - id: role-awareness
+    name: Role holders' awareness of their responsibilities
+    type: interview
+    good: Interviewed role holders (risk owner, SRE lead, HR manager) describe their security responsibilities and authorities consistently with the documented roles.
+    collect:
+      - Keep signed role acceptance forms or onboarding records for each role holder.
+      - Prepare role holders by sharing their section of ISMS-DOC-04 before the audit.
+    frequency: per certification cycle
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Role holder | Accepted role | Date | Briefing |
+      |---|---|---|---|
+      | SRE lead | Access review owner, incident commander | 2026-03-18 | 30-min ISMS brief |
+      | HR manager | Joiner/mover/leaver owner | 2025-10-02 | 30-min ISMS brief |
+      | Head of Engineering | Risk owner R-04, R-19; change approver | 2025-10-02 | Risk owner training |
+  - id: sod-matrix
+    name: Segregation of duties analysis
+    type: document
+    good: Identifies conflicting duties relevant to security, shows how they are separated or what compensating controls apply where the team is too small to separate.
+    collect:
+      - Export the SoD matrix and evidence of compensating controls (e.g. second approver on PRs, log review).
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Conflict | Separated? | Compensating control |
+      |---|---|---|
+      | Write code vs approve merge to main | Yes — branch protection, 1 reviewer | — |
+      | OCI admin vs review OCI admin access | No (SRE lead does both) | CTO reviews quarterly export |
+      | Raise vs approve vendor payment | Yes — Finance head approves | — |
+audit:
+  questions:
+    - Who is responsible for making sure the ISMS conforms to ISO 27001? Show me the appointment.
+    - What authority does the ISMS Manager have? Give me an example of when they used it.
+    - How and how often is ISMS performance reported to top management? Show me the last report.
+    - Who owns this risk / this asset, and how did they accept the ownership?
+    - (To a role holder) What are your information security responsibilities?
+    - Who covers the ISMS Manager role when they are away?
+    - How are conflicting duties handled in a team this small?
+    - How are people told about changes in security roles?
+  inspect:
+    - ISMS Manager appointment and roles/RACI document.
+    - Job descriptions with security responsibilities.
+    - Performance reports and leadership/management review minutes.
+    - Risk register and asset inventory owner columns.
+    - Segregation of duties matrix and compensating-control evidence.
+  sampling: >-
+    Auditors interview the ISMS Manager plus 3–6 role holders across functions and compare
+    their answers with the documented roles; they sample 5–10 risks or assets for owner
+    assignment and 2–3 recent performance reports to top management.
+  nonconformities:
+    major:
+      - Nobody assigned responsibility and authority for ISMS conformance or for reporting ISMS performance to top management.
+    minor:
+      - ISMS Manager appointed but without stated authority, or authority not effective (findings consistently not acted on).
+      - Risks or assets without owners, or owners unaware of their role.
+      - Roles documented but not communicated, or document out of date after organisational change.
+      - No performance reporting to top management between management reviews where the ISMS relies on it.
+  tips:
+    - Authority is tested with stories - prepare one or two examples where the ISMS Manager escalated or required a fix and it worked.
+    - Use role titles in documents so they survive staff changes; keep a separate list mapping roles to current people.
+    - Auditors will notice if the internal auditor audits their own processes; plan independence early.
+pitfalls:
+  - Assigning the ISMS Manager role to someone without time or seniority to make it effective.
+  - Naming teams ("Engineering") rather than roles as risk owners — teams cannot accept risk.
+  - Forgetting to update roles after reorganisations, promotions or departures.
+  - No deputy for the ISMS Manager or incident commander.
+  - Ignoring segregation of duties because "we are a small team" instead of adding compensating controls.
+related: ["5.1", "5.2", "6.1", "7.2", "9.3", "A.5.2", "A.5.3", "A.5.4"]
+mappings:
+  soc2: ["CC1.3", "CC1.4", "CC1.5"]
+  nist-csf: ["GV.RR-02", "GV.RR-03", "GV.RR-04"]
+  nist-800-53: ["PM-02", "PM-13", "AC-05", "PS-09"]
+  iso-27701: ["5.3", "6.3.1.1"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Owners and criticality for every cloud account, application and server, evidence that assets have assigned owners.
+    path: /clients
+  - feature: Asset history and Mark verified
+    provides: Per-asset change log and owner verification with a 90-day review due date, showing owners actively confirm their assets.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Who has access to each client's data in Pahredar, supporting role and segregation reviews.
+    path: /clients

@@ -1,0 +1,416 @@
+id: "7.5"
+summary: >-
+  Keep the documented information the ISMS needs — the documents the standard
+  explicitly requires plus whatever else the organisation decides it needs to
+  run securely — and control it. Controlling it has two halves. For documents
+  (policies, procedures, plans) it means each has a unique identity, an owner,
+  a suitable format, a review and approval before release, versions, controlled
+  distribution and access, and regular review so obsolete versions are not used.
+  For records (evidence that something happened — logs, review sign-offs, audit
+  reports, training records) it means they are protected from change, stored
+  so they can be found, kept for a defined retention period and then disposed
+  of securely. External documents (laws, regulator directions, customer
+  contracts, supplier SOC reports) must also be identified and controlled. In
+  practice this is a document control procedure, a document register, a
+  retention schedule, and tooling (Confluence/Google Drive/Git) configured so
+  the rules are enforced rather than remembered.
+intent: >-
+  Auditors judge an ISMS largely by its documented information: if the policy
+  people follow is not the approved one, if nobody can find last quarter's
+  access review, or if logs were deleted before an incident was investigated,
+  the control cannot be shown to work. At the same time, too much paperwork
+  kills an ISMS. This clause asks for the right amount — proportionate to the
+  organisation's size, complexity and people's competence — and for that
+  information to be trustworthy, current, available when needed and protected.
+requirements:
+  - Include the documented information the standard explicitly requires (scope, policy, risk methodology, SoA, risk treatment plan, objectives, competence evidence, monitoring results, audit programme and results, management review results, nonconformities and corrective actions, operational planning evidence) and any further documented information the organisation decides is necessary.
+  - Scale the amount and depth of documentation to the size of the organisation, the complexity of its processes and the competence of its people.
+  - When creating or updating documented information, give it suitable identification and description (title, ID, date, author/owner, version), an appropriate format and medium, and review and approve it for suitability before use.
+  - Make sure documented information is available and suitable for use where and when it is needed, and adequately protected against loss of confidentiality, misuse and loss of integrity.
+  - Control distribution, access, retrieval and use; storage and preservation including keeping it legible; control of changes (versioning); and retention and disposition.
+  - Identify documented information of external origin that the ISMS needs and control it appropriately.
+  - Where access is granted, distinguish between permission to view only and permission to view and change.
+risks:
+  - Staff follow an outdated or unapproved procedure because several versions circulate (downloaded PDFs, copies in personal drives).
+  - Records needed as audit or legal evidence (access reviews, incident timelines) cannot be found or were never kept, so the control cannot be demonstrated.
+  - Logs are deleted before the CERT-In 180-day period ends, breaching the directions and making incident investigation impossible.
+  - Personal data in records is kept far longer than needed, breaching the DPDP Act's purpose limitation and erasure expectations.
+  - Records are edited after the fact, destroying their value as evidence and creating integrity concerns.
+  - Confidential documents (risk register, network diagrams, pentest reports) are shared too widely and help an attacker.
+  - Externally sourced requirements (a new CERT-In direction, an updated customer contract) are never registered, so the ISMS does not respond to them.
+attributes:
+  control_type: [Directive, Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Governance, Information protection, Legal and compliance]
+  domains: [Governance and ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 7.5 is mandatory. The standard does not require a written document
+    control procedure, specific tools, numbering schemes or formats — a wiki
+    with page history and an approval workflow is perfectly acceptable, as is
+    Git with protected branches and pull-request review. What cannot be skipped
+    is that the mandatory documented information exists and that documents and
+    records are controlled in all the ways listed above. Retention periods are
+    the organisation's decision but must respect legal requirements (CERT-In,
+    DPDP Act, tax and company law) and customer contracts.
+  examples:
+    - "Acceptable: policies in a Confluence space with page restrictions, an approval macro and page history; records in a restricted Google Shared Drive with retention labels; logs in OCI Logging/Object Storage with retention locked to 365 days."
+    - "Not acceptable: policies as Word files emailed around with names like policy_final_v3_REAL.docx, and evidence collected by screenshots in someone's laptop Downloads folder the week before the audit."
+implement:
+  small:
+    - Pick one home for documents (a Confluence space, a Google Shared Drive or a Git repository) and one for records; move everything there and delete stray copies.
+    - Create a document register — ID, title, type, owner, approver, version, approval date, next review, classification, location — and add every ISMS document to it.
+    - Agree a simple numbering scheme (ISMS-POL-nn for policies, ISMS-PRO-nn for procedures, ISMS-DOC-nn for core ISMS documents, ISMS-REC-nn for record types) and a standard header block for every document.
+    - Define the approval rule — who approves each type (CEO for policy, CTO for technical standards, ISMS Manager for procedures) — and use the tool's approval or pull-request feature so the approval is recorded.
+    - Write a retention schedule — a table of record types, retention period, legal basis, storage location and disposal method — and configure retention where the tools support it.
+    - Set permissions so most staff can read but only owners can edit; restrict confidential documents (risk register, pentest reports) to named groups.
+    - Keep a list of external documents (laws, CERT-In directions, standards, customer contracts, supplier assurance reports) with where they are held and who watches for updates.
+  growing:
+    - Write a short document control procedure covering lifecycle, numbering, templates, review/approval, versioning, distribution, access, retention, disposal and external documents.
+    - Enforce rules in tooling — Confluence page restrictions and approval workflow, Google Drive labels and retention rules (Google Vault), Git CODEOWNERS and branch protection for policy-as-code.
+    - Automate review reminders from the register (e.g. Jira ticket created 30 days before next review date).
+    - Protect records' integrity — export evidence as PDF/CSV with timestamps, store in write-once or versioned buckets, restrict delete rights.
+    - Centralise logs with retention set and locked to meet the CERT-In 180-day minimum (keep logs in India), and verify retention quarterly.
+    - Map personal data in records to DPDP retention needs — delete or anonymise when the purpose is served (e.g. unsuccessful candidates, ex-employee monitoring data).
+  enterprise:
+    - Use a document management or GRC platform with metadata, workflow, e-signatures, automated distribution and read-acknowledgement tracking.
+    - Apply records management at scale — file plans, legal holds, retention labels applied automatically by content type, certified destruction.
+    - Integrate evidence collection with controls (continuous control monitoring) so records are generated and retained without manual effort.
+    - Run periodic records audits to confirm retention and disposal happen as scheduled and legal holds are respected.
+  examples:
+    - title: Document numbering and header block
+      text: Every controlled document carries the same header; the ID never changes, the version does.
+      code: |
+        ID scheme:  ISMS-<TYPE>-<nn>   TYPE = DOC (core ISMS) | POL (policy) | STD (standard)
+                                              | PRO (procedure) | FRM (form/template) | REC (record type)
+        Versions:   0.x = draft, 1.0 = first approved, 1.1 = minor (wording), 2.0 = major (meaning/scope)
+
+        | Document ID    | ISMS-POL-04                      |
+        | Title          | Access Control Policy            |
+        | Version        | 2.1                              |
+        | Owner          | CTO                              |
+        | Approved by    | CEO on 2026-05-12                |
+        | Classification | Internal                         |
+        | Next review    | 2027-05-12                       |
+    - title: Retention schedule (excerpt) with legal basis
+      text: >-
+        Retention must satisfy the longest applicable requirement but no longer than needed for
+        personal data. CERT-In directions (April 2022) require ICT system logs to be maintained
+        securely for a rolling 180 days within Indian jurisdiction. The DPDP Act 2023 requires
+        personal data to be erased once the purpose is served unless law requires retention.
+      code: |
+        | Record type                          | Retention                    | Basis                                | Location                          | Disposal                      |
+        |--------------------------------------|------------------------------|--------------------------------------|-----------------------------------|-------------------------------|
+        | System / security logs (prod)        | 365 days (min 180 in India)  | CERT-In directions 2022; investigations | OCI Logging → Object Storage, Mumbai | Lifecycle rule auto-delete |
+        | VPN / IdP sign-in logs               | 365 days                     | CERT-In; incident analysis           | Google Workspace + export bucket  | Lifecycle rule                |
+        | Incident records & CERT-In reports   | 5 years                      | Legal defence; lessons learned       | Jira ISMS + restricted Drive      | Delete + log                  |
+        | Internal audit reports               | 3 years (cert cycle) + 1     | Certification evidence               | Drive /ISMS/Records/Audit         | Delete                        |
+        | Management review minutes            | 6 years                      | Governance                           | Drive /ISMS/Records/MR            | Delete                        |
+        | Access review sign-offs              | 3 years                      | Certification / SOC 2 evidence       | Drive /ISMS/Records/Access        | Delete                        |
+        | Training & competence records        | Employment + 3 years         | Evidence; DPDP purpose limitation    | HR restricted drive               | Delete                        |
+        | Unsuccessful candidate CVs           | 6 months                     | DPDP — purpose served                | ATS                               | Auto-purge                    |
+        | Financial records, invoices          | 8 years                      | Companies Act 2013 s.128             | Accounting system                 | Delete after FY + 8           |
+        | Superseded policies                  | 3 years after withdrawal     | Show what applied when               | Confluence archive (read-only)    | Delete                        |
+        | CCTV footage (Pune office)           | 30 days                      | Security need; DPDP minimisation     | NVR                               | Overwrite                     |
+    - title: Enforce log retention in the cloud (CERT-In 180 days)
+      text: Set retention on the log groups and a lifecycle policy on the archive bucket, then verify. Retention set in code cannot be forgotten.
+      code: |
+        # OCI Logging: retention on a log (in days; 180 is the max for the service log itself,
+        # archive older logs to Object Storage via Service Connector for the full period)
+        oci logging log update --log-group-id $LOG_GROUP --log-id $LOG_ID \
+          --retention-duration 180
+        # OCI Object Storage archive bucket: delete objects after 365 days
+        oci os object-lifecycle-policy put --bucket-name audit-log-archive --items '[{
+          "name":"delete-after-365","action":"DELETE","time-amount":365,"time-unit":"DAYS",
+          "is-enabled":true,"object-name-filter":{"inclusion-prefixes":["logs/"]}}]'
+        # Optional: lock against early deletion (retention rule)
+        oci os retention-rule create --bucket-name audit-log-archive \
+          --display-name cert-in-180 --time-amount 180 --time-unit DAYS
+
+        # AWS (DR account): CloudWatch log group retention and verification
+        aws logs put-retention-policy --log-group-name /example/dr/app --retention-in-days 365 \
+          --region ap-south-1
+        aws logs describe-log-groups --region ap-south-1 \
+          --query 'logGroups[].[logGroupName,retentionInDays]' --output table
+    - title: Policy-as-code in Git — approval and versioning enforced
+      text: >-
+        Policies kept as Markdown in a private repo. CODEOWNERS makes the owner a required
+        reviewer, branch protection blocks direct pushes, and tags mark approved versions.
+      code: |
+        # .github/CODEOWNERS
+        /policies/                @example-co/isms-approvers
+        /procedures/              @example-co/isms-manager
+
+        # Protect main: PR review required, no force push
+        gh api -X PUT repos/example-co/isms-docs/branches/main/protection \
+          -F required_pull_request_reviews.required_approving_review_count=1 \
+          -F required_pull_request_reviews.require_code_owner_reviews=true \
+          -F enforce_admins=true -F required_status_checks=null -F restrictions=null
+
+        # Mark the approved release
+        git tag -a ISMS-POL-04-v2.1 -m "Approved by CEO 2026-05-12 (PR #87)" && git push --tags
+    - title: Google Drive — list files shared outside the domain (access check)
+      text: Records and confidential documents should not be shared externally. Run before each internal audit.
+      code: |
+        gam all users print filelist query "visibility='anyoneWithLink' or visibility='anyoneCanFind'" \
+          fields id,title,owners.emailaddress,webviewlink > public-files.csv
+        gam user isms@example.co print filelist query "'<ISMS_RECORDS_FOLDER_ID>' in parents" \
+          fields title,permissions > isms-records-permissions.csv
+maturity:
+  - level: 0
+    name: None
+    text: Documents exist in scattered places with no owner, version or approval; records are not kept or cannot be found.
+  - level: 1
+    name: Informal
+    text: Most mandatory documents exist, but versions are unclear, approvals are not recorded, records are collected ad hoc before audits and no retention periods are set.
+  - level: 2
+    name: Defined
+    text: A document register, numbering scheme, approval rules, access control and retention schedule are in place; all mandatory documented information is present and current.
+  - level: 3
+    name: Managed
+    text: Tooling enforces approval, versioning and access; reviews are triggered automatically; log and record retention is configured and verified; external documents are tracked; disposal is logged.
+  - level: 4
+    name: Optimised
+    text: Evidence is generated and retained automatically from systems, documentation is lean and used daily, records management (legal holds, labels, certified destruction) runs without manual effort.
+documents:
+  - slug: document-control-procedure
+    mandatory: false
+    why: Describes how documents and records are identified, approved, versioned, distributed, protected, retained and disposed of — the auditor uses it as the yardstick for sampling.
+  - slug: isms-scope
+    mandatory: true
+    why: One of the mandatory documents; the auditor checks it carries the document control attributes (ID, version, approval, review date).
+  - slug: information-security-policy
+    mandatory: true
+    why: Mandatory document whose approval, version and distribution are typical document-control test cases.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Mandatory document; version control of the SoA is critical because the certificate references a specific version.
+  - slug: risk-register
+    mandatory: true
+    why: Results of risk assessments must be retained as documented information; the auditor checks it is protected and versioned.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Records of nonconformities and corrective actions are mandatory records and a common sample for record control.
+  - slug: competence-records
+    mandatory: true
+    why: Mandatory records containing personal data — a good test of access restriction and retention under DPDP.
+evidence:
+  - id: doc-register
+    name: Document register (master list)
+    type: record
+    good: >-
+      Lists every controlled ISMS document with ID, title, owner, approver, current version,
+      approval date, next review date, classification and location; no review dates in the past
+      without an open ticket; matches what is actually published.
+    collect:
+      - Export the register.
+      - Pick 5 entries and open the published document to confirm version and approval match.
+    frequency: continuous
+    owner: ISMS Manager
+    retention: Current plus history of changes (tool version history)
+    sample: |
+      | ID | Title | Owner | Ver | Approved | Next review | Class |
+      |---|---|---|---|---|---|---|
+      | ISMS-DOC-01 | ISMS Scope Statement | ISMS Mgr | 1.3 | 2026-02-14 CEO | 2027-02-14 | Internal |
+      | ISMS-DOC-03 | Information Security Policy | ISMS Mgr | 2.0 | 2026-03-01 CEO | 2027-03-01 | Public |
+      | ISMS-DOC-07 | Risk Register | ISMS Mgr | 4.2 | 2026-09-30 CTO | 2026-12-31 | Confidential |
+      | ISMS-POL-04 | Access Control Policy | CTO | 2.1 | 2026-05-12 CEO | 2027-05-12 | Internal |
+  - id: approval-records
+    name: Approval and version history of controlled documents
+    type: record
+    good: >-
+      For sampled documents, the tool history shows who changed what, when, who approved before
+      publication, and that the published version is the approved one; major changes were communicated.
+    collect:
+      - Export Confluence page history or Git log / merged PRs for 3–5 documents.
+    commands:
+      - title: Git history and approvals for a policy file
+        text: Shows each change with the PR that approved it.
+        code: |
+          git log --follow --format='%h %ad %an %s' --date=short -- policies/access-control.md
+          gh pr list --repo example-co/isms-docs --state merged --search "access-control" \
+            --json number,title,mergedAt,reviews --jq '.[] | [.number,.title,.mergedAt,(.reviews|map(.author.login)|join(","))] | @tsv'
+    frequency: per-event
+    owner: Document owners
+    retention: Life of document plus 3 years
+    sample: |
+      a91c2fe 2026-05-12 ISMS Manager  Access Control Policy v2.1 — add quarterly PAM review (PR #87, approved: ceo-example)
+      5d03b11 2025-11-04 CTO           v2.0 — SSO mandatory for all SaaS (PR #61, approved: ceo-example)
+      e7f8a20 2025-05-10 ISMS Manager  v1.1 annual review — wording only (PR #44, approved: cto-example)
+  - id: retention-schedule
+    name: Retention schedule
+    type: document
+    good: >-
+      Lists record types with retention period, legal or business basis, location, owner and disposal
+      method; includes CERT-In 180-day log retention, DPDP-driven limits for personal data, company
+      and tax law periods, and certification evidence periods; approved.
+    collect:
+      - Export the retention schedule from the document control procedure.
+    frequency: annual
+    owner: ISMS Manager with Finance head and HR manager
+    retention: Current and previous version
+    sample: |
+      | Record | Retention | Basis |
+      |---|---|---|
+      | Security & system logs | 365 days (≥180 in India) | CERT-In directions 2022 |
+      | Incident records | 5 years | Legal defence |
+      | Candidate CVs (not hired) | 6 months | DPDP purpose limitation |
+      | Invoices / books | 8 years | Companies Act 2013 s.128 |
+  - id: log-retention-config
+    name: Log retention configuration
+    type: config
+    good: Retention settings on log groups, buckets and SaaS audit logs meet or exceed the schedule (at least 180 days, stored in India), with lifecycle or retention locks preventing early deletion.
+    collect:
+      - Run the OCI and AWS retention queries and save the output with date.
+      - Screenshot Google Workspace and GitHub audit log retention/export settings.
+    commands:
+      - title: Verify OCI log and bucket retention
+        text: Run quarterly and attach the output.
+        code: |
+          oci logging log list --log-group-id $LOG_GROUP \
+            --query 'data[].{name:"display-name",days:"retention-duration"}' --output table
+          oci os object-lifecycle-policy get --bucket-name audit-log-archive
+          oci os retention-rule list --bucket-name audit-log-archive
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      +------------------+------+
+      | name             | days |
+      +------------------+------+
+      | prod-api-access  | 180  |
+      | prod-audit       | 180  |
+      +------------------+------+
+      audit-log-archive lifecycle: delete-after-365 (enabled) · retention rule cert-in-180: 180 DAYS
+  - id: access-permissions
+    name: Access permissions on document and record repositories
+    type: export
+    good: >-
+      Staff can read but not edit approved documents; edit rights limited to owners; confidential
+      documents and records restricted to named groups; no public or external sharing of ISMS records;
+      view-only vs edit distinction visible.
+    collect:
+      - Export permissions for the ISMS Confluence space and the records Shared Drive.
+      - Run the externally-shared files query and confirm no ISMS records appear.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      | Location | Group | Permission |
+      |---|---|---|
+      | Confluence ISMS space | all-staff@ | View |
+      | Confluence ISMS space | isms-editors@ (4) | Edit |
+      | Drive /ISMS/Records | isms-core@ (3) | Content manager |
+      | Drive /ISMS/Records/Pentest | isms-core@, cto@ | Viewer (download disabled) |
+      External shares of ISMS records: 0 (gam check 2026-10-01)
+  - id: external-docs
+    name: Register of external documents
+    type: record
+    good: Lists external-origin documents (laws, regulator directions, standards, customer contracts, supplier SOC/ISO reports) with version/date, owner, location and how updates are monitored.
+    collect:
+      - Export the external documents register and check two entries against the latest published version.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      | External document | Version/date | Owner | Monitor |
+      |---|---|---|---|
+      | CERT-In Directions u/s 70B(6) | 28 Apr 2022 + FAQs | ISMS Mgr | CERT-In site, quarterly |
+      | DPDP Act 2023 + DPDP Rules | Act 2023; Rules 2025 | CEO | MeitY notifications |
+      | ISO/IEC 27001:2022 (licensed copy) | 2022 + Amd 1:2024 | ISMS Mgr | Certification body updates |
+      | OCI SOC 2 Type II report | Period ending 2026-03 | SRE lead | Yearly request |
+  - id: disposal-log
+    name: Disposal log for records and media
+    type: log
+    good: Records of what was disposed of, when, by whom and how, for both electronic records reaching end of retention and physical media; legal holds checked before disposal.
+    collect:
+      - Export the disposal log and lifecycle-rule deletion metrics for the period.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Date | Item | Method | By | Hold check |
+      |---|---|---|---|---|
+      | 2026-07-01 | Candidate CVs older than 6 months (23) | ATS auto-purge | HR manager | None active |
+      | 2026-08-15 | 2 laptop SSDs (asset LT-019, LT-027) | Vendor shredding, cert #SH-8812 | SRE lead | n/a |
+      | 2026-10-01 | 2022 audit reports | Drive delete + trash purge | ISMS Mgr | None active |
+  - id: mandatory-docs-check
+    name: Mandatory documented information checklist
+    type: report
+    good: A checklist mapping each piece of documented information the standard requires to the controlled document or record that satisfies it, with status.
+    collect:
+      - Maintain the checklist in the register and refresh before each audit.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Required for | Satisfied by | Status |
+      |---|---|---|
+      | 4.3 Scope | ISMS-DOC-01 v1.3 | Current |
+      | 6.1.2 Risk assessment process | ISMS-DOC-05 v2.0 | Current |
+      | 7.2 Competence evidence | ISMS-DOC-10 + HR records | Current |
+      | 9.2 Audit programme and results | ISMS-DOC-15, ISMS-DOC-16 | Current |
+      | 10.2 Nonconformities & actions | ISMS-DOC-18 | Current |
+audit:
+  questions:
+    - Where is your documented information kept, and how do staff know they are using the current version?
+    - How is a new policy or procedure created, reviewed and approved? Show me the approval for this document.
+    - How do you identify documents — numbering, version, owner, dates?
+    - Who can edit the information security policy, and who can only read it?
+    - How do you stop obsolete versions being used? What happens to superseded documents?
+    - How long do you keep security logs, and how do you know the retention is actually configured? How does this meet the CERT-In requirement?
+    - How do you decide retention periods for records containing personal data, and how do you dispose of them?
+    - Which external documents does the ISMS depend on, and how do you know when they change?
+    - How do you protect records from being altered after the fact?
+    - Show me the list of documented information the standard requires and where each is held.
+  inspect:
+    - Document register and document control procedure.
+    - A sample of documents with headers, version history and approval records.
+    - Repository permission settings.
+    - Retention schedule and log retention configuration.
+    - External documents register.
+    - Disposal log.
+  sampling: >-
+    Auditors sample documented information throughout the whole audit — every document or record
+    they look at for other clauses is also a 7.5 test (is it the current version, approved, dated,
+    protected). Dedicated sampling usually picks 5–10 documents from the register and 3–5 record types
+    from the retention schedule, verifying configuration in the actual systems.
+  nonconformities:
+    major:
+      - Mandatory documented information missing (e.g. no SoA, no risk assessment results, no audit records).
+      - Systemic lack of document control — multiple conflicting versions of key policies in use, no approvals anywhere.
+    minor:
+      - Documents past their review date with no action, or published version differs from the approved one.
+      - Retention not defined, or log retention configured shorter than the organisation's own schedule or the CERT-In 180 days.
+      - External documents not identified or controlled.
+      - Edit access to records broader than needed; ISMS records shared externally.
+  tips:
+    - Every document the auditor opens is also a document control test — make sure headers and versions are right everywhere.
+    - Showing retention configured in the cloud console or CLI is far stronger evidence than a retention policy on paper.
+    - Documentation can be lean; the standard explicitly allows scaling it to your size and competence.
+pitfalls:
+  - Over-documenting — 60 procedures nobody reads — instead of a small set that is used and maintained.
+  - Writing retention periods without checking they are configured in the systems that hold the data.
+  - Keeping personal data "forever, just in case", which conflicts with DPDP purpose limitation.
+  - Allowing everyone to edit policies in the wiki "for convenience".
+  - Forgetting records generated in SaaS tools (GitHub audit log, Google Workspace logs) that have short default retention and must be exported.
+  - Not distinguishing documents (maintained, versioned) from records (retained, unchanged).
+related: ["4.3", "5.2", "6.1.3", "9.1", "9.2", "A.5.33", "A.5.37", "A.5.31", "A.8.15", "A.8.10"]
+mappings:
+  soc2: ["CC5.3", "CC2.1"]
+  nist-csf: ["GV.PO-01", "GV.PO-02", "PR.DS-11"]
+  nist-800-53: ["SI-12", "AU-11", "MP-06", "PL-01"]
+  iso-27701: ["5.5.5"]
+  cis: ["3.1", "3.4", "8.10"]
+pahredar:
+  - feature: Client export (JSON inventory document)
+    provides: A dated, exportable inventory snapshot that can be retained as a controlled record for audits and scope reviews.
+    path: /clients
+  - feature: Client Activity
+    provides: An unalterable who/when/what history of client and asset changes — a ready-made record with integrity, useful as evidence.
+    path: /clients
+  - feature: Standards library
+    provides: Templates with consistent headers and version tables, giving a ready numbering and header convention for ISMS documents.
+    path: /compliance

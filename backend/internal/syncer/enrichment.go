@@ -275,12 +275,12 @@ func (e *Enrichment) SyncCSF(ctx context.Context) error {
 // embedded CISA CPG and framework-summary data.
 func (e *Enrichment) SyncFrameworks(ctx context.Context) error {
 	return e.runner.Run(ctx, SourceFrameworks, e.snapshotPlan(SourceFrameworks), func(ctx context.Context, run *Run) error {
-		all, err := frameworks.Fetch(ctx, e.http)
-		if err != nil {
-			return err
-		}
+		all, fetchErr := frameworks.Fetch(ctx, e.http)
 		for _, m := range frameworks.Registry {
-			cs := all[m.ID]
+			cs, ok := all[m.ID]
+			if !ok {
+				continue // not fetched this time: keep what is stored
+			}
 			rows := make([]db.FrameworkControlRow, len(cs))
 			for i, c := range cs {
 				refs, _ := json.Marshal(c.Refs)
@@ -293,6 +293,9 @@ func (e *Enrichment) SyncFrameworks(ctx context.Context) error {
 				return fmt.Errorf("%s: %w", m.ID, err)
 			}
 			run.Inserted += n
+		}
+		if fetchErr != nil {
+			return fetchErr // the others are stored; the run still shows what failed
 		}
 		return e.store.SetSyncCursor(ctx, SourceFrameworks, time.Now().UTC().Format(time.RFC3339))
 	})

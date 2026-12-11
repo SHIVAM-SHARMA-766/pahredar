@@ -1,0 +1,261 @@
+id: "6.2"
+summary: >-
+  Set information security objectives at the levels and functions where they
+  make sense (company-wide, engineering, SRE, support, HR) and plan how you
+  will reach them. In practice each objective has to fit the information
+  security policy, take account of the security requirements you have and of
+  the risk assessment and treatment results, be measurable where possible,
+  be monitored, be communicated to the people who must deliver it and be
+  updated when things change. For each one you also decide what will be done,
+  which resources are needed, who is responsible, when it will be finished
+  and how the result will be evaluated. The objectives must be kept as
+  documented information.
+intent: >-
+  Objectives turn the policy's good intentions into targets that can be
+  checked. They give management a short list of numbers that show whether
+  security is actually getting better, they direct effort and budget at the
+  top risks, and they give the management review (9.3) and performance
+  evaluation (9.1) something concrete to evaluate. Without them the ISMS can
+  run for years producing paperwork and no measurable improvement.
+requirements:
+  - Establish information security objectives at relevant functions and levels, consistent with the information security policy.
+  - Make objectives measurable where practicable, and take account of applicable security requirements and the results of risk assessment and treatment.
+  - Monitor progress, communicate the objectives to the people concerned, and update them as appropriate.
+  - Keep the objectives available as documented information.
+  - "For each objective plan what will be done, what resources are required, who is responsible, when it will be completed and how results will be evaluated."
+risks:
+  - The ISMS has no measurable direction, so management review cannot tell whether security improved.
+  - Objectives are vague ("improve security awareness") and can never be judged met or missed.
+  - Objectives are unrelated to the top risks, so effort goes to easy wins while Critical risks stay open.
+  - Staff who must deliver the objective do not know it exists, and nobody owns it.
+  - Objectives are set once at certification and never revisited, becoming stale or trivially met.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 6.2 is mandatory and cannot be excluded. You choose how many
+    objectives to set, at which levels, how ambitious they are and how often
+    you measure them; a small company may have 5–7 company-level objectives
+    with no departmental breakdown. "Measurable where practicable" allows a
+    few qualitative objectives (e.g. "achieve certification"), but most should
+    have a number, a baseline and a deadline.
+  examples:
+    - "Good: '≥ 95% of critical vulnerabilities on internet-facing systems fixed within 7 days, measured monthly, by 2026-09-30 (baseline 61%).'"
+    - "Weak: 'Improve vulnerability management' — no measure, no target, no date."
+    - "Good level split: company objective 'zero unreported regulatory incidents'; SRE objective 'quarterly restore test within 8 hours'."
+implement:
+  small:
+    - "Pick 5–7 objectives that come straight from the policy commitments and the top risks in the risk register — e.g. phishing-resistant MFA (R-001), patch speed (R-003), tested backups (R-002), awareness, access reviews, incident reporting."
+    - "Write each as SMART — specific, measurable, achievable, relevant, time-bound — with a baseline measured today, a target and a deadline."
+    - "For each objective fill the plan columns — what, resources, who, when, how evaluated — using the security-objectives template."
+    - "Decide the data source for each measure (Workspace 2SV report, scanner, restore log, LMS export) so measuring takes minutes, not a project."
+    - "Have the CEO approve the objectives, announce them at an all-hands and pin them in the ISMS Confluence space."
+    - "Review progress monthly in the security forum and formally at the management review; record actuals in the objectives table."
+  growing:
+    - "Cascade: company objectives at the top, then function objectives (Engineering, SRE, Support, HR) that contribute to them, each with its own owner."
+    - "Put objectives into team OKRs or quarterly plans so they compete fairly for engineering time instead of living only in the ISMS."
+    - "Automate measurement through dashboards (scanner exports, GitHub API, Workspace reports) and keep a monthly snapshot as evidence."
+    - "Link each objective to the KPIs in the security metrics document (9.1) so there is one definition of each number."
+    - "Retire objectives once sustainably met for two quarters and replace them with the next priority from the risk register."
+  enterprise:
+    - "Align ISMS objectives with corporate strategy, enterprise risk appetite and board-level KRIs; report a scorecard to the board risk committee."
+    - "Use a balanced set: outcome objectives (fewer incidents, lower residual risk) plus leading indicators (training, patch speed, control coverage)."
+    - "Tie objectives to budgets and performance reviews for senior owners so accountability is real."
+    - "Benchmark targets against peers and industry data and adjust ambition yearly."
+    - "Run objectives across multiple certifications (ISO 27001, 27701, SOC 2) from one measurement framework."
+  examples:
+    - title: SMART objective with a full plan (6.2 plan elements)
+      text: How one objective looks when every planning element is answered.
+      code: |
+        OBJ-01  Phishing-resistant MFA
+        Objective   : 100% of admin and engineering accounts use FIDO2 security keys only
+                      by 2026-06-30; 100% of all staff by 2026-12-31.
+        Why         : Risk R-001 (Critical, 16); policy commitment "strong authentication"
+        Baseline    : 0% keys; 100% TOTP/SMS (2026-01-15)
+        What        : Buy 2 keys/person; enrol; switch Admin + Eng OUs to "security key only"
+        Resources   : ₹2.8 lakh (90 keys), 2 days IT time, 30-min enrolment sessions
+        Who         : CTO (owner); ISMS Manager (tracking)
+        When        : Admin/Eng 2026-06-30; all staff 2026-12-31
+        Evaluated by: Workspace 2SV enrolment report, weekly; reported monthly to security forum
+    - title: Turning weak objectives into SMART ones
+      text: Rewrite exercise to use in the objectives workshop.
+      code: |
+        | Weak                              | SMART                                                                    |
+        |-----------------------------------|--------------------------------------------------------------------------|
+        | Improve patching                  | ≥95% critical CVEs on internet-facing systems fixed ≤7 days, monthly, by 2026-09-30 (baseline 61%) |
+        | Better awareness                  | Phishing-simulation click rate < 5% by Q4 2026 (baseline 14%), quarterly simulations |
+        | Make backups reliable             | 4 of 4 quarterly restore tests of prod DB complete ≤8 h with ≤1 h data loss in FY 2026-27 |
+        | Comply with CERT-In               | 100% of reportable incidents reported to CERT-In ≤6 h of detection in 2026 |
+        | Get certified                     | ISO 27001 certificate issued by 2026-10-31 with no open major NC |
+    - title: Measure an objective from the source system
+      text: Collect the number the same way each month so it is comparable.
+      code: |
+        # Workspace: users without security-key-only 2SV in Engineering OU (GAM)
+        gam print users query "orgUnitPath='/Engineering'" fields primaryemail,isEnrolledIn2Sv,isEnforcedIn2Sv
+        # GitHub: open Dependabot alerts that are critical, older than 7 days
+        gh api -X GET /orgs/example-co/dependabot/alerts -f state=open -f severity=critical --paginate \
+          --jq '[.[] | select((now - (.created_at|fromdate)) > 604800)] | length'
+maturity:
+  - level: 0
+    name: None
+    text: No security objectives exist, or the only goal is "pass the audit".
+  - level: 1
+    name: Informal
+    text: Some goals are mentioned in meetings or the policy, but they have no measure, owner or date and are not tracked.
+  - level: 2
+    name: Defined
+    text: A documented set of SMART objectives consistent with the policy, each with what/resources/who/when/how evaluated, approved and communicated.
+  - level: 3
+    name: Managed
+    text: Objectives are derived from the risk register, measured on a schedule from real data, reviewed monthly and at management review, and updated when risks or business change.
+  - level: 4
+    name: Optimised
+    text: Objectives cascade into team OKRs, measurement is automated through dashboards, targets are benchmarked and raised yearly, and outcomes are linked to residual risk reduction.
+documents:
+  - slug: security-objectives
+    mandatory: true
+    why: The standard requires the objectives to be kept as documented information; this document holds the objectives and the plan to achieve each one.
+  - slug: information-security-policy
+    mandatory: true
+    why: Objectives must be consistent with the policy, and the policy must provide the framework for setting them; the auditor checks they line up.
+  - slug: security-metrics
+    mandatory: true
+    why: Shows how progress against each objective is measured and monitored, linking 6.2 to 9.1.
+  - slug: risk-register
+    mandatory: true
+    why: Demonstrates that objectives take account of risk assessment and treatment results.
+evidence:
+  - id: objectives-doc
+    name: Approved information security objectives with plans
+    type: document
+    good: >-
+      5–10 objectives, each with a measurable target, baseline, deadline, owner, required
+      resources, planned actions and evaluation method; traceable to policy commitments and
+      risk IDs; approved by top management with a date.
+    collect:
+      - Export the current objectives document with approval record.
+      - Keep the prior year's version to show objectives were updated.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | ID | Objective | Target / date | Owner | Risk | Status (Jun 2026) |
+      |---|---|---|---|---|---|
+      | OBJ-01 | FIDO2 keys for admins + engineers | 100% by 2026-06-30 | CTO | R-001 | 83% (15/18) |
+      | OBJ-02 | Critical CVEs fixed ≤ 7 days | ≥ 95% by 2026-09-30 | Head of Eng | R-003 | 88% |
+      | OBJ-03 | Quarterly restore test ≤ 8 h | 4/4 in FY | SRE lead | R-002 | 2/2 passed (6 h 10 m, 5 h 40 m) |
+  - id: progress-records
+    name: Objective progress measurements
+    type: report
+    good: Dated measurements for each objective at the planned frequency, taken from the stated source, showing trend against target and comments on deviations.
+    collect:
+      - Save the monthly dashboard snapshot or spreadsheet tab with the measurement date.
+      - Attach raw exports for at least one measure per quarter so the number can be re-performed.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Month | OBJ-01 keys | OBJ-02 crit ≤7d | OBJ-04 phish click | OBJ-05 access review |
+      |---|---|---|---|---|
+      | 2026-03 | 22% | 61% | 12% | Q1 done 2026-03-28 |
+      | 2026-04 | 50% | 74% | — | — |
+      | 2026-05 | 72% | 88% | — | — |
+      | 2026-06 | 83% | 88% | 9% | Q2 done 2026-06-26 |
+  - id: objectives-communication
+    name: Communication of objectives to staff
+    type: record
+    good: Shows objectives were communicated to the people who deliver them — all-hands slide, Confluence announcement with read stats, team OKR pages.
+    collect:
+      - Keep the all-hands deck page and the announcement link with date.
+      - Screenshot team OKR or sprint goals that include the objective.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      All-hands 2026-02-06, slide 14 "Security goals 2026": OBJ-01..OBJ-07 presented by CTO.
+      Confluence page "ISMS / Objectives 2026" — viewed by 41 of 45 staff (2026-02-20).
+  - id: management-review-objectives
+    name: Objectives reviewed at management review
+    type: record
+    good: Management review minutes record the status of each objective, decisions on missed targets (actions, resources, revised dates) and approval of new objectives.
+    collect:
+      - Extract the objectives section of the management review minutes.
+    frequency: annual
+    owner: CEO
+    retention: 3 years
+    sample: |
+      MR 2026-07-15, item 5: OBJ-02 at 88% vs 95% target — root cause: 3 legacy services without CI scanning;
+      action: migrate to new pipeline by 2026-08-31 (Head of Eng). OBJ-07 met two quarters running — retire; replace with OBJ-08 'SCIM for all SaaS'.
+  - id: objective-plan-resources
+    name: Resource allocation for objective plans
+    type: record
+    good: Evidence that the resources named in each plan were actually provided — budget approval, purchase order, engineering time in sprint plans.
+    collect:
+      - Keep the budget approval email or PO and the Jira epic linked to the objective.
+    frequency: annual
+    owner: Finance head
+    retention: 3 years
+    sample: |
+      PO-2026-031 — 90 × FIDO2 security keys, ₹2,79,000, approved by Finance head 2026-02-10 (OBJ-01).
+      Jira epic SEC-120 "OBJ-02 CI vulnerability scanning" — 18 story points allocated in sprints 2026-S07/S08.
+audit:
+  questions:
+    - What are your information security objectives and where are they documented?
+    - How do these objectives relate to the policy and to your top risks?
+    - How is each objective measured, and what is the current status?
+    - "For this objective: what will be done, with what resources, by whom, by when, and how will you evaluate the result?"
+    - Who in the team is responsible for delivering it, and do they know?
+    - What happens when an objective is missed? Show me an example.
+    - When were objectives last updated, and why?
+    - Are there objectives below company level, for example in Engineering or SRE?
+  inspect:
+    - The objectives document and its approval.
+    - Progress measurements with source data for a sample of objectives.
+    - Management review minutes covering objectives.
+    - Communication records (all-hands, intranet, team plans).
+  sampling: >-
+    The auditor usually selects 2–3 objectives, asks the owner to explain the plan and
+    current figure, and re-performs one measurement from the source system. They also
+    interview one or two staff members to test whether objectives were communicated.
+  nonconformities:
+    major:
+      - No information security objectives exist or none are documented.
+      - Objectives exist on paper but there is no planning to achieve any of them and no monitoring at all.
+    minor:
+      - Objectives not measurable and no reason given why measurement is impractical.
+      - Plans missing one or more elements (resources, responsibility, timing, evaluation method).
+      - Progress not monitored, or measurements not retained.
+      - Objectives not communicated to the people responsible for them.
+      - Objectives unrelated to policy or risk assessment results.
+  tips:
+    - Show the trend chart, not just the latest number — it proves monitoring happened.
+    - A missed objective with a clear analysis and action is better evidence than a suspiciously perfect scorecard.
+    - Use the same numbers in management review, objectives and metrics; inconsistent figures invite deep dives.
+pitfalls:
+  - Setting objectives that are activities ("run training") rather than outcomes or measurable targets.
+  - Choosing only objectives that are already met to look good.
+  - Too many objectives — 25 objectives means none get attention.
+  - Measures that depend on manual counting nobody has time for.
+  - Never updating objectives after the risk picture changes.
+  - Forgetting to record the resource and responsibility elements of the plan.
+related: ["5.1", "5.2", "6.1", "7.3", "7.4", "9.1", "9.3"]
+mappings:
+  soc2: ["CC3.1", "CC2.2", "CC4.1"]
+  nist-csf: ["GV.OC-01", "GV.RM-01", "GV.OV-01", "GV.OV-03"]
+  nist-800-53: ["PM-06", "PM-01"]
+  iso-27701: ["5.4.2"]
+pahredar:
+  - feature: SBOM scanner
+    provides: Counts of vulnerable dependencies per application, usable as the data source for a patching objective.
+    path: /sbom
+  - feature: Endpoint scanner
+    provides: TLS, header and CVE findings for internet-facing systems — a source for exposure-reduction objectives.
+    path: /scan
+  - feature: Incidents
+    provides: Acknowledge and resolve times per incident, usable for incident-response objectives such as time to acknowledge.
+    path: /incidents

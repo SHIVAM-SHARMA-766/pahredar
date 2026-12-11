@@ -1,0 +1,239 @@
+id: "4.3"
+summary: >-
+  Decide and write down exactly what the information security management
+  system covers: which parts of the organisation, which locations, which
+  products and services, which technology and which information. The scope
+  has to follow from the context (4.1), what interested parties need (4.2)
+  and the places where your activities connect to other organisations, and it
+  has to be available as documented information. Everything inside the line
+  is subject to the ISMS; anything left out must be a deliberate, defensible
+  choice.
+intent: >-
+  The scope is the contract between you, your customers and the
+  certification body about what "certified" means. A scope that is vague,
+  too narrow to be useful or quietly excludes the risky parts gives customers
+  false assurance and makes every later decision (risk assessment, Statement
+  of Applicability, audit sampling) arguable.
+requirements:
+  - Base the scope on the external and internal issues from 4.1 and the requirements of interested parties from 4.2.
+  - Take into account the interfaces and dependencies between what you do and what other organisations do for you (cloud, outsourcing, shared services).
+  - Name the organisational units, physical and virtual locations, products/services, processes, people and technology inside the boundary.
+  - State any exclusions and why they are excluded, and show that excluded parts cannot affect the security of what is in scope.
+  - Keep the scope as documented information, approved and kept current when the business changes.
+risks:
+  - Customers rely on a certificate that does not cover the service they buy.
+  - Risky systems (production cloud, support tooling, a subsidiary) are left out to make certification easier, and incidents happen there.
+  - The boundary is unclear, so nobody knows whether a new system or supplier must meet ISMS requirements.
+  - The auditor rejects the scope at Stage 1, delaying certification.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 4.3 is a management-system requirement: it cannot be excluded.
+    What you can do is draw the boundary — and every part you leave outside
+    needs a reason that a customer would accept.
+  examples:
+    - "Acceptable boundary: 'The ExampleCloud SaaS platform, its development and operations, the Pune office and remote staff' — excluding the separately run hardware-resale business, which shares no systems, staff accounts or networks."
+    - "Not acceptable: excluding the production AWS account 'because it is managed by a third party' — you still own the data and the configuration."
+implement:
+  small:
+    - Run a one-hour workshop with the founders/CTO to list products, customers, locations, cloud accounts, key suppliers and the information you hold.
+    - Start from what customers ask to be certified — usually the product they buy and the teams and systems that build and run it.
+    - Draw a simple boundary diagram — people, office/remote, cloud accounts, SaaS tools, suppliers — and mark what is in and out.
+    - Write a one-page scope statement using the template, with exclusions and reasons, and get the CEO to approve it.
+    - Publish it where staff can find it and add it to the document register with a yearly review date.
+  growing:
+    - List business units, legal entities and locations from the org chart and lease register; list products from the service catalogue.
+    - Pull the technology boundary from the asset inventory — cloud accounts/tenancies, networks, SaaS applications, identity provider — not from memory.
+    - Map interfaces with suppliers and other internal teams (shared IT, HR, finance) and decide for each whether it is inside the ISMS or a dependency managed through agreements.
+    - Check the draft against the context register (4.1) and interested-party requirements (4.2) — every contractual or regulatory obligation should land inside the scope.
+    - Agree the scope with the certification body before Stage 1; their quote and audit days depend on it.
+    - Add a scope change trigger to the change process — new product, acquisition, new country or cloud region.
+  enterprise:
+    - Decide between one organisation-wide scope and several scopes (per business unit or product line) and record the reasoning.
+    - Represent the scope as data — in-scope entities, sites, systems and suppliers tagged in the CMDB — so the boundary is queryable and reports are generated, not hand-written.
+    - Align with other certifications and attestations (SOC 2 system description, PCI cardholder data environment, ISO 27701 PII scope) so the boundaries are consistent and the differences are explained.
+    - Review the scope at each management review and after every merger, divestment or major platform change, with legal and sales input on customer commitments.
+  examples:
+    - title: Scope statement, one paragraph
+      text: >-
+        "The ISMS covers the design, development, operation and support of the ExampleCloud
+        software-as-a-service platform, including the production and staging environments in
+        Oracle Cloud (ap-mumbai-1) and AWS (ap-south-1), the corporate identity provider and SaaS
+        tools used to run the service, the Pune office and staff working remotely, in line with the
+        Statement of Applicability version 1.3."
+    - title: Pull the technology boundary from the cloud, not from memory
+      text: List every OCI compartment and AWS account so none is silently outside the boundary.
+      code: |
+        # OCI: every compartment in the tenancy
+        oci iam compartment list --compartment-id-in-subtree true --all \
+          --query 'data[].{name:name,state:"lifecycle-state"}' --output table
+        # AWS Organizations: every account
+        aws organizations list-accounts --query 'Accounts[].[Id,Name,Status]' --output table
+    - title: Exclusion with a defensible reason
+      text: >-
+        "Excluded: the hardware resale division (separate legal entity, own network and accounts,
+        no access to ExampleCloud systems or customer data). Interfaces: shared office reception only;
+        managed under the Physical Security Policy."
+maturity:
+  - level: 0
+    name: None
+    text: No written scope; staff could not say what the ISMS covers.
+  - level: 1
+    name: Informal
+    text: A sentence exists, but it does not name locations, systems or exclusions and was never approved.
+  - level: 2
+    name: Defined
+    text: A written, approved scope statement with in-scope units, locations, products, technology and justified exclusions.
+  - level: 3
+    name: Managed
+    text: The scope is traceable to 4.1/4.2 and to the asset inventory, reviewed yearly and on change, and agreed with the certification body.
+  - level: 4
+    name: Optimised
+    text: The boundary is held as data (in-scope tags in the inventory), consistent across all certifications, and changes are triggered automatically by new accounts, entities or products.
+documents:
+  - slug: isms-scope
+    mandatory: true
+    why: The standard requires the scope to be available as documented information; this is the document the certificate refers to.
+  - slug: context-and-interested-parties
+    mandatory: false
+    why: Shows the auditor that the scope follows from the issues and requirements in 4.1 and 4.2.
+evidence:
+  - id: scope-statement
+    name: Approved ISMS scope statement
+    type: document
+    good: >-
+      Names units, locations (physical and cloud), products/services, technology and information in
+      scope; lists exclusions with reasons; shows version, approver and approval date; matches the
+      wording on the certificate and in the Statement of Applicability.
+    collect:
+      - Export the current approved version from the document register as PDF.
+      - Keep the approval record (signed page, approval in the document tool, or the management meeting minute).
+    frequency: annual
+    owner: ISMS manager
+    retention: Current version plus previous versions for the certification cycle (3 years)
+    sample: |
+      **ISMS Scope Statement — Example Co (SAMPLE)** · v1.3 · approved by CEO on 2026-02-14
+
+      | In scope | Detail |
+      |---|---|
+      | Service | ExampleCloud SaaS platform |
+      | Entities | Example Co Pvt Ltd |
+      | Locations | Pune office; remote staff in India |
+      | Cloud | OCI tenancy `example-prod` (ap-mumbai-1); AWS account 1111-2222-3333 (ap-south-1) |
+      | Supporting tools | Google Workspace, GitHub, Jira, PagerDuty |
+      | Excluded | Hardware resale division — separate entity, no shared systems |
+  - id: boundary-diagram
+    name: Scope boundary diagram
+    type: document
+    good: A diagram showing people, sites, cloud accounts, SaaS tools and suppliers, with the boundary drawn and interfaces to out-of-scope parts labelled.
+    collect:
+      - Export the diagram from the architecture tool with its date and version.
+      - Check that every cloud account in the asset inventory appears on it.
+    frequency: annual
+    owner: CTO / security architect
+    retention: Current and previous version
+    sample: |
+      ```
+      [Staff: office + remote] --SSO--> [Identity provider]
+               |                              |
+               v                              v
+      [GitHub / CI] ---> [OCI prod tenancy] <--> [AWS backup account]
+                             |   ^
+         customers --HTTPS---+   |  out of scope: [Resale division LAN] (no route)
+      ```
+  - id: scope-inputs
+    name: Link from scope to context and interested parties
+    type: record
+    good: The context register and interested-parties register exist, are dated before the scope approval, and each contractual or legal requirement points to something inside the scope.
+    collect:
+      - Export the context and interested-party registers (4.1, 4.2).
+      - Highlight the rows that drove scope decisions (customer contract, regulator, data location).
+    frequency: annual
+    owner: ISMS manager
+    retention: 3 years
+    sample: |
+      | Requirement (from 4.2) | Source | Where it lands in scope |
+      |---|---|---|
+      | Customer data stays in India | Customer MSA §9 | OCI ap-mumbai-1 and AWS ap-south-1 only |
+      | SOC 2 / ISO report on the SaaS service | Enterprise customers | ExampleCloud platform in scope |
+      | DPDP Act 2023 obligations | Regulator | Customer and employee personal data in scope |
+  - id: cert-body-agreement
+    name: Scope agreed with the certification body
+    type: record
+    good: The certification body's application form, quote or Stage 1 report shows the same scope wording and sites.
+    collect:
+      - Keep the signed application/contract and the Stage 1 report section on scope.
+    frequency: per certification cycle
+    owner: ISMS manager
+    retention: 3 years
+    sample: |
+      Stage 1 report, section 2 "Scope": *"The proposed scope was reviewed and found appropriate…
+      sites: Pune (head office), remote working."*
+  - id: scope-change-log
+    name: Scope review and change history
+    type: record
+    good: Version history showing the scope was reviewed at least yearly and updated when products, entities, sites or cloud accounts changed.
+    collect:
+      - Export the version history of the scope document.
+      - Cross-check against changes in the year (new product, new region, acquisition) — each should have triggered a review.
+    frequency: annual
+    owner: ISMS manager
+    retention: 3 years
+    sample: |
+      | Version | Date | Change | Approved by |
+      |---|---|---|---|
+      | 1.3 | 2026-02-14 | Added AWS backup account (ap-south-1) | CEO |
+      | 1.2 | 2025-08-03 | Annual review, no change | CEO |
+      | 1.1 | 2025-03-10 | Excluded resale division after spin-off | CEO |
+audit:
+  questions:
+    - How did you decide what is in and out of the ISMS?
+    - Which customer or legal requirements influenced the scope?
+    - Show me where this cloud account / office / product appears in the scope.
+    - What is excluded, and how do you make sure the excluded parts cannot affect what is in scope?
+    - When was the scope last reviewed, and what would trigger a change?
+  inspect:
+    - The approved scope document and its approval record.
+    - The context (4.1) and interested-parties (4.2) records that fed it.
+    - The asset inventory and network/cloud diagrams, to test that the boundary is real.
+    - The Statement of Applicability and certificate wording, for consistency.
+  sampling: >-
+    The scope itself is a single document; auditors test it by picking 2–5 items from the asset
+    inventory, supplier list or org chart and checking whether each is inside or outside the
+    boundary and handled accordingly.
+  nonconformities:
+    major:
+      - No documented scope, or a scope so vague that the audit cannot be planned.
+      - A part of the organisation that clearly affects in-scope security (e.g. production cloud, the support team with customer data access) is excluded without justification.
+    minor:
+      - Scope not updated after a new site, product or cloud region was added.
+      - Exclusions listed without reasons, or scope wording differs between the scope document, SoA and certificate.
+      - No evidence that 4.1 and 4.2 were considered.
+  tips:
+    - Keep the scope wording identical everywhere — scope document, SoA header, certificate, website.
+    - '"Remote working" is a location: say so, or the auditor will ask how remote staff are covered.'
+    - A narrow first scope is fine if it is honest; widen it at recertification.
+pitfalls:
+  - Copying a scope from another company without matching it to your own products and sites.
+  - Excluding the riskiest systems to make the audit easier.
+  - Forgetting cloud accounts, SaaS tools and remote working when listing locations.
+  - Never revisiting the scope after the business changes.
+related: ["4.1", "4.2", "4.4", "6.1", "A.5.9", "A.5.19", "A.5.23"]
+mappings:
+  soc2: ["CC2.3 (system description and boundaries)"]
+  nist-csf: ["GV.OC-01", "GV.OC-04", "GV.OC-05"]
+  nist-800-53: ["PM-07", "PL-02"]
+  iso-27701: ["5.2.3"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: The live list of cloud accounts, applications, servers and DNS in a client's environment — the technology boundary of the scope, exportable as evidence.
+    path: /clients
+  - feature: Client export
+    provides: A dated JSON export of accounts, assets and relations to attach to the scope review.
+    path: /clients

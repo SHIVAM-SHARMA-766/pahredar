@@ -1,0 +1,267 @@
+id: "5.1"
+summary: >-
+  Top management — the person or group who directs and controls the
+  organisation at the highest level, in Example Co the CEO with the founders'
+  leadership team — must visibly lead the information security management
+  system rather than delegate it and forget it. In practice that means making
+  sure the policy and objectives exist and fit the business strategy, that
+  ISMS requirements are built into normal business processes, that the
+  budget, people and tools are provided, that the importance of security and
+  of following the ISMS is communicated, that the ISMS achieves its intended
+  outcomes, that people are directed and supported to contribute, that
+  continual improvement is promoted, and that other managers are supported in
+  leading security in their own areas. Auditors test this by interviewing top
+  management and looking for evidence of decisions, not signatures alone.
+intent: >-
+  An ISMS without real leadership becomes the ISMS Manager's hobby: no
+  budget, no authority, engineers ignore it and it collapses after
+  certification. Clause 5.1 makes top management accountable for the
+  outcome, so security is resourced, prioritised against other business
+  goals and taken seriously because the people at the top demonstrably take
+  it seriously.
+requirements:
+  - Ensure the information security policy and objectives are established and compatible with the strategic direction of the organisation.
+  - Ensure ISMS requirements are integrated into the organisation's processes (product development, procurement, HR, sales, finance).
+  - Ensure the resources needed for the ISMS are available — budget, headcount, time, tools, external expertise.
+  - Communicate the importance of effective information security management and of conforming to ISMS requirements.
+  - Ensure the ISMS achieves its intended outcomes — follow up on objectives, metrics, audit results.
+  - Direct and support people to contribute to the effectiveness of the ISMS.
+  - Promote continual improvement.
+  - Support other relevant management roles to demonstrate leadership in their areas of responsibility.
+risks:
+  - The ISMS is under-resourced — one part-time ISMS Manager, no tool budget — and controls slip.
+  - Security decisions are overruled informally by sales or delivery pressure without recorded risk acceptance.
+  - Staff see the ISMS as a compliance exercise because leaders never talk about it or break the rules themselves (e.g. CEO exempted from MFA).
+  - Management review is skipped or attended by delegates only, so nothing changes.
+  - The certification auditor interviews the CEO, finds no understanding of the ISMS, and raises a nonconformity.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Leadership and commitment is mandatory. Top management can delegate
+    tasks (to an ISMS Manager, a security committee) but not accountability.
+    Flexibility lies in the mechanism — a CEO's monthly leadership meeting
+    with a standing security item is enough for a small company; a large one
+    may use a board risk committee and an executive security steering group.
+  examples:
+    - "Small: CEO chairs a 30-minute security item in the monthly leadership meeting, approves the yearly ISMS budget, chairs the management review twice a year and sends the annual security message to all staff."
+    - "Large: Board Audit & Risk Committee receives a quarterly CISO report; an executive security steering committee (COO, CTO, CFO, General Counsel, CISO) approves policy, budget and risk acceptances."
+implement:
+  small:
+    - Define who "top management" is in writing (e.g. CEO, CTO and Finance head as the leadership team) — the auditor will want to interview them.
+    - Have the CEO sign and launch the information security policy personally, with a short all-hands message explaining why it matters to customers and the business.
+    - Approve a written ISMS budget line (tools, certification fees, training, pen test, ISMS Manager time) in the annual plan.
+    - Put security as a standing item in the leadership meeting (monthly, 15–30 minutes) covering KPIs, open high risks, incidents and decisions needed.
+    - CEO chairs management review in person and records decisions (budget changes, risk acceptances, priorities).
+    - Leaders follow the rules visibly - no MFA or laptop-policy exemptions for executives, completion of awareness training first.
+  growing:
+    - Create a security steering group (CEO, CTO, ISMS Manager, Head of Engineering, HR manager, Finance head) with terms of reference, quorum and decision log.
+    - Link security objectives to company OKRs, so security goals compete for priority openly and are reviewed with business goals.
+    - Make heads of function accountable for security in their areas (access reviews, onboarding/offboarding, supplier checks) through their role descriptions and objectives.
+    - Report a one-page security dashboard to leadership monthly and to the board/investors quarterly.
+    - Recognise and reward good security behaviour (incident reporting, phishing reports) in all-hands.
+  enterprise:
+    - Board-level oversight through an audit/risk committee with an annual cyber briefing and documented risk appetite statement for information security.
+    - Security objectives cascaded into executive performance scorecards and bonus criteria.
+    - Formal delegation of authority matrix covering security budget, risk acceptance thresholds and policy exceptions by level.
+    - Executive participation in crisis simulations (tabletop exercises) at least yearly.
+  examples:
+    - title: Annual CEO message to staff (sample wording)
+      text: >-
+        "Our customers trust us with their data — that trust is the product. This year we are
+        certifying ExampleCloud to ISO 27001 because our largest customers require it and because it
+        makes us better. I have approved the budget, and the ISMS Manager has
+        my full authority to make it happen. I ask every one of you to complete the awareness module
+        by 31 March, use MFA everywhere and report anything suspicious in #security. Security is
+        part of everyone's job, including mine." — CEO, Example Co
+    - title: ISMS budget approval (worked example)
+      text: >-
+        FY2026-27 ISMS budget approved by CEO on 2026-03-28 (leadership minute LM-2026-03 item 4).
+      code: |
+        | Item | Annual cost (INR) |
+        |---|---|
+        | Certification body (Stage 1+2, then surveillance) | 4,50,000 |
+        | External penetration test (ExampleCloud web + API) | 3,00,000 |
+        | ISMS Manager (60% FTE allocation) | 12,00,000 |
+        | Lead implementer/auditor training (2 people) | 1,60,000 |
+        | Awareness platform + phishing simulation | 90,000 |
+        | Contingency for corrective actions | 1,00,000 |
+        | Total | 22,00,000 |
+    - title: Leadership meeting standing security item (agenda template)
+      text: >-
+        1) KPI dashboard (5 min) — MFA coverage, patch SLA, open high risks, incidents.
+        2) Decisions needed (10 min) — risk acceptances, exceptions, spend.
+        3) Upcoming (5 min) — audits, customer assessments, regulatory changes.
+        Decisions recorded in the leadership decision log with owner and due date.
+maturity:
+  - level: 0
+    name: None
+    text: Top management is unaware of or indifferent to the ISMS; no budget or authority is given.
+  - level: 1
+    name: Passive
+    text: Top management signs documents when asked but takes no part in decisions or reviews; security is the ISMS Manager's problem.
+  - level: 2
+    name: Defined
+    text: Top management is named, approves policy and budget, chairs management review and communicates the importance of security at least yearly.
+  - level: 3
+    name: Managed
+    text: Security is a standing leadership agenda item with KPIs and decisions recorded; objectives are linked to business goals; managers lead security in their areas.
+  - level: 4
+    name: Optimised
+    text: Board-level oversight, risk appetite defined, security in executive scorecards, leaders champion improvement and take part in exercises; culture surveys show staff see leadership as committed.
+documents:
+  - slug: information-security-policy
+    mandatory: true
+    why: The most direct evidence that top management established a policy aligned with strategy — approved and signed by the CEO.
+  - slug: security-objectives
+    mandatory: true
+    why: Shows top management ensured objectives exist and fit the strategic direction.
+  - slug: management-review-minutes
+    mandatory: true
+    why: The auditor checks attendance, engagement and decisions of top management — the strongest single proof of commitment.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Shows top management defined ISMS roles, delegated authority and supports other managers in their security responsibilities.
+evidence:
+  - id: budget-approval
+    name: ISMS budget and resource approval
+    type: record
+    good: >-
+      An approved budget or resource plan covering ISMS staff time, tools, training, audits and
+      testing, with the approver (top management), date, and evidence that requested resources
+      were provided or that refusals were consciously decided.
+    collect:
+      - Extract the ISMS budget line from the annual plan and the approval minute or email.
+      - Compare requested vs approved vs spent for the last year.
+    frequency: annual
+    owner: Finance head
+    retention: 3 years (or per finance records policy, typically 8 years in India)
+    sample: |
+      Leadership minute LM-2026-03, item 4 — "FY27 ISMS budget ₹22,00,000 approved (requested
+      ₹24,50,000; SIEM licence deferred to FY28, risk R-21 accepted by CEO)."
+      Spend FY26: ₹17,85,000 of ₹18,00,000 approved.
+  - id: mr-attendance
+    name: Top management participation in management review
+    type: record
+    good: Management review minutes show the CEO (and other top managers) attended, discussed inputs and made decisions with owners and dates; not delegated to the ISMS Manager alone.
+    collect:
+      - Export the attendance list and decision section from the last two management reviews.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-01 (2026-01-22) — Chair: CEO. Present: CEO, CTO, Finance head, ISMS Manager, Head of Eng.
+      Decisions: D1 approve 2nd SRE hire (DR resilience); D2 accept R-21 SIEM deferral until FY28;
+      D3 extend scope to mobile app back end at recertification.
+  - id: leadership-communication
+    name: Communication from top management on security importance
+    type: record
+    good: Dated messages, all-hands slides or recordings in which top management explains why information security and ISMS conformance matter, reaching all staff.
+    collect:
+      - Save the all-hands deck/recording link and the email or Slack announcement with date and audience.
+    frequency: annual
+    owner: CEO (prepared by ISMS Manager)
+    retention: 3 years
+    sample: |
+      Google Workspace — From: CEO · To: all@example.co · 2026-02-02 · Subject: "Why ISO 27001 matters to us"
+      Read receipts / Slack #general reactions: 43/45 staff. All-hands 2026-02-05, slide 7–10 "Security in FY27".
+  - id: leadership-decision-log
+    name: Leadership meeting security item and decision log
+    type: record
+    good: Recurring leadership agenda items on security with KPIs reviewed and decisions (risk acceptance, exceptions, priorities) recorded, showing top management directs the ISMS between reviews.
+    collect:
+      - Export the leadership meeting minutes or decision log filtered to security items for the last 6 months.
+    frequency: monthly
+    owner: CEO's office / ISMS Manager
+    retention: 3 years
+    sample: |
+      | Date | Item | Decision | Owner |
+      |---|---|---|---|
+      | 2026-02-10 | Patch SLA missed on 3 VMs | Freeze non-urgent features 1 sprint | Head of Eng |
+      | 2026-03-10 | Customer wants SSO on admin panel | Prioritise in Q2 roadmap | CTO |
+      | 2026-04-14 | Exception: legacy FTP for Globex | Approved 90 days, then decommission | CEO |
+  - id: top-mgmt-interview
+    name: Interview with top management
+    type: interview
+    good: The CEO can explain why the company has an ISMS, the main risks and objectives, how resources are decided, recent decisions they made and what improved — without reading from notes.
+    collect:
+      - Prepare (not script) the CEO with the latest KPI dashboard, top risks and objectives before the audit.
+    frequency: per certification cycle
+    owner: CEO
+    retention: Auditor's notes; keep your own prep pack for 3 years
+    sample: |
+      Prep pack for CEO interview (Stage 2, 2026-06-18): 1-page dashboard; top 5 risks (R-04, R-08,
+      R-12, R-19, R-21); objectives O-01..O-05 status; MR-2026-01 decisions; FY27 budget minute.
+  - id: managers-accountability
+    name: Security responsibilities of other managers
+    type: document
+    good: Role descriptions or objectives of heads of function include their security responsibilities, and records show they carry them out (e.g. access reviews signed by them).
+    collect:
+      - Extract security sections of manager role descriptions and one example record per manager.
+    frequency: annual
+    owner: HR manager
+    retention: 3 years
+    sample: |
+      | Role | Security responsibility | Example record |
+      |---|---|---|
+      | Head of Engineering | Approve prod access; quarterly GitHub access review | ISMS-412 sign-off |
+      | HR manager | Screening, onboarding/offboarding within 24h | Offboarding checklist #77 |
+      | Support lead | Customer data handling in support tools | Zendesk role review Q1 |
+audit:
+  questions:
+    - (To the CEO) Why does Example Co have an ISMS, and what does it need to achieve for the business?
+    - (To the CEO) What are the biggest information security risks to the company right now?
+    - How do you decide how much money and time the ISMS gets? Show me the last approval.
+    - When did you last communicate to staff about information security, and what did you say?
+    - Tell me about a decision on security you made in the last six months.
+    - How do you know the ISMS is achieving its objectives?
+    - How do other managers show leadership for security in their areas?
+    - Who attends the management review, and who chairs it?
+  inspect:
+    - Management review minutes and attendance.
+    - Budget/resource approvals and leadership meeting minutes.
+    - CEO communications to staff.
+    - Signed information security policy and objectives.
+    - Role descriptions of managers.
+  sampling: >-
+    Auditors interview at least one member of top management (usually the CEO) at Stage 2 and
+    surveillance, and corroborate with 2–3 records — last management review, last budget
+    approval, last staff communication — and often ask staff in other interviews whether leaders
+    talk about security.
+  nonconformities:
+    major:
+      - Top management is not involved at all — does not know about the ISMS, never attended a management review, no resources provided.
+      - Recurring overruling of ISMS requirements by top management without risk acceptance, undermining the system.
+    minor:
+      - Management review delegated entirely to the ISMS Manager; top management absent.
+      - No evidence of communication about the importance of security from top management.
+      - Resources requested to treat significant risks were refused without a recorded decision.
+      - Leaders exempted from controls (e.g. MFA) without justification.
+  tips:
+    - The CEO interview is often short (15–30 minutes) but decisive — prepare the CEO with facts, not a script.
+    - Signatures alone are weak evidence; minutes showing a debate and a decision are strong evidence.
+    - Make sure top management is defined — if the auditor finds a board or parent company directing you, they may want to talk to them.
+pitfalls:
+  - Treating the CEO's signature on the policy as the entire leadership evidence.
+  - Delegating management review to the ISMS Manager.
+  - Executives exempting themselves from controls.
+  - Budget for the ISMS hidden inside IT with no explicit approval or visibility.
+  - Leaders talking about security only during audit week.
+related: ["5.2", "5.3", "6.2", "7.1", "7.3", "7.4", "9.3"]
+mappings:
+  soc2: ["CC1.1", "CC1.2", "CC1.3"]
+  nist-csf: ["GV.RR-01", "GV.RR-03", "GV.RM-01", "GV.OV-01"]
+  nist-800-53: ["PM-02", "PM-03", "PM-29"]
+  iso-27701: ["5.3"]
+pahredar:
+  - feature: Incidents
+    provides: Incident counts and resolution times that feed the leadership security dashboard and management review.
+    path: /incidents
+  - feature: Endpoint scanner
+    provides: External posture findings (TLS, headers, exposed tech, matched CVEs) summarised for leadership as a simple risk indicator.
+    path: /scan

@@ -1,0 +1,257 @@
+id: "4.1"
+summary: >-
+  Work out, and keep track of, the things outside and inside the organisation
+  that affect what the information security management system is for and
+  whether it can achieve its outcomes. External issues include law and
+  regulation, customers and markets, technology and threat trends, suppliers
+  and the economy; internal issues include strategy, structure, culture,
+  people, technology debt, processes and the maturity of existing security.
+  Climate change is expected to be considered too, even if the honest answer
+  is that it matters mainly through supplier and data-centre resilience. The
+  result is a short, dated, owned list of issues that is reused by the scope
+  (4.3), the risk assessment (6.1) and the management review (9.3).
+intent: >-
+  An ISMS built without looking at the business it protects ends up as a
+  generic control catalogue. Understanding the context makes the scope,
+  risks, objectives and budget fit the actual organisation — a 45-person SaaS
+  company regulated by the DPDP Act and selling to banks has different
+  priorities from a factory — and it gives top management a reason to care.
+requirements:
+  - Identify the external issues (legal, regulatory, contractual, market, technological, threat landscape, supplier, economic, environmental including climate) that matter to the purpose of the ISMS.
+  - Identify the internal issues (strategy, governance, structure, culture, people and skills, technology and legacy, processes, financial constraints, existing security maturity) that matter to the purpose of the ISMS.
+  - Decide for each issue whether and how it affects the ability of the ISMS to achieve its intended outcomes (positive or negative effect).
+  - Use the issues as inputs to the scope (4.3), the risk and opportunity assessment (6.1) and the objectives (6.2).
+  - Monitor and review the issues — at least at each management review, where changes in external and internal issues are a required input (9.3).
+  - Although documentation is not explicitly mandatory here, keep enough record to show the auditor the analysis was done and is current.
+risks:
+  - The ISMS ignores a regulation (for example CERT-In's 6-hour incident reporting or 180-day log retention in India) because nobody looked at the legal context.
+  - The risk assessment is generic and misses business-specific threats such as a single enterprise customer generating 40% of revenue or dependence on one cloud region.
+  - Security investment does not match strategy — e.g. the company is about to sell into banking, but the ISMS has no plan for third-party assessments.
+  - Context changes (acquisition, new country, AI features, layoffs) are never fed into the ISMS, so controls go stale.
+  - The auditor finds no evidence that issues were determined and raises a nonconformity against 4.1 and, by knock-on, 4.3 and 6.1.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 4.1 is part of the mandatory management-system clauses (4–10) and
+    cannot be excluded. The flexibility is in the form: a small company can
+    meet it with a one-page issues table reviewed yearly; a larger one may
+    use a formal PESTLE/SWOT workshop and a register in the GRC tool. There is
+    no required method — just evidence that relevant issues were identified,
+    considered and kept current.
+  examples:
+    - "Small SaaS: a 15-row issues table in Confluence, with PESTLE category, effect on the ISMS, and the risk or objective it feeds, reviewed at the yearly management review."
+    - "Group company: each business unit keeps its own issues list, and group risk consolidates them for the board, with ISMS-relevant items flagged."
+implement:
+  small:
+    - Hold a 60–90 minute workshop with the CEO, CTO and ISMS Manager; walk through PESTLE (political, economic, social, technological, legal, environmental) for external issues and a SWOT-style look at strengths and weaknesses for internal ones.
+    - Write each issue as a short sentence with its effect on the ISMS ("Enterprise customers demand ISO 27001 within 12 months — drives scope and timeline").
+    - Add climate change explicitly — usually as a supplier/data-centre resilience and business-continuity issue — and record a conclusion even if the effect is low.
+    - Link each issue to where it is handled - a risk ID, an objective, a scope decision or "monitor only".
+    - Put the table in the Context and Interested Parties register (ISMS-DOC-02), give it an owner and review date, and add "changes in issues" as a standing item on the management review agenda.
+  growing:
+    - Gather inputs from the business plan, board packs, customer contracts, regulatory watch (DPDP Act rules, CERT-In directions, RBI/SEBI if selling to regulated sectors), threat reports and the last risk assessment.
+    - Interview heads of function (Engineering, Support, HR, Finance, Sales) for 30 minutes each about changes coming in the next 12–24 months.
+    - Rate each issue for impact on the ISMS (high/medium/low) and trend (rising/stable/falling) so the list is prioritised.
+    - Set up a lightweight horizon scan - subscribe to CERT-In advisories, MeitY notifications, vendor security bulletins and threat-intel feeds, and log relevant items quarterly.
+    - Trace every high-impact issue to at least one risk in the risk register and show the trace to the auditor.
+  enterprise:
+    - Integrate with enterprise risk management so the ISMS issues list is a filtered view of the corporate risk/strategy register rather than a separate document.
+    - Run a formal annual strategic assessment (PESTLE + SWOT + scenario analysis) facilitated by risk/strategy teams, with board sign-off.
+    - Maintain a regulatory obligations register owned by legal/compliance, with ISMS-relevant obligations tagged and change alerts.
+    - Report context changes as key risk indicators in the quarterly security committee and trigger a re-assessment of scope and risks when thresholds are crossed (new market, M&A, major outsourcing).
+  examples:
+    - title: PESTLE prompts for a SaaS company in India
+      text: >-
+        Political — data localisation debates, government procurement rules. Economic — funding
+        climate, cloud cost pressure, concentration of revenue. Social — remote work, attrition,
+        social engineering targeting staff. Technological — AI features, dependence on OCI/AWS,
+        open-source supply chain. Legal — DPDP Act 2023, CERT-In directions (6-hour reporting,
+        180-day logs), IT Act 2000, customer contracts. Environmental — monsoon flooding in Pune,
+        power outages, climate risk to data centres and suppliers.
+    - title: Issues register rows (excerpt)
+      text: Each issue says what it is, how it affects the ISMS and where it is handled.
+      code: |
+        | ID | Category | Issue | Effect on ISMS | +/- | Handled by |
+        |----|----------|-------|----------------|-----|------------|
+        | E-03 | Legal | CERT-In directions: 6h incident reporting, 180-day logs in India | Drives logging retention and IR runbook | - | R-12, A.5.24, A.8.15 |
+        | E-07 | Market | 3 enterprise prospects require ISO 27001 by Q4 2026 | Sets certification timeline and scope | + | Objective O-01, scope v1.0 |
+        | E-11 | Environmental | Monsoon flooding/power cuts at Pune office | Office outage; cloud unaffected | - | BCP, remote working |
+        | I-02 | People | Only one SRE knows the DR process | Single point of failure for recovery | - | R-08, competence plan |
+        | I-05 | Technology | Legacy admin panel without SSO | Weak access control on customer data | - | R-04, RTP-04 |
+    - title: Turn an issue into a risk (worked trace)
+      text: >-
+        Issue I-02 "only one SRE knows DR" → risk R-08 "DR cannot be executed within RTO 4h if SRE
+        lead unavailable" (likelihood 3 × impact 4 = 12, high) → treatment: document DR runbook,
+        train second engineer, quarterly DR drill → objective O-04 "two people able to restore prod
+        by 2026-06-30" → reviewed in management review.
+maturity:
+  - level: 0
+    name: None
+    text: Nobody has looked at internal or external issues; the ISMS is a template copied from elsewhere.
+  - level: 1
+    name: Informal
+    text: Issues are known to the founders and discussed verbally, but nothing is recorded or linked to risks or scope.
+  - level: 2
+    name: Defined
+    text: A dated issues list covering external and internal categories (including climate) exists, with owners and effect on the ISMS.
+  - level: 3
+    name: Managed
+    text: Each issue traces to risks, objectives or scope decisions; the list is reviewed at every management review and on significant change.
+  - level: 4
+    name: Optimised
+    text: Context is fed continuously by regulatory watch, threat intel and strategy processes, tracked with indicators, and changes automatically trigger risk re-assessment.
+documents:
+  - slug: context-and-interested-parties
+    mandatory: false
+    why: The usual home for the issues register; gives the auditor dated evidence that issues were determined, assessed for effect and kept under review.
+  - slug: isms-scope
+    mandatory: true
+    why: The scope must be based on the issues; the auditor checks that the scope's "inputs considered" section points back to this analysis.
+  - slug: risk-register
+    mandatory: true
+    why: Shows that significant issues have become risks that are assessed and treated rather than sitting in a list.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Proves changes in external and internal issues are reviewed by top management as a standing input.
+evidence:
+  - id: issues-register
+    name: External and internal issues register
+    type: document
+    good: >-
+      A dated, owned list covering PESTLE-style external issues and internal issues (strategy,
+      people, technology, culture, finances), including climate change, each with its effect on
+      the ISMS and where it is handled; approved or reviewed by top management.
+    collect:
+      - Export section 1 of the Context and Interested Parties register (ISMS-DOC-02) with its version history.
+      - Highlight the issues that changed since the last review.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions for the certification cycle (3 years)
+    sample: |
+      **Context register §1 — Example Co (SAMPLE)** · v2.0 · reviewed 2026-03-05 by CEO/CTO/ISMS Manager
+
+      | ID | Type | Issue | Effect | Handled by |
+      |---|---|---|---|---|
+      | E-03 | External/Legal | CERT-In 6h reporting, 180-day logs | IR + logging must comply | R-12 |
+      | E-09 | External/Env | Climate: OCI/AWS DC resilience, Pune floods | BCP scope | R-15, A.5.30 |
+      | I-02 | Internal/People | DR knowledge in one person | Recovery risk | R-08 |
+  - id: workshop-record
+    name: Context workshop notes or inputs
+    type: record
+    good: >-
+      Notes, attendee list and inputs (business plan, contracts, regulatory updates, threat
+      reports) from the session where issues were identified, showing who contributed and when.
+    collect:
+      - Save the workshop agenda, attendees and notes (Confluence page or meeting minute).
+      - List the source documents consulted.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Context workshop — 2026-03-05, 10:00–11:30, Pune
+      Attendees: CEO, CTO, ISMS Manager, Head of Engineering, Finance head
+      Inputs: FY27 business plan, top-10 customer contracts, CERT-In 2022 directions, DPDP Rules draft,
+      OCI/AWS status history, Q4 incident summary.
+      Outcome: 4 new issues (E-11, E-12, I-06, I-07), 2 closed (E-02 funding, I-01 office move).
+  - id: issue-risk-trace
+    name: Traceability from issues to risks, objectives and scope
+    type: export
+    good: A cross-reference showing every high-impact issue linked to at least one risk, objective, control or scope decision, with no orphan high issues.
+    collect:
+      - Export the issues list with a "handled by" column, or a pivot from the GRC tool.
+      - Check that each referenced risk ID exists in the current risk register.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Issue | Impact | Risk(s) | Objective | Status |
+      |---|---|---|---|---|
+      | E-07 enterprise ISO demand | High | — | O-01 certify by Q4 2026 | On track |
+      | I-05 legacy admin panel | High | R-04 | O-03 SSO on all admin tools | In treatment |
+      | E-11 Pune flooding | Medium | R-15 | — | Accepted (remote work) |
+  - id: mr-context-input
+    name: Management review minute on changes in context
+    type: record
+    good: The management review minutes record changes in external and internal issues as an input, with any resulting decisions (new risk, scope change, budget).
+    collect:
+      - Extract the "changes in issues" section of the latest management review minutes.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-01 item 2 "Changes in context": DPDP Rules notified — HR and support data flows to be
+      re-assessed (action MR-26-04, owner ISMS Manager, due 2026-05-31). New AI summarisation feature
+      planned — add LLM supplier risk (action MR-26-05, owner CTO).
+  - id: regulatory-watch
+    name: Regulatory and threat horizon-scan log
+    type: log
+    good: A dated log of relevant regulatory changes, advisories and threat trends reviewed during the year, each with a decision (no action / update issue / new risk).
+    collect:
+      - Export the horizon-scan page or ticket list for the period.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Date | Source | Item | Decision |
+      |---|---|---|---|
+      | 2026-01-14 | CERT-In | Advisory on VPN appliance exploitation | No action — no VPN appliances |
+      | 2026-02-03 | MeitY | DPDP Rules notified | Update E-04; new risk R-17 |
+      | 2026-04-22 | OCI | Price change for block storage | Update E-05 (cost pressure) |
+audit:
+  questions:
+    - What are the main external and internal issues that affect your information security, and how did you identify them?
+    - Who was involved in identifying them, and when was the list last reviewed?
+    - How have you considered climate change, and what did you conclude?
+    - Show me how this issue (pick one) influenced the scope, a risk or an objective.
+    - Which laws and regulations did you identify, and how do they show up in the ISMS?
+    - What has changed in your context since the last audit, and how was the ISMS updated?
+    - How does top management stay informed about changes in context?
+  inspect:
+    - The issues register (or equivalent) with version history and approvals.
+    - The scope document's inputs section and the risk register, for traceability.
+    - Management review minutes for the "changes in issues" input.
+    - Business plan or board pack extracts, to confirm the issues match the real strategy.
+  sampling: >-
+    Context is usually one artefact; auditors sample 2–4 issues and trace them forward to the
+    scope, risk register and objectives, and pick 1–2 known business changes (new product,
+    regulation, office) to check they appear in the list.
+  nonconformities:
+    major:
+      - No evidence at all that external and internal issues were determined, so scope and risk assessment have no demonstrable basis.
+    minor:
+      - Issues list exists but has not been reviewed since a significant change (acquisition, new regulation, new cloud provider).
+      - Climate change not considered or no conclusion recorded.
+      - Issues are listed but not linked to the risk assessment or scope; they have no visible effect on the ISMS.
+      - Changes in issues missing from management review inputs.
+  tips:
+    - Auditors look for specificity — "cyber threats" is not an issue; "ransomware targeting SaaS providers through stolen developer tokens" is.
+    - Record a conclusion for climate change even if low; a blank is what attracts the finding.
+    - Keep the issues list short (10–25 items) and alive; a 200-row PESTLE dump nobody reads is worse than a sharp one-pager.
+pitfalls:
+  - Writing a generic PESTLE copied from the internet that could describe any company.
+  - Listing issues without saying how they affect the ISMS or what was done about them.
+  - Forgetting internal issues — culture, skills gaps, technical debt and budget limits are often the most important.
+  - Treating 4.1 as a one-time certification exercise and never revisiting it.
+  - Ignoring climate change because "we are a software company".
+related: ["4.2", "4.3", "4.4", "6.1", "9.3", "A.5.31"]
+mappings:
+  soc2: ["CC3.1", "CC3.4"]
+  nist-csf: ["GV.OC-01", "GV.OC-03", "GV.OC-04", "GV.OC-05"]
+  nist-800-53: ["PM-11", "PM-09", "RA-03"]
+  iso-27701: ["5.2.1"]
+pahredar:
+  - feature: News & advisories
+    provides: A running feed of security news and vendor/CERT advisories to feed the regulatory and threat horizon scan behind the issues list.
+    path: /advisories
+  - feature: Threat intelligence
+    provides: Current IOCs and threat activity to make the technological/threat-landscape issues specific rather than generic.
+    path: /threats
+  - feature: Clients → Accounts & assets
+    provides: The real dependency picture (cloud providers, SaaS, regions) used to write technology and supplier-concentration issues.
+    path: /clients

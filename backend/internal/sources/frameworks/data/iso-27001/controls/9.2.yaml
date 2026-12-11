@@ -1,0 +1,343 @@
+id: "9.2"
+summary: >-
+  Run internal audits at planned intervals to find out, with evidence,
+  whether the ISMS conforms to your own requirements and to ISO/IEC 27001,
+  and whether it is actually implemented and maintained in day-to-day work.
+  This needs an audit programme — how often, which methods, who is
+  responsible, how audits are planned and reported — that takes account of
+  how important each process is and what earlier audits found. For each
+  audit you define the criteria and scope, choose auditors who are objective
+  and impartial, report results to the relevant managers, and keep the
+  programme and the results as documented information.
+intent: >-
+  Internal audit is the ISMS checking itself before the certification body
+  does. A real internal audit finds the gaps — controls that exist on paper
+  only, records that stopped being kept, processes that drifted — and turns
+  them into corrective actions. It also gives management review an
+  independent view of the ISMS that does not come from the people who run it.
+requirements:
+  - Plan, establish, implement and maintain an audit programme covering frequency, methods, responsibilities, planning requirements and reporting.
+  - Make the programme risk-based — more frequent or deeper audits for processes and controls that matter most or performed poorly before, while ensuring every clause 4–10 and every applicable Annex A control is audited within the certification cycle.
+  - Define the audit criteria (what the audit is measured against — ISO 27001, your policies, contracts, legal obligations) and the scope (which processes, locations, systems, period) for each audit.
+  - Select auditors and conduct audits so that the process is objective and impartial — auditors do not audit their own work.
+  - Report audit results to relevant management (process owners and top management via 9.3).
+  - Keep documented information as evidence of the programme and of each audit's results (plan, checklist or working notes, report, findings).
+  - Feed findings into nonconformity and corrective action (10.2) and track them to closure.
+risks:
+  - The first serious look at the ISMS happens at the certification audit, producing major nonconformities and delay.
+  - Auditors check their own work and see no problems, giving management false assurance.
+  - Audits are checklist ticking against the standard ("do you have a policy?") and never test whether controls work in practice.
+  - Parts of the ISMS or Annex A are never audited across the three-year cycle, so failures there go unseen.
+  - Findings are reported but never actioned, so the same issues recur every year.
+  - Audit reports are so vague ("generally good") that management cannot act on them.
+attributes:
+  control_type: [Detective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Detect]
+  capabilities: [Information_security_assurance, Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 9.2 cannot be excluded, and the certification body will expect at
+    least one full internal audit cycle (all clauses and applicable Annex A
+    controls, or a documented risk-based plan for them) before the Stage 2
+    audit. Flexibility lies in how you staff it: a small company may use a
+    trained staff member from another function, cross-audit between
+    managers, or contract an external auditor; one audit or several
+    smaller audits spread across the year are both fine.
+  examples:
+    - "Acceptable for a 45-person company: the Finance head (trained as internal auditor) audits engineering controls; an external contract auditor audits the ISMS Manager's own processes (4–10, risk, document control)."
+    - "Not acceptable: the ISMS Manager audits the risk assessment, SoA and policies they wrote themselves."
+implement:
+  small:
+    - Write a three-year audit programme (ISMS-DOC-15) that lists every clause 4–10 and every applicable Annex A control and the year and quarter each will be audited — clauses 4–10 and high-risk controls every year, others at least once per cycle.
+    - Decide who audits. Train one or two staff from outside the ISMS team (a two-day internal auditor course or a lead auditor course) and use an external auditor for anything they would otherwise audit themselves.
+    - For each audit, write a one-page plan — objective, criteria, scope, period covered, sample sizes, interviewees, dates — and send it to auditees a week ahead.
+    - Audit by sampling real records, not by asking whether things exist — e.g. pick 5 leavers and check access removal dates against HR records.
+    - Grade findings as major nonconformity, minor nonconformity, observation or opportunity for improvement, each with an objective evidence reference.
+    - Hold a closing meeting, issue the report within 10 working days, and log every nonconformity in the corrective action register (ISMS-DOC-18) with owner and due date.
+    - Present the audit summary at the next management review.
+  growing:
+    - Split the audit into themed audits spread across the year (e.g. Q1 governance and risk, Q2 people and physical, Q3 technology, Q4 suppliers and incident) so the load is even and findings are fresher.
+    - Weight the programme by risk — audit A.8 technology controls touching production twice a year, low-risk physical controls once per cycle.
+    - Keep a reusable audit checklist per area with test steps and sample sizes, and update it from past findings.
+    - Use the Statement of Applicability as the coverage index — add a column "last audited" and "next audit".
+    - Rotate auditors across areas each year to avoid familiarity.
+    - Verify closure of previous findings as a standing item in every audit.
+  enterprise:
+    - Have a dedicated internal audit function reporting to the audit committee, with an annual risk-based plan approved by the board.
+    - Integrate ISMS audits with other management system audits (ISO 9001, 27701, 22301) and SOC 2 testing to avoid duplicate evidence requests.
+    - Use continuous control monitoring data to target audits at controls whose metrics are degrading.
+    - Run an external quality assessment of the internal audit function periodically.
+  examples:
+    - title: Independence arrangement for a 45-person company
+      text: >-
+        Nobody audits their own work. The ISMS Manager owns clauses 4–10 and the risk process,
+        so those are audited by an external contract auditor (2 days a year). Engineering and
+        operations controls (A.8) are audited by the Finance head and the Support lead, both
+        trained internal auditors. HR and supplier controls (A.6, A.5.19–5.23) are audited by
+        the Head of Engineering. The ISMS Manager coordinates the programme but does not audit
+        processes they run. The arrangement is approved by the CEO and recorded in ISMS-DOC-15.
+    - title: Sample sizes for testing a control
+      text: >-
+        For controls that operate per event, test a sample from the audit period. A simple rule
+        for a small company: population of 1–5 test all; 6–50 test 5; 51–250 test 10; more than
+        250 test 15–25. Pick items at random from the full population (not ones the auditee
+        hands you) and record the population size, selection method and items chosen.
+      code: |
+        # random sample of 5 leavers from the HR export (one name per line)
+        shuf -n 5 --random-source=<(yes 2026) leavers_2026.txt
+        # random sample of 10 merged PRs to main in the period from GitHub
+        gh pr list --repo example-co/examplecloud --state merged --base main \
+          --search "merged:2026-04-01..2026-09-30" --limit 500 --json number \
+          --jq '.[].number' | shuf -n 10
+    - title: Testing a control rather than asking about it
+      text: >-
+        Control A.5.18 access rights. Weak test — "do you remove access for leavers?" "Yes."
+        Strong test — take 5 random leavers from the HR system, compare last working day with
+        Google Workspace suspension date (admin audit log), GitHub org removal date
+        (org audit log) and OCI IAM user deletion. Criterion: all within 1 working day per the
+        Access Control Policy. Result: 4 of 5 compliant; 1 GitHub account removed 9 days late
+        — minor nonconformity, evidence ref IA-2026-02/E-07.
+      code: |
+        gh api "/orgs/example-co/audit-log?phrase=action:org.remove_member+created:2026-04-01..2026-09-30" \
+          --jq '.[] | [.created_at, .user] | @tsv'
+        oci audit event list --compartment-id "$TENANCY_OCID" \
+          --start-time 2026-04-01T00:00:00Z --end-time 2026-09-30T23:59:59Z --all \
+          --query 'data[?contains("event-name", `DeleteUser`)].{t:"event-time",who:"data"."identity"."principal-name"}'
+    - title: Grading findings
+      text: >-
+        Major nonconformity — a requirement is not met at all or a failure puts the ISMS's
+        ability to achieve its outcomes in doubt (e.g. no management review held in 18 months;
+        backups not tested for any system). Minor — an isolated lapse in an otherwise working
+        process (one leaver removed late). Observation — no requirement broken yet, but a weakness
+        that could lead to one. Opportunity for improvement — a suggestion to do better.
+    - title: Covering the whole standard over a three-year cycle
+      text: >-
+        Year 1 (pre-certification): full audit of clauses 4–10 and all applicable Annex A controls.
+        Years 2 and 3 (surveillance): clauses 4–10 every year (they change with every management
+        review), high-risk controls every year (access, logging, backups, vulnerability management,
+        supplier cloud services, incident management), and the rest split roughly half and half
+        between the two years. Track coverage in the SoA with a "last audited" column.
+maturity:
+  - level: 0
+    name: None
+    text: No internal audits have been carried out; nobody independent has examined the ISMS.
+  - level: 1
+    name: Informal
+    text: An occasional self-assessment or checklist review by the ISMS owner, with no programme, defined criteria or independence.
+  - level: 2
+    name: Defined
+    text: A documented programme covering all clauses and applicable controls over the cycle, independent auditors, per-audit plans and reports with graded findings retained.
+  - level: 3
+    name: Managed
+    text: The programme is risk-based and adjusted from previous results, audits test samples of records, findings are tracked to closure with effectiveness checks, and results feed management review.
+  - level: 4
+    name: Optimised
+    text: Audits are targeted using monitoring data, auditors rotate and are periodically assessed, the programme is integrated with other assurance work and recurring findings fall year on year.
+documents:
+  - slug: internal-audit-programme
+    mandatory: true
+    why: Documented evidence that an audit programme exists, with frequency, methods, responsibilities and coverage of every clause and applicable control.
+  - slug: internal-audit-report
+    mandatory: true
+    why: Documented evidence of each audit's scope, criteria, results and reporting to management.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Shows audit nonconformities were taken into corrective action and closed.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: The list of applicable controls that the programme must cover; auditors check coverage against it.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows audit results were reported to top management.
+  - slug: competence-records
+    mandatory: true
+    why: Evidence that internal auditors are competent (training, experience) for the audits they perform.
+evidence:
+  - id: audit-programme
+    name: Approved three-year internal audit programme
+    type: document
+    good: >-
+      Lists every clause 4–10 and every applicable Annex A control with the planned audit year
+      and quarter, the risk rating driving frequency, the assigned auditor and the independence
+      check; approved by top management; updated after each audit and when risks change.
+    collect:
+      - Export the programme (ISMS-DOC-15) with its approval and version history.
+      - Reconcile its control list against the current Statement of Applicability.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions for the certification cycle (3 years)
+    sample: |
+      | Area | Risk | 2026 | 2027 | 2028 | Auditor |
+      |---|---|---|---|---|---|
+      | Clauses 4–10 | High | Q3 | Q3 | Q3 | External contract auditor |
+      | A.5.15–5.18 Access | High | Q2 | Q2 | Q2 | Finance head |
+      | A.7 Physical | Low | Q2 | — | Q2 | Head of Engineering |
+      | A.8.13 Backup | High | Q3 | Q3 | Q3 | Support lead |
+  - id: audit-plan
+    name: Per-audit plan with criteria and scope
+    type: document
+    good: States the audit objective, criteria (standard clauses, policies, contracts), scope (processes, systems, locations, period covered), auditor and independence statement, interviewees, sample sizes and timetable; sent to auditees in advance.
+    collect:
+      - Keep the plan for each audit in the audit folder, with the email or ticket that sent it to auditees.
+    frequency: per-event
+    owner: Lead internal auditor
+    retention: 3 years
+    sample: |
+      **Audit IA-2026-02 plan (SAMPLE)** — Criteria: ISO 27001:2022 A.5.15–A.5.18, A.8.2, A.8.5;
+      Access Control Policy v2.1. Scope: Google Workspace, GitHub org example-co, OCI example-prod IAM;
+      period 2026-04-01 to 2026-09-30. Auditor: Finance head (no access-admin duties — independent).
+      Samples: 5 joiners, 5 leavers, 5 role changes, 3 privileged accounts. On site 2026-10-13/14.
+  - id: audit-working-papers
+    name: Audit checklist and working papers
+    type: record
+    good: Shows each test performed, the population and sample selected, what was examined and the result, with references to evidence (screenshots, exports, ticket IDs) so another auditor could re-perform it.
+    collect:
+      - Store the completed checklist and evidence files in the audit folder, referenced by ID.
+    frequency: per-event
+    owner: Lead internal auditor
+    retention: 3 years
+    sample: |
+      | Ref | Test | Sample | Result | Evidence |
+      |---|---|---|---|---|
+      | E-07 | Leavers removed within 1 working day | 5 of 11 leavers | 4/5 pass; GitHub late 9 d | E-07_github_auditlog.csv |
+      | E-08 | Quarterly access review done | Q2, Q3 | Pass | JIRA SEC-412, SEC-488 |
+  - id: audit-report
+    name: Internal audit report
+    type: report
+    good: Records scope, criteria, auditors, dates, method and sample, an overall conclusion, graded findings (major/minor/observation/OFI) each with requirement, objective evidence and reference, and the distribution to management; issued promptly after the closing meeting.
+    collect:
+      - Export the signed report and its distribution record.
+    frequency: per-event
+    owner: Lead internal auditor
+    retention: 3 years
+    sample: |
+      IA-2026-02 Access Management — Conclusion: conforms with 1 minor NC, 2 observations, 1 OFI.
+      NC-1 (minor, A.5.18): 1 of 5 sampled leavers retained GitHub org membership 9 days after exit
+      (E-07). → CA-2026-017, owner Head of Engineering, due 2026-11-15.
+  - id: auditor-competence
+    name: Auditor competence and independence records
+    type: record
+    good: Training certificates or experience records for each internal auditor, and a declaration or matrix showing they did not audit their own work.
+    collect:
+      - Export training records from competence records (ISMS-DOC-10).
+      - Keep the signed independence declaration in each audit plan.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years after the auditor leaves the role
+    sample: |
+      | Auditor | Training | Areas allowed | Excluded (own work) |
+      |---|---|---|---|
+      | Finance head | ISO 27001 internal auditor, 2 days, 2025-11 | A.5, A.8 | A.5.19–5.23 (signs supplier contracts) |
+      | Support lead | ISO 27001 internal auditor, 2 days, 2026-01 | A.6, A.8 | A.5.24–5.28 (runs incident desk) |
+      | External contract auditor | ISO 27001 Lead Auditor (IRCA cert) | Clauses 4–10 | — |
+  - id: findings-to-ca
+    name: Audit findings traced to corrective actions
+    type: ticket
+    good: Every nonconformity from every audit appears in the corrective action register with root cause, action, owner, due date and effectiveness check; overdue items are escalated.
+    collect:
+      - Filter the CA register by source = internal audit for the period and compare to the findings list in the reports.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Finding | CA | Status | Effectiveness check |
+      |---|---|---|---|
+      | IA-2026-02 NC-1 | CA-2026-017 | Closed 2026-11-10 | Re-test 5 leavers Jan 2027 |
+      | IA-2026-01 NC-2 | CA-2026-006 | Closed 2026-06-02 | Effective — 0 recurrences in IA-2026-03 |
+  - id: coverage-tracker
+    name: Coverage tracker (SoA with last audited date)
+    type: export
+    good: Every applicable Annex A control and clause has a last-audited date within the cycle; gaps are visible and scheduled.
+    collect:
+      - Export the SoA with the "last audited" and "next audit" columns.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Control | Applicable | Last audited | Next audit |
+      |---|---|---|---|
+      | A.5.7 Threat intelligence | Yes | 2026-Q2 (IA-2026-01) | 2027-Q2 |
+      | A.8.12 Data leakage prevention | Yes | — | 2027-Q1 (scheduled) |
+  - id: mr-audit-input
+    name: Audit results reported to management review
+    type: record
+    good: Management review minutes summarise the audit results and status of findings, with decisions where needed.
+    collect:
+      - Extract the internal audit section of the latest management review minutes.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR-2026-02, item 6: Internal audits IA-2026-02 and IA-2026-03 completed as planned (100%).
+      3 minor NCs, 0 major; 2 closed, 1 open within due date. Programme 2027 approved.
+audit:
+  questions:
+    - Show me your audit programme. How did you decide how often each area is audited?
+    - How do you ensure every clause and every applicable Annex A control is audited within the cycle?
+    - Who are your internal auditors, what training do they have, and how do you make sure they do not audit their own work?
+    - For this audit, what were the criteria and the scope? Where is that written?
+    - How did you select the samples? Show me the population and the items chosen.
+    - Walk me through one finding from evidence to report to corrective action to closure.
+    - How are audit results reported to management, and to whom?
+    - Did the results of previous audits change this year's programme?
+    - Were any audits postponed or cancelled? Why, and how was that approved?
+    - How do you check that corrective actions from the last audit were effective?
+  inspect:
+    - The audit programme and its approval, compared against the SoA for coverage.
+    - Audit plans, checklists and working papers for at least one completed audit.
+    - Audit reports and their distribution.
+    - Auditor training records and independence arrangements.
+    - The corrective action register entries arising from audits.
+    - Management review minutes showing audit results as an input.
+  sampling: >-
+    The certification auditor usually reviews the full programme for coverage, then samples one
+    or two internal audit reports and traces two or three findings through to corrective action
+    and closure. They often re-perform one internal audit test on a small sample to judge whether
+    the internal audit was rigorous. They check every auditor named against independence.
+  nonconformities:
+    major:
+      - No internal audit carried out before the certification audit, or the programme does not cover the ISMS (e.g. clauses 4–10 never audited).
+      - Auditors routinely audit their own work, so the audit cannot be considered objective.
+      - Audit nonconformities systematically not acted on.
+    minor:
+      - Some applicable Annex A controls not covered within the cycle and not scheduled.
+      - Audit criteria or scope not defined for an audit.
+      - Report lacks objective evidence for findings, or results not reported to management.
+      - Programme not adjusted despite repeated findings in one area.
+      - Auditor competence not evidenced.
+  tips:
+    - A clean internal audit report with zero findings is a red flag to an external auditor — real audits find things.
+    - Record the population and the random selection method, not just the items tested.
+    - Write findings as requirement, evidence, gap — three short sentences each.
+    - If you postpone an audit, record why and who approved the new date.
+    - An external auditor for clauses 4–10 costs little and solves the ISMS Manager's independence problem.
+pitfalls:
+  - Auditing only whether documents exist instead of testing that controls work.
+  - Squeezing one big audit into the week before certification.
+  - The ISMS Manager auditing their own processes.
+  - Vague findings without evidence references.
+  - Forgetting to verify closure of last year's findings.
+  - Treating observations and OFIs as optional and never reviewing them.
+  - No link between the programme and the SoA, so controls fall through the gaps.
+related: ["9.1", "9.3", "10.2", "7.2", "6.1.3", "A.5.35", "A.5.36"]
+mappings:
+  soc2: ["CC4.1 (ongoing and separate evaluations)", "CC4.2 (communicating deficiencies)"]
+  nist-csf: ["GV.OV-02", "ID.IM-02"]
+  nist-800-53: ["CA-02", "CA-07", "PM-14"]
+  iso-27701: ["5.7.2"]
+pahredar:
+  - feature: Client Activity
+    provides: A who/when/what record of asset changes — a ready population for sampling change-related controls.
+    path: /clients
+  - feature: Client export
+    provides: A dated JSON inventory to select audit samples from and to attach to working papers.
+    path: /clients
+  - feature: Asset history and Mark verified
+    provides: Per-asset change log and verification dates an auditor can test against the 90-day review rule.
+    path: /clients
+  - feature: Standards library
+    provides: Per-clause audit questions, sampling guidance and typical nonconformities to build audit checklists.
+    path: /compliance

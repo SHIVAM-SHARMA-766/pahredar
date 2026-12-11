@@ -24,6 +24,9 @@ const AssetDetailPage = lazy(() => import('./pages/AssetDetailPage').then((m) =>
 const IncidentsPage = lazy(() => import('./pages/IncidentsPage').then((m) => ({ default: m.IncidentsPage })))
 const SyncPage = lazy(() => import('./pages/SyncPage').then((m) => ({ default: m.SyncPage })))
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })))
+const FrameworkJourneyPage = lazy(() => import('./pages/FrameworkGuidePages').then((m) => ({ default: m.FrameworkJourneyPage })))
+const FrameworkDocumentsPage = lazy(() => import('./pages/FrameworkGuidePages').then((m) => ({ default: m.FrameworkDocumentsPage })))
+const FrameworkDocumentPage = lazy(() => import('./pages/FrameworkGuidePages').then((m) => ({ default: m.FrameworkDocumentPage })))
 const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ default: m.ClientsPage })))
 const ClientDetailPage = lazy(() => import('./pages/ClientDetailPage').then((m) => ({ default: m.ClientDetailPage })))
 const ClientWizardPage = lazy(() => import('./pages/ClientWizardPage').then((m) => ({ default: m.ClientWizardPage })))
@@ -176,6 +179,9 @@ const router = createBrowserRouter([
       { path: 'compliance/sources', element: <Navigate to="/sync?section=standards" replace /> },
       { path: 'compliance/frameworks', element: page(<FrameworksPage />) },
       { path: 'compliance/frameworks/:fw', element: page(<FrameworkPage />) },
+      { path: 'compliance/frameworks/:fw/journey', element: page(<FrameworkJourneyPage />) },
+      { path: 'compliance/frameworks/:fw/documents', element: page(<FrameworkDocumentsPage />) },
+      { path: 'compliance/frameworks/:fw/documents/:slug', element: page(<FrameworkDocumentPage />) },
       { path: 'compliance/frameworks/:fw/:id', element: page(<FrameworkControlPage />) },
       { path: 'compliance/800-53', element: <Legacy80053 /> },
       { path: 'compliance/800-53/:id', element: <Legacy80053 /> },

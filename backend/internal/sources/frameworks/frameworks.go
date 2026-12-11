@@ -88,26 +88,38 @@ type Ref struct {
 
 const oscalBase = "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/"
 
-// Fetch loads every framework, keyed by framework id.
+// Fetch loads every framework, keyed by framework id. A framework that
+// cannot be fetched (NIST's OSCAL catalogs live on GitHub, which some
+// networks block) is left out and reported in the error; the rest — the
+// embedded data above all — still load, so one blocked download does not
+// hold back every other framework.
 func Fetch(ctx context.Context, c *http.Client) (map[string][]Control, error) {
 	out := map[string][]Control{}
-	var err error
-	if out["nist-800-53"], err = fetch80053(ctx, c); err != nil {
-		return nil, fmt.Errorf("800-53: %w", err)
-	}
-	if out["nist-800-171"], err = fetch800171(ctx, c); err != nil {
-		return nil, fmt.Errorf("800-171: %w", err)
-	}
-	if out["nist-ssdf"], err = fetchSSDF(ctx, c); err != nil {
-		return nil, fmt.Errorf("ssdf: %w", err)
-	}
-	for _, m := range Registry {
-		if _, done := out[m.ID]; done {
+	var errs []string
+	for id, fn := range map[string]func(context.Context, *http.Client) ([]Control, error){
+		"nist-800-53": fetch80053, "nist-800-171": fetch800171, "nist-ssdf": fetchSSDF,
+	} {
+		cs, err := fn(ctx, c)
+		if err != nil {
+			errs = append(errs, fmt.Sprintf("%s: %v", id, err))
 			continue
 		}
-		if out[m.ID], err = loadEmbedded(m.ID); err != nil {
-			return nil, fmt.Errorf("%s: %w", m.ID, err)
+		out[id] = cs
+	}
+	for _, m := range Registry {
+		if m.ID == "nist-800-53" || m.ID == "nist-800-171" || m.ID == "nist-ssdf" {
+			continue
 		}
+		cs, err := loadEmbedded(m.ID)
+		if err != nil {
+			errs = append(errs, fmt.Sprintf("%s: %v", m.ID, err))
+			continue
+		}
+		out[m.ID] = cs
+	}
+	if len(errs) > 0 {
+		sort.Strings(errs)
+		return out, fmt.Errorf("%s", strings.Join(errs, "; "))
 	}
 	return out, nil
 }

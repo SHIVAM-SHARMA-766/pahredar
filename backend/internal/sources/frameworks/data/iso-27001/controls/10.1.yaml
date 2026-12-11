@@ -1,0 +1,229 @@
+id: "10.1"
+summary: >-
+  Keep making the ISMS more suitable, more adequate and more effective over
+  time. Continual improvement is not a single activity; it is the outcome of
+  the whole cycle — monitoring results, audits, incidents, risk reviews,
+  management review decisions and ideas from staff — being turned into
+  changes that leave the ISMS better than it was. In practice you need a way
+  to capture improvement opportunities, decide which to pursue, implement
+  them and show over time that performance is getting better, not just
+  that problems are being fixed.
+intent: >-
+  An ISMS that only corrects failures stands still while threats, technology
+  and the business move on. This clause expects the organisation to look for
+  ways to raise the bar — better tooling, simpler processes, higher targets,
+  wider coverage — and to be able to show the auditor a track record of
+  deliberate improvement across the certification cycle.
+requirements:
+  - Continually improve the suitability of the ISMS — it still fits the business, its context and its risks.
+  - Continually improve the adequacy of the ISMS — it covers what it needs to, with enough resources and controls.
+  - Continually improve the effectiveness of the ISMS — it achieves its intended outcomes and objectives.
+  - Use the outputs of monitoring (9.1), internal audit (9.2), management review (9.3), risk assessment (6.1/8.2) and incidents as sources of improvement.
+  - Capture opportunities for improvement (OFIs) systematically, evaluate them and decide which to implement.
+  - Be able to show improvement over time — rising maturity, better metrics, fewer recurring findings.
+risks:
+  - The ISMS ossifies around the controls chosen for the first certification while threats and the business change.
+  - Improvement ideas from audits and staff are recorded and forgotten, demotivating the people who raise them.
+  - Targets never change, so the organisation stays at a level the business has outgrown.
+  - At recertification the auditor sees the same weaknesses as three years earlier and questions whether the ISMS is effective.
+  - Effort goes only into fire-fighting, with no capacity for preventive improvement.
+attributes:
+  control_type: [Corrective, Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect, Recover]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 10.1 cannot be excluded. There is no prescribed method — no
+    requirement for a specific framework such as Lean or Six Sigma — and no
+    mandatory document of its own. Flexibility is in how you evidence it: an
+    improvement register, a section of the corrective action register for
+    OFIs, objectives that rise year on year, or a maturity scorecard all work
+    if they show a real trend.
+  examples:
+    - "Acceptable: an improvement log with 15 OFIs from audits, retrospectives and staff, each with decision (adopt/defer/reject), owner and outcome; management review evaluates it twice a year."
+    - "Not acceptable: 'we continually improve' in the policy with nothing to show for it."
+implement:
+  small:
+    - Add an "Improvement" type to the corrective action register (ISMS-DOC-18) or keep a simple improvement log — ID, source, idea, benefit, effort, decision, owner, due, outcome.
+    - Log every audit OFI and observation, every incident lesson learned, and staff suggestions (a Slack channel or Jira form is enough).
+    - Review the log at each management review and decide — adopt, defer with a date, or reject with a reason.
+    - Raise at least one objective target each year where the previous target was comfortably met.
+    - Keep a one-page year-on-year comparison of key metrics and audit findings to show the trend.
+  growing:
+    - Score the maturity of each clause and Annex A theme yearly (0–4 scale) and set target maturity levels for the next year.
+    - Run a short retrospective after each internal audit, incident and certification audit with a standard "what will we change" output.
+    - Budget a fixed share of the security team's time (e.g. 20%) for improvement work, separate from corrective actions.
+    - Benchmark against peers or frameworks (CIS Controls implementation groups, NIST CSF tiers) to find gaps.
+    - Automate manual controls as an improvement theme — evidence collection, access reviews, patch reporting.
+  enterprise:
+    - Run a formal security improvement programme with a portfolio of initiatives, business cases and benefits tracking.
+    - Use maturity models across business units and report progress to the board.
+    - Feed industry incident lessons, threat intelligence and regulatory change into a horizon-scanning process that generates improvement proposals.
+    - Link improvement outcomes to risk reduction figures in the risk register.
+  examples:
+    - title: Improvement log entry
+      text: >-
+        IMP-2026-07 · Source: IA-2026-02 OFI-1 · Idea: automate quarterly access reviews by pulling
+        Google Workspace, GitHub and OCI user lists into one sheet with owner sign-off · Benefit:
+        cuts review effort from 2 days to 2 hours and removes copy errors · Effort: 3 SRE days ·
+        Decision MR-2026-02: adopt · Owner SRE lead · Due 2027-01-31 · Outcome: (to be measured
+        at Q1 2027 review — target review completed within 5 working days of quarter end).
+    - title: Year-on-year trend that evidences improvement
+      text: |
+        | Indicator | 2025 | 2026 | Change |
+        |---|---|---|---|
+        | Internal audit NCs (major/minor) | 1 / 9 | 0 / 4 | improving |
+        | Repeat findings | 3 | 0 | improving |
+        | Critical patch latency (median) | 26 d | 11 d | improving |
+        | Phishing click rate | 14% | 6% | improving |
+        | Average clause maturity | 2.1 | 2.8 | improving |
+    - title: Pull a simple trend from the corrective action register in Jira
+      text: Count improvement items created and closed per quarter for the management review pack.
+      code: |
+        for q in "2026-01-01 2026-03-31" "2026-04-01 2026-06-30" "2026-07-01 2026-09-30"; do
+          set -- $q
+          curl -s -u "$JIRA_USER:$JIRA_TOKEN" -G \
+            "https://example-co.atlassian.net/rest/api/3/search" \
+            --data-urlencode "jql=project=ISMS AND labels=improvement AND resolved>=$1 AND resolved<=$2" \
+            --data-urlencode "maxResults=0" | jq -r --arg q "$1" '"\($q) closed: \(.total)"'
+        done
+maturity:
+  - level: 0
+    name: None
+    text: No improvement happens beyond fixing problems when forced to; nothing is recorded.
+  - level: 1
+    name: Informal
+    text: Some improvements are made when individuals push for them, without a log or evaluation.
+  - level: 2
+    name: Defined
+    text: Improvement opportunities from audits, incidents and staff are logged, evaluated at management review and assigned owners.
+  - level: 3
+    name: Managed
+    text: Improvements are tracked to outcome, objective targets are raised when met, and trends in metrics and findings demonstrate improvement year on year.
+  - level: 4
+    name: Optimised
+    text: A funded improvement programme driven by maturity scoring, benchmarking and horizon scanning, with measured risk reduction from each initiative.
+documents:
+  - slug: corrective-action-register
+    mandatory: true
+    why: Records improvement opportunities alongside corrective actions, showing they are evaluated, assigned and completed.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows improvement opportunities were an input to the review and decisions on them were taken.
+  - slug: security-metrics
+    mandatory: true
+    why: Trends in metrics are the main evidence that the ISMS is becoming more effective over time.
+  - slug: security-objectives
+    mandatory: true
+    why: Raised targets and new objectives demonstrate deliberate improvement.
+evidence:
+  - id: improvement-log
+    name: Improvement log or OFI section of the CA register
+    type: record
+    good: >-
+      Contains improvement opportunities from several sources (audits, incidents, metrics, staff,
+      management review), each with an evaluation, decision and owner, and closed items show the
+      outcome achieved.
+    collect:
+      - Export entries of type improvement or label improvement for the last 12 months.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | ID | Source | Improvement | Decision | Status |
+      |---|---|---|---|---|
+      | IMP-2026-03 | INC-2026-031 lessons | PagerDuty alert on failed backups | Adopt | Done — 0 missed failures since |
+      | IMP-2026-07 | IA-2026-02 OFI-1 | Automate access review sheet | Adopt | In progress |
+      | IMP-2026-09 | Staff suggestion | Hardware security keys for admins | Defer to FY27 budget | Deferred |
+  - id: trend-report
+    name: Year-on-year improvement trend
+    type: report
+    good: Compares key metrics, audit findings, incidents and maturity scores across at least two years and explains the change.
+    collect:
+      - Prepare annually for the management review before surveillance or recertification audits.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      FY2026 vs FY2025: minor NCs 9→4, no repeat findings, patch latency 26→11 days, phishing
+      clicks 14%→6%, MFA coverage 93%→100% (Q2). Average maturity 2.1→2.8.
+  - id: objective-revisions
+    name: Objectives raised or extended
+    type: document
+    good: Version history of the security objectives shows targets raised or new objectives added after previous targets were achieved, with the management review reference.
+    collect:
+      - Export the version history of ISMS-DOC-09.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-DOC-09 v1.4 (2026-10-28): OBJ-03 vulnerability SLA met 90%→95% target (MR-2026-02 D-2);
+      new OBJ-06 "DR restore test of every tier-1 service yearly" added.
+  - id: maturity-scorecard
+    name: Maturity self-assessment scorecard
+    type: report
+    good: Each clause and Annex A theme scored 0–4 with evidence, a target level and an action list; repeated yearly so movement is visible.
+    collect:
+      - Export the scorecard and the previous year's for comparison.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Area | 2025 | 2026 | Target 2027 |
+      |---|---|---|---|
+      | 9.1 Monitoring | 2 | 3 | 3 |
+      | A.8.8 Vulnerability mgmt | 2 | 3 | 4 |
+      | A.5.24–5.28 Incident mgmt | 2 | 3 | 3 |
+audit:
+  questions:
+    - How do you identify opportunities to improve the ISMS, beyond fixing nonconformities?
+    - Show me improvements made in the last year. Where did each idea come from?
+    - What happened to the opportunities for improvement raised in the last internal and external audits?
+    - How do you know the ISMS is more effective now than a year ago?
+    - Have any objectives or targets been raised? Why?
+    - How are staff encouraged to suggest improvements?
+  inspect:
+    - The improvement log or OFI entries and their decisions.
+    - Management review minutes for the improvement input and decisions.
+    - Metric trends and audit finding trends across periods.
+    - Objective revision history.
+  sampling: >-
+    The auditor looks for a trend rather than a sample — two or three years of metrics and audit
+    findings — then picks two or three logged improvements and checks they were implemented and
+    had an effect. At recertification they compare against the previous cycle's findings.
+  nonconformities:
+    major:
+      - No evidence of any improvement over a full certification cycle, with the same significant weaknesses persisting.
+    minor:
+      - OFIs from previous audits not evaluated or recorded.
+      - Improvement opportunities not considered at management review.
+      - Objectives never revisited despite being consistently exceeded.
+  tips:
+    - Keep OFIs separate from nonconformities in the register so improvements are visible as a category.
+    - Record rejected ideas with a reason — that is evidence of evaluation, not a failure.
+    - A short year-on-year table in the management review pack answers most 10.1 questions.
+pitfalls:
+  - Treating corrective action as the only form of improvement.
+  - Recording OFIs and never deciding on them.
+  - No baseline, so improvement cannot be shown.
+  - Improvement claims without measurable outcomes.
+  - Leaving targets unchanged year after year.
+related: ["9.1", "9.2", "9.3", "10.2", "6.2", "A.5.27"]
+mappings:
+  soc2: ["CC4.2 (communicating deficiencies)", "CC3.4 (assessing changes)"]
+  nist-csf: ["ID.IM-01", "ID.IM-02", "ID.IM-03", "ID.IM-04"]
+  nist-800-53: ["PM-06", "CA-05", "IR-04"]
+  iso-27701: ["5.8.2"]
+pahredar:
+  - feature: Endpoint scanner
+    provides: Repeat scans of the same endpoints show external hygiene improving (or not) over time.
+    path: /scan
+  - feature: SBOM scanner
+    provides: Trend in vulnerable dependency counts per application — a concrete improvement measure for engineering.
+    path: /sbom
+  - feature: Incidents
+    provides: Incident history to find recurring patterns worth a preventive improvement.
+    path: /incidents

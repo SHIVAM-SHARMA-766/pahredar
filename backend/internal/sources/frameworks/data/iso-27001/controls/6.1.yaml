@@ -1,0 +1,400 @@
+id: "6.1"
+summary: >-
+  This is the engine of the whole ISMS. In practice it asks for three things.
+  First (6.1.1), when you plan the ISMS, look at the context (4.1), the
+  interested parties (4.2) and the scope (4.3) and decide which risks and
+  opportunities could stop the ISMS from working or help it work better, and
+  plan actions for them. Second (6.1.2), define a repeatable way to assess
+  information security risks — criteria for when a risk is acceptable and how
+  you score it — then use it to find risks to confidentiality, integrity and
+  availability, give each one an owner, analyse likelihood and consequence,
+  and rank them. Third (6.1.3), choose how to treat each risk, decide which
+  controls are needed, compare those controls against Annex A so nothing
+  important is missed, publish a Statement of Applicability (SoA), write a
+  risk treatment plan and get risk owners to approve the plan and accept what
+  is left over. The method, the assessment results, the SoA and the treatment
+  plan are all documented information.
+intent: >-
+  ISO 27001 is a risk-based standard: controls are supposed to exist because
+  a real risk or obligation demands them, not because a checklist says so.
+  A sound, repeatable method means two people assessing the same scenario get
+  roughly the same answer, management can see which risks it is carrying and
+  why, money goes to the risks that matter, and the SoA can be defended
+  control by control. If 6.1 is weak, every later clause (objectives,
+  operations, audit, review) is built on guesswork.
+requirements:
+  - "6.1.1 — When planning the ISMS, consider the issues from 4.1 and the requirements from 4.2, and identify the risks and opportunities that affect whether the ISMS achieves its intended outcomes, prevents or reduces undesired effects and improves continually."
+  - "6.1.1 — Plan actions for those ISMS-level risks and opportunities, build the actions into ISMS processes, and decide how you will check that they worked."
+  - "6.1.2 — Define and apply a risk assessment process that sets risk acceptance criteria and criteria for performing assessments, and that gives consistent, valid and comparable results when repeated."
+  - "6.1.2 — Identify risks linked to loss of confidentiality, integrity and availability of information within the ISMS scope, and assign a risk owner to each."
+  - "6.1.2 — Analyse each risk: judge the realistic consequences if it happens and the realistic likelihood, and determine the resulting level of risk."
+  - "6.1.2 — Evaluate risks: compare results with the acceptance criteria and prioritise risks for treatment."
+  - "6.1.2 / 6.1.3 — Keep documented information about the risk assessment process and the risk treatment process."
+  - "6.1.3 — Select appropriate treatment options (modify/reduce, avoid, share/transfer, retain/accept) taking the assessment results into account."
+  - "6.1.3 — Determine all controls needed to implement the chosen treatments, from any source, then compare them with Annex A to verify that no necessary control has been omitted."
+  - "6.1.3 — Produce a Statement of Applicability listing the necessary controls, why each is included, whether it is implemented, and why any Annex A control is excluded."
+  - "6.1.3 — Formulate a risk treatment plan and obtain risk owners' approval of the plan and their acceptance of the residual risks."
+risks:
+  - Controls are chosen from a checklist and do not match the real threats, so money is spent on the wrong things while real exposures stay open.
+  - Risk scores depend on who is in the room; results cannot be compared year to year, and the auditor finds the method not repeatable.
+  - Risks have no owner, so nobody decides on treatment and nobody accepts the residual risk.
+  - The SoA claims controls are implemented that are not, giving customers false assurance and producing major findings.
+  - Management is unaware of the critical risks it is carrying (e.g. no tested backups) until an incident happens.
+  - Legal and contractual obligations (DPDP Act, CERT-In directions, customer contracts) are not reflected as risks, so the controls they need are missed.
+attributes:
+  control_type: [Preventive, Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 6.1 and its sub-clauses are mandatory management-system
+    requirements and can never be excluded. The flexibility is in the method:
+    the standard does not prescribe asset-based assessment, a 5x5 matrix,
+    quantitative scoring or any tool. You can use scenario-based or
+    asset-based identification, qualitative or semi-quantitative scales, a
+    spreadsheet or a GRC tool — as long as the method is documented, applied
+    consistently and produces comparable results. Annex A controls can be
+    excluded in the SoA with justification, but the SoA itself cannot.
+  examples:
+    - "Acceptable: a 5x5 likelihood × impact matrix in a spreadsheet, scenario-based, reviewed twice a year, with acceptance criteria approved by the CEO."
+    - "Acceptable: an ISO 27005-style asset-threat-vulnerability method in a GRC tool for a larger organisation."
+    - "Not acceptable: a list of Annex A controls with traffic lights and no risks, owners or acceptance criteria."
+    - "Not acceptable: an SoA that marks A.8.30 Outsourced development as 'not applicable' while a contractor agency writes part of the code."
+implement:
+  small:
+    - "Write a 3–5 page risk methodology (use the risk-methodology template): 5-point likelihood and impact scales with concrete descriptions in your own terms (rupees, hours of downtime, number of records), a 5x5 matrix, risk levels and acceptance criteria approved by the CEO."
+    - "Run two workshops of about 2 hours with CTO, SRE lead, Head of Engineering, HR and Support lead. Use scenarios ('a phished admin account', 'production DB deleted', 'critical CVE in our API') rather than asset lists — for 45 people this finds the real risks faster."
+    - "Feed the workshop with facts — the asset inventory, last year's incidents, pentest and scanner findings, customer security questionnaires and legal obligations (DPDP Act, CERT-In directions) — so it is not just opinion."
+    - "Record 10–25 risks in a register with owner, existing controls, likelihood, impact, score, treatment decision and target residual score."
+    - "Map every planned and existing control to Annex A, then walk all 93 Annex A controls and mark each applicable or not with a one-line reason — this becomes the SoA."
+    - "Turn the 'treat' decisions into a treatment plan with owner and due date for each action; have each risk owner sign off the plan and the residual risk (an approval in Jira or an email is enough)."
+    - "Also list a handful of ISMS-level risks and opportunities (6.1.1), e.g. 'ISMS Manager has only 30% of their time' or 'automate evidence collection', with actions."
+  growing:
+    - "Combine approaches: scenario-based for business-level risks plus a light asset-based pass over the crown jewels (production database, source code, identity provider, backups) from the asset inventory, so nothing critical is missed."
+    - "Add threat inputs on a schedule: CERT-In advisories, CVE feeds for your stack, cloud provider security bulletins and incident post-mortems."
+    - "Set a risk appetite statement in money and service terms (e.g. 'no unplanned outage over 8 hours; no breach of more than 1,000 customer records') and derive acceptance thresholds from it."
+    - "Link each risk to the assets and controls it touches, and each SoA row back to the risk IDs and legal/contract requirements that justify it, so the trace runs both ways."
+    - "Calibrate scoring: after the first round, compare scores across workshops and adjust descriptions where people disagreed by two or more points."
+    - "Hold a monthly risk review in the security forum; the register becomes a living tool, not an annual document."
+  enterprise:
+    - "Align the ISMS method with the enterprise risk management framework (shared impact scales so information security risks can be compared with financial and operational ones and rolled up to the board)."
+    - "Use a GRC platform with risk, control, asset and SoA objects linked; generate the SoA from the control library rather than editing it by hand."
+    - "Use semi-quantitative or quantitative analysis (e.g. FAIR-style loss ranges) for the top 10 risks to support investment decisions."
+    - "Run business-unit and product-level assessments feeding a consolidated register, with clear escalation rules for risks above unit appetite."
+    - "Track key risk indicators (KRIs) per top risk with thresholds that automatically trigger re-assessment."
+    - "Have internal audit or second line periodically test that assessments follow the method and that acceptance decisions were made at the right authority level."
+  examples:
+    - title: Worked scoring example — phished admin account
+      text: >-
+        Scenario: an engineer with Google Workspace super-admin rights is phished with an
+        adversary-in-the-middle page that steals the session; attacker reaches the OCI
+        console via SSO. Existing controls: TOTP MFA, SSO for OCI. Likelihood 4 (Likely —
+        AiTM kits defeat TOTP, and two similar attempts were reported in 2025). Impact 4
+        (Major — production access to 1,000–100,000 end-user records, DPDP notification,
+        CERT-In report, enterprise contracts at risk). Inherent score 4 × 4 = 16 → Critical.
+        Treatment: modify — FIDO2 security keys for all admins and engineers, context-aware
+        access requiring a managed device, super-admin split into separate break-glass accounts.
+        Keys stop credential phishing, so likelihood falls to 2; impact stays 4 because a
+        successful compromise would still be as damaging. Target residual 2 × 4 = 8 → Medium,
+        inside appetite, so the CTO (risk owner) may accept it. Until the keys are rolled out
+        the interim residual is 3 × 4 = 12 → High, which only the CEO may accept, for at most
+        6 months.
+      code: |
+        Likelihood (L)                     Impact (I)
+        1 Rare      < once in 10 yrs       1 Negligible  < ₹1 lakh, < 1 h outage, no personal data
+        2 Unlikely  once in 3–10 yrs       2 Minor       ₹1–10 lakh, 1–4 h, < 100 internal records
+        3 Possible  once in 1–3 yrs        3 Moderate    ₹10–50 lakh, 4–24 h, < 1,000 records
+        4 Likely    about once a year      4 Major       ₹50 lakh–2 cr, 1–3 days, 1,000–100,000 records
+        5 Almost    several times a year   5 Severe      > ₹2 cr, > 3 days, > 100,000 records / regulator action
+
+        Score = L × I       1–4 Low | 5–9 Medium | 10–14 High | 15–25 Critical
+        Acceptance: Low → owner may accept | Medium → owner accepts, reviewed 6-monthly
+                    High → treat, or CEO accepts for max 6 months | Critical → must treat; CEO
+                    may accept for max 30 days while treatment is in progress
+    - title: 5x5 heat map with the register plotted (Example Co, inherent scores)
+      text: Plot the risk IDs on the matrix in the risk report so management sees the shape of the exposure at a glance.
+      code: |
+        (L = likelihood)
+                    Impact →   1     2     3        4             5
+        Likelihood 5          .     .     .        .             .
+        Likelihood 4          .     .     R-005    R-001,R-003   .
+                              .     .     R-007
+        Likelihood 3          .     .     R-008    R-004,R-006   R-002
+                                          R-010    R-014
+                                          R-011,R-013
+        Likelihood 2          .     .     R-012    .             R-009
+        Likelihood 1          .     .     .        .             .
+    - title: Asset-based versus scenario-based identification
+      text: >-
+        Asset-based: list assets (production DB, GitHub repos, Workspace, laptops), then for
+        each ask which threats and vulnerabilities apply — thorough, but produces hundreds of
+        near-duplicate rows for little extra insight in a 45-person company. Scenario-based:
+        start from events ('customer data exfiltrated via leaked API key') and note the assets
+        involved — faster, closer to how incidents really happen, easier for management to read.
+        ISO 27001:2022 accepts either. Example Co uses scenarios, then checks coverage by
+        confirming every 'High' or 'Critical' asset in the inventory appears in at least one
+        risk.
+    - title: ISMS-level risks and opportunities (6.1.1)
+      text: Keep these separate from information security risks; they are about whether the management system itself will work.
+      code: |
+        | ID    | Type        | Description                                         | Action                                   | Owner         | Check               |
+        |-------|-------------|-----------------------------------------------------|------------------------------------------|---------------|---------------------|
+        | IR-01 | Risk        | ISMS Manager has 30% time; activities slip           | Quarterly ISMS calendar; CTO as deputy   | CEO           | Mgmt review KPI     |
+        | IR-02 | Risk        | Engineers see ISMS as paperwork, evidence is late    | Automate evidence (Pahredar, CI exports) | ISMS Manager  | % evidence on time  |
+        | IO-01 | Opportunity | Certificate unlocks 3 enterprise deals (₹1.2 cr ARR) | Target Stage 2 by 2026-09                | CEO           | Certificate issued  |
+        | IO-02 | Opportunity | Reuse SoA to answer customer questionnaires          | SoA-to-questionnaire mapping in Confluence | Support lead | Answer time < 3 days|
+    - title: Pull asset and exposure facts into the assessment
+      text: Use facts, not memory, before the workshop — current users with admin roles, public buckets, open ingress.
+      code: |
+        # Workspace super admins (GAM)
+        gam print admins role "Super Admin"
+        # OCI: buckets with public access
+        for b in $(oci os bucket list -c $COMPARTMENT --query 'data[].name' --raw-output | jq -r '.[]'); do
+          oci os bucket get --bucket-name "$b" --query 'data."public-access-type"' --raw-output | sed "s/^/$b: /"
+        done
+        # OCI: security lists allowing 0.0.0.0/0 inbound
+        oci network security-list list -c $COMPARTMENT --all \
+          --query 'data[].{name:"display-name",ingress:"ingress-security-rules"[?source==`0.0.0.0/0`].tcp-options}'
+        # GitHub org members with owner role
+        gh api orgs/example-co/members?role=admin --jq '.[].login'
+maturity:
+  - level: 0
+    name: None
+    text: No risk method, no register; controls exist because someone thought of them. No SoA.
+  - level: 1
+    name: Informal
+    text: A list of risks or worries exists, but there are no defined scales, owners or acceptance criteria and results change depending on who scores them.
+  - level: 2
+    name: Defined
+    text: Documented methodology with scales and acceptance criteria; a register with owners, scores and treatment decisions; an SoA covering all 93 controls; an approved treatment plan.
+  - level: 3
+    name: Managed
+    text: Risks are traceable to assets, threats, legal requirements and SoA rows; the register is reviewed regularly; residual acceptance is signed at the right authority level; ISMS-level risks and opportunities are tracked.
+  - level: 4
+    name: Optimised
+    text: Risk data is linked to live inventory, scanner and incident data; KRIs trigger reassessment automatically; top risks are quantified and feed investment decisions; scoring is calibrated against real incidents.
+documents:
+  - slug: risk-methodology
+    mandatory: true
+    why: The standard requires the risk assessment and treatment process to be documented; the auditor tests repeatability and acceptance criteria against this document.
+  - slug: risk-register
+    mandatory: true
+    why: The results of the assessment — identified, analysed and evaluated risks with owners — are the core evidence that the method was actually applied.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: The SoA is explicitly required; it shows the necessary controls, justification for inclusion and exclusion, and implementation status, and it is referenced on the certificate.
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: Shows how chosen treatments will be implemented, by whom and when, and holds the risk owners' approval and residual risk acceptance.
+  - slug: context-and-interested-parties
+    mandatory: false
+    why: The ISMS-level risks and opportunities in 6.1.1 must follow from the issues and requirements recorded for 4.1 and 4.2.
+  - slug: isms-scope
+    mandatory: true
+    why: The assessment must cover everything inside the scope; the auditor compares the register's coverage with the scope boundary.
+evidence:
+  - id: risk-methodology-doc
+    name: Approved risk assessment and treatment methodology
+    type: document
+    good: >-
+      Defines likelihood and impact scales with concrete, organisation-specific descriptions,
+      the scoring formula, risk levels, acceptance criteria with the authority for each level,
+      when assessments are performed (planned intervals and triggers), treatment options and
+      how residual risk is accepted. Approved by top management and versioned.
+    collect:
+      - Export the current version from the document register as PDF with the approval record.
+      - Keep previous versions so changes to scales can be explained when scores change.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for the certification cycle (3 years)
+    sample: |
+      **ISMS-DOC-05 Risk Methodology** · v2.0 · approved by CEO 2026-01-20
+      §4 Acceptance: Low (1–4) owner accepts · Medium (5–9) owner accepts, 6-monthly review ·
+      High (10–14) treat or CEO accepts ≤ 6 months · Critical (15–25) treat; CEO interim acceptance ≤ 30 days
+  - id: risk-register-export
+    name: Risk register with owners, scores and decisions
+    type: record
+    good: >-
+      Every risk has an ID, scenario description, affected assets/processes, risk owner (a
+      role with authority), existing controls, inherent likelihood/impact/score, treatment
+      option, linked controls, target and actual residual score, review date. Coverage matches
+      the scope; no blank owners or decisions.
+    collect:
+      - Export the register (spreadsheet or GRC report) with the date in the filename.
+      - Keep the snapshot presented to the last management review.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: All dated versions for 3 years
+    sample: |
+      | ID | Risk | Owner | L×I (inh.) | Treatment | Residual | Status |
+      |---|---|---|---|---|---|---|
+      | R-001 | Admin account phished (AiTM) → prod access | CTO | 4×4=16 Crit | Modify: FIDO2 keys, context-aware access | 2×4=8 Med | In treatment |
+      | R-002 | Prod DB destroyed, backups unusable | SRE lead | 3×5=15 Crit | Modify: immutable AWS backups, restore tests | 2×3=6 Med | Accepted 2026-04-02 |
+      | R-008 | Laptop lost with source code | CTO | 3×3=9 Med | Retain (MDM + disk encryption) | 3×2=6 Med | Accepted |
+  - id: workshop-records
+    name: Risk assessment workshop records
+    type: record
+    good: Agenda, attendees (by role), inputs used (inventory, incidents, scan results, legal register), risks raised and scoring discussion — proves the method was followed by the right people.
+    collect:
+      - Save the Confluence page or minutes for each workshop with attendee list.
+      - Attach the input data snapshots (asset inventory export, scanner report, incident list).
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Risk workshop #2 — 2026-03-12, 14:00–16:00 IST
+      Attendees: CTO, ISMS Manager, SRE lead, Head of Engineering, Support lead
+      Inputs: asset inventory export 2026-03-10; Q4 pentest report; incidents INC-2025-014..019
+      Outcome: 3 new risks (R-012..R-014), R-005 re-scored 3×3 → 4×3 after access review found 3 orphaned GitHub accounts
+  - id: soa
+    name: Statement of Applicability
+    type: document
+    good: >-
+      All 93 Annex A controls listed with applicable yes/no, justification for inclusion
+      (risk IDs, legal, contractual or business reasons), justification for exclusion,
+      implementation status and a reference to where it is implemented; versioned, approved
+      and consistent with the certificate and the risk register.
+    collect:
+      - Export the approved SoA version as PDF and keep the approval record.
+      - Spot-check 5 rows against the register and the actual implementation before each audit.
+    frequency: annual
+    owner: ISMS Manager
+    retention: All issued versions for 3 years
+    sample: |
+      | Control | Applicable | Justification | Status | Reference |
+      |---|---|---|---|---|
+      | A.5.23 Information security for use of cloud services | Yes | R-002, R-009, R-014; customer MSA §9 | Implemented | Cloud Security Standard v1.2 |
+      | A.8.30 Outsourced development | No | All development by employees; no contractors write code (re-checked 2026-02) | n/a | — |
+  - id: annex-a-comparison
+    name: Annex A comparison record
+    type: record
+    good: Shows the controls determined from risk treatment were compared with Annex A — e.g. a mapping sheet from each treatment control to Annex A ids, plus a note of any Annex A control found missing and added.
+    collect:
+      - Keep the mapping tab of the SoA workbook or GRC export showing risk → control → Annex A.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Treatment control (own) | Risk | Annex A |
+      |---|---|---|
+      | FIDO2 keys for admins | R-001 | A.8.5, A.5.17 |
+      | Immutable backups with Object Lock | R-002 | A.8.13 |
+      | Comparison gap found: no threat intel process → added A.5.7 action RTP-11 | — | A.5.7 |
+  - id: treatment-plan-approval
+    name: Risk treatment plan with owner approval and residual acceptance
+    type: record
+    good: Each treatment action has owner, due date and status; each risk owner's approval of the plan and acceptance of residual risk is recorded with date and at the authority level the methodology requires.
+    collect:
+      - Export the treatment plan and the approval tickets or signed acceptance table.
+      - Check that High/Critical acceptances were signed by the CEO.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years after the risk is closed
+    sample: |
+      | Risk | Residual | Accepted by | Date | Expires |
+      |---|---|---|---|---|
+      | R-009 OCI region outage | 2×4=8 Med | CTO | 2026-04-02 | 2026-10-02 review |
+      | R-001 (interim, keys shipping) | 3×4=12 High | CEO | 2026-03-20 | 2026-06-30 |
+  - id: isms-risks-opportunities
+    name: ISMS-level risks and opportunities with actions
+    type: record
+    good: A short list of risks and opportunities to the ISMS itself (resources, culture, certification goals) derived from 4.1/4.2, with planned actions and how their effectiveness is checked.
+    collect:
+      - Export the ISMS risks and opportunities tab or management review input.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      IR-01 ISMS Manager capacity 30% → quarterly ISMS calendar, CTO deputy (CEO) — check: 92% of calendar tasks on time in H1 2026
+      IO-01 Certificate unlocks enterprise deals → Stage 2 by 2026-09 (CEO) — check: certificate issued
+  - id: management-risk-report
+    name: Risk report to top management
+    type: report
+    good: A periodic summary (heat map, top risks, overdue treatments, acceptances requested) presented at management review or the security forum, showing management knows the risks it carries.
+    collect:
+      - Keep the slide or page presented and the minute recording decisions.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Risk summary H1 2026: 14 risks. Inherent: Critical 3, High 6, Medium 5, Low 0.
+      Target residual: Critical 0, High 0, Medium 7, Low 7. Today: 1 High (R-001 interim, keys shipping).
+      Overdue actions: RTP-05 (SCIM for PagerDuty, 21 days late). Decision: CEO noted R-009 residual 8 accepted by CTO.
+audit:
+  questions:
+    - Walk me through your risk methodology — how do you score likelihood and impact, and where are your acceptance criteria?
+    - Who approved the acceptance criteria, and how do they relate to your risk appetite?
+    - How do you make sure two people would score the same risk the same way?
+    - How did you identify risks — asset-based, scenario-based or both — and how do you know nothing in scope was missed?
+    - Pick this critical asset from the inventory — which risks cover it?
+    - Show me a risk where the owner chose to accept rather than treat. Who accepted it and was that within their authority?
+    - How did you compare your controls with Annex A? Did that comparison add anything?
+    - Show me the justification for this excluded control. Is it still true?
+    - This SoA row says Implemented — show me the evidence.
+    - Where are the ISMS-level risks and opportunities from 6.1.1, and what actions came from them?
+    - How did legal and contractual requirements (DPDP Act, CERT-In, customer contracts) enter the risk assessment?
+  inspect:
+    - Risk methodology and its approval record.
+    - Risk register (current and the previous version) and workshop records.
+    - SoA, checking all 93 controls are present with justifications and statuses.
+    - Risk treatment plan and residual risk acceptance records.
+    - Asset inventory, to test coverage of the assessment.
+    - Management review minutes, to confirm top management saw the risk picture.
+  sampling: >-
+    Auditors typically pick 3–5 risks across levels (at least one Critical/High and one
+    accepted risk) and trace each end to end — scenario → owner → score per the scales →
+    treatment decision → controls in SoA → treatment action → evidence of implementation →
+    residual acceptance. Separately they sample 5–10 SoA rows (both included and excluded)
+    and ask for proof of implementation or of the exclusion reason.
+  nonconformities:
+    major:
+      - No documented risk methodology, or no risk assessment results — the ISMS is not risk-based.
+      - No Statement of Applicability, or an SoA that does not cover all Annex A controls.
+      - Risk treatment plan not approved and residual risks not accepted by risk owners.
+      - Critical risks with no treatment decision, or an SoA that marks controls implemented which clearly are not, across several areas.
+    minor:
+      - Acceptance criteria missing or not approved by management.
+      - Some risks without owners, or owners without authority (e.g. an intern).
+      - Scores inconsistent with the documented scales.
+      - Exclusion justifications missing or generic ("not relevant").
+      - ISMS-level risks and opportunities (6.1.1) not identified.
+      - Residual risk acceptance for a High risk signed below the authority level set in the method.
+  tips:
+    - Keep the scales in your own language and money — auditors like concrete descriptions they can test.
+    - Show your trace from one risk to the SoA to the evidence before the auditor asks; it builds confidence fast.
+    - '"Not applicable" needs a reason a customer would accept, and a date it was last checked.'
+    - Bring last year's register too; showing scores that changed for a reason proves the process is alive.
+pitfalls:
+  - Writing the SoA first and back-filling risks to justify it.
+  - Scoring every risk Medium because nobody wants to escalate.
+  - Using vague scales ("high impact") so scores cannot be repeated.
+  - Treating the CTO as owner of every risk; ownership should sit with whoever can fund and decide.
+  - Forgetting legal, contractual and supplier risks because the workshop only had engineers in it.
+  - Accepting Critical residual risks with no expiry date.
+  - Forgetting 6.1.1 entirely — ISMS-level risks and opportunities are a separate expectation from information security risks.
+  - Copying a generic 300-row register that nobody at the company recognises.
+related: ["4.1", "4.2", "4.3", "6.2", "8.2", "8.3", "9.3", "A.5.7", "A.5.9", "A.5.31"]
+mappings:
+  soc2: ["CC3.1", "CC3.2", "CC3.3", "CC3.4", "CC5.1", "CC9.1"]
+  nist-csf: ["GV.RM-01", "GV.RM-02", "GV.RM-03", "GV.RM-06", "ID.RA-03", "ID.RA-04", "ID.RA-05", "ID.RA-06"]
+  nist-800-53: ["PM-09", "RA-02", "RA-03", "RA-07", "PM-28"]
+  iso-27701: ["5.4.1.2", "5.4.1.3"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: The asset inventory with owners and criticality — the input list for asset-based identification and the coverage check that every critical asset appears in at least one risk.
+    path: /clients
+  - feature: CVE explorer and News & advisories
+    provides: Current vulnerability and advisory data (including for your stack) to support realistic likelihood ratings.
+    path: /cves
+  - feature: Threat intelligence
+    provides: IOC and threat feeds to inform which threat scenarios are active against organisations like yours.
+    path: /threats
+  - feature: Endpoint scanner
+    provides: Real exposure facts (TLS, headers, exposed technology, matched CVEs) for internet-facing systems to bring into the workshop.
+    path: /scan
+  - feature: Standards library
+    provides: The risk methodology, register, SoA and treatment plan templates used for this clause.
+    path: /compliance

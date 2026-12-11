@@ -1,0 +1,280 @@
+id: "7.3"
+summary: >-
+  Make sure everyone who works under the organisation's control — employees,
+  interns, contractors, and temporary staff — knows that the information
+  security policy exists and what it means for them, understands how their
+  own behaviour contributes to keeping information safe and to the ISMS
+  working, and knows what happens if they do not follow the rules (both the
+  security consequences and the disciplinary ones). In practice this is a
+  planned awareness programme: security induction on day one, an annual
+  refresher, regular phishing simulations, targeted campaigns on current
+  threats, and measurement that shows awareness is actually changing
+  behaviour.
+intent: >-
+  Most breaches still start with a person — a clicked link, a reused
+  password, a laptop left unlocked, a customer file emailed to a personal
+  account. Awareness is different from competence: it is not about being able
+  to do a specialist task but about every person recognising risk, knowing the
+  few rules that matter, and knowing how to report something. The auditor
+  will test this simply by asking people, so awareness has to be real, not a
+  signed form.
+requirements:
+  - Everyone working under the organisation's control is aware of the information security policy — where it is and what the key rules are.
+  - They understand how they contribute to the effectiveness of the ISMS, including the benefits of better security (fewer incidents, customer trust, passing audits).
+  - They understand the implications of not conforming — security incidents, harm to customers, legal and regulatory consequences, and the disciplinary process.
+  - Awareness covers contractors and temporary staff, not only employees, and is delivered at joining, periodically and when things change.
+  - The organisation can show that awareness was achieved — through records and through people's answers when asked.
+risks:
+  - Staff fall for phishing or business email compromise, leading to credential theft or fraudulent payments.
+  - Staff do not know how or where to report a suspected incident, so detection is delayed beyond the CERT-In 6-hour reporting window.
+  - Customer personal data is mishandled (shared on personal devices, uploaded to unapproved AI tools) because people do not know the rules, creating DPDP Act exposure.
+  - Contractors are never briefed and operate outside policy.
+  - The auditor interviews staff who cannot describe a single security rule, raising a nonconformity regardless of what the records say.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Human resource security]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 7.3 is mandatory. There is no requirement to use e-learning,
+    phishing simulations or any particular tool — the organisation chooses its
+    methods. What cannot be skipped is covering everyone in scope, including
+    contractors, and being able to show the awareness exists. Annex A control
+    A.6.3 (awareness, education and training) adds the operational detail and
+    is normally implemented by the same programme.
+  examples:
+    - "Acceptable: 30-minute live induction plus annual 45-minute refresher, monthly 5-minute security tips in Slack, quarterly phishing simulations, contractor briefing at access request."
+    - "Not acceptable: everyone signed 'I have read the policy' at onboarding in 2023 and nothing has happened since."
+implement:
+  small:
+    - Write a one-page "security essentials" summary of the policy — the 8–10 rules that matter (MFA, password manager, lock screen, report suspicious emails, approved tools only, how to handle customer data, clean desk, travel, AI tool use).
+    - Deliver a 30–45 minute security induction to every new joiner and contractor in week one, record attendance and a short quiz.
+    - Run an annual refresher for all staff, refreshed each year with real incidents and near misses from your own company.
+    - Run phishing simulations at least quarterly using a free/open tool (e.g. GoPhish) or the email provider's built-in simulator; give instant feedback to people who click.
+    - Publish a single, simple way to report incidents (e.g. security@ mailbox, Slack #security-report, Google Workspace "Report phishing" button) and repeat it everywhere.
+    - State in the policy and the induction that breaches of policy are handled through the disciplinary process, and explain it neutrally.
+  growing:
+    - Plan the year in an awareness calendar with themes per month and target audiences (all staff, engineers, support, finance, management).
+    - Add targeted modules — finance (invoice fraud, payment change verification), support (social engineering, identity verification of customers), engineers (secrets, supply chain), management (whaling, decision-making in incidents).
+    - Measure behaviour, not only completion — phishing click rate, report rate, time to first report, incidents caused by human error, policy exceptions.
+    - Use incidents and audit findings as triggers for just-in-time awareness (e.g. a campaign within a week of a real phishing wave).
+    - Run security champions in each team who relay messages and answer questions.
+  enterprise:
+    - Run an LMS-based programme with automatic assignment by role and location, multiple languages, and completion enforced through access (e.g. account restricted until overdue training is done).
+    - Use risk-based simulation — harder phishing for high-risk roles, repeat clickers enrolled in coaching.
+    - Correlate awareness metrics with security outcomes (credential compromises, DLP events) and report them to the board.
+    - Use culture surveys to measure security attitudes and track them year on year.
+  examples:
+    - title: Awareness metrics and how to calculate them
+      text: >-
+        Example Co's Q3 2026 phishing simulation sent 45 emails. 6 people clicked, 2 of whom
+        entered credentials on the fake page; 24 reported the email using the Report button;
+        the first report arrived 4 minutes after send.
+      code: |
+        click rate       = clicked / delivered       = 6 / 45  = 13.3%   (target < 10%)
+        credential rate  = submitted / delivered     = 2 / 45  = 4.4%    (target < 3%)
+        report rate      = reported / delivered      = 24 / 45 = 53.3%   (target > 50%)
+        resilience ratio = reported / clicked        = 24 / 6  = 4.0     (target > 3)
+        time to 1st report = 4 min                                       (target < 10 min)
+        Trend: Q1 22% click → Q2 17% → Q3 13.3%
+    - title: Running a simulation with GoPhish (self-hosted, free)
+      text: >-
+        GoPhish runs on a small VM and records opens, clicks, submissions and reports. Get
+        written approval from the CEO first and tell the email provider allowlist owner.
+      code: |
+        # On a dedicated, isolated VM (not production)
+        wget https://github.com/gophish/gophish/releases/download/v0.12.1/gophish-v0.12.1-linux-64bit.zip
+        unzip gophish-v0.12.1-linux-64bit.zip -d gophish && cd gophish
+        sudo ./gophish   # admin UI on https://127.0.0.1:3333 — tunnel over SSH, never expose it
+        # Export results after the campaign for the awareness record
+        curl -sk -H "Authorization: $GOPHISH_KEY" https://127.0.0.1:3333/api/campaigns/7/results \
+          | jq '[.results[] | .status] | group_by(.) | map({(.[0]): length}) | add'
+    - title: Security essentials (sample induction wording)
+      text: >-
+        "1. Use your company Google account with MFA for everything; never approve an MFA
+        prompt you did not start. 2. Store passwords in the company password manager only.
+        3. Lock your screen when you step away (Win+L / Ctrl+Cmd+Q). 4. Customer data stays in
+        ExampleCloud and approved tools — never in personal email, personal drives or public AI
+        chatbots. 5. Report anything odd within 15 minutes to #security-report or
+        security@example.co — reporting a mistake is never punished; hiding one can be.
+        6. Breaking these rules on purpose or repeatedly is handled under the disciplinary policy."
+maturity:
+  - level: 0
+    name: None
+    text: No awareness activity; staff cannot name a security rule or say how to report an incident.
+  - level: 1
+    name: Informal
+    text: A policy acknowledgement at joining and occasional emails; contractors not covered; no measurement.
+  - level: 2
+    name: Defined
+    text: Planned programme with induction, annual refresher, phishing simulations and a clear reporting channel; attendance recorded for all staff and contractors.
+  - level: 3
+    name: Managed
+    text: Yearly awareness calendar with role-targeted content, behaviour metrics (click, report, time-to-report) trending and reviewed, campaigns triggered by incidents and findings.
+  - level: 4
+    name: Optimised
+    text: Risk-based, adaptive programme linked to real security outcomes and culture surveys; reporting is fast and normal, and awareness data drives control design.
+documents:
+  - slug: awareness-programme
+    mandatory: false
+    why: Shows the auditor the planned approach — audiences, topics, schedule, methods and metrics — rather than a list of one-off emails.
+  - slug: information-security-policy
+    mandatory: true
+    why: Awareness of this policy is the first thing the clause asks for; the auditor checks people know it exists and its key points.
+  - slug: competence-records
+    mandatory: true
+    why: Attendance and quiz results for induction and refreshers are usually kept alongside competence records for each person.
+evidence:
+  - id: awareness-plan
+    name: Annual awareness plan
+    type: document
+    good: >-
+      A dated plan listing audiences (all staff, contractors, specific roles), topics tied to the
+      policy and current risks, delivery methods, schedule, owners and target metrics; approved and
+      shown to have been followed.
+    collect:
+      - Export the awareness programme document and the year's calendar.
+      - Mark which activities were delivered and when.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Month | Theme | Audience | Method | Status |
+      |---|---|---|---|---|
+      | Apr 2026 | Annual refresher | All staff + contractors | Live session + quiz | Done (44/45) |
+      | May 2026 | Invoice fraud | Finance, CEO | 20-min workshop | Done |
+      | Jun 2026 | Phishing sim Q1 FY | All | GoPhish | Done — 17% click |
+      | Jul 2026 | Secrets in code | Engineering | Brown-bag + demo | Done |
+  - id: attendance
+    name: Induction and refresher attendance records
+    type: record
+    good: >-
+      Completion records for every person in scope including contractors, with dates and quiz
+      results; overdue people chased and escalated; reconciles with the HR headcount and the identity
+      provider user list.
+    collect:
+      - Export completions from the LMS or attendance sheet.
+      - Export active users from Google Workspace and reconcile — every active account should have a completion.
+    commands:
+      - title: List active Google Workspace users for reconciliation
+        text: Uses GAM (open-source Google Workspace admin CLI).
+        code: |
+          gam print users query "isSuspended=False" fields primaryEmail,orgUnitPath,creationTime > active-users.csv
+          # Join with training export; anyone missing is overdue
+          csvjoin -c primaryEmail --left active-users.csv training-2026.csv | csvgrep -c completed_on -r '^$'
+    frequency: annual
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      | Person | Type | Induction | Refresher 2026 | Quiz |
+      |---|---|---|---|---|
+      | EMP-022 | Employee | 2024-07-02 | 2026-04-18 | 90% |
+      | CON-005 | Contractor | 2026-05-06 | n/a (joined after) | 85% |
+      | EMP-041 | Employee | 2026-03-02 | Overdue — chased 2026-05-02, done 2026-05-09 | 80% |
+  - id: phishing-results
+    name: Phishing simulation results and trend
+    type: report
+    good: Per-campaign results (delivered, clicked, submitted, reported, time to first report), trend over at least the last 3 campaigns, and follow-up actions for repeat clickers.
+    collect:
+      - Export results from the simulation tool for each campaign.
+      - Keep the approval for running simulations and the follow-up list.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years (anonymise individual results after follow-up)
+    sample: |
+      | Campaign | Sent | Click | Creds | Report | 1st report |
+      |---|---|---|---|---|---|
+      | 2026-Q1 Fake DocuSign | 44 | 22% | 9% | 31% | 11 min |
+      | 2026-Q2 Payroll update | 45 | 17% | 6% | 42% | 7 min |
+      | 2026-Q3 Shared drive | 45 | 13.3% | 4.4% | 53.3% | 4 min |
+      Repeat clickers (2): enrolled in 1:1 coaching, completed 2026-10-05.
+  - id: policy-acknowledgement
+    name: Policy acknowledgements
+    type: record
+    good: Signed or electronic acknowledgement of the information security policy and acceptable use policy for all staff and contractors, renewed when the policy changes materially.
+    collect:
+      - Export acknowledgement records with policy version and date.
+    frequency: per-event
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      Policy ISMS-DOC-03 v2.0 (published 2026-03-01) — acknowledged by 45/45 staff, 3/3 contractors
+      by 2026-03-20 (Google Form export, timestamped).
+  - id: staff-interviews
+    name: Staff awareness as shown in interviews
+    type: interview
+    good: Randomly chosen staff can say where the policy is, name several key rules relevant to their job, describe how to report an incident, and explain why it matters.
+    collect:
+      - Before the audit, run your own mini-interviews with 5 random people and record the answers.
+      - Fix gaps (e.g. people unsure of the reporting channel) with a quick reminder campaign.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      Pre-audit check 2026-10-12, 5 staff: 5/5 knew #security-report; 4/5 could name MFA, password
+      manager, customer data rule; 1 support engineer unsure about AI tool rule → reminder sent 2026-10-13.
+  - id: incident-reports-by-staff
+    name: Staff-reported security events
+    type: ticket
+    good: A steady flow of user-reported phishing and suspicious events in the incident or ticket system, showing people know and use the reporting channel.
+    collect:
+      - Export tickets with source "staff report" for the period with time from event to report.
+    frequency: monthly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      Oct 2026: 17 staff reports (14 phishing, 2 lost-device worries, 1 misdirected email)
+      — median time to report 9 min; 1 true positive (credential phish) contained in 38 min.
+audit:
+  questions:
+    - (To any staff member) Where can you find the information security policy? What does it ask of you?
+    - (To any staff member) If you thought you had clicked a malicious link, what would you do?
+    - How do new joiners and contractors learn about information security, and when?
+    - How often do you refresh awareness, and how do you choose the topics?
+    - How do you know your awareness programme is working?
+    - What happens to someone who repeatedly ignores security rules?
+    - How do you make sure contractors and temporary staff are covered?
+  inspect:
+    - Awareness plan and calendar.
+    - Attendance records reconciled with headcount.
+    - Phishing simulation results and follow-ups.
+    - Policy acknowledgement records.
+    - Reported-event tickets showing the channel is used.
+  sampling: >-
+    Auditors interview a random spread of people during the site/remote tour — typically 5–10 across
+    departments including at least one contractor and one recent joiner — and check 3–5 names against
+    the attendance records.
+  nonconformities:
+    major:
+      - No awareness activity at all, or most interviewed staff unaware of the policy and unable to say how to report an incident.
+    minor:
+      - Contractors or recent joiners not covered by induction.
+      - Awareness delivered but no records, or records do not reconcile with headcount.
+      - Staff unaware of the consequences of non-compliance; disciplinary link not communicated.
+  tips:
+    - Interviews matter more than records here — brief staff that the auditor may ask simple questions, but do not script answers.
+    - Use your own incidents as examples; it makes the training memorable and shows the ISMS learns.
+    - Report rate and time-to-report are more meaningful than click rate alone.
+pitfalls:
+  - Treating a signed policy acknowledgement as the whole awareness programme.
+  - Running phishing simulations as "gotcha" exercises that shame people and reduce reporting.
+  - Forgetting contractors, interns and people on long leave.
+  - Reusing the same generic content every year so people stop paying attention.
+  - Keeping named phishing results indefinitely — anonymise after follow-up to respect employee privacy.
+related: ["5.2", "7.2", "7.4", "A.6.3", "A.6.4", "A.6.8", "A.5.10"]
+mappings:
+  soc2: ["CC2.2", "CC1.4"]
+  nist-csf: ["PR.AT-01"]
+  nist-800-53: ["AT-02", "AT-04", "PM-14"]
+  iso-27701: ["5.5.3"]
+  cis: ["14.1", "14.2", "14.6"]
+pahredar:
+  - feature: News & advisories
+    provides: Current threats and advisories to turn into short, timely awareness messages (e.g. a phishing wave targeting Indian SaaS companies).
+    path: /news
+  - feature: Incidents
+    provides: The incident history gives real, anonymisable examples for the annual refresher and shows whether staff-reported events are being raised promptly.
+    path: /incidents

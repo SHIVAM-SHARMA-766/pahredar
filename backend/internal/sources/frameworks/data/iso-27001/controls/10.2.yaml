@@ -1,0 +1,317 @@
+id: "10.2"
+summary: >-
+  When something does not meet a requirement — of the standard, your own
+  policies, a contract or the law — react to it, fix it and stop it
+  happening again. That means controlling and correcting the immediate
+  problem and dealing with its consequences; evaluating whether action is
+  needed to remove the cause, by reviewing the nonconformity, finding its
+  root cause and checking whether similar problems exist or could occur
+  elsewhere; implementing the actions needed; reviewing whether those
+  actions worked; and changing the ISMS if necessary. Actions must be
+  proportionate to the effects of the problem, and you must keep documented
+  information on the nature of each nonconformity, the actions taken and
+  the results of the corrective action.
+intent: >-
+  Nonconformities will happen; what matters is that each one makes the ISMS
+  stronger. The clause separates the quick fix (correction) from removing
+  the cause (corrective action) and insists on proof that the fix worked.
+  Without that discipline the same failure reappears audit after audit and
+  incident after incident.
+requirements:
+  - React to the nonconformity — take action to control and correct it, and deal with its consequences (e.g. notify affected parties, contain exposure).
+  - Review and analyse the nonconformity, including its effect, to decide whether corrective action is needed and how big it should be.
+  - Determine the root cause, not just the immediate trigger.
+  - Determine whether similar nonconformities exist or could potentially occur elsewhere (extent of condition).
+  - Implement the corrective actions needed, with owners and due dates.
+  - Review the effectiveness of the corrective action after enough time has passed to tell whether the problem has recurred.
+  - Make changes to the ISMS if needed — update risks, policies, procedures, controls, training.
+  - Keep corrective actions proportionate to the effects of the nonconformity.
+  - Retain documented information on the nature of the nonconformity, actions taken and the results of corrective action.
+risks:
+  - The same failure recurs because only the symptom was fixed (the late leaver was removed, but the offboarding process still has a gap).
+  - Nonconformities from audits and incidents are noted and never closed, leading to a major nonconformity at certification.
+  - Corrective actions are closed as soon as the task is done, with no check that they worked.
+  - A problem found in one system is fixed there but exists unnoticed in five others.
+  - Over-reaction — heavy process added for trivial lapses — wastes effort and erodes support for the ISMS.
+  - Blame-focused root cause analysis ("human error") discourages reporting and hides systemic causes.
+attributes:
+  control_type: [Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Respond, Recover]
+  capabilities: [Governance, Information_security_assurance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 10.2 cannot be excluded. Flexibility exists in proportionality:
+    a minor isolated lapse may need only a correction and a short cause note,
+    while a systemic or major nonconformity needs full root cause analysis,
+    extent checks and a formal effectiveness review. Define the thresholds in
+    your procedure so the choice is consistent.
+  examples:
+    - "Proportionate: a single expired visitor badge found during audit — correction plus a one-line cause; no full RCA."
+    - "Proportionate: backups failed silently for 9 days on one database — full 5-whys, extent check across all backup jobs, alerting added, effectiveness check after 60 days."
+implement:
+  small:
+    - Keep one corrective action register (ISMS-DOC-18) — a Jira project or a sheet — for all sources — internal and external audits, incidents, metrics breaches, complaints, management review, self-identified issues.
+    - For each entry record — ID, date, source, requirement breached, description with evidence, immediate correction, consequences dealt with, root cause, extent check, corrective action, owner, due date, effectiveness check method and date, result, status.
+    - Define proportionality rules — majors and anything from incidents or customer complaints get full RCA; minors get a 5-whys; observations and OFIs go to the improvement log.
+    - Use 5 whys as the default root cause tool; use a fishbone (people, process, technology, supplier, environment, measurement) for problems with several contributing causes.
+    - Set due dates by severity — correction within 5 working days; corrective action for majors within 30 days, minors within 90 days.
+    - Schedule the effectiveness check when the action closes — typically 30–90 days later, with a defined test (re-sample, metric, repeat audit).
+    - Review the register monthly in the ISMS meeting and present trends at management review.
+  growing:
+    - Use a Jira workflow with mandatory fields per state — cannot move to "Action done" without root cause and extent; cannot move to "Closed" without effectiveness evidence.
+    - Categorise root causes (process gap, tooling, training, supplier, resourcing) and trend them to find systemic weaknesses.
+    - Link incident post-mortems to the register automatically so incident actions are not tracked separately.
+    - Escalate overdue actions to the CTO after 14 days and to the CEO after 30.
+    - Run blameless RCA sessions with the people involved, not just managers.
+  enterprise:
+    - Use a GRC tool with workflow, SLA tracking, evidence attachment and dashboards across business units.
+    - Apply formal RCA methods (fault tree analysis, Kepner-Tregoe) for high-impact events.
+    - Perform cross-business-unit extent-of-condition reviews for systemic findings.
+    - Have independent assurance verify closure of major findings before they are reported as closed.
+  examples:
+    - title: Correction vs corrective action
+      text: >-
+        Finding — a leaver kept GitHub org membership 9 days after their exit. Correction — remove
+        the account today and review its audit log for activity after exit (consequence check).
+        Corrective action — fix why it happened: add GitHub removal to the automated offboarding
+        workflow triggered by the HR exit ticket, so it no longer depends on a person remembering.
+    - title: Five whys, worked
+      text: >-
+        Problem — AWS Backup jobs for the ap-south-1 DR copy failed for 9 days unnoticed.
+        Why 1 — nobody saw the failures. Why 2 — failure notifications went to an SNS topic with
+        no subscribers. Why 3 — the subscription was the previous SRE's email, deleted at offboarding.
+        Why 4 — alert routing is tied to individuals' addresses, not to the on-call rota. Why 5 —
+        the monitoring standard does not specify where alerts must go and offboarding has no step to
+        reassign them. Root cause — alert destinations are not governed. Corrective action — route
+        all backup and security alerts to PagerDuty services; add "reassign alert subscriptions" to
+        the offboarding checklist; update the Monitoring Standard. Extent — check every SNS topic and
+        OCI notification topic for subscriptions to personal addresses.
+      code: |
+        # extent check: SNS subscriptions that point to email addresses (not PagerDuty)
+        for t in $(aws sns list-topics --region ap-south-1 --query 'Topics[].TopicArn' --output text); do
+          aws sns list-subscriptions-by-topic --topic-arn "$t" --region ap-south-1 \
+            --query 'Subscriptions[?Protocol==`email`].[TopicArn,Endpoint]' --output text
+        done
+        # OCI notification subscriptions
+        oci ons subscription list --compartment-id "$COMPARTMENT_OCID" --all \
+          --query 'data[?protocol==`EMAIL`].{topic:"topic-id",to:endpoint}' --output table
+    - title: Fishbone categories for a multi-cause problem
+      text: >-
+        Problem — critical patches took a median 26 days. People — one SRE handles patching alongside
+        on-call. Process — no defined patch SLA in the vulnerability standard. Technology — no automated
+        patch reporting; images rebuilt by hand. Supplier — vendor advisories arrive by email to a shared
+        inbox nobody owns. Measurement — latency not measured until Q4. Environment — change freeze in
+        December delayed deployments. Actions target the three biggest — SLA defined, automated image
+        rebuild, advisories routed via the News & advisories feed to a Jira queue.
+    - title: Effectiveness check defined up front
+      text: >-
+        CA-2026-017 effectiveness check — in January 2027 select 5 random leavers from Q4 2026 and confirm
+        GitHub removal within 1 working day of exit using the org audit log. Pass = 5/5. If any fail,
+        reopen the CA and repeat RCA. Do not close the CA until the check passes.
+maturity:
+  - level: 0
+    name: None
+    text: Problems are fixed (or not) ad hoc; nothing is recorded and causes are never analysed.
+  - level: 1
+    name: Informal
+    text: Audit findings are listed and fixed, but root cause, extent and effectiveness are not considered.
+  - level: 2
+    name: Defined
+    text: A single register records every nonconformity with correction, root cause, corrective action, owner, due date and effectiveness check, following a written procedure.
+  - level: 3
+    name: Managed
+    text: Actions are proportionate, extent of condition is checked, effectiveness is verified before closure, overdue items escalate and trends are reported to management review.
+  - level: 4
+    name: Optimised
+    text: Root causes are categorised and trended to drive systemic fixes, workflow enforces completeness, recurrence rate is measured and falling.
+documents:
+  - slug: corrective-action-register
+    mandatory: true
+    why: The documented information required on the nature of each nonconformity, actions taken and the results of corrective action.
+  - slug: internal-audit-report
+    mandatory: true
+    why: The main source of nonconformities; the auditor traces findings from report to register.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows nonconformity and corrective action trends were reviewed by top management.
+  - slug: risk-register
+    mandatory: true
+    why: Corrective actions often reveal new or under-rated risks; the register should be updated accordingly.
+  - slug: document-control-procedure
+    mandatory: false
+    why: Corrective actions that change policies or procedures must follow document control so the change is approved and communicated.
+evidence:
+  - id: ca-register
+    name: Corrective action register
+    type: record
+    good: >-
+      Every nonconformity from every source is recorded with date, source, requirement, description
+      and evidence, correction, consequences, root cause, extent check, corrective action, owner, due
+      date, effectiveness check and result, and status; no gaps between sources (audits, incidents,
+      complaints, metrics).
+    collect:
+      - Export the full register for the audit period from Jira or the sheet.
+      - Reconcile against internal and external audit reports and incident post-mortems.
+    frequency: continuous
+    owner: ISMS Manager
+    retention: 3 years after closure
+    sample: |
+      | ID | Source | NC | Root cause | Action | Owner | Due | Effective? |
+      |---|---|---|---|---|---|---|---|
+      | CA-2026-014 | Metric M-05 | DR backups failed 9 d unnoticed | Alert routing to personal email | PagerDuty routing + offboarding step | SRE lead | 2026-11-30 | Yes (Dec check) |
+      | CA-2026-017 | IA-2026-02 NC-1 | Leaver kept GitHub 9 d | Manual offboarding step | Automated removal | Head of Eng | 2026-11-15 | Check Jan 2027 |
+  - id: rca-records
+    name: Root cause analysis records
+    type: record
+    good: For majors and incident-driven nonconformities, a documented 5-whys or fishbone that reaches a systemic cause (process, tooling, governance) rather than stopping at "human error".
+    collect:
+      - Attach the RCA worksheet to each CA ticket; export two examples.
+    frequency: per-event
+    owner: CA owner
+    retention: 3 years after closure
+    sample: |
+      CA-2026-014 RCA (5 whys): failures unseen → SNS topic no subscribers → subscriber was
+      ex-employee email → alerts tied to individuals → monitoring standard silent on alert routing.
+      Root cause category: governance gap.
+  - id: extent-checks
+    name: Extent-of-condition checks
+    type: record
+    good: Shows the organisation looked for the same problem elsewhere — other systems, accounts, teams — and recorded what it found.
+    collect:
+      - Keep the query output or checklist used for the extent check in the CA ticket.
+    frequency: per-event
+    owner: CA owner
+    retention: 3 years after closure
+    sample: |
+      CA-2026-014 extent: 14 SNS topics + 6 OCI ONS topics checked 2026-11-04; 3 more with personal
+      email subscriptions (cost alerts, Cloud Guard, WAF) — all moved to PagerDuty.
+  - id: effectiveness-reviews
+    name: Effectiveness review evidence
+    type: record
+    good: Each closed corrective action has a dated check, performed after a sensible interval, with the test method and result; failed checks led to reopening.
+    collect:
+      - Filter closed CAs and confirm each has effectiveness evidence attached.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years after closure
+    sample: |
+      CA-2026-009 (phishing click rate): check 2026-09-30 — Q3 simulation 6% clicks vs 14% before;
+      target ≤8%. Effective — closed. CA-2026-004: check failed (recurrence) — reopened 2026-07-12.
+  - id: correction-consequences
+    name: Immediate correction and consequence handling
+    type: ticket
+    good: Shows the immediate fix and how consequences were dealt with (data exposure checked, customers or CERT-In notified if required) with timestamps.
+    collect:
+      - Pull the correction sub-task or incident timeline from the CA ticket.
+    frequency: per-event
+    owner: CA owner
+    retention: 3 years after closure
+    sample: |
+      CA-2026-017 correction: 2026-10-14 10:20 GitHub membership removed; 10:45 org audit log
+      reviewed for the account 2026-09-26..10-14 — no activity after exit. No notification required.
+  - id: isms-changes
+    name: ISMS changes resulting from corrective action
+    type: document
+    good: Documents, risks or controls updated because of corrective actions, with the CA reference in their version history.
+    collect:
+      - Pick two CAs and pull the version history of the changed documents.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Monitoring Standard v1.2 (2026-11-20): "All security and backup alerts route to PagerDuty
+      services; personal addresses prohibited" — ref CA-2026-014.
+      Offboarding checklist v3.1: step 9 "Reassign alert subscriptions" — ref CA-2026-014.
+  - id: ca-trend
+    name: Corrective action trend report
+    type: report
+    good: Opened/closed counts, on-time rate, overdue items, root cause categories and recurrence, presented at management review.
+    collect:
+      - Generate from the register at each management review cut-off.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      H2 2026: opened 7, closed 6, on time 86%, overdue 1 (CA-2026-012, 12 days). Root causes:
+      process 3, tooling 2, governance 1, supplier 1. Recurrences: 1 (CA-2026-004).
+  - id: ca-procedure
+    name: Nonconformity and corrective action procedure
+    type: document
+    good: Written steps for logging, correction, RCA, extent, action, effectiveness and closure, with proportionality rules, due-date SLAs and escalation.
+    collect:
+      - Export the current procedure (often a section of the CA register document) with approval.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous versions
+    sample: |
+      Severity SLAs: correction ≤5 working days; CA major ≤30 days, minor ≤90 days; effectiveness
+      check 30–90 days after action. Overdue >14 d → CTO, >30 d → CEO.
+audit:
+  questions:
+    - How do you record nonconformities, and from which sources?
+    - Show me a nonconformity from the last audit. What did you do immediately, and what did you do to stop it recurring?
+    - How did you find the root cause? Show me the analysis.
+    - Did you check whether the same problem existed elsewhere?
+    - How do you decide how much effort a nonconformity deserves?
+    - How do you know the corrective action worked? Show me the effectiveness check.
+    - Which nonconformities are overdue, and what happens when an action is late?
+    - Have any corrective actions led to changes in the risk assessment, policies or controls?
+    - Are incident lessons learned handled through the same process?
+    - Have any nonconformities recurred? What did you do differently the second time?
+  inspect:
+    - The corrective action register for the whole period.
+    - RCA records, extent checks and effectiveness evidence for a sample of entries.
+    - Previous internal and external audit reports, to check every finding is in the register.
+    - Documents changed as a result of corrective actions.
+    - Management review minutes for corrective action trends.
+  sampling: >-
+    The auditor reconciles all findings from the last external audit and the internal audits
+    against the register (full population — every one must be there), then samples three to five
+    entries across sources and severities and checks correction, root cause, extent, action,
+    effectiveness and records for each. Previous external audit nonconformities are always checked.
+  nonconformities:
+    major:
+      - Nonconformities from the previous certification audit not addressed, or corrective actions systematically absent.
+      - No documented information on nonconformities and corrective actions.
+      - The same significant nonconformity recurs repeatedly with no effective corrective action.
+    minor:
+      - Root cause not determined, or recorded as "human error" without further analysis.
+      - Corrective actions closed without effectiveness review.
+      - Extent of condition not considered for a systemic problem.
+      - Overdue actions with no escalation or revised plan.
+      - Incident-driven actions tracked outside the register and not followed through.
+  tips:
+    - Never close a CA on the date the task is done — close it after the effectiveness check passes.
+    - '"Human error" is a symptom; ask why the process allowed the error.'
+    - Write the effectiveness test at the time you define the action, so you cannot move the goalposts later.
+    - Keep corrections and corrective actions as separate fields — auditors look for both.
+    - If a due date slips, record a new date with the reason and who approved it.
+pitfalls:
+  - Confusing correction with corrective action and closing on the quick fix.
+  - Root cause analysis that stops at the first why.
+  - Retraining as the default corrective action for everything.
+  - Separate trackers for audit findings, incidents and complaints with different standards.
+  - Effectiveness checks performed the day after the fix, before recurrence could be detected.
+  - Overly heavy RCA on trivial findings, burning goodwill.
+related: ["9.1", "9.2", "9.3", "10.1", "6.1", "A.5.26", "A.5.27"]
+mappings:
+  soc2: ["CC4.2 (communicating deficiencies)", "CC7.4 (incident response)", "CC7.5 (recovery and lessons)"]
+  nist-csf: ["ID.IM-02", "ID.IM-03", "RS.AN-03"]
+  nist-800-53: ["CA-05", "PM-04", "IR-04"]
+  iso-27701: ["5.8.1"]
+pahredar:
+  - feature: Incidents
+    provides: Acknowledge/resolve history and escalation records that become the correction timeline and source of incident-driven nonconformities.
+    path: /incidents
+  - feature: Endpoint scanner
+    provides: Re-scan an endpoint after a fix as an objective effectiveness check (e.g. TLS or header finding gone).
+    path: /scan
+  - feature: SBOM scanner
+    provides: Extent-of-condition check for a vulnerable dependency across every application and VM.
+    path: /sbom
+  - feature: Client Activity
+    provides: Who changed what and when, to support root cause analysis of configuration-related nonconformities.
+    path: /clients

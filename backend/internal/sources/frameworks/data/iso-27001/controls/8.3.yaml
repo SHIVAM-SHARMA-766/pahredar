@@ -1,0 +1,250 @@
+id: "8.3"
+summary: >-
+  Carry out the risk treatment plan from 6.1.3 and keep records of the
+  results. In practice that means each treatment action is actually
+  delivered — controls built, configured, documented and operating — by its
+  owner, tracked to closure against its due date, verified as effective, and
+  the risk re-scored so the residual risk is known and accepted by the risk
+  owner. Slipping actions are escalated, re-planned and, where the risk is
+  above appetite in the meantime, covered by a time-limited acceptance.
+  Results of the treatment are kept as documented information.
+intent: >-
+  The gap between a plan and a closed action is where most ISMS risk sits.
+  Tracking treatment to closure — with evidence that the control works —
+  proves that the organisation is really reducing the risks it said it would,
+  keeps the SoA's implementation status honest, and gives management early
+  warning when budget or capacity is preventing risk reduction.
+requirements:
+  - Implement the information security risk treatment plan.
+  - Track each treatment action to completion, with owner, due date and status.
+  - Verify that implemented controls work and re-evaluate the residual risk after implementation.
+  - Obtain or refresh residual risk acceptance from the risk owner at the authority level the methodology requires.
+  - Retain documented information of the results of risk treatment.
+risks:
+  - Treatment actions stall after certification, while the SoA still shows them as implemented.
+  - Controls are deployed but not effective (e.g. backups configured but never restorable), so residual risk is overstated as low.
+  - Overdue actions on Critical risks are never escalated, leaving the organisation above appetite indefinitely.
+  - Residual risk acceptance is assumed rather than recorded.
+attributes:
+  control_type: [Preventive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect, Respond]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 8.3 is mandatory. Where the plan says to accept or avoid a risk
+    rather than treat it, 8.3 is satisfied by recording that decision and its
+    implementation (e.g. the service was retired). You choose the tracking
+    tool and the verification depth, but every action needs a traceable
+    outcome.
+  examples:
+    - "Good: Jira epic per risk, one story per action, closure requires an evidence attachment and a re-score by the ISMS Manager."
+    - "Weak: a spreadsheet with a 'done' column and no evidence or residual score update."
+implement:
+  small:
+    - "Create one Jira project or board 'Risk Treatment' with an issue per action (RTP-xx) linked to the risk ID, with owner, due date and definition of done."
+    - "Definition of done for every action — implemented, evidence attached (config export, screenshot, test result), SoA status updated, risk re-scored."
+    - "Review the board in the monthly security forum; anything overdue more than 14 days is escalated to the CEO with a new date or an interim acceptance."
+    - "After closure, the ISMS Manager re-scores the risk using the method and asks the risk owner to accept the residual (comment on the ticket is enough)."
+    - "Update the SoA implementation status for any affected controls at the same time."
+  growing:
+    - "Add an effectiveness check for each action — a test, not just a config (restore test, phishing simulation, attempt to push a secret, access review sample)."
+    - "Report treatment KPIs monthly — % on time, overdue by risk level, mean age of open actions."
+    - "Link treatment actions to the budget and sprint planning so capacity is reserved."
+    - "Plan dependencies and interim mitigations for long-running actions (e.g. monitoring alert while a redesign is built)."
+  enterprise:
+    - "Manage treatment in a GRC platform with automated status from linked tickets and continuous control tests."
+    - "Track remediation of findings from audits, pentests and incidents in the same pipeline as risk treatment, with risk-based SLAs."
+    - "Report residual risk trend and treatment performance to the board risk committee quarterly."
+    - "Independent validation (internal audit or second line) of a sample of closed actions."
+  examples:
+    - title: Treatment action ticket — definition of done
+      text: Template for each action so closure always produces evidence and a re-score.
+      code: |
+        RTP-03  Immutable backups for production DB            Risk: R-002 (inh. 3×5=15 Critical)
+        Owner: SRE lead     Due: 2026-03-31     Status: Done 2026-03-27
+        Done when:
+          [x] S3 Object Lock (compliance mode, 35 days) enabled on example-prod-backups (acct 1111-2222-3333)
+          [x] Backup writer role can PutObject only — no Delete (IAM policy attached)
+          [x] Evidence: `aws s3api get-object-lock-configuration` output attached
+          [x] Effectiveness: delete attempt by admin role denied (CloudTrail event attached)
+          [x] SoA A.8.13 status → Implemented
+          [x] R-002 re-scored 2×3=6 Medium; residual accepted by SRE lead 2026-04-02
+    - title: Verify the control works, not just that it exists
+      text: Evidence commands attached to treatment actions.
+      code: |
+        # RTP-03: Object Lock configured on the backup bucket
+        aws s3api get-object-lock-configuration --bucket example-prod-backups --profile dr
+        # RTP-08: GitHub push protection enabled for the organisation
+        gh api orgs/example-co --jq '{secret_scanning_push_protection_enabled_for_new_repositories}'
+        # RTP-01: Engineering users enforced to security keys (GAM)
+        gam print users query "orgUnitPath='/Engineering'" fields primaryemail,isEnforcedIn2Sv
+    - title: Treatment status summary for the security forum
+      text: Monthly roll-up that drives escalation.
+      code: |
+        Treatment status 2026-06-30  (17 actions)
+        Done 7 | In progress 6 | Not started 3 | Overdue 1
+        Overdue: RTP-05 SCIM for PagerDuty — due 2026-05-15, 46 days late; blocker: plan upgrade cost.
+          Decision: CEO approves upgrade ₹45,000/yr; new due 2026-07-31; R-005 interim residual 3×3=9 accepted by CTO.
+        On-time rate (actions due so far): 7/8 = 88% vs objective OBJ-07 ≥ 90%
+maturity:
+  - level: 0
+    name: None
+    text: The treatment plan exists on paper only; nobody tracks whether actions are done.
+  - level: 1
+    name: Informal
+    text: Some actions are done and ticked off, but without evidence, due dates are ignored and risks are not re-scored.
+  - level: 2
+    name: Defined
+    text: Every action is tracked with owner, due date and status; closure needs evidence; residual risk is re-scored and accepted.
+  - level: 3
+    name: Managed
+    text: Effectiveness is tested, overdue actions are escalated with interim acceptance, treatment KPIs are reported and the SoA is updated in step.
+  - level: 4
+    name: Optimised
+    text: Treatment status is fed automatically from tickets and control tests, findings from all sources share one pipeline, and closed actions are independently validated.
+documents:
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: The plan being implemented; its status columns and sign-offs are the retained results of risk treatment.
+  - slug: risk-register
+    mandatory: true
+    why: Shows residual risk updated after treatment, the outcome the treatment was meant to achieve.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Implementation status of controls must match the treatment results; auditors cross-check the two.
+evidence:
+  - id: treatment-tracker
+    name: Treatment action tracker with status
+    type: export
+    good: Every action from the plan with owner, due date, status, completion date and evidence link; overdue actions have an explanation and revised date approved at the right level.
+    collect:
+      - Export the Jira 'Risk Treatment' board or filter to CSV with all fields.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years after the risk is closed
+    sample: |
+      | Action | Risk | Owner | Due | Status | Closed | Evidence |
+      |---|---|---|---|---|---|---|
+      | RTP-03 Object Lock on backups | R-002 | SRE lead | 2026-03-31 | Done | 2026-03-27 | SEC-402 |
+      | RTP-05 SCIM for GitHub/PagerDuty/Jira | R-005 | CTO | 2026-05-15 | Overdue → 2026-07-31 | — | SEC-433 |
+      | RTP-08 Push protection + OIDC | R-004 | Head of Eng | 2026-04-30 | Done | 2026-04-22 | SEC-417 |
+  - id: implementation-evidence
+    name: Evidence that treatment controls were implemented
+    type: config
+    good: For closed actions, configuration exports, screenshots or logs showing the control in place, dated at or after closure.
+    collect:
+      - Attach the output of the verification command or a screenshot to the action ticket.
+    frequency: per-event
+    owner: Action owners
+    retention: 3 years
+    sample: |
+      $ aws s3api get-object-lock-configuration --bucket example-prod-backups
+      {"ObjectLockConfiguration": {"ObjectLockEnabled": "Enabled",
+        "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Days": 35}}}}
+  - id: effectiveness-tests
+    name: Effectiveness verification of treatments
+    type: report
+    good: Results of a test showing each treatment achieves its purpose (restore test, phishing simulation, attempted secret push blocked, access review sample).
+    collect:
+      - Keep the test report or log attached to the action and referenced in the register's residual score note.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Restore test 2026-03-19 (RTP-04): prod DB snapshot 2026-03-19 02:00 restored to AWS ap-south-1 RDS in 6h10m;
+      row counts match source ±0; RPO achieved 47 min. Result: PASS → R-002 impact 5 → 3.
+  - id: residual-acceptance
+    name: Residual risk re-evaluation and acceptance after treatment
+    type: record
+    good: After treatment each risk has an updated residual score and a dated acceptance by the risk owner, or the CEO where the methodology requires it, with an expiry or review date.
+    collect:
+      - Export the residual acceptance table from the treatment plan with approval links.
+    frequency: per-event
+    owner: Risk owners
+    retention: 3 years after the risk is closed
+    sample: |
+      | Risk | Residual | Accepted by | Date | Review |
+      |---|---|---|---|---|
+      | R-002 | 2×3=6 Med | SRE lead | 2026-04-02 | 2026-10 |
+      | R-004 | 1×4=4 Low | Head of Eng | 2026-04-25 | 2027-04 |
+  - id: escalation-records
+    name: Escalation of overdue treatment actions
+    type: record
+    good: Overdue actions on High/Critical risks are escalated with decisions recorded (new date, resources, interim acceptance).
+    collect:
+      - Extract the overdue items and decisions from security forum minutes.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Security forum 2026-06-30: RTP-05 overdue 46 days → CEO approved PagerDuty plan upgrade; new due 2026-07-31.
+  - id: soa-status-update
+    name: SoA implementation status kept in step with treatment
+    type: document
+    good: SoA version history shows implementation status changed when treatment actions closed, and no control marked implemented has an open action.
+    collect:
+      - Compare the SoA status column with the tracker before each audit and record the check.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      SoA v1.4 (2026-06-30): A.8.15 Partially → Implemented (RTP-10); A.5.7 Planned → Partially (RTP-11).
+      Consistency check 2026-06-30: 0 mismatches between SoA and tracker.
+audit:
+  questions:
+    - Show me your risk treatment plan and the current status of each action.
+    - Pick this Critical risk — what actions were planned, are they done, and what is the evidence?
+    - How do you know the control you implemented actually reduced the risk?
+    - What happens when an action is overdue? Show me an example.
+    - Who accepted the residual risk after treatment, and was that within their authority?
+    - Does the SoA reflect the current state of treatment?
+    - How do you retain the results of risk treatment?
+  inspect:
+    - Risk treatment tracker or board.
+    - Implementation and effectiveness evidence for sampled actions.
+    - Residual risk acceptance records.
+    - SoA version history and security forum or management review minutes.
+  sampling: >-
+    The auditor samples 3–5 treatment actions, weighted towards Critical/High risks and
+    recently closed items, and asks for implementation evidence, effectiveness evidence and
+    the updated residual risk with acceptance. They also look at overdue items and how they
+    were handled.
+  nonconformities:
+    major:
+      - The risk treatment plan is not being implemented — most actions untouched, including those for Critical risks, with no escalation.
+      - Controls marked implemented in the SoA for Critical risks are not in place.
+    minor:
+      - Individual actions overdue without recorded decisions.
+      - Actions closed without evidence of implementation.
+      - Residual risk not re-scored or not accepted after treatment.
+      - SoA status not updated after treatment.
+  tips:
+    - An honest overdue list with escalation decisions is evidence of control, not failure.
+    - Attach the verification command output to each ticket — it makes sampling painless.
+pitfalls:
+  - Closing actions when a purchase order is raised rather than when the control works.
+  - Re-scoring risks down without an effectiveness test.
+  - Running treatment in a separate tool from the register so the two drift apart.
+  - Letting interim acceptances expire silently.
+related: ["6.1", "6.2", "8.1", "8.2", "9.1", "9.3", "10.2"]
+mappings:
+  soc2: ["CC3.2", "CC5.1", "CC5.2", "CC9.1"]
+  nist-csf: ["ID.RA-06", "GV.RM-03", "ID.IM-01"]
+  nist-800-53: ["PM-04", "CA-05", "RA-07"]
+  iso-27701: ["5.6.3"]
+pahredar:
+  - feature: SBOM scanner
+    provides: Before/after view of vulnerable dependencies to show a patching treatment worked.
+    path: /sbom
+  - feature: Endpoint scanner
+    provides: Re-scan of internet-facing endpoints to verify TLS, header or exposure fixes as treatment evidence.
+    path: /scan
+  - feature: OCI inventory collector
+    provides: Confirms configuration treatments (closed ports, removed public ingress) stay in place after closure.
+    path: /sync?section=inventory
+  - feature: Asset history and Mark verified
+    provides: Dated record that an asset's controls were checked, with a 90-day re-verification reminder.
+    path: /clients

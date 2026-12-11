@@ -1,0 +1,267 @@
+id: "7.1"
+summary: >-
+  Work out what the ISMS needs in order to be set up, run, kept current and
+  improved — people and their time, money, tools, external expertise and
+  infrastructure — and make sure those resources are actually provided. In
+  practice this means a costed, approved resource plan that is tied to the
+  risk treatment plan and the security objectives, named owners with time
+  allocated in writing, a security budget line, and a way of spotting and
+  escalating when resources fall short (for example, an overdue treatment
+  action blocked by "no capacity").
+intent: >-
+  Most ISMS failures are not failures of design but of starvation: a policy
+  set nobody has time to operate, a risk treatment plan with no budget, a
+  single ISMS manager doing everything in the evenings. This clause makes top
+  management's commitment (5.1) measurable — the auditor checks that the
+  people, money and tools needed to deliver the objectives were decided and
+  given, not just promised.
+requirements:
+  - Identify the resources the ISMS needs — staff time, specific skills, budget, tools, external services (auditors, pentesters, consultants) and infrastructure.
+  - Cover the whole life of the ISMS — establishing it, operating it day to day, maintaining it and improving it — not only the certification project.
+  - Show that management actually provided those resources (approved budget, allocated time, purchased tools, signed contracts).
+  - Link resource decisions to the risk treatment plan (6.1.3) and security objectives (6.2), which must each say what resources they need.
+  - Review whether resources are adequate, normally as an input to management review (9.3), and act when they are not.
+risks:
+  - Risk treatment actions sit overdue for months because nobody has time or budget, so accepted risk quietly becomes unmanaged risk.
+  - The whole ISMS depends on one person; when they leave or are on leave, audits, reviews and incident handling stop.
+  - Security tooling (MDM, logging, backup) is bought but never staffed, so alerts go unread and evidence is not collected.
+  - The certification is lost at surveillance because internal audits and management reviews were skipped for lack of capacity.
+  - Management believes the ISMS is funded because there is a certificate, while engineers absorb security work as unplanned toil.
+attributes:
+  control_type: [Directive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Governance]
+  domains: [Governance and ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Clause 7.1 is a management-system requirement and cannot be excluded. The
+    flexibility is in scale: a 45-person company may run the ISMS with a
+    half-time ISMS manager, part of each engineer's sprint capacity and a few
+    outsourced services (internal audit, penetration test), provided this is
+    decided deliberately, written down and shown to be enough to meet the
+    objectives.
+  examples:
+    - "Acceptable: ISMS Manager at 50% FTE, SRE lead at 20% for technical controls, internal audit outsourced to an independent consultant, annual budget of {{INR 18 lakh}} approved by the CEO."
+    - "Not acceptable: 'Security is everyone's responsibility' with no named time allocation, no budget line and a treatment plan whose actions have no owner or cost."
+implement:
+  small:
+    - List every recurring ISMS activity (risk review, access reviews, awareness, internal audit, management review, vulnerability management, supplier reviews) and estimate the hours per month each needs.
+    - Add up the hours by role and write the result into job descriptions or a short resource allocation note signed by the CEO (e.g. ISMS Manager 50%, SRE lead 20%).
+    - Create a single security budget line covering tools, certification body fees, penetration test, training and contingency; get it approved with the annual budget.
+    - For every risk treatment action, record the resource it needs (people-days, cost, tool) and whether it is funded.
+    - Decide what you will buy in rather than do yourself (internal audit, pentest, legal advice on DPDP) and contract it.
+  growing:
+    - Maintain a resource plan that is reviewed quarterly against actual effort (time-tracking tag or Jira component "ISMS") and the treatment plan backlog.
+    - Reserve a fixed share of engineering capacity (e.g. 10–15% of each sprint) for security and compliance work, tracked as an explicit Jira label.
+    - Build in resilience — a named deputy for the ISMS Manager, documented runbooks, and no control that depends on a single person.
+    - Report resource adequacy to management review with data — overdue actions blocked by capacity, tool coverage gaps, budget spent vs planned.
+    - Use the free tiers and native cloud controls (OCI Cloud Guard, AWS Security Hub free checks, GitHub Dependabot) before buying, and record that decision.
+  enterprise:
+    - Run security as a funded programme with its own cost centre, multi-year roadmap and headcount plan derived from the risk profile.
+    - Use a capacity model per control family (identity, vulnerability, monitoring, GRC) with service levels and staffing ratios.
+    - Benchmark the security budget against peers and risk appetite, and tie investment cases to quantified risk reduction.
+    - Manage external providers (MSSP, SOC, auditors) through formal contracts with SLAs that are themselves reviewed in the ISMS.
+  examples:
+    - title: ISMS resource plan (annual, worked)
+      text: >-
+        Estimate effort per activity, convert to FTE, and attach a cost to everything
+        bought in. Example Co's plan for FY 2026–27 — total internal effort about 1.1 FTE
+        spread over four roles, plus external spend.
+      code: |
+        | Activity                         | Owner          | Hrs/month | Bought in          | Cost (INR/yr) |
+        |----------------------------------|----------------|-----------|--------------------|---------------|
+        | ISMS coordination, risk, SoA     | ISMS Manager   | 50        | -                  | -             |
+        | Access reviews (quarterly)       | SRE lead       | 6         | -                  | -             |
+        | Vulnerability & patch mgmt       | SRE lead       | 16        | -                  | -             |
+        | Awareness + phishing simulation  | ISMS Manager   | 8         | Phishing tool      | 1,20,000      |
+        | Internal audit                   | -              | -         | Independent auditor| 2,50,000      |
+        | Penetration test (annual)        | Head of Eng    | 4         | CERT-In empanelled | 4,00,000      |
+        | Certification body (surveillance)| ISMS Manager   | 4         | Certification body | 3,50,000      |
+        | MDM + EDR licences (45 seats)    | SRE lead       | 4         | Vendor             | 4,80,000      |
+        | Training / certifications        | HR manager     | 2         | Courses            | 1,50,000      |
+        | Contingency (10%)                |                |           |                    | 1,75,000      |
+        | TOTAL                            |                | ~94 h     |                    | 19,25,000     |
+
+        94 h/month / 160 h per FTE = 0.59 FTE of named roles + ~0.5 FTE engineering sprint share
+    - title: Find treatment actions blocked by resources (Jira)
+      text: Pull the open risk treatment tickets that are overdue or flagged as blocked so the resource gap can be shown at management review.
+      code: |
+        # JQL saved as filter "ISMS - blocked treatment"
+        project = ISMS AND issuetype = "Risk Treatment" AND statusCategory != Done
+          AND (duedate < now() OR labels = blocked-capacity) ORDER BY duedate ASC
+
+        # Same via the REST API for a monthly export
+        curl -s -u "$JIRA_USER:$JIRA_TOKEN" \
+          "https://example-co.atlassian.net/rest/api/3/search?jql=project%3DISMS%20AND%20labels%3Dblocked-capacity&fields=key,summary,duedate,assignee" \
+          | jq -r '.issues[] | [.key,.fields.summary,.fields.duedate] | @tsv'
+    - title: Resource allocation note wording
+      text: >-
+        "With effect from 1 April 2026 the ISMS Manager role is allocated 50% of working
+        time, with the Head of Engineering as deputy. The SRE lead allocates 20% of time to
+        security operations. Engineering reserves 10% of sprint capacity for items labelled
+        'security'. The FY 2026–27 security budget of INR 19.25 lakh is approved. — CEO, 2026-03-28"
+maturity:
+  - level: 0
+    name: None
+    text: Nobody has been asked what the ISMS needs; security work happens when someone finds time.
+  - level: 1
+    name: Informal
+    text: An ISMS manager is named and some tools are bought, but time and budget are not written down and treatment actions have no resource estimate.
+  - level: 2
+    name: Defined
+    text: A written resource plan with named roles, allocated time, approved budget and bought-in services, linked to the treatment plan and objectives.
+  - level: 3
+    name: Managed
+    text: Actual effort and spend are tracked against plan, capacity-blocked actions are reported, a deputy exists for key roles, and adequacy is reviewed at management review.
+  - level: 4
+    name: Optimised
+    text: Resourcing is driven by quantified risk and metrics, multi-year, benchmarked, and automatically flagged when control owners or tooling fall below defined coverage.
+documents:
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Shows which roles carry ISMS work and how much of their time is allocated — the people side of the resource decision.
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: Each treatment action should state its resource need; the auditor traces resources back to the actions they fund.
+  - slug: security-objectives
+    mandatory: true
+    why: Clause 6.2 asks what resources each objective needs; the auditor checks those resources were then provided under 7.1.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Records management's decisions on resource adequacy and any additional resources granted.
+evidence:
+  - id: resource-plan
+    name: Approved ISMS resource plan and budget
+    type: document
+    good: >-
+      Lists activities, owners, hours or FTE, bought-in services and costs for the year; shows
+      CEO or board approval and date; reconciles with the risk treatment plan and objectives; covers
+      operating the ISMS, not only certification.
+    collect:
+      - Export the resource plan or budget sheet for the current year with approval record.
+      - Export the finance system budget line for "Information security" to show it exists outside the ISMS folder.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current and previous 2 years
+    sample: |
+      | Budget line | FY 2026–27 plan | Spent to Q2 | Status |
+      |---|---|---|---|
+      | Certification body | 3,50,000 | 0 | Due Q4 |
+      | Penetration test | 4,00,000 | 4,00,000 | Done (Aug 2026) |
+      | MDM + EDR | 4,80,000 | 2,40,000 | On track |
+      | Internal audit | 2,50,000 | 1,25,000 | First half done |
+      Approved: CEO, 2026-03-28 (budget minute FIN-2026-07)
+  - id: time-allocation
+    name: Written time allocation for ISMS roles
+    type: record
+    good: >-
+      Job descriptions, an allocation note or HR records state the percentage of time each ISMS
+      role spends on security, and name deputies; matches what the people say in interview.
+    collect:
+      - Copy the job description sections for ISMS Manager, SRE lead and Head of Engineering.
+      - Keep the signed allocation note or the HR system record.
+    frequency: annual
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      | Role | ISMS time | Deputy | Source |
+      |---|---|---|---|
+      | ISMS Manager | 50% | Head of Engineering | JD v3, allocation note 2026-03-28 |
+      | SRE lead | 20% | Senior SRE | JD v2 |
+      | Support lead | 5% (incident comms) | Support engineer L2 | JD v1 |
+  - id: treatment-resourcing
+    name: Resources recorded against risk treatment actions
+    type: report
+    good: >-
+      Every open treatment action shows owner, estimated effort or cost and funding status; overdue
+      actions caused by capacity are visible and escalated rather than silently re-dated.
+    collect:
+      - Export the risk treatment plan with resource columns.
+      - Run the "blocked by capacity" Jira filter and attach the output.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Action | Owner | Effort | Cost | Funded | Due | Status |
+      |---|---|---|---|---|---|---|
+      | RT-04 Deploy EDR to all laptops | SRE lead | 5 d | 4.8 L/yr | Yes | 2026-06-30 | Done |
+      | RT-09 Central log store 180 d | SRE lead | 8 d | 0.6 L/yr | Yes | 2026-09-30 | In progress |
+      | RT-12 SIEM correlation rules | SRE lead | 10 d | - | No — capacity | 2026-12-31 | Escalated to MR |
+  - id: mr-resource-decision
+    name: Management review decision on resources
+    type: record
+    good: The management review minutes record a discussion of resource adequacy with data, and a decision (approve, defer with risk acceptance, or reprioritise) with owner.
+    collect:
+      - Extract the resources item from the latest management review minutes.
+    frequency: annual
+    owner: CEO
+    retention: 3 years
+    sample: |
+      MR-2026-02, item 6 "Adequacy of resources": 3 treatment actions overdue for capacity.
+      Decision: approve 0.5 FTE security engineer hire from Q1 FY27 (owner CTO); RT-12 deferred,
+      residual risk accepted by CEO until 2027-03-31.
+  - id: contracts-external
+    name: Contracts for bought-in ISMS services
+    type: document
+    good: Signed engagement letters or purchase orders for internal audit, penetration testing, certification body and key tools, valid for the period.
+    collect:
+      - Collect POs or contracts from Finance and list them with validity dates.
+    frequency: annual
+    owner: Finance head
+    retention: Contract term plus 8 years (Indian accounting record requirements)
+    sample: |
+      | Service | Supplier | PO | Valid to |
+      |---|---|---|---|
+      | Internal audit | {{Independent ISO auditor}} | PO-2026-114 | 2027-03-31 |
+      | Penetration test | {{CERT-In empanelled firm}} | PO-2026-121 | 2026-10-31 |
+      | Phishing simulation | {{Vendor}} | PO-2026-090 | 2027-04-30 |
+audit:
+  questions:
+    - How did you decide what resources the ISMS needs, and who approved them?
+    - How much of your time is spent on the ISMS, and is that written down anywhere?
+    - Show me the security budget for this year and what has been spent so far.
+    - Which risk treatment actions are overdue, and why? Is any of that due to lack of people or money?
+    - Who covers your ISMS duties when you are on leave or if you leave the company?
+    - What services do you buy in for the ISMS, and how do you know they are adequate?
+    - How does management know whether resources are sufficient — what data do they see?
+  inspect:
+    - Resource plan or budget with approval.
+    - Job descriptions and allocation notes for ISMS roles.
+    - Risk treatment plan resource columns and overdue actions.
+    - Management review minutes, resources item.
+    - Contracts/POs for external services.
+  sampling: >-
+    Auditors usually pick 3–5 treatment actions and 1–2 objectives and trace each to a named owner,
+    allocated time or budget, and evidence the resource was provided; then interview one or two
+    control owners about their actual time.
+  nonconformities:
+    major:
+      - No evidence that resources were ever determined or provided; essential ISMS activities (internal audit, management review, risk assessment) not performed for lack of resources.
+    minor:
+      - Resource plan exists but treatment actions have no resource estimate, or overdue actions are not escalated.
+      - Time allocation stated in documents differs materially from what role holders report in interview.
+      - Single point of dependency with no deputy for the ISMS Manager.
+  tips:
+    - Auditors listen for "I do this when I have time" — make sure the allocation is real and known to the person.
+    - Overdue actions are not a nonconformity by themselves; hiding them or leaving them unescalated is.
+    - Keep the budget line visible in the finance system, not only in an ISMS spreadsheet.
+pitfalls:
+  - Treating 7.1 as a one-line statement in the policy ("management will provide adequate resources") with nothing behind it.
+  - Resourcing the certification project and then removing the time once the certificate arrives.
+  - Ignoring the cost of evidence collection — access reviews, log reviews and audits take hours every month.
+  - Buying tools without allocating anyone to operate them.
+related: ["5.1", "5.3", "6.1.3", "6.2", "7.2", "9.3"]
+mappings:
+  soc2: ["CC1.4", "CC5.1"]
+  nist-csf: ["GV.RR-03", "GV.RR-01"]
+  nist-800-53: ["PM-03", "PM-02"]
+  iso-27701: ["5.5.1"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Shows every asset with its owner, which makes visible where one person owns too much and where assets have no owner at all — a quick resource-gap check.
+    path: /clients
+  - feature: Data sync
+    provides: Source freshness and failures show whether security tooling is actually being operated or has silently stopped.
+    path: /sync

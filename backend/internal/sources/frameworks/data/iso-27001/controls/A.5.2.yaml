@@ -1,0 +1,238 @@
+id: "A.5.2"
+summary: >-
+  Define who is responsible for which information security activities and
+  allocate those responsibilities to named roles according to what the
+  organisation needs. That covers the people running the ISMS, the owners of
+  assets and risks, the people operating specific security processes (access
+  reviews, backups, vulnerability management, incident response), and the
+  general duties every employee and contractor carries. Roles must be written
+  down, accepted by the people who hold them, backed by enough authority and
+  time, and kept current as people join, leave and change jobs.
+intent: >-
+  Security work that belongs to "everyone" usually gets done by no one. This
+  control makes ownership explicit so that every control in the SoA, every
+  asset and every risk has someone who will act, decide and answer for it,
+  and so that people know where their own responsibilities start and stop.
+  It is the operational layer under clause 5.3, which deals with top
+  management assigning ISMS roles.
+requirements:
+  - Documented security roles and responsibilities covering ISMS management, asset ownership, risk ownership, control operation and the duties of all personnel.
+  - A named person (and deputy for critical roles) for each role, with the assignment accepted by that person.
+  - Responsibilities linked to the processes and controls that need them — typically a RACI against the SoA or ISMS process list.
+  - Authority that matches the responsibility (e.g. the person who must stop an insecure change can actually stop it; a risk owner can approve budget or acceptance at their level).
+  - Security responsibilities reflected in job descriptions, contracts or role charters, and in onboarding.
+  - Delegation rules — what can be delegated, to whom, and that accountability remains with the delegator.
+  - Review of role assignments when people or the organisation change, at least yearly.
+risks:
+  - Controls in the SoA have no owner, so they quietly stop operating (access reviews skipped, backups untested).
+  - Incidents stall because nobody knows who has authority to isolate a system or notify CERT-In.
+  - A single person holds too many critical roles with no deputy — absence or departure leaves the ISMS headless.
+  - Risk ownership assigned to someone with no budget or authority, so treatment never happens.
+  - Staff believe security is "the ISMS Manager's job" and ignore their own duties.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance_and_Ecosystem, Protection, Resilience]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation needs defined security responsibilities; A.5.2 cannot
+    sensibly be excluded. Small organisations may combine many roles in few
+    people (the CTO as ISMS Manager, the SRE lead as asset owner for all
+    infrastructure) — that is fine if it is written down, deputies exist for
+    critical duties, and conflicts are handled under A.5.3.
+  examples:
+    - "Acceptable: 'The CTO also acts as ISMS Manager (30% allocation); conflicting duties are compensated by an external internal auditor and CEO review.'"
+    - "Not acceptable: 'Not applicable — everyone is responsible for security.'"
+implement:
+  small:
+    - List the ISMS processes and SoA control groups, then assign one accountable and one or more responsible roles to each in a RACI table.
+    - Name a deputy for every critical role (ISMS Manager, incident commander, SRE lead for backups and restores, CERT-In reporter).
+    - Add a short "security responsibilities" paragraph to each job description and to contractor statements of work.
+    - Ask each role holder to confirm their assignment in writing (email, Confluence comment or signed page).
+    - Assign an owner to every asset in the inventory and every risk in the register — use role titles, not team names.
+  growing:
+    - Hold the RACI as a maintained document (Roles and Responsibilities, ISMS-DOC-04) linked from the SoA; each SoA control row names its owner.
+    - Add role-change triggers to the HR joiner/mover/leaver process so a departure automatically opens a ticket to reassign security roles and asset ownership.
+    - Include security objectives in performance reviews for role holders (e.g. SRE lead — restore tests on time).
+    - Give security champions in each engineering squad a written charter (time allocation, duties, escalation path).
+    - Check yearly that every owner in the asset inventory, risk register and SoA is a current employee.
+  enterprise:
+    - Run a three-lines model with distinct first-line control owners, second-line security/risk function and third-line internal audit, each with a charter.
+    - Store role assignments in the HRIS or GRC tool and drive ownership fields in the CMDB from it, so leavers trigger automatic reassignment.
+    - Use formal delegation-of-authority matrices approved by the board for risk acceptance, exceptions and security spend.
+    - Measure orphaned ownership (assets/risks/controls whose owner left) as a KPI with a target of zero.
+  examples:
+    - title: RACI excerpt for security processes
+      text: R = responsible, A = accountable, C = consulted, I = informed. Held in ISMS-DOC-04.
+      code: |
+        | Process | CEO | CTO | ISMS Mgr | Head Eng | SRE lead | HR mgr | Support lead | Finance head |
+        |---|---|---|---|---|---|---|---|---|
+        | Policy approval (A.5.1) | A | C | R | C | C | C | I | I |
+        | Access review (A.5.18) | I | A | C | R | R | I | R (support tools) | I |
+        | Vulnerability mgmt (A.8.8) | I | A | C | R | R | I | I | I |
+        | CERT-In / DPDP notification (A.5.5, A.5.26) | A | R (deputy) | R | C | C | I | C | I |
+        | Supplier assessment (A.5.19–A.5.22) | I | C | A | C | C | I | I | R |
+        | Security briefing at onboarding (A.6.3) | I | I | A | I | I | R | I | I |
+    - title: Security responsibilities in a job description
+      text: >-
+        SRE lead — "Owns the security of the OCI and AWS production and DR environments: maintains
+        Terraform-managed configuration, runs the quarterly OCI IAM access review with the CTO,
+        performs and records quarterly restore tests, triages infrastructure vulnerabilities within the
+        SLA, acts as deputy incident commander, and keeps runbooks current. Has authority to block or
+        roll back any production change that breaks the security baseline."
+    - title: Find assets and risks owned by leavers
+      text: >-
+        Compare owners in the asset inventory export and risk register against the active staff list
+        from Google Workspace.
+      code: |
+        gam print users query "isSuspended=False" fields primaryemail > active.csv
+        # owners.csv: owner email per asset/risk/control, exported from inventory + register
+        csvcut -c owner_email owners.csv | sort -u | \
+          grep -vxFf <(csvcut -c primaryEmail active.csv | sort -u)
+        # any line printed is an orphaned owner — open an ISMS ticket to reassign
+maturity:
+  - level: 0
+    name: None
+    text: Nobody is formally responsible for security activities; ownership is assumed or disputed.
+  - level: 1
+    name: Informal
+    text: People know roughly who does what, but nothing is written, deputies are absent and asset and risk owners are blank or team names.
+  - level: 2
+    name: Defined
+    text: A documented RACI covers ISMS processes and controls; role holders are named and have accepted; job descriptions mention security duties.
+  - level: 3
+    name: Managed
+    text: Every asset, risk and SoA control has a current owner; deputies exist for critical roles; joiner/mover/leaver changes trigger reassignment; performance is reviewed.
+  - level: 4
+    name: Optimised
+    text: Ownership is held as data and synchronised from HR, orphaned ownership is measured and kept at zero, and role effectiveness is reviewed against control performance.
+documents:
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: The RACI, role descriptions and delegation of authority that auditors use to check that each control and process has an owner with real authority.
+  - slug: information-security-policy
+    mandatory: true
+    why: States top management's commitment and the general duties of all personnel, which the detailed roles build on.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Each applicable control should have a named owner; the auditor cross-checks SoA owners against the RACI.
+  - slug: competence-records
+    mandatory: true
+    why: Shows that the people given security roles have the competence those roles require (clause 7.2 link).
+evidence:
+  - id: raci
+    name: Approved RACI and role descriptions
+    type: document
+    good: >-
+      Covers all ISMS processes and SoA control groups; one accountable role per row; deputies named for
+      critical roles; approved by top management; dated within the last year.
+    collect:
+      - Export ISMS-DOC-04 with its approval record.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for 3 years
+    sample: |
+      ISMS-DOC-04 v1.3 approved by CEO 2026-03-18 — 21 processes, 9 roles.
+      Critical role deputies: ISMS Manager → CTO; Incident commander → SRE lead; CERT-In reporter → CTO.
+  - id: acceptance
+    name: Role acceptance records
+    type: record
+    good: Each holder of a named security role has confirmed in writing that they accept the role and understand its authority, and the date is after the latest change to the role.
+    collect:
+      - Collect the email/Confluence confirmations or signed role charters for each role holder.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: Duration of role plus 3 years
+    sample: |
+      From: sre-lead@example.co · 2026-03-19
+      "I confirm I accept the SRE lead security responsibilities in ISMS-DOC-04 v1.3, including deputy
+      incident commander and authority to block production changes that break the baseline."
+  - id: job-descriptions
+    name: Job descriptions and contracts with security duties
+    type: document
+    good: Job descriptions for key roles name their specific security duties; employment contracts and contractor SOWs refer to the security policies for everyone else.
+    collect:
+      - Pull job descriptions for CTO, ISMS Manager, Head of Engineering, SRE lead, HR manager, Support lead and Finance head from HR.
+      - Sample 2 contractor SOWs for the policy clause.
+    frequency: annual
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      JD — Support lead, §5 Security: "Owns access to the support tooling, runs the quarterly access
+      review of support agents, ensures customer data exports follow the Information Transfer Policy."
+  - id: ownership-coverage
+    name: Ownership coverage check of assets, risks and controls
+    type: report
+    good: No asset, risk or SoA control with an empty owner, a team name or a leaver as owner; exceptions have a reassignment ticket.
+    collect:
+      - Export owner fields from the asset inventory, risk register and SoA.
+      - Compare with the active staff list and record the result.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Ownership check 2026-Q2 — assets 182 / risks 14 / controls 93
+      Orphaned: 2 assets (owner left 2026-04-30) → ISMS-221 reassigned to SRE lead 2026-05-06.
+  - id: role-change-tickets
+    name: Role reassignment on leaver/mover events
+    type: ticket
+    good: For each leaver or mover holding a security role or ownership, a ticket shows reassignment within 5 working days.
+    collect:
+      - Filter Jira for HR leaver tickets with the "security-role" label and check the linked reassignment.
+    frequency: per-event
+    owner: HR manager
+    retention: 3 years
+    sample: |
+      HR-344 Leaver: SRE engineer (last day 2026-04-30) → linked ISMS-221
+      "Reassign ownership of 2 assets + backup-restore deputy to SRE engineer 2" — Done 2026-05-06.
+audit:
+  questions:
+    - Who is responsible for running the ISMS day to day? Who is their deputy?
+    - Pick a control from the SoA — who owns it, and how do they know?
+    - Who has authority to accept a high risk? Where is that written?
+    - What happens to security roles and asset ownership when someone leaves?
+    - How do ordinary employees know what their own security responsibilities are?
+    - Who decides to notify CERT-In during an incident, and who does it if they are on leave?
+    - Have role holders been given the time and training to do these duties?
+  inspect:
+    - Roles and responsibilities document with RACI and approval.
+    - Job descriptions and acceptance records for named roles.
+    - Owner fields in the asset inventory, risk register and SoA.
+    - Leaver tickets for people who held security roles.
+  sampling: >-
+    Choose 3–5 SoA controls and 3–5 high-criticality assets; trace each owner to the RACI, the active
+    staff list and an interview. Interview 2–3 role holders to see whether they know and perform their
+    duties.
+  nonconformities:
+    major:
+      - No defined responsibilities for key security processes — e.g. nobody owns access reviews or incident response.
+      - Critical roles held by people who have left, with no reassignment.
+    minor:
+      - Role holder unaware of an assigned responsibility.
+      - No deputy for a critical role such as incident commander or CERT-In reporter.
+      - Some assets or risks with blank or team-name owners.
+  tips:
+    - Interview the role holder before showing the RACI — if they describe their duties correctly, the control is real.
+    - Use role titles in documents and a separate list mapping titles to current people, so documents survive staff changes.
+pitfalls:
+  - Assigning everything to the ISMS Manager, who then becomes a bottleneck and a single point of failure.
+  - Using team names ("Engineering") as owners, so nobody is accountable.
+  - Writing the RACI once for certification and never updating it after reorganisations.
+  - Giving responsibility without authority (a risk owner who cannot approve spend).
+related: ["5.3", "7.2", "A.5.3", "A.5.4", "A.5.9", "A.5.24", "A.6.2", "A.6.3", "A.6.5"]
+mappings:
+  soc2: ["CC1.3", "CC1.4", "CC1.5"]
+  nist-csf: ["GV.RR-02", "GV.RR-04"]
+  nist-800-53: ["PM-02", "PM-29", "PS-09"]
+  cis: ["17.1"]
+  iso-27701: ["6.3.1.1"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Owner and criticality fields per cloud account, application and server, so asset ownership is held as data and gaps are visible.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Who in the team has access to each client's data in Pahredar, supporting the check that responsibilities match access.
+    path: /clients

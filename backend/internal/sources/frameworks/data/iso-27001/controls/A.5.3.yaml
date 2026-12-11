@@ -1,0 +1,313 @@
+id: "A.5.3"
+summary: >-
+  Identify pairs of duties that should not sit with one person because
+  together they let that person make an error or commit fraud and hide it —
+  for example writing code and approving its merge, deploying to production
+  and approving the change, raising and approving a payment, administering a
+  system and reviewing its audit logs, granting access and reviewing access.
+  Separate those duties where you can, and where a small team makes full
+  separation impossible, put compensating controls in place (independent
+  review, logging that the actor cannot alter, after-the-fact checks) and
+  record the decision. The result is a segregation-of-duties (SoD) matrix
+  that is enforced by system configuration and checked regularly.
+intent: >-
+  Most damaging insider events and many costly mistakes happen when one
+  person can both do something and approve or conceal it. Separating
+  conflicting duties forces a second pair of eyes into the process, so
+  errors are caught and misuse needs collusion. For a 45-person company the
+  goal is not perfect separation but a deliberate, documented and monitored
+  arrangement where no single person can change production, money or
+  evidence alone and unseen.
+requirements:
+  - An analysis of conflicting duties and areas of responsibility relevant to the organisation (code, deployment, infrastructure, access, finance, audit/logging, security operations).
+  - A documented SoD matrix stating for each conflict whether it is separated and how, or which compensating control applies.
+  - Technical enforcement wherever the tooling allows — branch protection, required reviewers, deployment environments with approvers, IAM policies, payment approval workflows.
+  - Compensating controls for conflicts that cannot be separated in a small team, such as independent review of logs, periodic reconciliation and management sign-off.
+  - Protection of audit evidence from the people whose actions it records (admins cannot delete or modify their own audit trail).
+  - Periodic checks that the separation still holds (e.g. no bypass of branch protection, no self-approved payments) and review of the matrix when roles change.
+risks:
+  - An engineer pushes malicious or vulnerable code directly to main and deploys it with no review.
+  - A cloud administrator grants themselves excess privileges, exfiltrates data and deletes the audit logs that would show it.
+  - A finance employee creates a fake vendor and approves payments to it.
+  - A support agent changes a customer's account email and then approves the change, enabling account takeover.
+  - Org owners or repository admins quietly bypass branch protection "just this once" and the bypass becomes routine.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Governance, Identity_and_access_management]
+  domains: [Governance_and_Ecosystem]
+applicability:
+  exclusion: rare
+  notes: >-
+    Exclusion is almost never defensible: even a two-person company has
+    conflicting duties around money, production and evidence. Very small
+    organisations cannot separate everything — the control then becomes a
+    documented set of compensating controls, which auditors accept when they
+    are real and evidenced. Excluding the control outright tells the auditor
+    you have not looked.
+  examples:
+    - "Acceptable (as a partial implementation, not an exclusion): 'The SRE lead administers OCI and also reviews OCI access; compensated by the CTO's quarterly review of the OCI IAM export and Audit log of admin actions.'"
+    - "Not acceptable: 'Excluded — we are too small to segregate duties.'"
+implement:
+  small:
+    - List the conflicting pairs that matter for you (code/merge, merge/deploy, admin/audit log, grant/review access, create vendor/pay vendor, raise/approve payment, operate ISMS/audit ISMS) and write the SoD matrix.
+    - Turn on GitHub branch protection for main on every production repo — required pull request review from someone other than the author, CODEOWNERS review for infrastructure, no force-push, and include administrators.
+    - Deploy only through GitHub Actions with a protected `production` environment that requires an approver who is not the person triggering the deploy.
+    - Send OCI Audit and AWS CloudTrail logs to a bucket the admins cannot delete from (retention rule / Object Lock) and have someone other than the admin review admin actions monthly.
+    - Configure the banking portal and accounting tool so the person who creates a vendor or payment cannot approve it; Finance head approves, CEO approves above a threshold.
+  growing:
+    - Model roles in IAM groups so conflicting permissions cannot be held together (e.g. OCI `NetworkAdmins` vs `AuditReviewers`; AWS permission sets for `Deployer` vs `SecurityAudit`).
+    - Automate SoD checks — a weekly job lists merges without independent approval, deploys approved by their own trigger, and IAM users in conflicting groups, and opens a ticket for each.
+    - Use break-glass accounts for emergencies with alerting on use and mandatory after-the-fact review.
+    - Add SoD review to the quarterly access review and to the change of any role holder.
+    - Use an external or cross-team internal auditor so nobody audits their own work.
+  enterprise:
+    - Maintain a formal SoD rule set in an identity governance tool that blocks conflicting role combinations at request time and reports violations.
+    - Apply SoD to ERP/finance with toxic-combination rules and quarterly certification by business owners.
+    - Use just-in-time privileged access with approvals by a separate team for production and admin roles.
+    - Report SoD violations and compensating-control effectiveness to the audit committee.
+  examples:
+    - title: SoD matrix (Example Co)
+      text: Conflicts, how each is handled, and the evidence that proves it.
+      code: |
+        | # | Duty A | Duty B | Separated? | Enforcement / compensating control | Evidence | Check |
+        |---|---|---|---|---|---|---|
+        | 1 | Write code | Approve merge to main | Yes | Branch protection: 1 non-author approval, CODEOWNERS for /infra, enforce_admins | gh API export; weekly self-merge report | Weekly (auto) |
+        | 2 | Trigger production deploy | Approve production deploy | Yes | GitHub environment `production` with required reviewers; prevent self-review | Actions deployment log | Monthly sample |
+        | 3 | Administer OCI tenancy | Review OCI admin activity / audit logs | No (SRE lead does both) | Audit logs archived to locked bucket in ap-mumbai-1; CTO reviews admin actions monthly | Review ticket + log extract | Monthly |
+        | 4 | Grant user access | Review user access | Partly | HR triggers, SRE lead grants; ISMS Manager reconciles HR list vs IdP and apps | Reconciliation report | Monthly |
+        | 5 | Create vendor | Approve payment to vendor | Yes | Accounts executive creates; Finance head approves; CEO > ₹5,00,000 | Bank portal approval log | Per payment |
+        | 6 | Raise payment request | Approve payment | Yes | Maker-checker in bank portal | Bank portal audit report | Monthly |
+        | 7 | Operate ISMS | Audit ISMS | Yes | External internal auditor | Audit programme | Annual |
+        | 8 | Support agent edits customer account email | Approve the change | Yes | Change requires second agent approval in admin tool | Admin tool audit log | Monthly sample |
+    - title: Enforce non-author review on main
+      text: Branch protection with required reviews, code owners, stale-review dismissal and no admin bypass.
+      code: |
+        gh api -X PUT repos/example-co/examplecloud/branches/main/protection \
+          -H "Accept: application/vnd.github+json" --input - <<'EOF'
+        {
+          "required_status_checks": {"strict": true, "contexts": ["ci/test", "ci/sbom-scan"]},
+          "enforce_admins": true,
+          "required_pull_request_reviews": {
+            "required_approving_review_count": 1,
+            "require_code_owner_reviews": true,
+            "dismiss_stale_reviews": true,
+            "require_last_push_approval": true
+          },
+          "restrictions": null,
+          "allow_force_pushes": false,
+          "allow_deletions": false
+        }
+        EOF
+        # CODEOWNERS
+        /infra/        @example-co/sre
+        /.github/      @example-co/sre @example-co/security
+    - title: Find self-merged pull requests (weekly SoD report)
+      text: Lists PRs merged in the last 7 days where the merger was the author or no other approval exists.
+      code: |
+        gh pr list -R example-co/examplecloud --state merged --search "merged:>=$(date -d '-7 days' +%F)" \
+          --json number,author,mergedBy,reviews \
+          --jq '.[] | .author.login as $a
+                | select([.reviews[] | select(.state=="APPROVED" and .author.login != $a)] | length == 0)
+                | "#\(.number) author=\($a) merged_by=\(.mergedBy.login)"'
+    - title: Production environment approval that excludes the deployer
+      text: Required reviewers on the `production` environment and self-review prevented.
+      code: |
+        gh api -X PUT repos/example-co/examplecloud/environments/production \
+          -F prevent_self_review=true \
+          -F 'reviewers[][type]=Team' -F "reviewers[][id]=$(gh api orgs/example-co/teams/sre --jq .id)"
+    - title: Check for conflicting IAM membership in OCI and AWS
+      text: Nobody should be in both the admin group and the group that can manage audit log retention.
+      code: |
+        # OCI: members of both groups
+        comm -12 \
+          <(oci iam group list-users --group-id "$ADMINS_OCID" --all --query 'data[].name' --raw-output | jq -r '.[]' | sort) \
+          <(oci iam group list-users --group-id "$LOG_ADMINS_OCID" --all --query 'data[].name' --raw-output | jq -r '.[]' | sort)
+        # AWS: S3 Object Lock in compliance mode on the CloudTrail bucket (admins cannot shorten it)
+        aws s3api get-object-lock-configuration --bucket example-cloudtrail-archive --profile dr
+    - title: Compensating control for the one-person OCI admin
+      text: >-
+        Because the SRE lead is the only tenancy administrator, the CTO receives the monthly export of
+        OCI Audit events for IAM and policy changes, signs off each one against a Jira change ticket,
+        and records unexplained events as incidents. The logs are copied to an Object Storage bucket
+        with a retention rule the SRE lead's group has no permission to change.
+maturity:
+  - level: 0
+    name: None
+    text: No analysis of conflicting duties; one person can change production, money or evidence alone.
+  - level: 1
+    name: Informal
+    text: Some separation exists by habit (peer review usually happens) but is not enforced or documented, and admins can bypass it.
+  - level: 2
+    name: Defined
+    text: A documented SoD matrix covers code, deployment, infrastructure, access, finance and audit; enforcement or compensating control is stated for each conflict.
+  - level: 3
+    name: Managed
+    text: Separation is enforced in GitHub, cloud IAM and payment tools; audit logs are protected from admins; compensating reviews are evidenced; violations are detected by periodic reports.
+  - level: 4
+    name: Optimised
+    text: Conflicting role combinations are blocked at request time, SoD violations are monitored automatically and trended, and break-glass use is rare and fully reviewed.
+documents:
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Contains the SoD table and the role definitions the auditor uses to identify conflicting duties.
+  - slug: access-control-policy
+    mandatory: false
+    why: States the principle of segregation for access rights, privileged access and break-glass use.
+  - slug: risk-register
+    mandatory: true
+    why: Unseparated conflicts accepted with compensating controls should appear as assessed and accepted risks.
+evidence:
+  - id: sod-matrix
+    name: Segregation of duties matrix
+    type: document
+    good: >-
+      Lists all relevant conflicts (code/merge, merge/deploy, admin/audit, grant/review access,
+      vendor/payment, operate/audit ISMS), states whether each is separated, the enforcing mechanism or
+      compensating control, the evidence and check frequency; approved and reviewed in the last year.
+    collect:
+      - Export the SoD section of ISMS-DOC-04 with its approval.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      SoD matrix v1.3 (in ISMS-DOC-04 §7) — 8 conflicts; 5 fully separated, 2 partly, 1 compensated
+      (OCI admin vs audit review → CTO monthly review). Approved CEO 2026-03-18.
+  - id: branch-protection
+    name: GitHub branch protection and CODEOWNERS configuration
+    type: config
+    good: Every production repository's default branch requires at least one non-author approval, code-owner review for infrastructure paths, status checks, no force push, and applies to admins.
+    collect:
+      - Run the gh API check across all repos tagged production and export the result.
+      - Export the CODEOWNERS files.
+    commands:
+      - title: Check protection across production repos
+        text: Lists any repo where admins can bypass or no approval is required.
+        code: |
+          for r in $(gh repo list example-co --topic production --json name --jq '.[].name'); do
+            gh api repos/example-co/$r/branches/main/protection \
+              --jq "\"$r reviews=\(.required_pull_request_reviews.required_approving_review_count) admins=\(.enforce_admins.enabled)\"" 2>/dev/null \
+              || echo "$r NO PROTECTION"
+          done
+    frequency: quarterly
+    owner: Head of Engineering
+    retention: 3 years
+    sample: |
+      examplecloud reviews=1 admins=true
+      examplecloud-infra reviews=1 admins=true
+      examplecloud-mobile reviews=1 admins=true
+      internal-tools NO PROTECTION   → ISMS-230 (not production; topic removed in error, fixed 2026-05-12)
+  - id: self-merge-report
+    name: Self-merge and self-approved deploy report
+    type: report
+    good: Weekly or monthly report showing zero merges to main without independent approval and zero deploys approved by the person who triggered them, or each exception explained (break-glass) and reviewed.
+    collect:
+      - Run the scheduled GitHub Actions workflow that produces the report and keep the artifact.
+    frequency: weekly
+    owner: Head of Engineering
+    retention: 1 year
+    sample: |
+      SoD report week 2026-W21 — repos: 6 · merged PRs: 58 · without independent approval: 0
+      Production deploys: 11 · self-approved: 0 · break-glass deploys: 1 (INC-2026-014 hotfix, reviewed by CTO 2026-05-19)
+  - id: admin-log-review
+    name: Independent review of administrator activity
+    type: record
+    good: Monthly record of someone other than the administrator reviewing OCI Audit / CloudTrail admin events, with each IAM or policy change matched to a change ticket and unexplained events escalated.
+    collect:
+      - Export OCI Audit events for IAM, policy and logging changes for the month.
+      - Keep the reviewer's sign-off ticket with matches noted.
+    commands:
+      - title: OCI admin events for the month
+        text: IAM and policy changes from OCI Audit.
+        code: |
+          oci audit event list --compartment-id "$TENANCY_OCID" \
+            --start-time 2026-05-01T00:00:00Z --end-time 2026-06-01T00:00:00Z --all \
+            --query 'data[?contains("event-type", `com.oraclecloud.identitycontrolplane`)].{t:"event-time",who:data."identity"."principal-name",what:"event-type"}' \
+            --output table
+    frequency: monthly
+    owner: CTO
+    retention: 1 year (logs themselves 1 year in archive, minimum 180 days in India)
+    sample: |
+      ISMS-226 "OCI admin activity review — May 2026" — reviewer: CTO
+      14 IAM/policy events by SRE lead; 13 matched to CHG tickets; 1 (UpdatePolicy 2026-05-17) matched
+      to INC-2026-014 emergency change — accepted. No unexplained events.
+  - id: log-immutability
+    name: Audit log protection configuration
+    type: config
+    good: Audit log archives have retention locks or Object Lock that the administrators being audited cannot remove; access to modify retention is held by a different role.
+    collect:
+      - Export the OCI Object Storage retention rule and the AWS S3 Object Lock configuration.
+      - Export the IAM policy showing who can change them.
+    frequency: annual
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      OCI bucket audit-archive (ap-mumbai-1): retention rule "audit-365d", locked 2025-11-03, duration 365 days
+      AWS s3://example-cloudtrail-archive: ObjectLockEnabled=Enabled, Mode=COMPLIANCE, Days=365
+  - id: payment-approvals
+    name: Maker-checker evidence for payments and vendor creation
+    type: export
+    good: Bank portal and accounting audit reports show every payment and new vendor created by one user and approved by another, with threshold approvals by the CEO.
+    collect:
+      - Export the bank portal approval report for a sample month.
+      - Export the vendor master change log from the accounting tool.
+    frequency: monthly
+    owner: Finance head
+    retention: 8 years (Indian accounting record rules)
+    sample: |
+      | Payment | Vendor | Amount (₹) | Created by | Approved by |
+      |---|---|---|---|---|
+      | PAY-2026-0418 | OCI (Oracle India) | 3,42,180 | Accounts exec | Finance head |
+      | PAY-2026-0425 | Pune office lease | 6,10,000 | Accounts exec | Finance head + CEO |
+audit:
+  questions:
+    - Which duties have you identified as conflicting, and how did you decide?
+    - Can any engineer merge their own code to main? Can an org owner bypass branch protection?
+    - Who can deploy to production, and who approves it? Show me a recent deploy.
+    - Your SRE lead administers OCI — who checks what they do, and can they delete the evidence?
+    - Who creates vendors and who approves payments? Show me the last 5 payments.
+    - How do you detect a breach of segregation — what report would show it?
+    - What happens when someone is on leave and the only other approver is unavailable?
+    - When did you last review the SoD matrix, and what changed?
+  inspect:
+    - The SoD matrix and its approval.
+    - GitHub branch protection, CODEOWNERS and production environment settings.
+    - OCI / AWS IAM group memberships and log retention configuration.
+    - Monthly admin activity review records.
+    - Bank portal approval logs and vendor master change log.
+  sampling: >-
+    Sample 10–25 merged pull requests and 5–10 production deploys from the period and check independent
+    approval; sample 2–3 months of admin activity reviews; sample 5–10 payments for maker-checker.
+    The auditor will also try to find bypasses — direct pushes, admin merges, console changes.
+  nonconformities:
+    major:
+      - One person can make and deploy production changes with no independent review and no compensating control, and this happened in the audit period.
+      - Administrators can delete or modify the audit logs that record their own actions, and nobody reviews those actions.
+    minor:
+      - Branch protection missing on one production repository or admins excluded from enforcement.
+      - Compensating review documented but not performed for one or more months.
+      - SoD matrix not updated after a role change.
+  tips:
+    - Auditors check "enforce_admins" — protection that org owners can bypass is weak evidence.
+    - Small teams pass this control on compensating controls; make sure each one has a dated record every period.
+    - Keep break-glass use rare and always reviewed; a pattern of "emergency" merges looks like a bypass culture.
+pitfalls:
+  - Turning on required reviews but letting the author approve via a second account or a bot.
+  - Relying on "everyone reviews each other" without any enforcement or report.
+  - Forgetting finance and support tooling — SoD is not only about code.
+  - Storing audit logs where the people being audited have delete rights.
+  - Compensating controls written in the matrix that nobody actually performs.
+related: ["5.3", "A.5.2", "A.5.15", "A.5.18", "A.8.2", "A.8.4", "A.8.15", "A.8.25", "A.8.32"]
+mappings:
+  soc2: ["CC5.1", "CC6.1", "CC8.1"]
+  nist-csf: ["PR.AA-05"]
+  nist-800-53: ["AC-05", "AC-06", "CM-05"]
+  cis: ["5.4", "6.8"]
+pahredar:
+  - feature: Client Activity
+    provides: An independent record of who changed which client and asset and when, which reviewers can use to check administrator actions in Pahredar itself.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Shows who has access to each client's data, to check that conflicting roles are not held together.
+    path: /clients

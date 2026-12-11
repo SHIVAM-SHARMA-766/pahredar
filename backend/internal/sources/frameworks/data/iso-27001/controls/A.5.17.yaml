@@ -1,0 +1,417 @@
+id: "A.5.17"
+summary: >-
+  This control covers the secrets that prove an identity — passwords and
+  passphrases, PINs, MFA factors and security keys, recovery codes, API keys,
+  SSH keys, tokens and certificates' private keys — across their whole life:
+  how they are first issued, what strength rules apply, how users must look
+  after them, how they are stored by systems, and how they are reset, rotated
+  and revoked. In practice auditors expect a written rule set aligned with
+  modern guidance (NIST SP 800-63B style: long passphrases over forced
+  complexity, no periodic forced change without cause, screening against
+  breached-password lists, rate limiting), MFA enforced on every system that
+  supports it with phishing-resistant factors (FIDO2/passkeys) for
+  administrators, a company password manager, secure first-time credential
+  delivery with forced change, safe secret handling in code and CI, and
+  identity verification before any reset. The authentication mechanism
+  itself (login flows, lockout, session handling) is A.8.5.
+intent: >-
+  Stolen or guessed credentials remain the single most common way into
+  cloud and SaaS environments. Strong, unique secrets stored in a password
+  manager, MFA that cannot be phished, and a disciplined way of issuing,
+  resetting and revoking secrets close off credential stuffing, phishing and
+  help-desk social engineering, and stop a key leaked in a Git commit from
+  becoming a breach. The rules also need to be humane — rules that users
+  cannot follow get worked around with sticky notes and reused passwords.
+requirements:
+  - A documented rule set for authentication information covering creation, strength, storage, distribution, reset, rotation and revocation, for users and for systems.
+  - Password/passphrase rules aligned with current guidance — sufficient minimum length (e.g. 12+ for users, 16+ for admins), long maximum length allowed, no arbitrary composition rules, no forced periodic change unless compromise is suspected, screening against known-breached and common passwords.
+  - MFA enforced for all users on the identity provider and every internet-facing system, with phishing-resistant MFA (security keys or passkeys) required for privileged and administrative access.
+  - First-time and temporary credentials are unique per user, delivered over a separate secure channel, short-lived and must be changed at first use.
+  - Users are told how to handle their secrets (no sharing, no reuse of work passwords elsewhere, use the company password manager, report suspected compromise immediately) and acknowledge it.
+  - Resets and MFA re-enrolment require identity verification that a social engineer cannot easily pass.
+  - Machine secrets (API keys, SSH keys, tokens, DB passwords) are stored in a secrets manager or CI encrypted secrets, never in code, scoped minimally, rotated on a schedule and immediately on suspected exposure; secret scanning is enabled.
+  - Default vendor credentials are changed before systems go live.
+risks:
+  - An engineer is phished by an adversary-in-the-middle page that relays TOTP codes; the attacker reaches the OCI console (R-001).
+  - Cloud keys or database passwords are committed to GitHub or printed in Actions logs and harvested within minutes by scanners (R-004).
+  - Staff reuse their work password on a breached third-party site; credential-stuffing then opens Workspace accounts without MFA.
+  - A caller impersonating the CTO convinces IT to reset MFA, giving full access to production.
+  - Forced 60-day password changes lead to predictable patterns (`Example@2026Q1`) that are trivially guessed.
+  - Initial passwords sent by email in plain text are reused across new hires or never changed.
+  - Shared vendor credentials circulate in Slack or spreadsheets and are never rotated after people leave.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Identity_and_access_management]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation that uses passwords, keys or tokens must manage them, so
+    exclusion is not defensible. Flexibility is in the mechanism: passwordless
+    (passkeys only) organisations still manage enrolment, recovery and machine
+    secrets under this control. Small companies do not need an enterprise
+    secrets platform — GitHub encrypted secrets, OIDC federation, OCI Vault and
+    a team password manager are enough if used consistently.
+  examples:
+    - "Acceptable: Workspace with 2SV enforced (security keys for admins), 12-character minimum, company password manager, OIDC for CI, OCI Vault for app secrets."
+    - "Acceptable: passkey-only login for staff, with documented recovery requiring video verification plus manager confirmation."
+    - "Not acceptable: MFA 'available but optional' for engineers with production access."
+    - "Not acceptable: a password rule of 8 characters with complexity and 30-day rotation, with production DB passwords kept in a shared spreadsheet."
+implement:
+  small:
+    - "Write the authentication information section of the access control policy (ISMS-DOC-26 §6): length over complexity, no forced rotation, breached-password screening, MFA everywhere, security keys for admins, password manager mandatory, secrets never in code."
+    - "Workspace: enforce 2-Step Verification for all OUs with a 1-week new-user enrolment period; set 'Only security key' for the Admin and Engineering OUs (RTP-01); minimum password length 12 (16 for admin identities); disable 'enforce password policy at next sign-in' rotation."
+    - "Issue two FIDO2 keys per admin/engineer (one daily, one backup in a sealed envelope) and register both."
+    - "Roll out a company password manager (business plan with breach monitoring) to all 45 staff; shared vendor credentials live in shared vaults with per-collection access; turn on breached-password and reuse reports."
+    - "GitHub: require 2FA for the org; enable secret scanning and push protection on all repositories; ban classic PATs for org access via the PAT policy, allow fine-grained PATs with expiry ≤ 90 days."
+    - "CI: replace AWS access keys with GitHub OIDC role assumption; keep OCI API keys only in GitHub encrypted secrets scoped to environments with required reviewers; rotate every 90 days."
+    - "Write a reset procedure: identity verified by video call against HR photo plus confirmation from the manager over a different channel before any password or MFA reset."
+  growing:
+    - "Move application secrets (DB passwords, third-party API keys) into OCI Vault and fetch at runtime via instance principals; no secrets in environment files on disk."
+    - "Add breached-password screening to the ExampleCloud product's own sign-up and change-password flows using a k-anonymity range API, with a local copy of the list for offline checks."
+    - "Context-aware access: admin consoles only from MDM-managed devices with a security key (RTP-02)."
+    - "Automate rotation for the remaining static secrets and alert on any secret older than its rotation period."
+    - "Short-lived SSH certificates or OCI Bastion sessions instead of long-lived SSH keys on servers."
+  enterprise:
+    - "Go passwordless for the workforce: passkeys/platform authenticators bound to managed devices, with passwords disabled where the IdP allows."
+    - "Use a central secrets platform with dynamic, per-request database credentials and full audit trail."
+    - "Use an HSM-backed PKI for machine identities with automated certificate issuance and revocation."
+    - "Continuous credential exposure monitoring (dark web, paste sites, public repos) feeding automatic revocation."
+  examples:
+    - title: Example Co password and MFA standard (policy excerpt)
+      text: Written in plain language so staff can follow it; aligned with NIST SP 800-63B principles rather than old complexity rules.
+      code: |
+        | Topic                 | Rule                                                                                  |
+        |-----------------------|---------------------------------------------------------------------------------------|
+        | Length                | ≥ 12 chars (standard), ≥ 16 (admin identities); up to 64+ allowed; passphrases encouraged |
+        | Composition           | No forced character classes; spaces and all printable characters allowed              |
+        | Screening             | New passwords checked against breached and common-password lists; reject on match     |
+        | Expiry                | No periodic forced change; change immediately on suspected compromise                 |
+        | Reuse                 | Work passwords never used on any other site; password manager generates them          |
+        | MFA                   | Required on every system that supports it; push/TOTP for standard users              |
+        | Phishing-resistant    | FIDO2 security key or passkey mandatory for admins, engineers, finance head            |
+        | SMS                   | Not allowed as a factor                                                               |
+        | Lockout / throttling  | IdP rate limiting; 10 failed attempts → temporary lock + alert                       |
+        | Sharing               | Never share personal credentials; shared vendor logins only via password-manager vault |
+        | Storage (machines)    | OCI Vault / GitHub encrypted secrets / OIDC; never in code, tickets, chat or email     |
+    - title: Google Workspace settings and verification commands
+      text: Configure in Admin console → Security → Authentication; verify enrolment with GAM.
+      code: |
+        Security → Authentication → 2-step verification
+          OU /Staff            : Enforcement ON, methods "Any except verification codes via text, phone call"
+          OU /Staff/Engineering: Enforcement ON, methods "Only security key"
+          OU /Admins           : Enforcement ON, methods "Only security key"; new user enrolment period 1 day
+        Security → Password management: min length 12 (16 for /Admins), enforce strong password, expiration: Never
+
+        # Users not enrolled in or not enforced for 2SV
+        gam print users query "isEnrolledIn2Sv=False" fields primaryemail,orgunitpath
+        gam print users query "isEnforcedIn2Sv=False" fields primaryemail,orgunitpath
+    - title: Secrets out of code — GitHub and CI
+      text: Turn on detection and remove long-lived cloud keys from pipelines.
+      code: |
+        # Enable secret scanning + push protection for all repos (org-level, GitHub Advanced Security/public repos)
+        for r in $(gh repo list example-co --limit 500 --json name -q '.[].name'); do
+          gh api -X PATCH repos/example-co/$r \
+            -F 'security_and_analysis[secret_scanning][status]=enabled' \
+            -F 'security_and_analysis[secret_scanning_push_protection][status]=enabled' >/dev/null
+        done
+        # Open secret-scanning alerts
+        gh api orgs/example-co/secret-scanning/alerts --paginate --jq '.[] | select(.state=="open") | [.repository.name,.secret_type,.created_at] | @tsv'
+
+        # GitHub Actions → AWS without stored keys
+        permissions: { id-token: write, contents: read }
+        - uses: aws-actions/configure-aws-credentials@v4
+          with:
+            role-to-assume: arn:aws:iam::111122223333:role/gha-backup-writer
+            aws-region: ap-south-1
+    - title: Cloud credential hygiene checks
+      text: Find stale keys and users without MFA in AWS and OCI.
+      code: |
+        # AWS credential report: MFA, password and key ages
+        aws iam generate-credential-report && sleep 5
+        aws iam get-credential-report --query Content --output text | base64 -d \
+          | awk -F, 'NR==1 || $4=="true" && $8=="false" || $9=="true"' \
+          | cut -d, -f1,4,8,9,10,11
+        # OCI API keys per user with creation time (rotate > 90 days)
+        for u in $(oci iam user list --all --query 'data[].id' --raw-output | jq -r '.[]'); do
+          oci iam user api-key list --user-id "$u" \
+            --query 'data[].{user:"user-id",fp:fingerprint,created:"time-created"}' --output table
+        done
+    - title: First-time credential and reset procedure
+      text: Prevents default or emailed passwords and help-desk social engineering.
+      code: |
+        New starter:
+          1. IT sets a random 20-char temporary password, "change at next sign-in" ON, valid 48 h.
+          2. Password delivered by SMS to the personal number on file with HR; username by email to manager.
+          3. On day 1, the new hire signs in, sets a passphrase, enrols 2SV, and IT hands over the
+             security key in person (or courier with activation only after video call).
+        Reset / lost key:
+          1. Requester opens SEC ticket from a colleague's or manager's verified session.
+          2. IT verifies identity on video against HR photo AND confirms with the manager by phone.
+          3. IT generates backup codes / temporary password; old key revoked; event logged on ticket.
+          4. Admin resets need a second admin's approval (four-eyes).
+maturity:
+  - level: 0
+    name: None
+    text: No password rules, MFA optional or absent, shared passwords in chat or spreadsheets, secrets committed to code.
+  - level: 1
+    name: Informal
+    text: MFA enabled for some users, an informal password rule, some people use a password manager; secrets in CI are a mix of variables and files; resets done on request without checks.
+  - level: 2
+    name: Defined
+    text: Written rules aligned with modern guidance; 2SV enforced for all Workspace users; company password manager; secret scanning on; documented first-time credential and reset procedure.
+  - level: 3
+    name: Managed
+    text: Phishing-resistant MFA for all admins and engineers; OIDC/workload identity for CI; app secrets in a vault with rotation; enrolment, key age and secret-scanning alerts monitored and reported monthly.
+  - level: 4
+    name: Optimised
+    text: Passwordless for most of the workforce; dynamic short-lived secrets for systems; automated exposure detection triggers revocation within minutes; reset abuse is tested in red-team exercises.
+documents:
+  - slug: access-control-policy
+    mandatory: false
+    why: Contains the authentication information rules (passwords, MFA, secrets) that the auditor compares with IdP and cloud settings.
+  - slug: user-access-procedure
+    mandatory: false
+    why: Describes first-time credential issue, reset verification and revocation steps on leaving.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: Holds the user-facing obligations (no sharing, no reuse, report compromise) that staff acknowledge.
+  - slug: awareness-programme
+    mandatory: false
+    why: Phishing and credential-handling training is how users learn the rules in practice.
+evidence:
+  - id: auth-standard
+    name: Authentication information rules (policy section)
+    type: document
+    good: >-
+      Rules for length, screening, rotation, MFA, phishing-resistant factors for admins,
+      password manager, machine secrets, first-time credentials and resets; consistent with
+      NIST SP 800-63B principles; approved and dated.
+    collect:
+      - Export ISMS-DOC-26 §6 with approval record.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for 3 years
+    sample: |
+      ISMS-DOC-26 §6.2 "Passwords are at least 12 characters (16 for admin identities), are checked against
+      known-breached lists, and are not changed on a schedule unless compromise is suspected."
+      §6.4 "Administrators authenticate with a FIDO2 security key. SMS is not an accepted factor."
+  - id: workspace-2sv-report
+    name: Workspace 2SV enforcement and enrolment report
+    type: export
+    good: >-
+      Shows 2SV enforced for all OUs, security-key-only for admin and engineering OUs, 100%
+      of active human users enrolled (exceptions are new starters within the enrolment
+      window), password settings matching the policy.
+    collect:
+      - Export GAM output of enrolment and enforcement, plus screenshots of the 2SV and password settings pages.
+    commands:
+      - title: 2SV coverage
+        text: Count users not enrolled or not enforced.
+        code: |
+          gam print users query "isSuspended=False" fields primaryemail,isenrolledin2sv,isenforcedin2sv,orgunitpath > 2sv-$(date +%F).csv
+          awk -F, 'NR>1 && ($2=="False" || $3=="False")' 2sv-*.csv
+    frequency: monthly
+    owner: CTO
+    retention: 3 years
+    sample: |
+      2sv-2026-03-31.csv: 47 active accounts · enrolled 47 · enforced 47
+      Security-key-only OUs: /Admins (4), /Staff/Engineering (21) → 25 users, 23 with 2 keys, 2 with 1 key (SEC-447 shipping)
+      Password: min 12 (/Admins 16), strong enforced, expiry never
+  - id: aws-credential-report
+    name: AWS IAM credential report
+    type: report
+    good: >-
+      Generated within the review period; root has MFA and no access keys; no IAM users with
+      console passwords except break-glass with hardware MFA; no active access keys older than
+      90 days; unused keys deactivated.
+    collect:
+      - Generate and decode the credential report; store CSV with the date.
+    commands:
+      - title: Generate and read the credential report
+        text: Root row is '<root_account>'.
+        code: |
+          aws iam generate-credential-report
+          aws iam get-credential-report --query Content --output text | base64 -d > aws-cred-$(date +%F).csv
+          column -s, -t < aws-cred-*.csv | cut -c1-200
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      user,password_enabled,mfa_active,access_key_1_active,access_key_1_last_rotated
+      <root_account>,not_supported,true,false,N/A
+      break-glass,true,true,false,N/A
+      (no other IAM users — CI uses OIDC role gha-backup-writer)
+  - id: oci-credential-hygiene
+    name: OCI user API keys, auth tokens and MFA status
+    type: export
+    good: >-
+      Lists every OCI user's API keys, auth tokens and customer secret keys with age; human
+      users federated via Workspace with no local password; service users with one key under
+      90 days old; local break-glass with MFA.
+    collect:
+      - Run the API key listing loop and the identity-domain MFA report.
+    commands:
+      - title: OCI keys and tokens per user
+        text: Flags anything older than 90 days.
+        code: |
+          for u in $(oci iam user list --all --query 'data[].id' --raw-output | jq -r '.[]'); do
+            oci iam user api-key list --user-id "$u" --query 'data[].{fp:fingerprint,created:"time-created"}' --output json
+            oci iam auth-token list --user-id "$u" --query 'data[].{desc:description,created:"time-created"}' --output json
+          done
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      svc-oci-ci-deploy   api-key  5c:1e:..:9a  created 2026-02-11  (48 days)  OK
+      pahredar-collector  api-key  a2:77:..:01  created 2026-01-20  (70 days)  OK
+      breakglass-oci      local password + TOTP-on-hardware, last login 2026-01-18 (test)
+      Human users with local credentials: 0
+  - id: github-secret-scanning
+    name: GitHub 2FA requirement, PAT policy and secret-scanning alerts
+    type: report
+    good: >-
+      Org requires 2FA; secret scanning and push protection on all repos; fine-grained PATs
+      only with ≤ 90-day expiry; every secret-scanning alert closed as revoked within 24 hours
+      with a ticket.
+    collect:
+      - Export org 2FA setting, push protection coverage and the secret-scanning alert list for the period.
+    commands:
+      - title: GitHub credential controls
+        text: Org-level checks.
+        code: |
+          gh api orgs/example-co --jq .two_factor_requirement_enabled
+          gh api "orgs/example-co/members?filter=2fa_disabled" --jq 'length'
+          gh api orgs/example-co/secret-scanning/alerts --paginate \
+            --jq '.[] | [.number,.repository.name,.secret_type,.state,.resolution,.created_at,.resolved_at] | @tsv'
+    frequency: monthly
+    owner: Head of Engineering
+    retention: 3 years
+    sample: |
+      2FA required: true · members without 2FA: 0
+      Alerts Q1 2026: 2
+        #14 examplecloud  oci_api_key  resolved:revoked  2026-02-03 10:11 → 2026-02-03 11:40  (SEC-418)
+        #15 infra         slack_webhook resolved:revoked 2026-03-09 → 2026-03-09
+      Push protection blocked pushes: 5 (all bypass requests denied)
+  - id: password-manager-report
+    name: Password manager adoption and health report
+    type: report
+    good: >-
+      All staff provisioned via SSO; shared vaults per team with access matching the role
+      matrix; breach and reuse report reviewed; weak or reused work credentials below a target
+      and trending down.
+    collect:
+      - Export the admin console's member and health report.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Password manager Q1 2026: 45/45 staff active · shared vaults 7 (SRE, Support-vendors, Finance, ...)
+      Exposed (breached) work passwords: 0 · reused: 6 → 2 (owners notified) · weak: 3 → 1
+  - id: reset-tickets
+    name: Credential reset and MFA re-enrolment tickets
+    type: ticket
+    good: >-
+      Each reset shows identity verification method (video against HR photo plus manager
+      confirmation), who performed it, second-admin approval for admin identities, and
+      revocation of the lost factor.
+    collect:
+      - Export SEC tickets labelled credential-reset for the period.
+    frequency: per-event
+    owner: CTO
+    retention: 3 years
+    sample: |
+      SEC-452 2026-03-18 Lost security key — Engineer E-03
+        Verified: video call vs HR photo (CTO) + phone confirmation from Head of Eng
+        Old key 'YK-0193' removed; backup key promoted; new backup issued YK-0241
+  - id: secrets-inventory
+    name: Machine secrets inventory and rotation log
+    type: record
+    good: >-
+      Every static machine secret (OCI API keys, DB passwords, third-party API tokens) is
+      listed with location (OCI Vault, GitHub environment secret), owner, rotation period and
+      last rotation; overdue items are zero or ticketed.
+    collect:
+      - Export OCI Vault secret metadata and the rotation tracker.
+    commands:
+      - title: OCI Vault secrets with last rotation
+        text: Lists secrets and current version creation time.
+        code: |
+          oci vault secret list -c "$PROD_COMPARTMENT" --all \
+            --query 'data[].{name:"secret-name",created:"time-created",state:"lifecycle-state"}' --output table
+          # current version and its creation time for one secret
+          oci secrets secret-bundle get --secret-id "$SECRET_OCID" --query 'data.{version:"version-number",created:"time-created"}'
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      | Secret | Store | Rotation | Last | Status |
+      |---|---|---|---|---|
+      | prod-db-app-password | OCI Vault | 90 d | 2026-02-20 | OK |
+      | sendgrid-api-key | OCI Vault | 180 d | 2025-12-01 | OK |
+      | OCI_CI_KEY | GitHub env "production" | 90 d | 2026-02-11 | OK |
+audit:
+  questions:
+    - What are your password rules and why did you choose them? Do you force periodic changes?
+    - Is MFA enforced for everyone, and which factors are allowed? What do your administrators use?
+    - How does a new joiner receive their first password and security key?
+    - I have lost my phone and my key — walk me through how you would reset my access and verify it is me.
+    - Where are production database passwords and cloud API keys stored? Show me.
+    - How would you know if someone committed a secret to GitHub, and what happened the last time?
+    - How often are machine secrets rotated, and how do you know none are overdue?
+    - How do staff store shared vendor credentials?
+    - What happens to secrets a leaver knew (shared vault items, deploy keys)?
+  inspect:
+    - Authentication rules in the access control policy and the user acknowledgement records.
+    - Workspace 2SV and password settings, GAM enrolment export.
+    - AWS credential report, OCI API key listing, GitHub 2FA and secret-scanning status.
+    - Password manager admin report.
+    - Reset tickets and new-starter credential records.
+    - Secrets inventory and rotation tracker.
+  sampling: >-
+    Auditors typically observe live settings rather than sample — they ask to see the
+    Workspace 2SV page and the AWS credential report on screen. For resets and new starters
+    they sample 3–5 tickets from the period. For secrets they pick 3–5 machine secrets and
+    ask where each is stored and when it was last rotated, and check one or two repositories
+    for secret-scanning status.
+  nonconformities:
+    major:
+      - MFA not enforced for administrators or for users with production or customer-data access.
+      - Production credentials stored in plain text in code, wikis or shared spreadsheets across several systems.
+    minor:
+      - A few users not enrolled in 2SV outside the enrolment window.
+      - Rules require forced complexity and frequent rotation while claiming alignment with current guidance (inconsistency) or rules not followed in the IdP settings.
+      - Reset procedure lacks identity verification or evidence of it.
+      - Machine secrets past their rotation period without a ticket.
+      - Secret-scanning alerts left open for weeks.
+  tips:
+    - Show the Workspace 2SV page and the credential report live — it is faster than any document.
+    - If you have dropped periodic rotation, say why (modern guidance) and show breached-password screening and MFA as the compensating controls.
+    - Have one closed secret-scanning incident ready to walk through end to end.
+pitfalls:
+  - Allowing SMS or TOTP for admins and calling it "MFA done" — it does not stop AiTM phishing.
+  - Forgetting app passwords and legacy protocols (IMAP/POP) that bypass 2SV.
+  - Revoking a leaked key in GitHub (closing the alert) without actually rotating it in OCI or AWS.
+  - Long-lived personal access tokens with org-wide scope that outlive their creators.
+  - Break-glass credentials that nobody has tested — or that are kept in the same password manager that depends on SSO.
+  - Help desk resets over chat or email with no verification.
+  - Leaving vendor default credentials on network appliances or admin panels.
+related: ["A.5.15", "A.5.16", "A.5.18", "A.8.5", "A.8.2", "A.8.24", "A.6.3", "A.6.5", "A.5.10"]
+mappings:
+  soc2: ["CC6.1", "CC6.6"]
+  nist-csf: ["PR.AA-01", "PR.AA-03"]
+  nist-800-53: ["IA-02", "IA-05", "IA-06"]
+  cis: ["5.2", "6.3", "6.4", "6.5"]
+  iso-27701: ["6.6.2.4", "6.6.3.1", "6.6.4.3"]
+pahredar:
+  - feature: Endpoint scanner
+    provides: Checks internet-facing login endpoints for TLS and header weaknesses that could expose credentials in transit.
+    path: /scan
+  - feature: Clients → Accounts & assets
+    provides: Records API keys and service credentials as owned assets so rotation responsibility is clear.
+    path: /clients
+  - feature: Standards library
+    provides: Access control policy template including the authentication information rules.
+    path: /compliance

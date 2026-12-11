@@ -1,0 +1,450 @@
+id: "A.5.15"
+summary: >-
+  This control asks you to decide, write down and enforce the rules for who may
+  reach which information and systems, and under what conditions — for people,
+  for service accounts and for physical areas. In practice that means a short
+  access control policy approved by management that sets the principles
+  (least privilege, need-to-know, deny by default, segregation of conflicting
+  duties, separate privileged accounts), a role matrix that turns those
+  principles into concrete entitlements per job (what a support agent, an
+  engineer, an SRE and the finance head each get in Google Workspace, GitHub,
+  OCI, AWS, Jira and PagerDuty), and technical configuration that actually
+  matches the matrix — OCI IAM policies scoped to compartments, AWS IAM
+  permission sets instead of `*:*`, GitHub teams instead of personal grants,
+  production reachable only through SSO. The policy is the "what and why";
+  A.5.16 (identities), A.5.17 (authentication), A.5.18 (granting and reviewing
+  rights) and A.8.2–A.8.5 (privileged and technical access) are the "how".
+intent: >-
+  Most serious breaches at small SaaS companies are access failures, not
+  exotic exploits: an over-privileged engineer account phished, a leaver who
+  still has the AWS keys, a CI token with tenancy-wide admin, a support agent
+  who can export every customer's data. A clear, enforced access model limits
+  the blast radius of any one compromised identity, makes it obvious when an
+  entitlement is wrong, gives reviewers something to review against, and lets
+  you answer the customer questionnaire question "who can access our data?"
+  with a precise list rather than "the engineering team".
+requirements:
+  - A documented, approved access control policy that covers logical access (applications, cloud, data), physical access where relevant, and non-human access (service accounts, API keys, CI identities).
+  - The policy states the governing principles in your own terms — least privilege, need-to-know and need-to-use, deny unless explicitly allowed, segregation of conflicting duties, separate accounts for privileged work, time-bound elevated access.
+  - Access rules are derived from business and security requirements, the classification of the information (A.5.12) and legal/contractual obligations (e.g. DPDP Act, customer data-residency and access clauses).
+  - A role-based access model (role matrix) maps each job role to the systems and permission levels it needs; exceptions to the matrix are approved, recorded and time-limited.
+  - Technical configuration in each in-scope system (IdP, cloud IAM, code hosting, ticketing, on-call, databases) actually implements the model — no wildcard admin grants to broad groups, no direct per-user grants where groups exist.
+  - Responsibilities are assigned for the policy (owner), for approving access per system (system owners) and for enforcing it (IT/SRE).
+  - The policy and the matrix are reviewed at planned intervals and when organisation, systems or threats change, and the access reviews (A.5.18) check reality against them.
+risks:
+  - A broad group (e.g. all engineers) holds `manage all-resources in tenancy` in OCI or `AdministratorAccess` in AWS, so a single phished laptop session can delete production and the backups.
+  - Support staff can read or export every customer's data when they need only the tenant of the ticket they are working on, creating DPDP Act exposure and insider risk.
+  - Without a written model, each system owner grants access by habit; access creeps upward with every project and nobody can say what "correct" looks like during a review.
+  - CI/CD or integration tokens are created with owner or admin scope "to make it work" and never narrowed; a leaked token gives full control (R-004).
+  - Conflicting duties are combined — the same person can change production, approve their own change and delete the audit logs — so fraud or mistakes go undetected.
+  - Customer contracts promise that only named roles in India can access production data, but nothing technical enforces it, creating a contractual and reputational breach.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Identity_and_access_management]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation with information and users needs rules for who may
+    access what, so this control is not realistically excludable — an SoA that
+    excludes it would be rejected at Stage 1. The flexibility is in form and
+    depth: a 45-person company can have a 4-page policy plus a one-page role
+    matrix and rely on its identity provider and cloud IAM for enforcement;
+    there is no requirement for attribute-based access control, a dedicated IGA
+    product or a PAM vault. Physical access rules may live in the physical
+    security policy (A.7.2) and simply be referenced here.
+  examples:
+    - "Acceptable: a 4-page access control policy, an RBAC role matrix in Confluence covering 8 roles × 9 systems, and OCI/AWS/GitHub configuration that matches it."
+    - "Acceptable: policy principles in the Information Security Policy plus a separate role matrix, as long as both are approved and maintained."
+    - "Not acceptable: excluding A.5.15 because 'we are a small team and everyone needs everything'."
+    - "Not acceptable: a policy that says 'least privilege' while every engineer is a GitHub org owner and an OCI tenancy administrator."
+implement:
+  small:
+    - "Write the access control policy (use the access-control-policy template, ISMS-DOC-26): principles, roles, privileged access, service accounts, remote access, review cadence, exceptions. Keep it to 4–6 pages and have the CEO approve it."
+    - "Build a role matrix: rows = job roles (Engineer, SRE, Support agent, Support lead, Finance, HR, Sales, ISMS Manager, Contractor), columns = systems, cells = permission level (None / Read / Write / Admin / Break-glass). Name a system owner per column who approves access."
+    - "Make Google Workspace the front door: OCI, AWS (via IAM Identity Center), GitHub, Jira/Confluence and PagerDuty all use SSO, and access is granted through Workspace groups that mirror the matrix rows."
+    - "Fix the worst anti-patterns first — list who holds OCI `manage all-resources in tenancy`, AWS `AdministratorAccess` or `*:*`, GitHub org owner and Workspace super admin, and cut each list to the minimum (typically 2–3 people)."
+    - "Separate privileged work: admins get a second, admin-only identity (e.g. `admin-cto@example.co`) with security-key MFA, used only for admin consoles."
+    - "Write down the 3–5 segregation-of-duties rules that matter for you (e.g. nobody merges their own PR to `main`; whoever administers logs cannot delete log archives; finance cannot create vendors and approve their payment)."
+  growing:
+    - "Express the matrix as code: Terraform for OCI groups/policies and AWS permission sets, GitHub teams managed via Terraform or SCIM, so the reviewed configuration is the configuration that runs."
+    - "Introduce just-in-time elevation for production: engineers hold read-only by default and request a 4-hour `prod-operator` grant via a Jira ticket approved by the SRE lead."
+    - "Add customer-data access rules in the product itself — support impersonation only with ticket ID and customer consent flag, logged and time-limited."
+    - "Use policy guardrails: AWS Service Control Policies to deny disabling CloudTrail or deleting backup vaults; OCI tag-based or compartment-based policies so nobody outside SRE touches `example-prod:prod`."
+    - "Run an automated weekly check for drift from the matrix (new direct grants, new wildcard policies, new outside collaborators) and raise a ticket for each finding."
+  enterprise:
+    - "Adopt an identity governance (IGA) platform that holds the role catalogue, automates joiner/mover/leaver and runs certification campaigns."
+    - "Move from pure RBAC to RBAC plus attributes (department, location, device posture, data classification) evaluated at access time — zero-trust access proxies for internal apps."
+    - "Use a PAM solution with session recording and vaulted credentials for all production and database administration."
+    - "Maintain a formal SoD ruleset with automated conflict detection across HR, finance and engineering systems."
+    - "Have internal audit test the policy-to-configuration trace annually on a sample of systems."
+  examples:
+    - title: Role matrix (excerpt) for Example Co
+      text: >-
+        The matrix is the yardstick for every access request and review. Keep it in
+        Confluence, owned by the ISMS Manager, with one system owner named per column.
+        Anything not in a cell is denied by default; exceptions go to the exceptions
+        register with an expiry date.
+      code: |
+        | Role \ System     | Workspace    | GitHub example-co     | OCI example-prod             | AWS 1111-2222-3333      | Jira/Confluence | PagerDuty  | Prod DB          |
+        |-------------------|--------------|-----------------------|------------------------------|-------------------------|-----------------|------------|------------------|
+        | Engineer          | User         | Write (team repos)    | Read: staging; none: prod    | None                    | User            | Responder  | None             |
+        | SRE               | User         | Maintain (infra)      | Manage: prod compartment     | BackupOperator (SSO)    | User            | Manager    | Read (JIT write) |
+        | SRE lead          | User         | Maintain (all)        | Manage: prod + network       | BackupAdmin (SSO)       | User            | Admin      | JIT admin        |
+        | Support agent     | User         | None                  | None                         | None                    | User (SUP)      | Observer   | None (app admin UI, own tickets) |
+        | Finance head      | User         | None                  | Cost reports only            | Billing read            | User            | None       | None             |
+        | ISMS Manager      | User + audit | Read (security log)   | Audit read (inspect all)     | SecurityAudit           | Admin (ISMS)    | Observer   | None             |
+        | Break-glass       | Super admin  | Owner                 | Administrators               | Root (sealed)           | Admin           | Admin      | Admin            |
+        Owners: Workspace/GitHub = CTO · OCI/AWS/PagerDuty/Prod DB = SRE lead · Jira = ISMS Manager
+    - title: OCI IAM — anti-pattern versus least privilege
+      text: >-
+        The first statement is what auditors and attackers both look for. Replace it with
+        compartment-scoped statements per group. Check with `oci iam policy list` across
+        the tenancy and every compartment, not only the root.
+      code: |
+        # ANTI-PATTERN — every developer is effectively tenancy admin
+        Allow group Developers to manage all-resources in tenancy
+
+        # LEAST PRIVILEGE — scoped to compartments and resource families
+        Allow group 'Default'/'eng-staging' to manage instance-family in compartment example-prod:staging
+        Allow group 'Default'/'eng-staging' to read all-resources in compartment example-prod:staging
+        Allow group 'Default'/'sre' to manage all-resources in compartment example-prod:prod
+        Allow group 'Default'/'sre' to use virtual-network-family in compartment example-prod:network
+        Allow group 'Default'/'isms-audit' to inspect all-resources in tenancy
+        Allow group 'Default'/'isms-audit' to read audit-events in tenancy
+        # Nobody but break-glass can delete log archives
+        Allow group 'Default'/'sre' to manage objects in compartment example-prod:prod where all {target.bucket.name != 'audit-archive', request.permission != 'OBJECT_DELETE'}
+
+        # Find wildcard grants
+        oci iam policy list -c "$TENANCY_OCID" --all --compartment-id-in-subtree true \
+          --query 'data[].{name:name,stmt:statements}' --output json \
+          | jq -r '.[] | .name as $n | .stmt[] | select(test("manage all-resources in tenancy";"i")) | "\($n): \(.)"'
+    - title: AWS IAM — anti-pattern versus least privilege
+      text: >-
+        In the DR account the backup role only needs to write and read backups; nobody
+        except break-glass can delete the vault or change Object Lock. An SCP enforces
+        the guardrail even if someone attaches an admin policy later.
+      code: |
+        // ANTI-PATTERN — attached to a CI user "deploy-bot"
+        { "Effect": "Allow", "Action": "*", "Resource": "*" }
+
+        // LEAST PRIVILEGE — backup writer role assumed via OIDC from GitHub Actions
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            { "Effect": "Allow",
+              "Action": ["s3:PutObject", "s3:GetObject", "s3:ListBucket"],
+              "Resource": ["arn:aws:s3:::example-dr-backups", "arn:aws:s3:::example-dr-backups/*"] }
+          ]
+        }
+
+        // SCP guardrail on the DR account
+        { "Effect": "Deny",
+          "Action": ["s3:PutBucketObjectLockConfiguration", "s3:DeleteBucket", "cloudtrail:StopLogging", "cloudtrail:DeleteTrail"],
+          "Resource": "*",
+          "Condition": { "StringNotLike": { "aws:PrincipalArn": "arn:aws:iam::111122223333:role/break-glass" } } }
+
+        # Who has AdministratorAccess?
+        aws iam list-entities-for-policy --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+        # Unused permissions (IAM Access Analyzer unused-access analyzer)
+        aws accessanalyzer list-findings-v2 --analyzer-arn "$ANALYZER_ARN" --filter '{"status":{"eq":["ACTIVE"]}}'
+    - title: Service accounts and CI identities — rules that work
+      text: >-
+        Non-human access is in scope of the policy. Example Co's rules, applied when a
+        new integration is built.
+      code: |
+        1. Every service account has a named human owner and a purpose recorded in the asset inventory.
+        2. Prefer federation over stored secrets: GitHub Actions → AWS via OIDC (no access keys);
+           GitHub Actions → OCI via a dedicated user with an API key in GitHub encrypted secrets,
+           scoped to one compartment, rotated every 90 days.
+        3. Scope to the one job: `deploy-staging` can update instances in staging only.
+        4. No interactive login: service users have no console password and are excluded from SSO.
+        5. Listed and reviewed in the quarterly access review like any human account.
+    - title: Segregation-of-duties rules (Example Co)
+      text: Keep the list short and enforceable; each rule names the technical control that enforces it.
+      code: |
+        | Rule                                                        | Enforced by                                        |
+        |-------------------------------------------------------------|----------------------------------------------------|
+        | Nobody merges their own change to main                      | GitHub branch protection: 1 approving review, CODEOWNERS, admins included |
+        | Production deploys only via pipeline, not by hand           | OCI policy: only `ci-deploy` can update prod instances; humans read-only outside JIT |
+        | Log administrators cannot delete log archives               | Object Storage retention rule (locked) + policy condition above |
+        | Access approver is not the requester                        | Jira workflow: approver ≠ reporter validator        |
+        | Finance cannot both create a vendor and approve its payment | Accounting tool role split (Finance head vs CEO)    |
+maturity:
+  - level: 0
+    name: None
+    text: No access rules; access is granted by whoever has admin rights, and most people have admin "to save time".
+  - level: 1
+    name: Informal
+    text: Some systems use groups and SSO, people talk about least privilege, but nothing is written, there is no role matrix and wildcard admin grants remain.
+  - level: 2
+    name: Defined
+    text: Approved access control policy and role matrix; system owners named; SSO in front of the main systems; obvious anti-patterns (tenancy-wide admin, `*:*`, many org owners) removed.
+  - level: 3
+    name: Managed
+    text: Cloud and code-hosting permissions are managed as code and match the matrix; privileged access is separate and time-bound; SoD rules are enforced technically; drift is detected and reviewed every quarter.
+  - level: 4
+    name: Optimised
+    text: Access decisions use role plus context (device posture, location, data classification); JIT for all production; automated policy-to-configuration checks; unused permissions are removed automatically based on access analytics.
+documents:
+  - slug: access-control-policy
+    mandatory: false
+    why: This is the topic-specific policy the control centres on; the auditor reads its principles and then tests whether the cloud, code and SaaS configuration matches them.
+  - slug: user-access-procedure
+    mandatory: false
+    why: Shows how the policy is applied day to day — requests, approvals, changes and removal — and contains the access review records auditors sample.
+  - slug: information-classification-policy
+    mandatory: false
+    why: Access rules should be driven by classification; the auditor checks that Confidential/Restricted data has tighter rules than Internal data.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Names the policy owner, system owners and approvers that the access control policy relies on.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: The SoA row for A.5.15 must point to the policy and the implementation; the auditor uses it as the starting point.
+  - slug: risk-register
+    mandatory: true
+    why: Access risks (R-001 phished admin, R-004 leaked keys, R-005 orphaned access) justify the strength of the rules chosen.
+evidence:
+  - id: access-control-policy
+    name: Approved access control policy
+    type: document
+    good: >-
+      Covers logical, physical (by reference) and non-human access; states least privilege,
+      need-to-know, deny by default, SoD, separate privileged accounts and JIT; names the
+      owner, approvers and review cadence; approved by top management within the last 12
+      months and communicated to staff.
+    collect:
+      - Export the current version with its approval record from the document register.
+      - Keep the acknowledgement record from the last policy communication (e.g. Workspace form or HR system).
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for 3 years
+    sample: |
+      ISMS-DOC-26 Access Control Policy · v1.2 · approved by CEO 2026-02-10 · next review 2027-02
+      §4.1 "Access is denied unless granted through a role in the matrix (Annex 1) or an approved, time-limited exception."
+      Acknowledged by 44/45 staff (1 on leave, follow-up HR-118).
+  - id: role-matrix
+    name: Role-based access matrix with system owners
+    type: document
+    good: >-
+      Every job role and every in-scope system appears; each cell has a defined permission
+      level; each system has a named owner who approves access; break-glass and service
+      accounts are covered; version and review date are shown.
+    collect:
+      - Export the Confluence page (PDF) with page history showing the last review.
+      - Cross-check that every Workspace access group maps to a matrix cell.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: All versions for 3 years
+    sample: |
+      Role matrix v7 (reviewed 2026-03-28): 9 roles × 9 systems, 81 cells, 0 blank.
+      System owners: Workspace/GitHub CTO · OCI/AWS/PagerDuty/DB SRE lead · Jira ISMS Manager.
+      Changes since v6: Support agent PagerDuty Responder → Observer; added role "Contractor (staging)".
+  - id: oci-policy-export
+    name: OCI IAM policy statements across all compartments
+    type: config
+    good: >-
+      Full list of policy statements across the tenancy and every compartment, showing
+      groups scoped to compartments, no `manage all-resources in tenancy` except the
+      Administrators group (break-glass + 2 named SRE admins), and conditions protecting
+      log archives.
+    collect:
+      - Run the policy export command below and save the JSON with the date.
+      - Highlight every tenancy-level manage statement and match it to an approved exception.
+    commands:
+      - title: Export all OCI policies
+        text: Run from Cloud Shell as the audit group.
+        code: |
+          oci iam policy list -c "$TENANCY_OCID" --all --compartment-id-in-subtree true \
+            --query 'data[].{compartment:"compartment-id",name:name,statements:statements}' \
+            > oci-policies-$(date +%F).json
+          jq -r '.[] | .statements[] | select(test("in tenancy";"i"))' oci-policies-*.json
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      oci-policies-2026-03-27.json — 14 policies, 61 statements
+      Tenancy-level statements: 3
+        Allow group Administrators to manage all-resources in tenancy   (members: break-glass, sre-admin-1, sre-admin-2)
+        Allow group isms-audit to inspect all-resources in tenancy
+        Allow group isms-audit to read audit-events in tenancy
+  - id: aws-iam-authorization-details
+    name: AWS IAM authorization details and admin holders
+    type: export
+    good: >-
+      Shows all users, roles, groups and attached policies in account 1111-2222-3333; no
+      IAM users with console access other than sealed break-glass; no inline `*:*`
+      policies; AdministratorAccess only on the break-glass role; SCP guardrails attached.
+    collect:
+      - Export `get-account-authorization-details` and the list of AdministratorAccess holders.
+      - Export the SCPs attached to the account from the management account.
+    commands:
+      - title: AWS access configuration snapshot
+        text: Run with the SecurityAudit permission set.
+        code: |
+          aws iam get-account-authorization-details --output json > aws-authz-$(date +%F).json
+          aws iam list-entities-for-policy --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+          jq -r '.Policies[] | select(.PolicyVersionList[] | select(.IsDefaultVersion) | .Document.Statement[]? | (.Action=="*" and .Resource=="*")) | .PolicyName' aws-authz-*.json
+          aws organizations list-policies-for-target --target-id 111122223333 --filter SERVICE_CONTROL_POLICY
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      aws-authz-2026-03-27.json: IAM users 1 (break-glass, no access keys, MFA hardware), roles 9
+      AdministratorAccess: role/break-glass only
+      Custom policies with Action "*" and Resource "*": none
+      SCPs: deny-cloudtrail-tamper, deny-backup-delete, region-lock-ap-south-1
+  - id: github-org-permissions
+    name: GitHub organisation roles, teams and base permission
+    type: export
+    good: >-
+      Base permission is "No permission" or "Read"; org owners limited to 2–3 named
+      people; repository access granted through teams that mirror the matrix; branch
+      protection on default branches; no outside collaborators without an exception.
+    collect:
+      - Export owners, team memberships, outside collaborators and the org base permission.
+    commands:
+      - title: GitHub org access snapshot
+        text: Requires an org owner or a token with read:org.
+        code: |
+          gh api orgs/example-co --jq '{base:.default_repository_permission, two_fa:.two_factor_requirement_enabled}'
+          gh api "orgs/example-co/members?role=admin" --paginate --jq '.[].login'
+          gh api orgs/example-co/outside_collaborators --paginate --jq '.[].login'
+          for t in $(gh api orgs/example-co/teams --paginate --jq '.[].slug'); do
+            echo "## $t"; gh api orgs/example-co/teams/$t/members --paginate --jq '.[].login'; done
+    frequency: quarterly
+    owner: CTO
+    retention: 3 years
+    sample: |
+      base permission: read · 2FA required: true
+      owners (3): cto-ex, sre-lead-ex, gh-breakglass-ex
+      outside collaborators: 1 (auditor-ro on example-co/policies, exception EXC-007, expires 2026-06-30)
+      teams: engineering (21), sre (4), security (2), docs (5)
+  - id: sod-rules-evidence
+    name: Segregation-of-duties rules and their technical enforcement
+    type: config
+    good: >-
+      A short SoD list with, for each rule, a screenshot or config export proving
+      enforcement (branch protection settings, Jira approver validator, log-bucket retention
+      lock) and evidence that exceptions are recorded.
+    collect:
+      - Export branch protection for the default branch of production repos.
+      - Screenshot the Jira workflow validator and the Object Storage retention rule.
+    commands:
+      - title: Branch protection on the main repo
+        text: Shows required reviews and that admins are included.
+        code: |
+          gh api repos/example-co/examplecloud/branches/main/protection \
+            --jq '{reviews:.required_pull_request_reviews.required_approving_review_count, codeowners:.required_pull_request_reviews.require_code_owner_reviews, admins:.enforce_admins.enabled}'
+    frequency: semiannual
+    owner: Head of Engineering
+    retention: 3 years
+    sample: |
+      examplecloud/main: {"reviews":1,"codeowners":true,"admins":true}
+      audit-archive bucket: retention rule "cert-in-180d" locked 2025-11-02, duration 365 days
+      Jira SEC "Access request" workflow: validator "Approver ≠ Reporter" active
+  - id: access-exceptions-register
+    name: Access exceptions register
+    type: record
+    good: >-
+      Every grant outside the role matrix is listed with requester, reason, approver,
+      compensating control and expiry; expired exceptions are removed or re-approved; the
+      register is reviewed in each quarterly access review.
+    collect:
+      - Export the Jira filter or Confluence table of open and closed exceptions.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years after closure
+    sample: |
+      | ID | Grant | Reason | Approver | Expires | Status |
+      |---|---|---|---|---|---|
+      | EXC-007 | auditor-ro read on example-co/policies | Stage 2 audit prep | CTO | 2026-06-30 | Open |
+      | EXC-005 | Engineer E-14 read on prod logs | Perf investigation SEC-399 | SRE lead | 2026-03-15 | Removed 2026-03-15 |
+  - id: service-account-inventory
+    name: Service account and API key inventory
+    type: record
+    good: >-
+      Lists every non-human identity (OCI API-key users, AWS roles for CI, GitHub Apps and
+      deploy keys, Workspace service accounts, PagerDuty/Jira API tokens) with owner,
+      purpose, scope and last rotation; nothing found in the systems that is missing from
+      the list.
+    collect:
+      - Export the service-account view of the asset inventory.
+      - Reconcile against `oci iam user list`, `aws iam list-roles` and GitHub installed apps.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      | Identity | System | Owner | Scope | Secret | Last rotated |
+      |---|---|---|---|---|---|
+      | svc-ci-deploy | OCI | SRE lead | update instances, prod compartment | API key in GH secrets | 2026-02-11 |
+      | gha-backup-writer | AWS | SRE lead | s3:Put/Get on example-dr-backups | OIDC, none stored | n/a |
+      | pahredar-collector | OCI | ISMS Manager | inspect + read in tenancy | API key | 2026-01-20 |
+audit:
+  questions:
+    - Show me your access control policy. Who approved it and when was it last reviewed?
+    - How do you decide what access a new support agent gets? Show me where that is written down.
+    - Who in the company can delete production? Show me the configuration that limits it to those people.
+    - Who holds tenancy-wide administrator in OCI and AdministratorAccess in AWS, and why each of them?
+    - How are service accounts and CI pipelines given access, and who owns each one?
+    - Which duties do you keep separated, and how is that enforced technically rather than by trust?
+    - How do customer-data access rules differ from internal-data access rules?
+    - Show me an access exception — who approved it and when does it expire?
+    - How do you detect a new grant that does not match the role matrix?
+  inspect:
+    - Access control policy with approval and communication records.
+    - Role matrix and the list of system owners.
+    - OCI policy statements, AWS IAM authorization details and SCPs, GitHub org roles and teams, Workspace admin roles.
+    - Access exceptions register and service account inventory.
+    - Branch protection and other SoD enforcement settings.
+  sampling: >-
+    The auditor usually picks 2–3 critical systems (OCI production, AWS backups, GitHub)
+    and compares the live configuration with the role matrix, then samples 5–10 users across
+    different roles and checks their actual entitlements against the matrix row for their
+    job title in the HR list. Any wildcard or admin grant found becomes a trace: who
+    approved it, is it in the exceptions register, is it still needed.
+  nonconformities:
+    major:
+      - No access control policy or rules at all, or a policy that is contradicted across all critical systems (e.g. every engineer is OCI tenancy admin and GitHub owner).
+      - Production customer data accessible to all staff with no business need and no plan to fix it.
+    minor:
+      - Policy exists but has not been reviewed or approved within the stated cycle.
+      - Role matrix missing systems in scope (e.g. PagerDuty or the AWS DR account).
+      - Individual wildcard grants or extra admins found without an exception record.
+      - Service accounts with no owner or with broader scope than their purpose.
+      - SoD rule stated in the policy but not enforced (e.g. admins can bypass branch protection).
+  tips:
+    - Run the OCI, AWS and GitHub exports yourself a week before the audit and fix or document every admin grant.
+    - Bring the role matrix and one live console side by side — auditors love a quick visual match.
+    - Keep exceptions honest; an exceptions register with expiry dates is far better than hidden admin rights.
+pitfalls:
+  - Writing a generic policy downloaded from the internet that names systems and roles you do not have.
+  - Forgetting non-human identities — CI tokens are often the most powerful credentials in the company.
+  - Only checking the OCI root compartment's policies; wildcard statements hide in child compartments.
+  - Granting access directly to users "just this once"; group-based grants are the only ones you can review at scale.
+  - Treating break-glass accounts as everyday admin accounts.
+  - Keeping the role matrix in someone's head or a spreadsheet nobody reviews after the first audit.
+  - Ignoring access inside your own product (support/admin panels) — that is where customer data lives.
+related: ["A.5.3", "A.5.12", "A.5.16", "A.5.17", "A.5.18", "A.8.2", "A.8.3", "A.8.4", "A.8.5", "A.7.2", "6.1"]
+mappings:
+  soc2: ["CC6.1", "CC6.3"]
+  nist-csf: ["PR.AA-05", "GV.PO-01"]
+  nist-800-53: ["AC-01", "AC-03", "AC-05", "AC-06"]
+  cis: ["3.3", "6.8"]
+  iso-27701: ["6.6.1.1", "6.6.1.2"]
+pahredar:
+  - feature: Client People & access tab
+    provides: Shows who has access to each client's data inside Pahredar, a ready example of need-to-know access per customer for the role matrix and reviews.
+    path: /clients
+  - feature: Clients → Accounts & assets
+    provides: Inventory of cloud accounts, apps and service identities with owners — the list of systems that must appear as columns in the role matrix.
+    path: /clients
+  - feature: OCI inventory collector
+    provides: 24h refresh of OCI configuration such as ingress rules, giving facts to compare against the access model for network-level access.
+    path: /sync?section=inventory
+  - feature: Standards library
+    provides: The access control policy and user access procedure templates for this control.
+    path: /compliance

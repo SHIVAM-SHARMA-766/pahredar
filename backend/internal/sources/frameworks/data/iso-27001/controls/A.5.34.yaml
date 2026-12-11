@@ -1,0 +1,317 @@
+id: "A.5.34"
+summary: >-
+  Identify every law and contract that governs the personal data the organisation handles, and
+  put in place what is needed to meet them — and to protect the individuals the data is about.
+  For an Indian company the anchor is the Digital Personal Data Protection Act 2023 and the
+  DPDP Rules 2025 (with phased commencement), together with section 43A of the IT Act and the
+  SPDI Rules until they fall away, and foreign laws such as the GDPR where EU residents' data is
+  processed. Working it out starts with roles — for which data the company is a Data Fiduciary
+  (deciding why and how, e.g. its own staff, leads and customer admin contacts) and for which it
+  is a Data Processor acting for customers (end-user data inside the SaaS). Then come the
+  building blocks: a personal data inventory and records of processing, notices in clear
+  language, valid consent or another lawful ground, purpose and retention limits, security
+  safeguards, processor contracts, a process for Data Principal rights (access, correction,
+  erasure, grievance, nomination), special care for children's data, breach intimation to the
+  Data Protection Board and affected individuals, a published contact for privacy questions, and
+  a privacy impact assessment before risky new processing.
+intent: >-
+  Personal data breaches cause the most direct harm to people and, under the DPDP Act, the
+  largest penalties (up to ₹250 crore for failing to take reasonable security safeguards and up
+  to ₹200 crore for failing to notify a breach or meet children's data obligations). Customers
+  also select SaaS vendors on their ability to act as a trustworthy processor. The control makes
+  sure privacy obligations are understood, assigned and built into operations rather than
+  handled as a one-off website privacy notice.
+requirements:
+  - The applicable privacy laws and contractual privacy terms are identified (linked to the legal register), and the organisation's role — fiduciary or processor — is decided for each processing activity.
+  - A named person or role is responsible for privacy, with contact details published for Data Principals; a Data Protection Officer based in India if the company is notified as a Significant Data Fiduciary.
+  - An inventory / record of processing activities listing categories of data and Data Principals, purpose, lawful ground, systems, processors, location, retention and safeguards.
+  - Notices and consent mechanisms that meet the law (clear, itemised purposes, easy withdrawal), and records proving consent where consent is the ground.
+  - Technical and organisational safeguards proportionate to the data — access control, encryption, logging, minimisation, masking in non-production.
+  - A process to receive, verify and answer Data Principal requests and grievances within defined time limits, with records.
+  - A breach procedure that covers intimation to the Data Protection Board and each affected individual (and to customers when acting as processor) within the required times.
+  - Contracts with processors and sub-processors that bind them to equivalent protection, and with customers that set out the company's processor obligations.
+  - Assessment of privacy risks before new or changed processing (a DPIA-style assessment), and verifiable parental consent and no tracking/targeting where children's data is processed.
+risks:
+  - A personal data breach is not intimated to the Board and affected Data Principals in time because nobody owns the decision (R-006).
+  - Production customer data, including end users' personal data, is copied into staging and exposed to all engineers (R-010).
+  - Support staff export customer personal data to personal drives (R-011).
+  - The payroll provider is breached, exposing employee personal and bank data, with no DPA defining notification duties (R-012).
+  - Marketing collects leads through a form with pre-ticked consent, making consent invalid.
+  - Erasure requests are honoured in the application but the data persists indefinitely in analytics, backups or support tickets.
+  - A customer's school or edtech users include children and the product tracks behaviour for analytics without verifiable parental consent.
+  - Personal data is retained long after its purpose ends, magnifying the impact of any breach.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Information_protection, Legal_and_compliance]
+  domains: [Protection]
+applicability:
+  exclusion: rare
+  notes: >-
+    Almost every organisation processes personal data — at minimum its employees' — so exclusion
+    is very rarely defensible. A theoretical case is a holding entity with no staff and no
+    customer data inside scope, which is unusual. Depth scales with what is processed: an HR-only
+    data footprint needs a short policy and good HR controls; a SaaS processing customers' end-user
+    data needs a full processor programme. For organisations wanting certified privacy management,
+    ISO/IEC 27701 extends this control into a privacy information management system.
+  examples:
+    - "Acceptable exclusion: none in practice for Example Co — the SoA marks it applicable for employee data (fiduciary) and ExampleCloud end-user data (processor)."
+    - "Unacceptable justification: 'Not applicable — DPDP Act rules not yet fully in force' (obligations under IT Act s.43A, customer contracts and GDPR still apply, and the DPDP commencement dates require preparation now)."
+implement:
+  small:
+    - Decide roles per processing activity and write them down — fiduciary for staff, candidates, leads and customer admin contacts; processor for end-user data processed in ExampleCloud on customer instructions.
+    - Build a personal data inventory (record of processing) from the asset inventory — 10–20 rows is typical for a 45-person SaaS.
+    - Publish a privacy notice for each fiduciary activity (website, careers page, employee handbook) and remove pre-ticked boxes; log consent with timestamp and notice version.
+    - Set up privacy@ mailbox routed to a Jira service desk queue with a 30-day target for Data Principal requests, and a published grievance contact.
+    - Add personal data breach steps to the incident response plan — who decides, Board intimation, individual notices, customer notices when acting as processor.
+    - Sign DPAs with all processors (payroll, email delivery, support desk, cloud providers) and offer customers a standard DPA.
+  growing:
+    - Run a privacy impact assessment for every new product feature or vendor that touches personal data, embedded in the design review template.
+    - Mask or synthesise personal data for non-production; block restores of production data into staging by policy and pipeline checks.
+    - Automate erasure across systems (application, search index, analytics, support tool) and document how backups age out.
+    - Track Data Principal requests with SLA metrics and report them at management review.
+    - Train Support, Sales and Engineering on privacy rules relevant to their work; add privacy questions to supplier assessments.
+  enterprise:
+    - Implement an ISO/IEC 27701 privacy information management system and consider certification.
+    - Appoint a DPO with independent reporting line; run periodic data protection audits and DPIAs as a Significant Data Fiduciary would.
+    - Use privacy tooling for data discovery and classification, consent management (or registered consent managers), automated DSAR fulfilment and cross-border transfer controls.
+  examples:
+    - title: Record of processing activities (excerpt)
+      text: One row per processing activity; fiduciary and processor activities kept apart.
+      code: |
+        | ID | Activity | Role | Data Principals | Data | Purpose | Ground | Systems | Processors | Location | Retention |
+        |----|----------|------|-----------------|------|---------|--------|---------|------------|----------|-----------|
+        | P-01 | Payroll & HR | Fiduciary | Employees | ID, bank, salary, PAN | Employment | Legitimate use (employment) | HRIS, payroll provider | {{Payroll provider}} | India | Employment + 7 y |
+        | P-04 | Website leads | Fiduciary | Prospects | Name, work email, company | Sales follow-up | Consent (form, logged) | CRM | CRM vendor | India/US | 2 y from last contact |
+        | P-09 | ExampleCloud end-user records | Processor | Customers' end users | Name, email, phone, activity | Provide service per contract | Customer's ground | OCI prod Mumbai | OCI, AWS (backup) | India only | Contract + 30 d |
+        | P-11 | Support tickets | Processor/Fiduciary | Customer admins and end users | Names, screenshots | Support | Contract | Support desk | Support desk vendor | India | 2 y |
+    - title: Data Principal request workflow and SLA
+      text: Requests arrive by privacy@ or the in-app form and become Jira Service Management tickets.
+      code: |
+        Day 0   Ticket created automatically; acknowledgement email sent (template DPR-ACK)
+        Day 0-3 Verify identity (reply from registered email / signed-in session); if processor data,
+                forward to the customer within 2 business days and close as "redirected"
+        Day 3-20 Locate data across systems using the record of processing; prepare response
+        Day ≤30 Respond: access summary / correction confirmation / erasure confirmation incl. systems
+                and backup ageing note; grievance outcome with escalation route to the Data Protection Board
+        Target: 100% within 30 days (internal target, inside the legal maximum)
+    - title: Personal data breach decision and notice timeline
+      text: Runs inside the incident response plan; times count from becoming aware of the breach.
+      code: |
+        T+0      Incident declared, privacy flag set if personal data may be affected
+        T+2h     ISMS Manager + CTO confirm whether personal data was affected and whose (fiduciary vs processor data)
+        T+6h     CERT-In report if the incident is a reportable cyber incident (separate obligation)
+        Processor data:  notify affected customer(s) within contract time (strictest: 6 h, Bank A)
+        Fiduciary data:  intimate Data Protection Board without delay; detailed report within 72 h
+                         notify each affected Data Principal without delay: what happened, likely
+                         consequences, what we did, what they can do, contact person
+        Record everything in the incident register (privacy columns)
+    - title: Keep production personal data out of staging
+      text: A pipeline guard refuses to restore a production snapshot into a non-production compartment unless the masking job ran.
+      code: |
+        # restore-staging.sh (excerpt)
+        if [[ "$SOURCE_COMPARTMENT" == "example-prod" && "$MASKED" != "true" ]]; then
+          echo "Refusing: production data must pass mask-pii job first (Privacy Policy §7.3)"; exit 1
+        fi
+        sql -S -cloudconfig wallet_staging.zip "$STAGING_USER@stagingdb_high" @mask_pii.sql   # SQLcl; replaces names, emails, phones with synthetic values
+maturity:
+  - level: 0
+    name: None
+    text: No privacy owner, inventory or notices; personal data is handled like any other data.
+  - level: 1
+    name: Informal
+    text: A website privacy notice exists and HR keeps data confidential, but there is no inventory, rights process or breach notification plan.
+  - level: 2
+    name: Defined
+    text: Roles decided, record of processing maintained, notices and consent logged, rights and breach procedures written, DPAs signed with processors and offered to customers.
+  - level: 3
+    name: Managed
+    text: Privacy impact assessments run for new processing, production data is masked outside production, requests are tracked against SLA and reported, erasure is automated and tested.
+  - level: 4
+    name: Optimised
+    text: A privacy management system (e.g. ISO/IEC 27701) runs with independent audits, privacy metrics drive improvements and privacy requirements are built into product design by default.
+documents:
+  - slug: privacy-policy
+    mandatory: false
+    why: The internal policy that assigns privacy roles and sets the rules for inventory, notices, rights handling, breach steps and processors — the auditor's yardstick for this control.
+  - slug: legal-register
+    mandatory: false
+    why: Lists the DPDP, IT Act, GDPR and contractual privacy obligations the privacy programme must meet.
+  - slug: asset-inventory
+    mandatory: false
+    why: The record of processing is built from the asset and information inventory; the auditor checks personal-data assets are flagged.
+  - slug: incident-response-plan
+    mandatory: false
+    why: Must contain the personal data breach notification steps to the Board, individuals and customers.
+  - slug: supplier-register
+    mandatory: false
+    why: Shows which suppliers process personal data and whether a DPA is in place.
+  - slug: risk-register
+    mandatory: true
+    why: Privacy risks (R-006, R-010, R-011, R-012) should be assessed and treated like other information security risks.
+evidence:
+  - id: ropa
+    name: Record of processing activities / personal data inventory
+    type: record
+    good: Every processing activity in scope with role, categories of data and principals, purpose, ground, systems, processors, location, retention and safeguards; reviewed in the last 12 months and consistent with the asset inventory.
+    collect:
+      - Export the record and compare 3 rows to the actual systems.
+    frequency: annual
+    owner: ISMS Manager (privacy lead)
+    retention: Current plus previous versions for 3 years
+    sample: |
+      | ID | Activity | Role | Ground | Location | Retention | Reviewed |
+      |---|---|---|---|---|---|---|
+      | P-01 | Payroll & HR | Fiduciary | Employment | India | Employment + 7 y | 2026-08-20 |
+      | P-04 | Website leads | Fiduciary | Consent | India/US | 2 y | 2026-08-20 |
+      | P-09 | ExampleCloud end users | Processor | Customer instruction | India | Contract + 30 d | 2026-08-20 |
+  - id: notices-consent
+    name: Privacy notices and consent records
+    type: record
+    good: Current notices for each fiduciary activity in plain language with itemised purposes and contact; consent records show timestamp, notice version, purposes agreed and withdrawals processed.
+    collect:
+      - Capture current notices with version and date.
+      - Export a sample of consent log entries including a withdrawal.
+    frequency: per-event
+    owner: Head of Engineering (consent capture) / ISMS Manager (notice content)
+    retention: Life of consent plus 3 years
+    sample: |
+      consent_id   principal_hash  notice   purposes                 action    at
+      c-88213      9f2a…           LN-v3.1  sales_followup,newsletter granted   2026-10-02T09:14:22+05:30
+      c-88213      9f2a…           LN-v3.1  newsletter               withdrawn 2026-11-18T17:40:05+05:30
+  - id: dpr-log
+    name: Data Principal request and grievance log
+    type: ticket
+    good: Every request logged with type, verification, systems searched, response date and outcome; all within the internal 30-day target or with documented reason; processor requests redirected to the customer promptly.
+    collect:
+      - Export the Jira service desk queue for the period with SLA fields.
+    frequency: per-event
+    owner: Support lead
+    retention: 3 years after closure
+    sample: |
+      | Ticket | Type | Role | Received | Responded | Days | Outcome |
+      |---|---|---|---|---|---|---|
+      | DPR-41 | Erasure | Fiduciary (lead) | 2026-09-02 | 2026-09-09 | 7 | Erased CRM + newsletter; backups age out in 35 d |
+      | DPR-42 | Access | Processor | 2026-09-15 | 2026-09-16 | 1 | Redirected to Customer (Retailer B) |
+      | DPR-44 | Grievance | Fiduciary (ex-employee) | 2026-10-20 | 2026-11-12 | 23 | Resolved; DPB escalation route given |
+  - id: dpas
+    name: Data processing agreements with processors and customers
+    type: document
+    good: Signed DPAs with every processor of personal data (security, confidentiality, breach notice time, sub-processor rules, deletion on exit, audit/assurance) and a standard customer DPA describing Example Co's processor obligations; sub-processor list published.
+    collect:
+      - Supplier register filtered to personal-data processors, with DPA status.
+      - Current customer DPA template and sub-processor list.
+    frequency: annual
+    owner: CEO
+    retention: Contract term plus 8 years
+    sample: |
+      | Processor | Data | DPA signed | Breach notice | Location |
+      |---|---|---|---|---|
+      | Oracle (OCI) | All prod data | 2024-01 (OCI DPA) | Per DPA | India |
+      | AWS | Encrypted backups | 2024-03 (AWS DPA) | Per DPA | India |
+      | {{Payroll provider}} | Employee pay data | 2026-04-30 (RTP-17) | 24 h | India |
+  - id: dpia
+    name: Privacy impact assessments
+    type: report
+    good: Assessments for new or changed high-risk processing describing data, purpose, necessity, risks to individuals, safeguards and sign-off before go-live.
+    collect:
+      - List of features/vendors in the period touching personal data and their PIA records.
+    frequency: per-event
+    owner: ISMS Manager (privacy lead)
+    retention: Life of processing plus 3 years
+    sample: |
+      PIA-2026-03 "Session replay for ExampleCloud web app" — risk: recording of end-user PII in forms.
+      Decision: approved with input masking by default, 30-day retention, customer opt-in per tenant. Signed CTO 2026-07-11.
+  - id: breach-notifications
+    name: Personal data breach assessments and notifications
+    type: record
+    good: For each incident involving personal data, a documented assessment (was personal data affected, whose, role), the notifications sent (Board, individuals, customers) with timestamps against the required times, and copies of the notices.
+    collect:
+      - Incident register entries with privacy flag and attached notification copies.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 5 years after closure
+    sample: |
+      INC-2026-044 (2026-11-21) misdirected export email — 14 lead records (fiduciary data)
+        Assessed T+1h50m; DPB intimation T+5h; detailed report to DPB T+60h; 14 individuals emailed T+20h
+  - id: nonprod-masking
+    name: Masking of personal data outside production
+    type: config
+    good: Evidence that non-production environments contain only masked or synthetic personal data — masking job runs, pipeline guard, and a spot check query.
+    collect:
+      - Masking job run history; spot-check query output on staging.
+    commands:
+      - title: Spot-check staging for real email domains
+        text: Masked data uses example.invalid; anything else is a finding.
+        code: |
+          echo "select substr(email, instr(email,'@')+1) d, count(*) from end_users group by substr(email, instr(email,'@')+1) order by 2 desc fetch first 5 rows only;" \
+            | sql -S -cloudconfig wallet_staging.zip "$STAGING_USER@stagingdb_high"
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      example.invalid|182344
+      (no other domains)
+audit:
+  questions:
+    - Which privacy laws apply to you, and are you a Data Fiduciary, a Data Processor or both? For which data?
+    - Who is responsible for privacy, and how can a Data Principal contact you?
+    - Show me your record of processing. How do you know it is complete?
+    - How do you collect consent on your website and how can someone withdraw it? Show me a withdrawal being processed.
+    - Walk me through the last data access or erasure request — how long did it take and which systems did you search?
+    - If you discovered a breach of employee data today, who would decide on notifying the Data Protection Board and the employees, and how fast?
+    - If a breach affected your customers' end users, what do you owe the customer, and how does that match your contracts?
+    - Do you process children's data? How would you know?
+    - Is production personal data used in testing or staging?
+    - How do your processors and sub-processors protect personal data? Show me a DPA.
+  inspect:
+    - Privacy policy and role decisions.
+    - Record of processing and asset inventory.
+    - Website and HR privacy notices; consent log.
+    - Data Principal request log.
+    - DPAs and sub-processor list.
+    - Incident response plan breach section and any breach records.
+    - PIA records for recent changes.
+  sampling: >-
+    Auditors pick 2–3 processing activities from the record of processing and follow them through
+    notice, ground, systems, access controls and retention; sample 3–5 Data Principal requests;
+    check DPAs for 2–3 processors; and test the breach process with a scenario question or a
+    past incident.
+  nonconformities:
+    major:
+      - No identification of privacy obligations or roles in an organisation processing significant personal data, or no ability to notify personal data breaches.
+      - Customer personal data systematically used in non-production without protection, contrary to contract and policy.
+    minor:
+      - Record of processing incomplete or out of date.
+      - Data Principal requests not tracked or exceeding the defined time.
+      - Processor without a DPA.
+      - No privacy impact assessment for a recent high-risk change.
+  tips:
+    - Be precise about fiduciary vs processor roles — it decides who notifies whom, and auditors test the logic.
+    - A worked breach timeline in the incident plan answers most breach questions quickly.
+    - Use ISO/IEC 27701 control lists as a checklist even if you are not certifying against it.
+pitfalls:
+  - Treating the website privacy notice as the whole privacy programme.
+  - Assuming DPDP does not apply to B2B SaaS — employee, lead and customer-contact data are your own fiduciary data.
+  - Honouring erasure in the app but not in analytics, logs, support tools and exports.
+  - Collecting more data "just in case" — minimisation is a requirement, and less data means less breach impact.
+  - Notifying individuals of a processor-side breach directly without the customer, contrary to contract.
+  - Forgetting that consent must be withdrawable as easily as it was given.
+related: ["A.5.12", "A.5.14", "A.5.19", "A.5.20", "A.5.24", "A.5.26", "A.5.31", "A.5.33", "A.8.10", "A.8.11", "A.8.12", "A.8.33"]
+mappings:
+  iso-27701: ["6.15.1.4", "7.2.1", "7.2.8", "7.3.1", "8.2.1"]
+  soc2: ["P1.1", "P2.1", "P3.1", "P4.1", "P5.1", "P6.1"]
+  nist-800-53: ["PT-01", "PT-02", "PT-03", "PT-05", "PM-20", "RA-08"]
+  nist-csf: ["GV.OC-03", "ID.AM-07"]
+  cis: ["3.1", "3.2", "3.7"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Inventory of cloud accounts, applications and servers with owners and criticality — the base for marking which assets hold personal data when building the record of processing.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Shows who has access to each client's data in Pahredar, supporting least-privilege and access reviews for personal data.
+    path: /clients
+  - feature: Incidents
+    provides: Grouped alerts with acknowledge/resolve and escalation timestamps, which feed the breach assessment and notification timeline.
+    path: /incidents

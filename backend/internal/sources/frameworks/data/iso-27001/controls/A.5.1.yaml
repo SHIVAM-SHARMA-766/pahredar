@@ -1,0 +1,286 @@
+id: "A.5.1"
+summary: >-
+  Have one top-level information security policy approved by top management,
+  backed by a set of topic-specific policies (access control, cryptography,
+  supplier security, incident management and so on) that are each owned,
+  approved at the right level, published, communicated to and acknowledged by
+  the people they apply to, and reviewed at planned intervals and whenever
+  something significant changes. In practice this control is about the policy
+  framework as a living system — not one PDF, but a small, consistent library
+  where every policy has an owner, an approver, an audience, a review date and
+  evidence that people actually know it.
+intent: >-
+  Policies are how management turns its intent into rules people can follow
+  and auditors can test. Without an approved, current and communicated policy
+  set, each team invents its own rules, exceptions become the norm, and there
+  is nothing to measure behaviour against when something goes wrong. The
+  control makes sure direction exists in writing, stays relevant to the
+  business, and reaches everyone it binds.
+requirements:
+  - An overarching information security policy approved by top management, consistent with clause 5.2 (it can be the same document).
+  - A defined set of topic-specific policies that cover the areas your risk assessment and Statement of Applicability depend on, each with a named owner and approver.
+  - Approval at an appropriate level — top management for the main policy; a delegated authority (e.g. CTO) for technical topic policies, as written in the document control procedure.
+  - Communication to relevant staff and external parties (contractors, suppliers where relevant) in a form they can understand, with acknowledgement where the policy binds them.
+  - Planned review intervals (usually yearly) plus defined triggers — new law or regulation, major incident, significant organisational or technology change, audit finding, change in risk.
+  - Consistency between policies — topic policies must not contradict the main policy or each other, and must be reflected in procedures and system configuration.
+  - A way to handle exceptions that is controlled, time-limited and risk-assessed.
+risks:
+  - Staff do not know the rules, so insecure practices (shared accounts, unencrypted exports, personal devices) spread unchecked.
+  - Policies exist on paper but contradict what systems actually enforce, so auditors and customers find the policy is fiction.
+  - Policies go stale — they reference retired tools, departed roles or superseded laws (e.g. pre-DPDP Act privacy wording) and lose authority.
+  - No basis for disciplinary action or contractual enforcement after a breach, because the rule was never communicated or acknowledged.
+  - Uncontrolled exceptions silently become permanent and create unassessed risk.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance]
+  domains: [Governance_and_Ecosystem, Resilience]
+applicability:
+  exclusion: never
+  notes: >-
+    A.5.1 is effectively always applicable: no organisation can run an ISMS
+    without policies, and clause 5.2 already requires the top-level policy.
+    The flexibility is in how many topic-specific policies you have and how
+    they are packaged — a 45-person company can combine several topics into
+    one "IT and Security Policies" handbook, as long as each topic is clearly
+    identifiable, owned and reviewed.
+  examples:
+    - "Acceptable: 'Topic-specific policies are combined into one Security Handbook (sections 1–12), each section owned by a named role and reviewed yearly.'"
+    - "Not acceptable: excluding A.5.1 'because we are a small company and rely on common sense' — no defensible justification exists."
+implement:
+  small:
+    - Write (or reuse from clause 5.2) the top-level Information Security Policy and have the CEO approve it.
+    - Decide the topic-specific policy list from your Statement of Applicability — for a small SaaS company typically 8–14 topics (acceptable use, access control, classification, cryptography, secure development, change, logging, backup, incident, supplier, data protection, HR security, remote working, physical).
+    - Keep each policy short (2–5 pages), written for the reader, with the rules as clear "must" statements; push detail into procedures.
+    - Publish on one place (Confluence space "ISMS → Policies"), record each in the document register with owner, approver and next review date.
+    - Collect acknowledgement at onboarding and after major revisions through HR or a simple Google Form tied to employee ID.
+  growing:
+    - Maintain a policy index (policy, owner, approver, audience, version, last review, next review, related controls) and track reviews as recurring Jira tickets.
+    - Define review triggers in the document control procedure and link them to the change, incident and legal-update processes so a trigger actually opens a review ticket.
+    - Map every policy statement that is technically enforceable to its enforcing configuration (e.g. "MFA for all staff" → Google Workspace 2SV enforcement) and check them at least yearly.
+    - Use an acknowledgement tool (HRIS, LMS or e-signature) that reports completion by person and version; chase gaps monthly.
+    - Run an exception register with expiry dates reviewed at each management review.
+  enterprise:
+    - Run a policy governance committee with legal, HR, IT and business representation that approves new policies and major changes.
+    - Use a GRC tool to hold the policy hierarchy (policy → standard → procedure → control) with automated attestation campaigns and evidence of reading per role.
+    - Localise policies for jurisdictions and translate where staff need it; keep a single master version.
+    - Measure policy effectiveness — exceptions per policy, violations found in audits, attestation rates — and report to the board risk committee.
+  examples:
+    - title: Topic-specific policy index (Example Co)
+      text: Held in the document register; drives review tickets and the SoA.
+      code: |
+        | Policy | ID | Owner | Approver | Audience | Version | Last review | Next review |
+        |---|---|---|---|---|---|---|---|
+        | Information Security Policy | ISMS-DOC-03 | ISMS Manager | CEO | All staff, contractors | 3.0 | 2026-01-22 | 2027-01-22 |
+        | Acceptable Use Policy | ISMS-DOC-23 | ISMS Manager | CEO | All staff, contractors | 2.1 | 2026-02-10 | 2027-02-10 |
+        | Access Control Policy | ISMS-DOC-26 | CTO | CEO | Engineering, SRE, IT admins | 2.0 | 2026-03-05 | 2027-03-05 |
+        | Secure Development Policy | POL-SDLC | Head of Engineering | CTO | Engineering | 1.4 | 2025-11-18 | 2026-11-18 (overdue → JIRA ISMS-212) |
+        | Supplier Security Policy | ISMS-DOC-28 | ISMS Manager | CEO | Finance, Engineering, procurement | 1.2 | 2026-04-02 | 2027-04-02 |
+    - title: Review triggers written into the document control procedure
+      text: >-
+        "A policy owner must start an out-of-cycle review within 30 days of: a new or amended law or
+        regulator direction affecting the topic (e.g. DPDP Rules, CERT-In directions); a P1/P2
+        incident whose root cause involves the topic; a major audit finding; a new product, cloud
+        provider or acquisition; a change to the Statement of Applicability affecting the topic."
+    - title: Check that a policy statement is really enforced
+      text: >-
+        The Access Control Policy says all staff use MFA. Before the review is closed, the owner
+        attaches proof from the identity provider and the cloud consoles.
+      code: |
+        # Google Workspace: users not enrolled in 2-Step Verification (GAM)
+        gam print users query "isEnrolledIn2Sv=False" fields primaryemail,suspended
+        # OCI: local users without MFA (should be none other than break-glass)
+        oci iam user list --all --query 'data[?"is-mfa-activated"==`false`].name'
+        # GitHub org: members without 2FA
+        gh api "orgs/example-co/members?filter=2fa_disabled" --jq '.[].login'
+    - title: Acknowledgement tracking
+      text: >-
+        HR exports the acknowledgement list monthly and compares it with the active staff list. A new
+        major version (e.g. AUP 3.0) resets acknowledgement for everyone; the target is 100% within 30
+        days, with the manager chasing stragglers and the ISMS Manager reporting the rate at the
+        management review.
+maturity:
+  - level: 0
+    name: None
+    text: No written policies, or a downloaded template that nobody has adapted, approved or read.
+  - level: 1
+    name: Informal
+    text: A main policy exists and some topic policies are drafted, but ownership, approval and review are unclear and staff have not acknowledged them.
+  - level: 2
+    name: Defined
+    text: An approved main policy and a defined topic-policy set, each owned, versioned and published; staff acknowledge at onboarding.
+  - level: 3
+    name: Managed
+    text: Policies are reviewed on schedule and on trigger, acknowledgement is tracked to 100%, exceptions are registered and enforceable statements are verified against configuration.
+  - level: 4
+    name: Optimised
+    text: Policy effectiveness is measured (violations, exceptions, attestation), policies are linked to automated technical checks, and lessons from incidents and audits flow into policy updates quickly.
+documents:
+  - slug: information-security-policy
+    mandatory: true
+    why: The top-level policy is the anchor of A.5.1 and also mandatory under clause 5.2; its section on topic-specific policies is the index the auditor starts from.
+  - slug: document-control-procedure
+    mandatory: false
+    why: Shows how policies are approved, versioned, published, reviewed on schedule and on trigger, and withdrawn.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: The topic policy every employee must know and acknowledge; auditors usually sample it to test communication.
+  - slug: access-control-policy
+    mandatory: false
+    why: A core topic-specific policy; auditors compare its rules against real IAM configuration to see whether policies are enforced.
+  - slug: communication-plan
+    mandatory: false
+    why: Shows how and when policies are communicated to staff, contractors and external parties.
+evidence:
+  - id: policy-index
+    name: Policy index with owners, approvers and review dates
+    type: document
+    good: >-
+      Every topic-specific policy listed with ID, owner, approver, audience, version, last and next
+      review date; no review overdue by more than a month without a ticket; coverage matches the
+      SoA topics.
+    collect:
+      - Export the policy section of the document register from Confluence as PDF or CSV.
+      - Flag any policy whose next review date has passed and attach the open review ticket.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years (certification cycle)
+    sample: |
+      | Policy | Owner | Approver | Version | Next review | Status |
+      |---|---|---|---|---|---|
+      | Information Security Policy | ISMS Manager | CEO | 3.0 | 2027-01-22 | Current |
+      | Cryptography Policy | CTO | CEO | 1.3 | 2026-10-04 | Review open — ISMS-207 |
+      | Logging & Monitoring Policy | SRE lead | CTO | 2.0 | 2027-02-28 | Current |
+  - id: approval-records
+    name: Approval records for the main and topic-specific policies
+    type: record
+    good: >-
+      Each current policy version shows who approved it and when (Confluence page approval, e-signature
+      or management meeting minute) and the approver matches the authority in the document control
+      procedure.
+    collect:
+      - Screenshot or export the Confluence approval workflow history for each policy.
+      - For policies approved in a meeting, keep the minute reference.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: All versions for 3 years
+    sample: |
+      Confluence page "Access Control Policy v2.0" — Approval: Approved by CEO, 2026-03-05 14:12 IST.
+      Reviewers: CTO (2026-03-03), ISMS Manager (2026-03-04). Comment: "Adds FIDO2 requirement for admins (R-001)."
+  - id: acknowledgements
+    name: Staff and contractor acknowledgement report
+    type: report
+    good: >-
+      Acknowledgement rate per policy and version against the active staff list from HR, 100% or with
+      named follow-ups; new joiners acknowledge within their first week; contractors included.
+    collect:
+      - Export the acknowledgement list (HRIS / Google Form responses) and the active staff list.
+      - Reconcile the two and list missing people with chase dates.
+    frequency: monthly
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      Policy acknowledgement — 2026-05-31
+      | Policy | Version | Active staff | Acknowledged | Missing |
+      |---|---|---|---|---|
+      | Information Security Policy | 3.0 | 47 | 46 | 1 (contractor C-112, chased 2026-05-28) |
+      | Acceptable Use Policy | 2.1 | 47 | 47 | 0 |
+  - id: review-records
+    name: Policy review records, including triggered reviews
+    type: record
+    good: >-
+      A dated review record for each policy at least yearly (even when nothing changed) and evidence that
+      trigger events (new regulation, major incident, audit finding) opened and closed a review.
+    collect:
+      - Export recurring review tickets and trigger-review tickets from Jira project ISMS.
+      - Keep the version history table of each policy.
+    frequency: annual
+    owner: Policy owners
+    retention: 3 years
+    sample: |
+      ISMS-198 "Triggered review: Incident Management Policy after INC-2026-007"
+      Created 2026-02-16 · Trigger: leaked GitHub token incident; CERT-In report filed at 5 h 40 m (close to deadline)
+      Outcome: §4.3 adds the 6-hour regulatory clock and a named reporter/deputy; v2.2 approved by CEO 2026-03-10.
+  - id: exception-register
+    name: Policy exception register
+    type: record
+    good: Each exception names the requirement, business reason, risk score, compensating controls, approver at the right level and an expiry date; expired exceptions are closed or renewed after reassessment.
+    collect:
+      - Export the exception register and filter for expired-but-open items.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years after closure
+    sample: |
+      | ID | Policy / requirement | Risk | Approved by | Expires | Status |
+      |---|---|---|---|---|---|
+      | EXC-2026-03 | Crypto — modern protocols only (legacy SFTP) | Medium | CEO | 2026-07-14 | Open, migration 70% |
+      | EXC-2026-05 | Access — named accounts (shared staging test user) | Low | ISMS Mgr + CTO | 2026-06-30 | Closed 2026-06-21 |
+  - id: enforcement-check
+    name: Policy-to-configuration verification
+    type: config
+    good: For key enforceable statements (MFA, branch protection, encryption, log retention) there is current proof from the systems that configuration matches the policy.
+    collect:
+      - Run the checks listed in the policy (GAM, OCI CLI, gh) and attach output to the review ticket.
+    commands:
+      - title: Verify branch protection required by the Secure Development Policy
+        text: Shows required reviews on main.
+        code: |
+          gh api repos/example-co/examplecloud/branches/main/protection \
+            --jq '{reviews: .required_pull_request_reviews.required_approving_review_count, codeowners: .required_pull_request_reviews.require_code_owner_reviews, admins: .enforce_admins.enabled}'
+    frequency: annual
+    owner: Policy owners
+    retention: 3 years
+    sample: |
+      {"reviews":1,"codeowners":true,"admins":true}
+      GAM: 0 users without 2SV (excluding 1 suspended leaver)
+      OCI: break-glass-admin only user without MFA (documented exception)
+audit:
+  questions:
+    - Show me your information security policy and who approved it. How does it link to the topic-specific policies?
+    - How did you decide which topic-specific policies you need?
+    - Who approves a topic-specific policy, and where is that authority written down?
+    - How do new joiners and contractors learn about the policies? Show me acknowledgement for this person.
+    - When was the access control policy last reviewed? What would cause an early review?
+    - After incident INC-2026-007, which policies did you change and why?
+    - How do you know staff actually follow the policy — for example, that MFA is enforced as it says?
+    - How are exceptions to policy approved and tracked?
+  inspect:
+    - The main policy and the topic-specific policy index with approvals.
+    - Acknowledgement records for a sample of staff and contractors.
+    - Version histories and review tickets, including at least one triggered review.
+    - The exception register.
+    - System configuration that the policy claims is enforced (IdP, GitHub, cloud).
+  sampling: >-
+    Pick 3–5 topic policies and check owner, approval, review date and version history; pick 5–10
+    people (mix of new joiners, long-standing staff, contractors) and trace their acknowledgement of
+    the current versions; pick 2–3 enforceable statements and check configuration.
+  nonconformities:
+    major:
+      - No approved information security policy, or topic-specific policies the SoA relies on do not exist.
+      - Policies have never been communicated to staff; most people sampled have no acknowledgement and do not know the rules.
+    minor:
+      - One or two topic policies overdue for review with no ticket or justification.
+      - A policy approved by someone without the authority defined in document control.
+      - A policy statement contradicted by configuration (e.g. the logging policy requires 180-day retention but OCI Logging keeps 90 days).
+      - Exceptions without expiry or approver.
+  tips:
+    - A yearly review that changes nothing still needs a record — "reviewed, no change" with a date and name.
+    - Auditors love asking a random engineer "where are the security policies?" — make the answer one click away.
+    - Shorter policies with "must" statements are easier to audit and to follow than long essays.
+pitfalls:
+  - Buying a 40-policy template pack and approving it unread; the auditor finds rules nobody follows.
+  - Writing policies that describe tools in detail, so every tool change breaks the policy.
+  - Collecting acknowledgement once at hire and never again after major changes.
+  - Letting exceptions live in email threads instead of a register.
+  - Topic policies approved by their own authors with no management sign-off.
+related: ["5.2", "7.3", "7.4", "7.5", "A.5.2", "A.5.4", "A.5.36", "A.5.37", "A.6.3", "A.6.4"]
+mappings:
+  soc2: ["CC5.3", "CC2.2", "CC1.1"]
+  nist-csf: ["GV.PO-01", "GV.PO-02"]
+  nist-800-53: ["PM-01", "AC-01", "PL-01"]
+  iso-27701: ["6.2.1.1"]
+pahredar:
+  - feature: Standards library
+    provides: The ISO 27001 guidance and sample policy templates (information security policy, acceptable use, access control) to start or benchmark the policy set.
+    path: /compliance

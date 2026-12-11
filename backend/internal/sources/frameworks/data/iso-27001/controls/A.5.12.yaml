@@ -1,0 +1,277 @@
+id: "A.5.12"
+summary: >-
+  Sort information into a small number of levels according to how much harm its disclosure,
+  alteration or loss would cause, and attach handling rules to each level. A typical scheme for a
+  small SaaS company has four levels — Public, Internal, Confidential and Restricted — each with a
+  clear definition, examples people recognise (marketing site = Public, Confluence engineering
+  pages = Internal, source code and contracts = Confidential, customer personal data, production
+  secrets and pentest findings = Restricted), and a handling matrix stating what is required to
+  store, share, transfer, print and dispose of it. Classification considers confidentiality first
+  but also integrity and availability needs, and is driven by legal and contractual requirements —
+  in India, personal data under the DPDP Act 2023, customer contracts demanding data residency, and
+  CERT-In log obligations. Owners classify their assets in the inventory (A.5.9), labels make the
+  level visible (A.5.13), and the classification is reviewed when the information or its context
+  changes.
+intent: >-
+  Not all information needs the same protection, and treating everything as top secret is as
+  useless as treating nothing as sensitive. Classification lets the organisation spend effort where
+  it matters and gives people a quick, shared vocabulary for deciding what they can do with a file,
+  a dataset or a message. It is the bridge between risk assessment and daily behaviour: risk tells
+  you what is valuable; classification turns that into simple rules that everyone, and every
+  technical control (DLP, access policies, encryption, retention), can apply.
+requirements:
+  - A classification scheme is defined, approved and documented with a small number of levels, clear criteria and examples for each.
+  - The criteria reflect confidentiality, integrity and availability needs and the organisation's legal, regulatory and contractual obligations (e.g. DPDP Act personal data, customer data residency and confidentiality clauses).
+  - Each level has handling rules for its lifecycle — storage, access, sharing, transfer, printing, retention and disposal — consistent with other policies (AUP, transfer, cryptography, media handling).
+  - Information owners are responsible for classifying their information and assets, and the classification is recorded (e.g. in the asset inventory).
+  - Classification is consistent across the organisation and, where information is exchanged, mapped to partners' schemes.
+  - Classification is reviewed periodically and when information changes in value, sensitivity or context (e.g. a press release becoming Public after launch).
+  - Staff understand the scheme and can apply it; it is covered in awareness training.
+risks:
+  - Customer personal data is handled like ordinary internal documents — shared broadly, exported freely — leading to a DPDP breach and contract violation.
+  - Over-classification (everything Confidential) makes the scheme meaningless, so people ignore it.
+  - Technical controls (DLP, access policies, encryption) cannot be targeted because nothing indicates what is sensitive.
+  - Security findings and pentest reports are circulated widely and help an attacker.
+  - Different teams use incompatible labels, and data shared with partners loses its protection.
+  - Retention and disposal rules cannot be applied because data is not classified.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Information_protection]
+  domains: [Protection, Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation in scope holds information of differing sensitivity — at minimum public
+    material and personal data of staff — so the control is always applicable. The flexibility is
+    in the number of levels (three or four suit most small companies; more than five rarely works),
+    whether integrity and availability get separate ratings, and how granular classification is (per
+    system or data set rather than per file is normal for a 45-person company). Government or
+    defence classification schemes do not need to be copied.
+  examples:
+    - "Acceptable: four levels with a one-page handling matrix; classification recorded per information asset and system in the inventory; Restricted defined to include all customer personal data and secrets."
+    - "Not acceptable: a policy that defines levels but no handling rules, and an inventory with no classification column."
+implement:
+  small:
+    - Define four levels (Public, Internal, Confidential, Restricted) with a one-sentence harm test and 5–8 real examples each from your own systems.
+    - Decide default rules — anything not labelled is Internal; any customer personal data is Restricted; any credential or key is Restricted.
+    - Write a handling matrix — rows for store, access, share internally, share externally, transfer, print, retain, dispose; columns for the four levels.
+    - Map legal and contractual drivers to levels (DPDP personal data, customer contract confidentiality and residency, CERT-In logs, Companies Act financial records).
+    - Add a classification column to the asset inventory and have owners fill it in for every information asset and system.
+    - Train staff with a 10-minute session and a quiz built on real examples ("Is a Jira ticket with a customer's email address Internal or Restricted?").
+  growing:
+    - Configure tools to reflect classification — Google Drive labels, Shared Drives per level with appropriate sharing settings, DLP rules targeting Restricted.
+    - Tag cloud resources with classification (OCI defined tag Ops.Class, AWS tag class) and use it in policies (e.g. no public access on Restricted buckets).
+    - Review classification of information assets annually and on change, as part of the inventory verification.
+    - Agree mappings to customers' and suppliers' schemes in contracts and DPAs.
+    - Consider integrity and availability separately for critical systems (e.g. billing data — integrity High) and feed into backup and change control.
+  enterprise:
+    - Deploy automated data discovery and classification across databases, storage and SaaS, with labels applied by content inspection.
+    - Enforce classification-based controls across endpoints, email, cloud and SaaS (rights management, CASB).
+    - Report classification coverage and mis-classification rates as metrics.
+    - Align with group-wide or regulatory schemes where operating in multiple jurisdictions.
+  examples:
+    - title: Four-level scheme for Example Co
+      text: The harm test makes classification a quick decision rather than a debate.
+      code: |
+        | Level | Harm test (if disclosed/altered/lost) | Examples at Example Co |
+        |---|---|---|
+        | Public | None — already approved for publication | Website, published docs, job ads, public status page |
+        | Internal | Minor inconvenience; not for outsiders | Confluence how-tos, team calendars, internal roadmap overview, most Jira tickets |
+        | Confidential | Significant harm to Example Co, a customer or partner | Source code, architecture diagrams, contracts, pricing, financials, risk register, staff HR files |
+        | Restricted | Severe harm; legal/regulatory consequences | Customer personal data & production DB, backups, secrets/keys, pentest & vuln findings, incident evidence, salary data, Aadhaar/PAN of staff |
+    - title: Legal and contractual drivers mapped to levels
+      text: >-
+        Classification is not only about business value; these obligations set the floor.
+      code: |
+        | Driver | Information | Minimum level | Handling consequence |
+        |---|---|---|---|
+        | DPDP Act 2023 — personal data of customers' end users | ExampleCloud tenant data | Restricted | Purpose-limited access, India residency per contract, breach notification |
+        | DPDP Act 2023 — employee personal data | HR records, payroll | Confidential (IDs, bank, health: Restricted) | HR-only access, retention per schedule |
+        | CERT-In directions 2022 | Security logs | Confidential | 180 days in India, integrity-protected |
+        | Customer MSA §9 Confidentiality | Customer configs, tickets with customer data | Confidential/Restricted | NDA-bound sharing only |
+        | Companies Act 2013 | Books of account | Confidential | 8-year retention, integrity |
+        | Pentest NDA with tester | Findings report | Restricted | Named readers, no download |
+    - title: Handling matrix (excerpt)
+      text: One row per lifecycle action; the full matrix is in the classification policy.
+      code: |
+        | Action | Public | Internal | Confidential | Restricted |
+        |---|---|---|---|---|
+        | Store | Anywhere | Company systems | Company systems, access by team | Approved systems only (prod DB, Restricted Shared Drive, vault); encrypted |
+        | Share internally | Anyone | Any staff | Need-to-know groups | Named individuals, owner approval |
+        | Share externally | Anyone | With NDA/business need | NDA + owner approval, link to named accounts | Only under contract/DPA, owner + ISMS Manager approval, encrypted |
+        | Email | Any | Company email | Company email, no personal addresses | Not as attachment — Drive link to named account or SFTP |
+        | Print | Any | OK | Avoid; collect immediately | Not permitted without owner approval |
+        | AI tools | Any | Approved tools | Approved tools with data controls | Never |
+        | Dispose | Normal | Normal delete | Delete + empty trash | Crypto-erase / certified wipe, logged |
+    - title: Tag Restricted cloud resources and block public access
+      text: Classification as a tag lets policy enforce it.
+      code: |
+        # OCI: create tag namespace and key with allowed values
+        oci iam tag-namespace create --compartment-id $TENANCY --name Ops --description "Ops tags"
+        oci iam tag create --tag-namespace-id $NS --name Class --description "Classification" \
+          --validator '{"validatorType":"ENUM","values":["Public","Internal","Confidential","Restricted"]}'
+        # AWS: SCP/tag policy — require 'class' tag on S3 buckets; block public access account-wide
+        aws s3control put-public-access-block --account-id 111122223333 \
+          --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+maturity:
+  - level: 0
+    name: None
+    text: No classification scheme; sensitivity of information is not considered in how it is handled.
+  - level: 1
+    name: Informal
+    text: People informally know some data is sensitive, or a scheme exists on paper without handling rules or recorded classifications.
+  - level: 2
+    name: Defined
+    text: An approved scheme with levels, examples, legal drivers and a handling matrix exists; information assets in the inventory are classified by their owners; staff are trained.
+  - level: 3
+    name: Managed
+    text: Classification drives tooling — Drive labels, cloud tags, DLP and access policies; classifications are reviewed annually and on change; misclassification is detected and corrected.
+  - level: 4
+    name: Optimised
+    text: Automated discovery classifies data across stores; controls adapt to labels everywhere; coverage and accuracy are measured and improve over time.
+documents:
+  - slug: information-classification-policy
+    mandatory: false
+    why: Defines the levels, criteria, examples, legal drivers and handling matrix — the auditor tests staff knowledge and system configuration against it.
+  - slug: asset-inventory
+    mandatory: false
+    why: Shows that owners have classified their information and assets.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: The everyday rules staff follow should reflect the classification levels consistently.
+  - slug: risk-register
+    mandatory: true
+    why: The impact of risks should be consistent with the classification of the assets concerned.
+evidence:
+  - id: classification-policy
+    name: Approved classification policy with handling matrix
+    type: document
+    good: Defines levels with criteria, examples, legal/contractual drivers, owner responsibilities and a handling matrix covering store, share, transfer, print, retain and dispose; approved and in review date.
+    collect:
+      - Export the current policy and its version history.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      ISMS-DOC-24 Information Classification Policy v2.0 — approved CEO 2026-07-01 — next review 2027-07-01
+      Levels: Public / Internal (default) / Confidential / Restricted; handling matrix §5 (8 actions × 4 levels)
+  - id: classified-inventory
+    name: Inventory showing classification per asset
+    type: export
+    good: Every information asset and system in the inventory has a classification consistent with the policy (e.g. all stores of customer personal data are Restricted).
+    collect:
+      - Export the inventory; filter by classification; check that every asset marked PII=Y is Restricted or justified.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Class | Info assets | Systems | PII=Y but not Restricted |
+      |---|---|---|---|
+      | Public | 2 | 2 | — |
+      | Internal | 3 | 9 | 0 |
+      | Confidential | 5 | 18 | 1 (HR records — justified: IDs held in Restricted sub-folder) |
+      | Restricted | 4 | 12 | — |
+  - id: tooling-config
+    name: Classification reflected in tools
+    type: config
+    good: Drive labels or Shared Drive structure per level, DLP rules targeting Restricted, cloud resources tagged with classification, policies preventing public exposure of Restricted resources.
+    collect:
+      - Screenshot Drive label configuration and DLP rules; export tag compliance by classification.
+    commands:
+      - title: List OCI buckets tagged Restricted and check public access
+        text: No Restricted bucket should have public access.
+        code: |
+          oci search resource structured-search --all --query-text \
+            "query bucket resources where (definedTags.namespace = 'Ops' && definedTags.key = 'Class' && definedTags.value = 'Restricted')" \
+            --query 'data.items[]."display-name"' --raw-output | while read b; do
+              echo "$b $(oci os bucket get --bucket-name $b --query 'data."public-access-type"' --raw-output)"; done
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      prod-tenant-exports NoPublicAccess
+      prod-db-backups     NoPublicAccess
+      audit-log-archive   NoPublicAccess
+      Drive labels: "Classification" (Public/Internal/Confidential/Restricted), required on Shared Drive "Customer-Data"
+  - id: training-results
+    name: Classification training and quiz results
+    type: record
+    good: All staff completed classification training with a quiz using real examples; pass rate and retakes recorded.
+    collect:
+      - Export LMS or Google Forms quiz results.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Classification quiz 2026 — 45/45 completed, average 86%, 3 retakes.
+      Most-missed question: "Support ticket containing a customer's phone number" (correct: Restricted) — 9 wrong answers;
+      added to next awareness bulletin.
+  - id: classification-review
+    name: Periodic classification review
+    type: record
+    good: Owners reviewed classification of their assets during inventory verification; changes recorded with reason.
+    collect:
+      - Export changes to the classification column with dates and reasons.
+    frequency: annual
+    owner: Asset owners
+    retention: 3 years
+    sample: |
+      | Asset | From | To | Reason | Date |
+      |---|---|---|---|---|
+      | INF-009 Product roadmap 2027 | Confidential | Internal | Announced at customer event | 2026-10-02 |
+      | INF-012 Support ticket exports | Confidential | Restricted | Contain end-user contact data (DPDP) | 2026-08-14 |
+audit:
+  questions:
+    - What classification levels do you use and how do you decide which level applies?
+    - How are legal requirements like the DPDP Act reflected in your classification?
+    - What is the classification of your production database? Of a pentest report? Of a support ticket with a customer's email?
+    - Who classifies information and where is it recorded?
+    - What does the classification change in practice — show me how Restricted data is handled differently from Internal.
+    - How do you handle classifications from customers or partners?
+    - When was classification last reviewed and what changed?
+    - How do staff learn the scheme?
+  inspect:
+    - Classification policy and handling matrix.
+    - Inventory classification column.
+    - Drive labels, DLP rules, cloud tags and policies.
+    - Training records.
+  sampling: >-
+    The auditor picks 5–10 information assets (prod DB, backups, a contract, an HR file, a Confluence
+    page, a pentest report) and checks their recorded classification and whether handling in the
+    real system matches the matrix. Staff interviews test whether people can classify realistic
+    examples correctly.
+  nonconformities:
+    major:
+      - No classification scheme exists, so handling of sensitive information such as customer personal data is not differentiated.
+    minor:
+      - Scheme exists but handling rules are missing or not applied (Restricted data shared openly).
+      - Information assets in the inventory not classified.
+      - Staff unaware of the scheme or applying it inconsistently.
+      - Legal requirements (DPDP, contracts) not considered in classification criteria.
+  tips:
+    - Make customer personal data Restricted by default; auditors check this first in a SaaS company.
+    - Fewer levels with clear examples beat a complex scheme.
+    - Show one technical control per level — it proves the scheme is used.
+pitfalls:
+  - Too many levels or vague definitions that people cannot apply.
+  - Defining levels without a handling matrix — classification with no consequence.
+  - Classifying everything Confidential "to be safe", which destroys the signal.
+  - Ignoring integrity and availability — billing data and audit logs need integrity protection even if not secret.
+  - Not mapping to customers' classification in contracts, causing confusion over shared data.
+  - Forgetting that classification can go down (after publication) as well as up.
+related: ["A.5.9", "A.5.10", "A.5.13", "A.5.14", "A.5.33", "A.5.34", "A.8.10", "A.8.11", "A.8.12", "A.8.24", "A.7.10"]
+mappings:
+  soc2: ["C1.1", "CC6.1"]
+  nist-csf: ["ID.AM-05", "ID.AM-07", "PR.DS-01"]
+  nist-800-53: ["RA-02", "PM-05(01)"]
+  iso-27701: ["6.5.2.1"]
+  cis: ["3.1", "3.2", "3.7"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Criticality per asset, which can be aligned with the classification so the most sensitive stores are visible and prioritised.
+    path: /clients
+  - feature: Standards library
+    provides: Classification policy template with levels, DPDP-driven examples and a handling matrix.
+    path: /compliance

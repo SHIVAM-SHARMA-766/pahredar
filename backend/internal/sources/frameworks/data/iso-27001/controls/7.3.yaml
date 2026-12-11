@@ -54,7 +54,7 @@ implement:
     - Deliver a 30–45 minute security induction to every new joiner and contractor in week one, record attendance and a short quiz.
     - Run an annual refresher for all staff, refreshed each year with real incidents and near misses from your own company.
     - Run phishing simulations at least quarterly using a free/open tool (e.g. GoPhish) or the email provider's built-in simulator; give instant feedback to people who click.
-    - Publish a single, simple way to report incidents (e.g. security@ mailbox, Slack #security-report, Google Workspace "Report phishing" button) and repeat it everywhere.
+    - 'Publish a single, simple way to report incidents (e.g. security@ mailbox, Slack #security-report, Google Workspace "Report phishing" button) and repeat it everywhere.'
     - State in the policy and the induction that breaches of policy are handled through the disciplinary process, and explain it neutrally.
   growing:
     - Plan the year in an awareness calendar with themes per month and target audiences (all staff, engineers, support, finance, management).

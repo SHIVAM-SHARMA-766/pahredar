@@ -1,0 +1,339 @@
+id: "A.5.14"
+summary: >-
+  Control how information leaves or moves between people, systems and organisations. This covers
+  every transfer channel actually in use — email and chat, file sharing links (Google Drive,
+  Confluence exports), APIs and integrations (webhooks, SFTP, customer data imports/exports,
+  backup replication from OCI to AWS), removable media and physical documents, and verbal
+  conversations (calls, video meetings, public places). For each channel the organisation sets
+  rules tied to classification (A.5.12): what may be sent, to whom, with what protection
+  (encryption in transit, link restrictions, expiry, recipient verification), and with what record.
+  Transfers to third parties are covered by agreements — NDAs, the customer MSA and DPA, supplier
+  contracts, data transfer terms under the DPDP Act — that state responsibilities, protection
+  required, notification on incidents and return or deletion. Technical controls enforce the rules:
+  TLS everywhere, restricted external sharing in Workspace, DLP rules for Restricted data,
+  outbound email protections (SPF/DKIM/DMARC, TLS), and logging that shows what was shared with whom.
+intent: >-
+  Data leaks most often happen in transit or at the moment of sharing — an attachment sent to the
+  wrong customer, a "anyone with the link" spreadsheet, an unencrypted backup copy, a webhook
+  sending personal data to an unvetted tool, a conversation overheard on a train. Fraud such as
+  payment-diversion emails also exploits transfer channels. This control makes sure every route by
+  which information moves is known, protected in proportion to sensitivity, agreed with the other
+  party when it crosses the organisation's boundary, and traceable afterwards.
+requirements:
+  - Rules, procedures or agreements for information transfer exist for all transfer types in use — electronic (email, chat, file sharing, APIs, integrations, replication), physical media and documents, and verbal.
+  - Transfer rules are aligned with the classification scheme, specifying permitted channels and protection per level.
+  - Protection in transit is implemented — encryption (TLS 1.2+), authenticated endpoints, integrity checks — and malware protection on transferred files where relevant.
+  - Recipients are verified (correct addressee, identity checks for out-of-band requests such as bank detail changes) and access is limited to the intended people (named-account sharing, expiry).
+  - Agreements with external parties cover the transfer — responsibilities, protection required, permitted use, onward transfer, incident notification, retention and return or deletion, and applicable law (DPDP Act cross-border and processor obligations).
+  - Transfers are traceable — logs of shares, API calls and file transfers are kept for investigation and to demonstrate chain of custody where needed.
+  - Rules cover physical media in transit (couriers, tamper-evident packaging, encryption) and verbal disclosure (calls, meetings, public places, voicemail).
+  - Staff are aware of transfer rules and technical controls (DLP, sharing restrictions) back them up.
+risks:
+  - Customer personal data emailed to the wrong recipient or shared with "anyone with the link", causing a DPDP-notifiable breach (R-011).
+  - Business email compromise or a spoofed supplier email diverts a payment or extracts data.
+  - An API integration or webhook sends personal data to an unvetted third party, outside any agreement.
+  - Backup replication from OCI to AWS is unencrypted or uses long-lived keys that can be stolen.
+  - An unencrypted USB drive with a database extract is lost in transit.
+  - Sensitive incident details discussed on a call in a public place or left in voicemail.
+  - Without logs, the organisation cannot tell which customers were affected by a mis-shared file.
+  - A supplier receives data without a DPA, leaving no contractual basis to require deletion or breach notification.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Asset_management, Information_protection]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation that communicates with customers, suppliers or staff transfers information,
+    so this control cannot be excluded. Flexibility lies in which channels are covered (a company
+    that forbids removable media states that and enforces it; it does not need a courier
+    procedure) and in whether rules sit in one transfer policy or are spread across the AUP,
+    classification handling matrix and supplier agreements. Every channel actually used must be
+    covered somewhere.
+  examples:
+    - "Acceptable: an information transfer policy with a channel × classification matrix, Workspace external sharing restricted to allow-listed customer domains, DLP on Restricted labels, and DPAs with every processor."
+    - "Not acceptable: no rules beyond 'be careful', external sharing open to anyone, and customer exports routinely emailed as attachments."
+implement:
+  small:
+    - List every transfer channel in use — email, Google Chat/Slack, Drive sharing, Confluence/Jira external access, GitHub, customer import/export features, APIs and webhooks, SFTP, OCI→AWS backup replication, couriers, phone/video.
+    - Write a transfer policy with a channel × classification matrix (what is allowed, with what protection) and specific rules for customer data exports, supplier transfers and payment instructions.
+    - "Configure Google Workspace: external sharing limited to allow-listed domains or warn on external share; default link sharing = restricted; disable 'anyone with link' for Shared Drives holding Restricted data."
+    - Enforce TLS for email (MTA-STS, TLS reporting), set SPF, DKIM and DMARC p=reject, and enable Gmail's external-sender warning banner.
+    - Make sure every third party receiving personal or Confidential data has an NDA or contract with data protection terms (DPA) — check against the supplier register.
+    - Prohibit removable media by default (MDM blocks USB mass storage); allow only encrypted, inventoried devices by exception.
+    - Add verbal rules — no Restricted discussions in public places, verify callers before sharing account information, no sensitive detail in voicemail.
+  growing:
+    - Deploy Workspace DLP rules for Restricted labels and PII patterns (Aadhaar, PAN, card numbers) on Drive sharing and Gmail.
+    - Use secure transfer mechanisms for bulk data — SFTP with key auth, pre-signed URLs with short expiry, or customer-specific encrypted Object Storage buckets — instead of email.
+    - Encrypt replication end to end (OCI Vault keys, S3 SSE-KMS, TLS) and use short-lived credentials (OIDC/workload identity) for the backup pipeline.
+    - Inventory APIs and webhooks and review what data each sends to whom, approving new integrations through change management.
+    - Review Drive external sharing and OAuth integrations quarterly; revoke stale shares.
+    - Implement a call-back verification procedure for bank detail changes and urgent payment requests.
+  enterprise:
+    - Use a managed file transfer platform with encryption, recipient authentication, expiry and full audit trail.
+    - Apply rights management so protection persists after transfer.
+    - Use CASB/SSE to control data movement to unsanctioned SaaS and AI tools.
+    - Automate transfer impact assessments for cross-border transfers and maintain records of processing that include recipients.
+  examples:
+    - title: Channel × classification matrix (excerpt)
+      text: The core of the transfer policy; staff look up the channel and level.
+      code: |
+        | Channel | Internal | Confidential | Restricted |
+        |---|---|---|---|
+        | Company email (internal) | Yes | Yes | Link to Drive file, not attachment |
+        | Email to external party | Business need | NDA in place; attachment OK if encrypted PDF or Drive link to named account | Not permitted — use SFTP / customer bucket / Drive link to named account with expiry; owner approval |
+        | Google Drive share external | Named accounts | Named accounts, expiry ≤ 90 days | Allow-listed customer domains only, expiry ≤ 30 days, download disabled where possible |
+        | Chat (Google Chat/Slack) | Yes | Internal spaces only | Never paste data; reference ticket ID |
+        | API / webhook / integration | Approved integration | Approved + TLS + supplier contract | Approved + DPA + TLS + data minimisation + logged |
+        | Removable media | Not allowed | Not allowed | Encrypted IronKey only, ISMS Manager approval, logged |
+        | Courier (paper/devices) | Tracked | Tracked, sealed | Tracked, tamper-evident, device encrypted, key sent separately |
+        | Phone / video call | Yes | Verify participants | Verify identity; no public places; no voicemail detail |
+    - title: Google Workspace sharing and email hardening checks
+      text: Run quarterly; outputs are evidence.
+      code: |
+        # Files shared publicly or with anyone-with-link across the domain
+        gam all users print filelist query "visibility='anyoneWithLink' or visibility='anyoneCanFind'" \
+          fields id,title,owners.emailaddress,modifiedtime > public-links-$(date +%F).csv
+        # Files shared to external domains (not on allow-list)
+        gam report drive event change_user_access start -90d \
+          filter "visibility==shared_externally" > external-shares-90d.csv
+        # Email authentication records
+        dig +short TXT example.co | grep spf
+        dig +short TXT _dmarc.example.co
+        dig +short TXT google._domainkey.example.co | head -c 80; echo
+        curl -s https://mta-sts.example.co/.well-known/mta-sts.txt
+    - title: Encrypted, short-lived-credential backup transfer OCI → AWS
+      text: >-
+        The nightly backup job exports from OCI, encrypts with a key held in OCI Vault, and pushes to an
+        S3 bucket with SSE-KMS and Object Lock. The GitHub Actions runner assumes an AWS role via OIDC,
+        so no static keys exist.
+      code: |
+        # Assume role via OIDC (GitHub Actions)
+        - uses: aws-actions/configure-aws-credentials@v4
+          with:
+            role-to-assume: arn:aws:iam::111122223333:role/backup-writer
+            aws-region: ap-south-1
+        # Encrypt then upload with KMS
+        - run: |
+            age -r "$BACKUP_AGE_RECIPIENT" -o prod-db-$(date +%F).dump.age prod-db.dump
+            aws s3 cp prod-db-$(date +%F).dump.age s3://example-dr-backups/db/ \
+              --sse aws:kms --sse-kms-key-id alias/example-dr-backups
+            sha256sum prod-db-$(date +%F).dump.age >> transfer-manifest.txt
+        # Bucket policy denies any non-TLS request
+        {"Effect":"Deny","Principal":"*","Action":"s3:*","Resource":["arn:aws:s3:::example-dr-backups","arn:aws:s3:::example-dr-backups/*"],
+         "Condition":{"Bool":{"aws:SecureTransport":"false"}}}
+    - title: Customer data export to a customer — worked procedure
+      text: >-
+        A customer requests a full export of their tenant for migration. Support raises a ticket; the
+        customer admin's identity is confirmed via the in-app admin account (not by email alone); the
+        export is generated into a per-customer OCI bucket; a pre-authenticated request (PAR) valid for
+        72 hours is created and sent through the in-app message; the PAR is deleted after download and
+        the ticket records file hash, PAR expiry and download log line.
+      code: |
+        oci os preauth-request create --bucket-name tenant-exports --name exp-acme-2026-11-18 \
+          --object-name acme/export-2026-11-18.zip --access-type ObjectRead \
+          --time-expires $(date -u -d '+72 hours' +%Y-%m-%dT%H:%M:%SZ)
+        # after download
+        oci os preauth-request delete --bucket-name tenant-exports --par-id $PAR_ID --force
+    - title: Transfer clauses checklist for third-party agreements
+      text: Use when reviewing an NDA, MSA, DPA or supplier contract that involves data flowing either way.
+      code: |
+        [ ] Parties, purpose and data categories defined (incl. personal data under DPDP)
+        [ ] Permitted channels and minimum protection (TLS 1.2+, encryption at rest, MFA on portals)
+        [ ] Onward transfer / sub-processor rules and notification
+        [ ] Location / cross-border restrictions (customer India-residency clauses)
+        [ ] Incident notification time (e.g. ≤ 24 h to Example Co so we can meet CERT-In 6 h / DPDP duties)
+        [ ] Return or deletion at end, with certificate
+        [ ] Audit / evidence rights (SOC 2 / ISO certificate)
+        [ ] Liability, governing law, confidentiality survival
+maturity:
+  - level: 0
+    name: None
+    text: No transfer rules; data moves by whatever channel is convenient; external sharing unrestricted; no agreements for data sent to third parties.
+  - level: 1
+    name: Informal
+    text: Some habits (TLS on the app, NDAs with some partners) but no written rules, open Drive sharing, attachments used for customer data, no transfer logs reviewed.
+  - level: 2
+    name: Defined
+    text: A transfer policy covers all channels with a classification matrix; Workspace sharing restricted; email authentication in place; agreements with data protection terms cover all recipients of Confidential/Restricted data.
+  - level: 3
+    name: Managed
+    text: DLP enforces Restricted rules; bulk transfers use secure mechanisms with expiry and logs; integrations are inventoried and approved; sharing reviews run quarterly; mis-sends are handled as incidents and trended.
+  - level: 4
+    name: Optimised
+    text: Transfer controls are largely automatic (rights management, CASB, managed file transfer); data flows are mapped and continuously monitored; mis-transfer incidents are rare and fall over time.
+documents:
+  - slug: information-transfer-policy
+    mandatory: false
+    why: The rules per channel and classification level, and the requirements for transfer agreements — the auditor's yardstick.
+  - slug: information-classification-policy
+    mandatory: false
+    why: Transfer rules depend on classification levels; the auditor checks consistency.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: Sets everyday behaviour for email, chat, file sharing and AI tools that underpins the transfer rules.
+  - slug: risk-register
+    mandatory: true
+    why: Transfer-related risks (R-011 support data exports) should be linked to this control and its treatments.
+evidence:
+  - id: transfer-policy
+    name: Information transfer policy and procedures
+    type: document
+    good: Covers all channels in use (email, chat, file sharing, APIs/integrations, replication, removable media, couriers, verbal) with rules per classification, protection requirements, recipient verification and record-keeping; approved and current.
+    collect:
+      - Export the current policy and related procedures (customer export, supplier data transfer, payment verification).
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      ISMS-DOC-25 Information Transfer Policy v1.2 — approved CEO 2026-07-01
+      Annex A channel matrix; Annex B customer export procedure; Annex C payment instruction call-back.
+  - id: sharing-config
+    name: Google Workspace sharing and DLP configuration
+    type: config
+    good: External sharing restricted (allow-list or warn), default link sharing restricted, DLP rules on Restricted label and PII detectors for Drive and Gmail, external-sender banner on.
+    collect:
+      - Screenshot Admin console sharing settings and DLP rules with date.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      Drive sharing: external sharing = allow-listed domains only (14 customer domains) for OU /Support;
+        warn on external share for OU /Engineering; link sharing default = Restricted
+      DLP: "Restricted external share" (block), "India PII — Aadhaar/PAN" (warn, alert ISMS Mgr), "Card numbers" (block)
+      Gmail: external sender warning ON; attachments with PII detector → quarantine for review
+  - id: external-share-review
+    name: External sharing and public link review
+    type: report
+    good: Quarterly report of public links and external shares, each reviewed, with stale or inappropriate shares revoked and owners contacted.
+    collect:
+      - Run the gam queries; record decisions.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q4 2026: public links 3 (all marketing assets, Public — OK); external shares 128 (to 19 domains);
+      revoked 11 (expired projects), 1 escalated (support CSV with end-user emails shared to personal gmail → INC-2026-044 assessment)
+  - id: email-security
+    name: Email transfer security records
+    type: config
+    good: SPF, DKIM, DMARC at p=reject, MTA-STS enforce, TLS-RPT; DMARC aggregate reports reviewed; spoofing attempts visible.
+    collect:
+      - Run DNS checks; export DMARC report summary.
+    commands:
+      - title: Check email authentication records
+        text: Save output with date.
+        code: |
+          for r in example.co _dmarc.example.co _mta-sts.example.co _smtp._tls.example.co; do
+            echo "== $r"; dig +short TXT $r; done
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      == example.co        "v=spf1 include:_spf.google.com -all"
+      == _dmarc.example.co "v=DMARC1; p=reject; rua=mailto:dmarc@example.co; adkim=s; aspf=s"
+      == _mta-sts.example.co "v=STSv1; id=20260301"
+      DMARC Nov 2026: 18,240 msgs pass; 312 fail (spoof attempts from 4 IPs) — rejected.
+  - id: agreements
+    name: Transfer agreements with third parties
+    type: document
+    good: Every customer, processor and partner receiving or sending Confidential/Restricted data has an NDA, MSA/DPA or supplier contract with transfer and data protection terms; the supplier register links to them.
+    collect:
+      - Export the list of third parties receiving data and the agreement reference for each; sample 3 agreements for the clauses checklist.
+    frequency: annual
+    owner: CEO (contracts) with ISMS Manager
+    retention: Contract term plus 8 years
+    sample: |
+      | Party | Data | Agreement | DPA | Incident notice | Deletion |
+      |---|---|---|---|---|---|
+      | Customer Acme (MSA) | Tenant data | MSA-2025-031 | Yes | 24 h | 30 days post-term |
+      | AWS (DR backups) | Encrypted backups | AWS Customer Agreement + DPA | Yes | Per AWS DPA | On request |
+      | PagerDuty | Staff contacts, alert text | Subscription + DPA | Yes | Per DPA | On termination |
+      | Payroll provider | Employee PII | Services agreement + DPA | Yes | 24 h | 90 days |
+  - id: integration-inventory
+    name: API and integration transfer inventory
+    type: record
+    good: Lists every integration, webhook and data feed with destination, data sent, classification, protection, agreement and approver; reviewed at least annually.
+    collect:
+      - Export the integrations tab of the asset inventory; compare with GitHub/Workspace/OCI integration lists.
+    frequency: annual
+    owner: Head of Engineering
+    retention: 3 years
+    sample: |
+      | Integration | Destination | Data | Class | Protection | Agreement |
+      |---|---|---|---|---|---|
+      | Backup replication | AWS S3 ap-south-1 | DB dumps | Restricted | age + SSE-KMS, OIDC role | AWS DPA |
+      | PagerDuty Events API | PagerDuty US | Alert titles (no PII) | Internal | TLS, routing key in vault | PD DPA |
+      | Customer webhooks | Customer endpoints | Event payloads (tenant data) | Restricted | TLS 1.2+, HMAC signature | Customer MSA |
+  - id: transfer-logs
+    name: Transfer logs and mis-send incident records
+    type: log
+    good: Logs of shares, exports and file transfers are retained (≥180 days in India) and mis-sends are recorded as incidents with impact assessment and notification decisions.
+    collect:
+      - Export Drive audit log for a sample week; export incident records of category "mis-transfer".
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years (incidents); 365 days (logs)
+    sample: |
+      2026-11-18T09:12:44Z drive change_user_access actor=support4@ doc="acme-export-2026-11.csv" target=ops@acme.example visibility=shared_externally
+      2026-11-18T09:15:02Z oci os preauth-request create bucket=tenant-exports name=exp-acme-2026-11-18 expires=2026-11-21T09:15Z
+      INC-2026-044 (2026-11-26) Support CSV with 214 end-user emails shared to personal gmail of a customer contact —
+        revoked in 40 min, recipient deletion confirmed, DPDP assessment: notified customer (controller) same day.
+audit:
+  questions:
+    - What channels does information leave the company through? Show me the rules for each.
+    - How is customer personal data sent to a customer or supplier? Walk me through the last customer export.
+    - What prevents someone sharing a Restricted file with "anyone with the link"?
+    - How is backup data protected on its way from OCI to AWS?
+    - Which third parties receive personal data, and where are the agreements? Do they include incident notification and deletion?
+    - How do you protect against spoofed emails and payment-diversion fraud?
+    - Are USB drives allowed? How is that enforced?
+    - What happened the last time information was sent to the wrong person?
+    - How do you verify a caller who asks for account information?
+  inspect:
+    - Transfer policy and channel matrix.
+    - Workspace sharing and DLP settings; recent external share review.
+    - DNS email authentication records and DMARC reports.
+    - Backup pipeline configuration and bucket policy.
+    - Agreements (NDA, MSA/DPA, supplier contracts) for a sample of parties.
+    - Incident records for mis-sends.
+  sampling: >-
+    The auditor samples 3–5 actual transfers (a customer export ticket, an external Drive share, a
+    supplier data feed, the backup replication) and checks each against the policy; samples 3–5
+    third parties from the supplier register for agreements with transfer terms; and may ask staff
+    how they would send a Restricted file externally.
+  nonconformities:
+    major:
+      - No rules or agreements for transferring personal or confidential data to third parties, with evidence of uncontrolled transfers (e.g. customer data shared publicly).
+    minor:
+      - A channel in use (APIs/webhooks, chat, removable media) not covered by rules.
+      - External sharing settings inconsistent with the policy (anyone-with-link allowed for Restricted data).
+      - Agreements missing data protection or incident notification terms for some recipients.
+      - Mis-send events not recorded or assessed.
+  tips:
+    - Show the customer export procedure end to end with the PAR expiry and deletion — it demonstrates protection, verification and logging in one example.
+    - DMARC at p=reject with reports is quick, cheap evidence for email transfer integrity.
+    - Map the transfer channels to the supplier register so every recipient has an agreement.
+pitfalls:
+  - Writing email rules but forgetting APIs, webhooks, replication and SaaS integrations, which move far more data.
+  - Leaving Workspace external sharing wide open because restricting it "breaks collaboration" — use allow-lists and warnings instead.
+  - Long-lived cloud access keys in backup or transfer scripts.
+  - Relying on password-protected ZIPs with the password in the same email.
+  - No verbal rules, despite support handling phone calls about accounts.
+  - Agreements without deletion or incident notification terms, leaving no lever when something goes wrong.
+related: ["A.5.10", "A.5.12", "A.5.13", "A.5.19", "A.5.20", "A.5.31", "A.5.34", "A.6.6", "A.6.7", "A.7.10", "A.8.12", "A.8.20", "A.8.21", "A.8.24"]
+mappings:
+  soc2: ["CC6.7", "C1.1"]
+  nist-csf: ["PR.DS-02", "PR.DS-01", "GV.SC-05"]
+  nist-800-53: ["AC-04", "SC-08", "CA-03", "PS-06", "MP-05"]
+  iso-27701: ["6.10.2.1", "6.10.2.2"]
+  cis: ["3.10", "3.13", "9.5"]
+pahredar:
+  - feature: Endpoint scanner
+    provides: Checks TLS configuration, security headers and DNS (including email authentication records) on public endpoints, evidencing that transfer channels are protected.
+    path: /scan
+  - feature: Clients → Accounts & assets
+    provides: Records APIs and integrations with owners and relations, supporting the integration transfer inventory.
+    path: /clients

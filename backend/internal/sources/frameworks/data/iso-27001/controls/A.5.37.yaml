@@ -1,0 +1,279 @@
+id: "A.5.37"
+summary: >-
+  Write down how the important operational activities on information processing facilities are
+  done, and make those procedures available to everyone who needs them. For a cloud SaaS company
+  these are runbooks: deploying and rolling back releases, provisioning and removing access,
+  backup and restore (including a full production database restore), failover to the DR site,
+  certificate and secret rotation, patching, scaling, log retention checks, on-call incident
+  first steps, onboarding a new customer tenant and deleting one on exit. Good runbooks name an
+  owner, list prerequisites and permissions, give exact commands and expected outputs, include
+  verification and rollback steps, say whom to escalate to, and are reviewed — ideally by having
+  someone other than the author execute them. They live in a controlled place (wiki or repo)
+  that is still reachable during an outage, are listed in an index, and are kept in step with
+  automation so the document and the pipeline do not disagree.
+intent: >-
+  Operations done from memory are inconsistent, fail under stress and depend on a few people.
+  When the one engineer who knows how to restore the database is on leave during a ransomware
+  event (R-013), the outage gets longer and mistakes get likelier. Documented, tested procedures
+  make operations repeatable, allow safe delegation and on-call rotation, reduce errors during
+  incidents and give auditors confidence that the control environment does not live in
+  someone's head.
+requirements:
+  - Operating procedures exist for the activities that affect the security and availability of information processing — at minimum deployment and change, backup and restore, access provisioning and removal, incident first response, monitoring and log handling, and system start/stop/recovery.
+  - Each procedure states its owner, scope, prerequisites and permissions, detailed steps, expected results, verification, error handling and escalation, and rollback where relevant.
+  - Procedures are controlled documents — versioned, approved, reviewed periodically and after changes or incidents.
+  - Procedures are available to the people who need them, including during outages of the primary documentation platform.
+  - Procedures are kept consistent with automation (scripts, pipelines) and are tested by being exercised.
+risks:
+  - Only the SRE lead knows how to restore or fail over; their absence during an incident extends the outage (R-013).
+  - A runbook out of date with the current architecture leads an on-call engineer to restore into the wrong compartment or overwrite good data.
+  - Runbooks are in Confluence, which is unreachable during an SSO outage — exactly when they are needed.
+  - Access is provisioned inconsistently because there is no procedure, leading to excessive privileges.
+  - Undocumented manual steps in deployments cause outages when done by a new engineer.
+  - Runbooks contain embedded secrets or credentials.
+attributes:
+  control_type: [Preventive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect, Recover]
+  capabilities: [Asset_management, Physical_security, System_and_network_security, Application_security, Secure_configuration, Identity_and_access_management, Threat_and_vulnerability_management, Continuity, Information_security_event_management]
+  domains: [Governance_and_Ecosystem, Protection, Defence]
+applicability:
+  exclusion: rare
+  notes: >-
+    Any organisation operating its own information processing — even purely on cloud and SaaS —
+    has operations that need documented procedures. Exclusion is only conceivable for an
+    organisation that outsources all operations to a managed service provider, and even then
+    procedures for interacting with the provider (requesting changes, access, restores) are
+    needed. The depth is a choice: procedures can be short checklists for skilled staff, with
+    more detail where the task is rare, risky or done under stress.
+  examples:
+    - "Acceptable: a runbook index of 20–30 procedures in the ops repo, each with owner and review date, exported weekly to an offline bundle; restore runbook exercised quarterly by a different engineer."
+    - "Unacceptable justification: 'Not applicable — everything is automated in CI'. The pipeline is itself a procedure but recovery, access, break-glass and incident steps still need documenting."
+implement:
+  small:
+    - List the operational activities that matter for security and availability and turn the top 10 into runbooks — start with production DB restore, deploy/rollback, access provisioning/removal, incident first response and secret rotation.
+    - Use one runbook template (purpose, owner, when to use, prerequisites, permissions, steps with commands and expected output, verification, rollback, escalation, last tested).
+    - Keep runbooks as Markdown in a private ops repo next to the code, with CODEOWNERS approval for changes.
+    - Make an offline copy (weekly export to an encrypted bundle on on-call laptops and a break-glass location) so runbooks are available during SSO or Confluence outages.
+    - Have someone other than the author execute each critical runbook in staging and correct it.
+  growing:
+    - Build a runbook index with owner, location, criticality, last review and last test date; review dates enforced from the index.
+    - Link alerts to runbooks — every PagerDuty alert carries a runbook URL.
+    - Convert repeated runbook steps to scripts or pipeline jobs while keeping the runbook as the decision guide.
+    - Update runbooks as an action from every postmortem and every significant change.
+    - Exercise critical runbooks on a calendar (restore quarterly, failover yearly) and record results.
+  enterprise:
+    - Use runbook automation platforms with approvals, audit trail and parameterised execution.
+    - Maintain standard operating procedures per service team with central quality review.
+    - Integrate procedures with ITSM change, request and incident workflows and measure procedure adherence.
+  examples:
+    - title: Runbook template
+      text: Every runbook follows the same skeleton so on-call engineers know where to look.
+      code: |
+        # RB-07 Production database restore (point in time)
+        Owner: SRE lead · Approver: CTO · Criticality: Critical · Last reviewed: 2026-10-02 · Last tested: 2026-09-18 (Head of Eng)
+        When to use:   data corruption, accidental delete, ransomware; NOT for single-row fixes (use RB-12)
+        Prerequisites: incident declared (SEV-1/2), CTO approval for prod restore, break-glass role "db-restore"
+        Steps:         1..n with exact commands and expected output
+        Verify:        row counts, checksum table, smoke tests, customer-facing health check
+        Rollback:      keep the damaged database stopped (hold=true); switch the Vault connection secret back
+        Escalate:      SRE lead -> CTO -> OCI support (SR severity 1)
+        Records:       incident ticket, restore log, timings vs RTO 8 h / RPO 1 h (in-region)
+    - title: Linking PagerDuty alerts to runbooks
+      text: The alert body carries the runbook link so the responder opens the right procedure immediately.
+      code: |
+        # OCI Monitoring alarm on core-db storage, routed to PagerDuty through a Notifications topic
+        oci monitoring alarm create --compartment-id "$PROD_COMPARTMENT_OCID" \
+          --display-name "AdbStorageUtilizationHigh core-db" \
+          --metric-compartment-id "$PROD_COMPARTMENT_OCID" --namespace oci_autonomous_database \
+          --query-text 'StorageUtilization[5m]{resourceName = "core-db"}.max() > 85' \
+          --pending-duration PT10M --severity CRITICAL \
+          --destinations '["'"$PAGERDUTY_TOPIC_OCID"'"]' --is-enabled true \
+          --body "core-db storage above 85% for 10 min. Runbook: https://github.com/example-co/ops/blob/main/runbooks/RB-09-adb-capacity.md"
+    - title: Offline runbook bundle for outages
+      text: A weekly job exports the runbook repo to an encrypted archive in the DR account, so runbooks survive a GitHub, Google or OCI outage.
+      code: |
+        git -C ops archive --format=tar.gz -o runbooks-$(date +%F).tgz HEAD runbooks/
+        age -r $(cat oncall-recipients.txt | tr '\n' ' ' | sed 's/ $//;s/ / -r /g') -o runbooks-$(date +%F).tgz.age runbooks-$(date +%F).tgz
+        aws s3 cp runbooks-$(date +%F).tgz.age s3://example-dr-runbooks/ --profile dr --region ap-south-1
+    - title: Runbook review and test calendar
+      text: Review on a cycle; test the critical ones by execution, not reading.
+      code: |
+        | Runbook | Criticality | Review | Test method | Tested by (not author) | Frequency |
+        |---------|-------------|--------|-------------|------------------------|-----------|
+        | RB-07 Prod DB restore | Critical | 6-monthly | Full restore to isolated compartment | Rotating SRE / Head of Eng | Quarterly |
+        | RB-08 DR failover to AWS | Critical | 6-monthly | Game day | CTO + SRE | Yearly |
+        | RB-03 Joiner access | High | Yearly | Next real joiner, observed | HR manager | Per-event |
+        | RB-01 Deploy / rollback | High | Yearly | Rollback drill in staging | On-call engineer | Quarterly |
+maturity:
+  - level: 0
+    name: None
+    text: Operations are done from memory; nothing is written down.
+  - level: 1
+    name: Informal
+    text: Some notes and README files exist, scattered and unowned; key procedures depend on one person.
+  - level: 2
+    name: Defined
+    text: Critical operations have runbooks on a template in a controlled location, listed in an index with owners and review dates.
+  - level: 3
+    name: Managed
+    text: Runbooks are tested by execution on a calendar, linked from alerts, updated after incidents and changes, and available offline.
+  - level: 4
+    name: Optimised
+    text: Routine procedures are automated with audit trails, runbook use and time-to-recover are measured, and documentation is generated or validated from the automation.
+documents:
+  - slug: operating-procedures-index
+    mandatory: false
+    why: The index of runbooks with owner, location and review/test dates, plus a full sample runbook — the auditor samples from it.
+  - slug: document-control-procedure
+    mandatory: false
+    why: Runbooks are controlled documents; the procedure defines how they are approved, versioned and reviewed.
+  - slug: incident-response-plan
+    mandatory: false
+    why: Incident first-response steps and escalation are the most-used operating procedures and must be consistent with the runbooks.
+  - slug: business-continuity-plan
+    mandatory: false
+    why: Recovery and failover runbooks implement the continuity plan's RTO and RPO.
+  - slug: user-access-procedure
+    mandatory: false
+    why: Provisioning and deprovisioning is an operating procedure the auditor commonly samples.
+evidence:
+  - id: runbook-index
+    name: Runbook index
+    type: record
+    good: Lists all operating procedures with ID, owner, criticality, location, last review and last test; no critical runbook overdue for review or test.
+    collect:
+      - Export the index.
+      - Pick 3 entries and open the runbooks.
+    frequency: quarterly
+    owner: SRE lead
+    retention: Current plus history (repo)
+    sample: |
+      | ID | Runbook | Owner | Crit | Last review | Last test |
+      |---|---|---|---|---|---|
+      | RB-01 | Deploy and rollback ExampleCloud | Head of Eng | High | 2026-08-12 | 2026-11-20 |
+      | RB-07 | Production DB restore | SRE lead | Critical | 2026-10-02 | 2026-09-18 |
+      | RB-08 | DR failover to AWS | SRE lead | Critical | 2026-06-30 | 2026-07-24 |
+  - id: runbook-sample
+    name: Sample runbooks with version history
+    type: document
+    good: Sampled runbooks follow the template with exact commands, verification, rollback and escalation; version history shows approvals and updates after changes or incidents; no secrets embedded.
+    collect:
+      - Export 2–3 runbooks with git log.
+    commands:
+      - title: Runbook history and secret check
+        text: Shows change history and checks for embedded secrets.
+        code: |
+          git -C ops log --format='%h %ad %an %s' --date=short -- runbooks/RB-07-db-restore.md
+          gitleaks detect --source ops/runbooks --no-git -v
+    frequency: per-event
+    owner: Runbook owners
+    retention: Life of runbook plus 3 years
+    sample: |
+      c71b0e2 2026-10-02 SRE lead  RB-07 v3.2 — Part B: import nightly Data Pump DR copy from AWS S3; ADB subnet/NSG names fixed (PR #301, approved CTO)
+      9a2d4f1 2026-07-28 SRE lead  RB-07 v3.1 — postmortem INC-2026-031 action: check ADB backups first; switch connection via Vault secret
+      gitleaks: no leaks found
+  - id: restore-test
+    name: Runbook execution test records
+    type: report
+    good: Records of critical runbooks executed by someone other than the author, with timings against RTO/RPO, deviations found and runbook corrections made.
+    collect:
+      - Test tickets for the last two restore tests and the last failover exercise.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      ISMS-546 RB-07 restore test 2026-09-18 — executed by Head of Eng (author: SRE lead)
+      core-db clone from backup timestamp 2026-09-18 05:58 IST into compartment example-prod-restore: 3 h 05 m (RTO 8 h ✔), data loss window 6 min (RPO 1 h ✔)
+      Deviations: step 4 referenced old private-endpoint subnet/NSG names -> runbook v3.2 fixed
+  - id: alert-runbook-links
+    name: Alerts linked to runbooks
+    type: config
+    good: Critical alerts carry a runbook URL; a report shows the percentage of paging alerts with a valid link.
+    collect:
+      - Export alert rules and OCI Monitoring alarms and count those carrying a runbook link (runbook_url annotation or alarm body).
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      Paging alert rules: 38 — with runbook link: 36 (95%); missing: ObjectStorageQuotaWarn, CertExpiry14d -> ISMS-575
+  - id: offline-availability
+    name: Offline availability of runbooks
+    type: log
+    good: The offline bundle job runs weekly and on-call engineers can open the latest bundle without SSO; verified in the last exercise.
+    collect:
+      - Job history and the latest object in the DR bucket; note from the last game day.
+    frequency: weekly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      2026-12-07 02:00 runbook-bundle OK -> s3://example-dr-runbooks/runbooks-2026-12-07.tgz.age (412 KB)
+      Game day 2026-07-24: SSO disabled scenario — on-call opened bundle in 4 min ✔
+  - id: postmortem-updates
+    name: Runbook updates from postmortems and changes
+    type: ticket
+    good: Postmortem actions and significant changes show the runbooks updated, with links to the runbook commit.
+    collect:
+      - Filter postmortem action tickets labelled runbook.
+    frequency: per-event
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      PM-11 (INC-2026-031) action 3: "RB-07 check backups before restore; replace stale wallet step" -> commit 9a2d4f1, Done 2026-07-28
+      CHG-2026-118 new OIDC provider: RB-03, RB-04 updated -> PR #296, Done 2026-08-10
+audit:
+  questions:
+    - Which operational activities have documented procedures, and how did you decide which need one?
+    - Where are your runbooks kept, and how would an on-call engineer reach them if Google SSO or Confluence were down?
+    - Show me the procedure for restoring the production database. When was it last executed, by whom, and how long did it take?
+    - How do you make sure runbooks match the current systems?
+    - Who reviews and approves runbook changes?
+    - How do new engineers learn the procedures?
+    - Are any procedures dependent on one person?
+    - How do alerts point responders to the right procedure?
+  inspect:
+    - Runbook index.
+    - Two or three sample runbooks with history.
+    - Restore and failover test records.
+    - Alert rules with runbook links.
+    - Offline bundle evidence.
+  sampling: >-
+    The auditor normally samples 3–5 runbooks from the index, with at least one recovery
+    procedure, one access procedure and one change/deploy procedure, checks they are current and
+    approved, and asks for evidence that the recovery runbook was actually executed. Often they
+    ask an on-call engineer (not the owner) to find and walk through a runbook.
+  nonconformities:
+    major:
+      - No documented procedures for critical operations such as backup restore or access management, with clear dependency on individuals.
+      - A documented recovery procedure that has never been executed and fails when tried during the audit or an incident.
+    minor:
+      - Runbooks out of date with the current architecture.
+      - No index or review dates; reviews overdue.
+      - Runbooks unavailable during outages of the primary tool.
+      - Secrets embedded in runbooks.
+  tips:
+    - Ask a junior engineer to walk the auditor through a runbook — it shows the procedure is usable, not just written.
+    - Evidence of execution (timings, deviations found, fixes made) is worth more than a perfect document.
+    - Keep runbooks near the code so changes and runbook updates go through the same pull request.
+pitfalls:
+  - Writing procedures so general ("restore the database from backup") that they do not help under stress.
+  - Storing runbooks only in the system they help recover.
+  - Never testing — the first execution is during a real incident.
+  - Letting automation and documentation diverge.
+  - Writing 80 runbooks nobody maintains rather than 20 that are tested.
+related: ["7.5", "8.1", "A.5.18", "A.5.26", "A.5.29", "A.5.30", "A.5.36", "A.8.13", "A.8.14", "A.8.32"]
+mappings:
+  nist-800-53: ["SA-05", "CP-10", "IR-08", "CM-09"]
+  cis: ["11.1", "11.5"]
+  soc2: ["CC5.3", "CC7.4", "A1.3"]
+  nist-csf: ["GV.PO-01", "RC.RP-01"]
+pahredar:
+  - feature: Incidents
+    provides: Grouped alerts with acknowledge/resolve and escalation, giving the place where runbook-driven responses are tracked and timed.
+    path: /incidents
+  - feature: Data sync
+    provides: Source freshness, runs and failures — an operational status view that runbooks for data pipelines can reference when checking recovery.
+    path: /sync
+  - feature: Standards library
+    provides: The operating procedures index template with a full production database restore runbook sample.
+    path: /compliance

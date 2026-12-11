@@ -1,0 +1,295 @@
+id: "A.5.25"
+summary: >-
+  Look at every reported or detected security event and decide, quickly and
+  consistently, whether it is an information security incident and how
+  serious it is. An event is anything observed that might matter for security
+  (a failed login burst, a scanner alert, a lost laptop report); an incident
+  is an event, or a series of them, that has harmed or is likely to harm
+  confidentiality, integrity or availability. Triage uses written criteria
+  and a severity matrix (SEV-1 to SEV-4 at Example Co) so that the same facts
+  always lead to the same decision, the right people are paged, and
+  regulatory triggers — CERT-In reportable categories with their 6-hour
+  clock, DPDP personal data breaches, customer contract duties — are
+  recognised at the triage step rather than discovered later.
+intent: >-
+  Most alerts are noise, and a team that treats every alert as a crisis burns
+  out while one that dismisses too much misses the real attack. Consistent
+  assessment puts effort where the harm is, starts regulatory clocks at the
+  right moment and creates a record of every decision — including the
+  decision that something was not an incident — that can be revisited if new
+  facts appear.
+requirements:
+  - Written definitions of event and incident, and criteria for deciding when an event becomes an incident, known to everyone who triages.
+  - A severity (or priority) scheme with criteria based on impact on information, customers, operations and legal duties, with examples for each level and the response expectations each level triggers.
+  - A defined triage step for every event from every source (monitoring alerts, staff reports, customer reports, supplier notices, researchers) with a named person accountable for the decision.
+  - A check at triage for regulatory and contractual triggers — CERT-In reportable categories, personal data involvement (DPDP), customer notification clauses — with the clock start time recorded.
+  - A record of each assessment and decision, including events closed as not-an-incident, with the reason.
+  - Re-assessment of severity as facts change (escalate or de-escalate) and a record of each change.
+risks:
+  - A real intrusion is closed as a false positive because the triager had no criteria and was tired at 3 a.m.
+  - Severity is set by gut feel, so similar incidents get very different responses and management cannot compare trends.
+  - The CERT-In clock is started late (at confirmation of root cause instead of when the incident was noticed), and the report is filed after the deadline.
+  - A personal data breach is handled as a pure technical outage, and DPDP notification is never considered.
+  - Events are dismissed without a record, so a pattern (the same IP probing for weeks) is never noticed.
+  - Everything is called SEV-1, leading to alert fatigue and leadership ignoring real emergencies.
+attributes:
+  control_type: [Detective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Detect, Respond]
+  capabilities: [Information_security_event_management]
+  domains: [Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation that receives security events — and every organisation
+    does — must assess them, so this control is always applicable. The
+    flexibility is in who triages (on-call engineer, managed SOC, IT
+    generalist) and how much is automated. Small companies can do this with
+    one triage checklist in the incident ticket template.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — events are handled by our MSSP.' The MSSP performs triage for you; you must still define criteria, receive the decisions and own the regulatory assessment."
+    - "Acceptable tailoring: a 15-person firm uses a single triage checklist in Jira and a 4-level severity table on one page."
+implement:
+  small:
+    - Put the event-versus-incident definition and the severity matrix (SEV-1 to SEV-4) at the top of the incident response plan and in the Jira incident template.
+    - 'Route every source into one queue — PagerDuty for alerts, security@ and #security-report for people — and make the on-call engineer the triager.'
+    - Add a mandatory triage checklist to the ticket — what happened, systems, data involved, personal data yes/no, CERT-In category yes/no, customers affected, severity and reason, time noticed.
+    - Close non-incidents with a one-line reason ("false positive — known scanner from our pen tester, ticket ISMS-580") rather than deleting the alert.
+    - Escalate to the ISMS Manager whenever personal data or a CERT-In category might be involved — let the specialist decide, not the triager alone.
+  growing:
+    - Tune alert rules from triage outcomes; track the false-positive rate per rule and retire or fix noisy ones monthly.
+    - Add enrichment to alerts (asset owner and criticality from the inventory, user's role, geolocation, threat-intel match) so the triager sees impact without searching.
+    - Review all SEV-3/4 and "not an incident" decisions weekly as a second pair of eyes; sample 10% for quality.
+    - Define automatic severity floors (e.g. any confirmed access to production customer data is at least SEV-2).
+  enterprise:
+    - Run a SOC with tiered triage (L1 analysts, L2 investigators) and SLAs per severity, using SIEM correlation and SOAR enrichment.
+    - Use a formal classification taxonomy (e.g. aligned with ENISA or VERIS) to support trend analysis across business units.
+    - Maintain a regulatory decision matrix owned by legal for all jurisdictions, with automatic prompts in the incident tool.
+  examples:
+    - title: Event or incident — the test Example Co uses
+      text: >-
+        An event becomes an incident when any one of these is true or reasonably suspected —
+        (1) someone gained access they should not have, (2) information was disclosed, altered or
+        destroyed without authorisation, (3) a service that customers rely on is degraded beyond
+        SLA because of a security cause, (4) a security control failed in a way that left assets
+        exposed (e.g. backups not running, logging stopped), or (5) the event falls into a CERT-In
+        reportable category. If unsure after 30 minutes of triage, treat it as an incident at SEV-3
+        and keep investigating — it is cheap to downgrade and expensive to discover late.
+    - title: Severity matrix with examples
+      code: |
+        | Sev   | Criteria (any one)                                                | Examples at Example Co                                    | Page / response            | Updates     |
+        |-------|-------------------------------------------------------------------|----------------------------------------------------------|----------------------------|-------------|
+        | SEV-1 | Confirmed breach of customer/personal data; prod down or untrusted | Ransomware on prod; DB exfiltration; full API outage    | IC + CTO + CEO now; ack ≤ 15 min | 30 min  |
+        |       | for many customers; attacker active with admin rights              | from attack; Workspace super-admin compromised          |                            |             |
+        | SEV-2 | Likely access to sensitive data; single customer affected; key     | Leaked prod secret in GitHub; staff account takeover;   | IC + SRE lead; ack ≤ 30 min | 60 min     |
+        |       | control down; CERT-In reportable with limited impact                | DDoS degrading API; customer export shared externally   |                            |             |
+        | SEV-3 | Contained incident, no evidence of data access; internal impact     | Lost encrypted laptop; SSH opened to internet briefly;  | On-call in hours; ack ≤ 4 h | Daily      |
+        |       |                                                                     | phishing click without credential entry                 |                            |             |
+        | SEV-4 | Policy violation or weakness with negligible impact                 | Shared password in Slack DM (rotated); log gap 1 day    | Ticket; next working day    | At closure |
+    - title: CERT-In reportable categories — triage prompt
+      text: >-
+        The CERT-In directions of April 2022 list roughly twenty incident types that must be reported
+        within 6 hours of being noticed. The list below is a paraphrased triage prompt, not the legal
+        text — check the current directions on the CERT-In website and confirm with counsel.
+      code: |
+        Does the event involve any of these? (if yes → tick "CERT-In reportable", record time noticed)
+        [ ] Targeted scanning/probing of critical networks or systems
+        [ ] Compromise of critical systems or information
+        [ ] Unauthorised access to IT systems or data
+        [ ] Website defacement or intrusion, including malicious code injection
+        [ ] Malicious code — virus, worm, trojan, bots, spyware, ransomware, cryptominers
+        [ ] Attacks on servers (database, mail, DNS) or network devices (routers)
+        [ ] Identity theft, spoofing or phishing attacks
+        [ ] Denial of service / distributed denial of service
+        [ ] Attacks on critical infrastructure, SCADA/OT or wireless networks
+        [ ] Attacks on applications (e-governance, e-commerce, etc.)
+        [ ] Data breach or data leak
+        [ ] Attacks on IoT devices, digital payment systems, mobile apps or fake mobile apps
+        [ ] Unauthorised access to social media accounts
+        [ ] Attacks or suspicious activity affecting cloud systems, servers, software or applications
+        [ ] Attacks affecting Big Data, blockchain, virtual assets/exchanges/wallets, robotics,
+            3D/4D printing, additive manufacturing, drones, or AI/ML systems
+        Clock: 6 hours from when the incident was NOTICED or brought to our notice.
+    - title: Worked triage — three events on one morning
+      code: |
+        08:02 Alert "200 failed logins on /api/login from 3 IPs" → enrichment: IPs on threat-intel
+              list, no successful logins, rate limiter engaged → EVENT, not incident. Reason recorded;
+              IPs blocked at WAF. (Pattern review: 3rd day in a row → raise R-019 review.)
+        08:40 Support: "customer says they received another customer's invoice PDF" → personal and
+              customer data disclosed to wrong party → INCIDENT, SEV-2; DPDP assessment opened;
+              customer contract clause checked (24 h notice). Clock start 08:40.
+        09:15 Pahredar /scan: "TLS certificate on status.example.com expires in 5 days" → EVENT,
+              routed to change ticket; not an incident (no harm yet).
+    - title: Pull last month's triage decisions for review
+      code: |
+        # Jira: all security events and incidents created last month with their outcome
+        curl -s -u "$JIRA_USER:$JIRA_TOKEN" -G "https://example-co.atlassian.net/rest/api/3/search" \
+          --data-urlencode 'jql=project=SEC AND created >= startOfMonth(-1) AND created < startOfMonth()' \
+          --data-urlencode 'fields=key,summary,customfield_severity,customfield_triage_outcome,created' \
+          | jq -r '.issues[] | [.key, .fields.customfield_triage_outcome, .fields.customfield_severity, .fields.summary] | @tsv'
+maturity:
+  - level: 0
+    name: None
+    text: Alerts and reports are handled ad hoc; nobody decides formally whether something is an incident.
+  - level: 1
+    name: Informal
+    text: Engineers use judgement; severity is gut feel; non-incidents are not recorded and regulatory triggers are not checked at triage.
+  - level: 2
+    name: Defined
+    text: Written event/incident definitions, a severity matrix with examples and a triage checklist including CERT-In and DPDP prompts; decisions are recorded in tickets.
+  - level: 3
+    name: Managed
+    text: All sources feed one queue, decisions are peer-reviewed weekly, severity changes are tracked, false-positive rates are measured and alert rules tuned from triage outcomes.
+  - level: 4
+    name: Optimised
+    text: Alerts arrive enriched with asset criticality and threat intelligence, severity floors are applied automatically, and triage accuracy and time-to-triage are trended and improved.
+documents:
+  - slug: incident-response-plan
+    mandatory: false
+    why: Contains the event/incident definitions, the severity matrix with examples, the triage checklist and the regulatory trigger table that the auditor will test decisions against.
+  - slug: incident-register
+    mandatory: false
+    why: Shows each incident's assessed severity, CERT-In and DPDP decisions, and severity changes — the record of assessments made.
+  - slug: asset-inventory
+    mandatory: false
+    why: Asset criticality and ownership from the inventory feed the impact part of the severity decision.
+evidence:
+  - id: criteria
+    name: Event/incident definitions and severity matrix
+    type: document
+    good: >-
+      Clear definitions, 3–5 severity levels with criteria and concrete examples, response time and
+      update cadence per level, regulatory triggers listed, and the same levels used in PagerDuty,
+      Jira and the Communication Plan.
+    collect:
+      - Export the severity section of the incident response plan.
+      - Screenshot the matching severity field in Jira and priorities in PagerDuty.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions
+    sample: |
+      IRP §4 Severity matrix v2.1 — SEV-1..SEV-4; PagerDuty priorities P1..P4 mapped 1:1;
+      Jira field "Severity" values SEV-1..SEV-4 (required at triage).
+  - id: triage-records
+    name: Triage records for events and incidents
+    type: ticket
+    good: >-
+      Every event from every source has a ticket with time received, triager, facts, decision
+      (incident or not), severity with reason, personal-data and CERT-In checks, and time noticed —
+      including events closed as not an incident.
+    collect:
+      - Export all SEC project tickets for the period with triage outcome and severity.
+      - Select a sample and read the reasoning.
+    frequency: continuous
+    owner: SRE lead
+    retention: 3 years (incidents); 1 year (non-incident events)
+    sample: |
+      | Ticket | Source | Decision | Sev | PD? | CERT-In? | Reason |
+      |---|---|---|---|---|---|---|
+      | SEC-412 | PagerDuty WAF | Event | — | No | No | Blocked scanner, no success |
+      | SEC-418 | Support | Incident INC-2026-002 | SEV-2 | Yes | Yes (data leak) | Export link shared externally |
+      | SEC-431 | Staff report | Event | — | No | No | Phishing email reported, not clicked |
+  - id: regulatory-decisions
+    name: Regulatory trigger decisions
+    type: record
+    good: For each incident, a recorded decision on CERT-In reportability (category, time noticed, deadline) and on DPDP and customer notification, signed off by the ISMS Manager or CEO.
+    collect:
+      - Pull the "Regulatory assessment" section from each incident ticket in the period.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 5 years
+    sample: |
+      INC-2026-014 — category "unauthorised access to IT systems/data" → reportable; noticed 09:20;
+      deadline 15:20; DPDP: staging held synthetic data only → no personal data breach;
+      customer notice: not required (decision CEO 13:05).
+  - id: severity-changes
+    name: Severity change history
+    type: log
+    good: Escalations and de-escalations are timestamped with a reason, showing severity is reassessed as facts change.
+    collect:
+      - Export the Jira change history of the Severity field, or the PagerDuty priority changes, for sampled incidents.
+    frequency: per-event
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      INC-2026-031  09:05 SEV-2 (API latency) → 09:12 SEV-1 (full outage, data integrity doubt) by IC
+                    15:40 SEV-2 (service restored, monitoring) → closed 2026-07-03 18:00
+  - id: triage-review
+    name: Weekly review of triage quality
+    type: record
+    good: A second person reviews non-incident closures and low-severity decisions weekly, records any reclassification and feeds rule tuning.
+    collect:
+      - Keep the weekly review note or Jira filter snapshot with reviewer and outcome.
+    frequency: weekly
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      Week 2026-W41: 23 events reviewed; 1 reclassified (SEC-447 "unexpected OAuth grant" → incident
+      SEV-3, app removed); alert rule "geo-impossible login" tuned for office VPN exit IP.
+  - id: fp-metrics
+    name: Alert quality metrics
+    type: report
+    good: False-positive rate and time-to-triage per alert rule or source, trended monthly, with tuning actions.
+    collect:
+      - Export PagerDuty analytics or compute from Jira the per-rule outcomes.
+    frequency: monthly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      Oct 2026: 214 alerts → 9 incidents; median time-to-triage 11 min (target 15);
+      noisiest rule "OCI Cloud Guard: public bucket" 41 alerts, 0 incidents → scoped to prod compartments.
+audit:
+  questions:
+    - What is the difference between an event and an incident in your organisation? Who decides?
+    - Walk me through how this alert was assessed. Why was it given this severity?
+    - Show me some events you decided were not incidents. Why, and who checked?
+    - How does the triager know whether something is reportable to CERT-In, and when does the 6-hour clock start?
+    - At what point do you consider whether personal data is involved, and who decides on DPDP notification?
+    - How do you make sure the same facts lead to the same severity regardless of who is on call?
+    - Has an incident's severity ever been changed? Show me the record.
+    - How are customer- and supplier-reported events brought into the same triage process?
+  inspect:
+    - The severity matrix and triage checklist.
+    - A sample of tickets including closed-as-not-incident events.
+    - Regulatory decision records for incidents in the period.
+    - Weekly triage review notes and alert tuning records.
+  sampling: >-
+    From the period's event queue pick 10–15 items across sources, including at least 5 closed as
+    not an incident and every SEV-1/SEV-2, and re-perform the classification against the written
+    criteria. For every incident in a CERT-In category, check the clock start and report time.
+  nonconformities:
+    major:
+      - No criteria for classifying events, and evidence that a reportable incident was not recognised or reported because of it.
+      - Repeated failure to assess personal data involvement, leading to missed statutory notifications.
+    minor:
+      - Severity matrix exists but decisions in sampled tickets do not follow it, with no reason recorded.
+      - Non-incident closures are not recorded or have no reason.
+      - CERT-In clock start recorded as the time of confirmation rather than the time the incident was noticed.
+  tips:
+    - Auditors like to see one or two examples where you escalated severity on new facts — it shows the process is alive.
+    - Keep the severity names identical across tools; "P1" in PagerDuty and "SEV-1" in the plan is fine only if the mapping is written down.
+pitfalls:
+  - Defining severity only by technical impact (uptime) and ignoring data exposure and legal consequences.
+  - Waiting for certainty before declaring an incident, which silently eats into the 6-hour CERT-In window.
+  - Deleting or auto-resolving alerts without a record, losing the history needed to spot slow attacks.
+  - Leaving triage of customer-reported issues to support agents without a path to security.
+  - Severity inflation — if 40% of incidents are SEV-1, the scale has lost meaning.
+related: ["A.5.24", "A.5.26", "A.5.5", "A.5.34", "A.6.8", "A.8.15", "A.8.16", "A.5.7"]
+mappings:
+  soc2: ["CC7.2", "CC7.3"]
+  nist-csf: ["DE.AE-02", "DE.AE-04", "DE.AE-08", "RS.MA-02", "RS.MA-03"]
+  nist-800-53: ["IR-04", "IR-05", "IR-06", "SI-04"]
+  cis: ["17.9", "8.11", "13.1"]
+pahredar:
+  - feature: Incidents
+    provides: Groups related alerts into one incident with acknowledge, resolve and escalation, reducing duplicate triage and keeping the decision history.
+    path: /incidents
+  - feature: Clients → Accounts & assets
+    provides: Owner and criticality of the affected asset, which the severity matrix uses for impact.
+    path: /clients
+  - feature: Threat intelligence
+    provides: IOC lookups to tell a known-malicious source from benign noise during triage.
+    path: /threats
+  - feature: Endpoint scanner
+    provides: Findings (exposed services, TLS and header issues, matched CVEs) that enter triage as events.
+    path: /scan

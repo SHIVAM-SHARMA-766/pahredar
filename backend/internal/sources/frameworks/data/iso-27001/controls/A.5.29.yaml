@@ -1,0 +1,283 @@
+id: "A.5.29"
+summary: >-
+  Plan how information security will be kept at an appropriate level while
+  the organisation is disrupted — during an outage, a disaster recovery
+  failover, a ransomware rebuild, an office closure or a pandemic — and how
+  normal security will be restored afterwards. Disruption is exactly when
+  controls get bypassed: people share admin passwords to get things working,
+  logging is forgotten in the DR environment, emergency changes skip review,
+  and staff work from personal devices. This control asks you to decide in
+  advance which security controls must hold even in a crisis, which may be
+  relaxed and by whom, to provide secure fallback access (break-glass
+  accounts with strong protection and alerting, out-of-band
+  communication), and to test that these arrangements work.
+intent: >-
+  Attackers know that organisations under pressure lower their guard, and
+  many serious breaches started during or right after an outage. Planning
+  security for the disrupted state means recovery does not open new holes,
+  emergency access is controlled and traceable, and any temporary
+  relaxation is deliberate, approved, recorded and reversed.
+requirements:
+  - Continuity and recovery plans include information security requirements for the disrupted state, not just for restoring availability.
+  - The controls that must be maintained during disruption (e.g. access control, encryption, logging, data residency) are identified, and any that may be relaxed are named with who approves, for how long and with what compensating measures.
+  - Secure fallback access exists for when normal identity or access paths fail — break-glass accounts protected by strong authentication, stored securely, monitored on use and tested regularly.
+  - Out-of-band communication is available for responders if primary collaboration tools are down or compromised.
+  - Recovery environments (DR site, rebuilt systems) are built to the same security baseline as production, verified before go-live.
+  - Temporary exceptions made during disruption are recorded and reviewed, and normal security is restored and verified afterwards.
+  - The arrangements are tested as part of continuity and incident exercises.
+risks:
+  - The identity provider is down and nobody can get into the cloud console to recover, because there is no break-glass path.
+  - Break-glass credentials exist but are stored in a shared spreadsheet, are never rotated and are used without anyone noticing.
+  - The DR environment is brought up without logging, encryption or network restrictions, and becomes the easiest target in the company.
+  - Emergency changes made during recovery (open security groups, disabled MFA, broad admin grants) are never reversed.
+  - Responders coordinate a ransomware response on the company Slack that the attacker is reading.
+  - Data is restored to a region or provider outside India, breaching customer residency commitments.
+attributes:
+  control_type: [Preventive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect, Respond]
+  capabilities: [Continuity]
+  domains: [Protection, Resilience]
+applicability:
+  exclusion: rare
+  notes: >-
+    Every organisation can be disrupted, and security during disruption is
+    expected wherever continuity matters at all. Exclusion is very hard to
+    defend. Proportionality applies — a small cloud-native company may meet
+    the control with a short section in the continuity plan, a few
+    break-glass accounts and a DR security checklist, without a separate
+    document.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — our cloud provider is highly available.' Provider availability does not cover your identity provider, your accounts, ransomware, or security in your own DR setup."
+    - "Acceptable tailoring: 'Implemented through BCP section 7 (break-glass access and DR security checks) rather than a standalone document.'"
+implement:
+  small:
+    - Add a "security during disruption" section to the business continuity plan listing controls that must hold (access, encryption, logging, residency) and those that may be relaxed with CTO approval.
+    - Create break-glass accounts for each critical platform (OCI, AWS, Google Workspace, GitHub) that do not depend on SSO, protected with hardware keys, with credentials split between two holders.
+    - Alert on every break-glass login (OCI Events, AWS EventBridge on ConsoleLogin, Workspace login alert) to PagerDuty and the CEO.
+    - Set up an out-of-band responder channel (e.g. a Signal group) and a phone tree, and keep offline copies of the IRP, BCP and key runbooks.
+    - Write a DR go-live security checklist and use it in every DR test.
+  growing:
+    - Test break-glass accounts quarterly — log in, confirm alert, rotate, reseal — and record the result.
+    - Build the DR environment from the same Terraform modules and policy checks as production, so the security baseline is inherited, not re-created.
+    - Record every emergency change in the incident ticket and back-fill it into Terraform within a fixed number of days; review all exceptions at incident closure.
+    - Include security checks (logging on, no public SSH, encryption) in automated DR tests.
+    - Plan for secure remote working at scale (managed laptops, no personal devices for production access) as part of office-loss scenarios.
+  enterprise:
+    - Privileged access management with emergency access workflows, session recording and dual approval for break-glass use.
+    - Isolated recovery environment ("clean room") with separate identity for ransomware recovery.
+    - Continuity plans for the security function itself (SOC failover, alternate staffing, supplier fallback).
+    - Regular joint security/continuity exercises including suppliers and regulators.
+  examples:
+    - title: Alert on break-glass use
+      text: >-
+        Break-glass logins must never go unnoticed. Example EventBridge rule in the AWS account and
+        an OCI Events rule for the local admin user, both routed to PagerDuty.
+      code: |
+        # AWS: alert on any console login by the break-glass user
+        aws events put-rule --name bg-console-login --profile dr --event-pattern '{
+          "detail-type": ["AWS Console Sign In via CloudTrail"],
+          "detail": {"userIdentity": {"userName": ["bg-aws-admin"]}}
+        }'
+        aws events put-targets --rule bg-console-login --profile dr \
+          --targets 'Id=pd,Arn=arn:aws:sns:ap-south-1:111122223333:pagerduty-security'
+
+        # OCI: Events rule on interactive login of the local break-glass user
+        oci events rule create --compartment-id "$TENANCY_OCID" --display-name bg-oci-login \
+          --is-enabled true \
+          --condition '{"eventType":["com.oraclecloud.identitysignon.interactivelogin"],"data":{"additionalDetails":{"userName":["bg-oci-admin"]}}}' \
+          --actions '{"actions":[{"actionType":"ONS","isEnabled":true,"topicId":"'"$PD_TOPIC_OCID"'"}]}'
+    - title: Controls that hold vs controls that may flex
+      code: |
+        | Control                     | During disruption                         | Approver / compensating measure            |
+        |-----------------------------|-------------------------------------------|--------------------------------------------|
+        | MFA on admin consoles       | MUST hold                                 | —                                          |
+        | Encryption at rest/in transit | MUST hold                               | —                                          |
+        | Logging (≥ 180 days, India) | MUST hold from first minute in DR         | —                                          |
+        | Data residency (India only) | MUST hold                                 | —                                          |
+        | Peer review of changes      | May use emergency change route            | IC approves; back-fill to Terraform ≤ 5 days |
+        | Least-privilege grants      | Temporary broader grants to recovery team | CTO approves; expiry ≤ 72 h; reviewed at closure |
+        | Standard deployment pipeline | Manual deploy of signed artifacts allowed | Recovery lead; artifact signature verified |
+    - title: Break-glass quarterly test record
+      code: |
+        BG-2026-10 (2026-10-06) — tester: CTO, witness: ISMS Manager
+        | Account         | Login OK | Alert fired (time) | Rotated | Envelope resealed |
+        |-----------------|----------|--------------------|---------|-------------------|
+        | bg-oci-admin    | Yes      | PagerDuty 1 m 10 s | Yes     | Yes, dated        |
+        | bg-aws-admin    | Yes      | PagerDuty 0 m 50 s | Yes     | Yes, dated        |
+        | bg-gws-admin    | Yes      | Email 1 m 40 s     | Yes     | Yes, undated → fixed |
+        | bg-github-owner | Yes      | Stream 1 m 05 s    | Yes     | Yes, dated        |
+    - title: Scenario — Google Workspace compromised during an incident
+      text: >-
+        The IC suspects the attacker controls a Workspace super-admin. Responders move to the Signal
+        group, the CTO uses bg-oci-admin and bg-aws-admin (not federated through Google) to verify
+        cloud access is intact and to rotate federation trust, the CEO uses bg-gws-admin with a
+        hardware key to remove the attacker's admin rights, and every break-glass login is noted in
+        the incident ticket. After recovery, all break-glass credentials are rotated and the
+        emergency grants are reviewed.
+maturity:
+  - level: 0
+    name: None
+    text: Security during disruption has not been considered; recovery would be improvised, likely by disabling controls.
+  - level: 1
+    name: Informal
+    text: Some emergency admin credentials exist, but they are shared, unmonitored and untested; DR security depends on the engineer on duty.
+  - level: 2
+    name: Defined
+    text: The continuity plan lists must-hold and may-flex controls with approvers, break-glass accounts are protected and alert on use, and a DR security checklist exists.
+  - level: 3
+    name: Managed
+    text: Break-glass and out-of-band arrangements are tested quarterly, DR environments inherit the production baseline through code, and exceptions made during disruption are recorded and reversed.
+  - level: 4
+    name: Optimised
+    text: Emergency access runs through PAM with dual approval and recording, clean-room recovery is rehearsed, and security checks are automated in every DR test.
+documents:
+  - slug: business-continuity-plan
+    mandatory: false
+    why: Section 7 holds the break-glass table, the controls that must hold in the DR state and the exception rules — the auditor's main evidence for this control.
+  - slug: incident-response-plan
+    mandatory: false
+    why: Defines the out-of-band channel, the containment authority and how break-glass use during incidents is recorded.
+  - slug: access-control-policy
+    mandatory: false
+    why: Should define emergency access as a controlled exception, with the same principles applied to break-glass accounts.
+evidence:
+  - id: bcp-security-section
+    name: Security-during-disruption section of the BCP
+    type: document
+    good: >-
+      Lists controls that must hold, controls that may be relaxed with named approver, duration and
+      compensating measures, break-glass arrangements, out-of-band communication and how normal
+      security is restored.
+    collect:
+      - Export BCP section 7 with the plan's approval record.
+    frequency: annual
+    owner: CTO
+    retention: Current plus previous versions
+    sample: |
+      BCP ISMS-DOC-33 v1.4 §7 — 4 break-glass accounts; 7 controls in the DR state table (4 "must hold",
+      3 "may flex" with CTO approval, expiry ≤ 72 h); approved CEO 2026-09-15.
+  - id: breakglass-config
+    name: Break-glass account configuration
+    type: config
+    good: Break-glass accounts are not federated through the primary IdP, use hardware-key MFA, have no day-to-day use, and alert on every login.
+    collect:
+      - Export user details and MFA status for each break-glass account; export the alert rules.
+    commands:
+      - title: Confirm break-glass users and alert rules exist
+        code: |
+          oci iam user list --compartment-id "$TENANCY_OCID" --name bg-oci-admin \
+            --query 'data[].{name:name,mfa:"is-mfa-activated",lastLogin:"last-successful-login-time"}' --output table
+          aws iam list-mfa-devices --user-name bg-aws-admin --profile dr
+          aws events describe-rule --name bg-console-login --profile dr --query '[Name,State]'
+    frequency: quarterly
+    owner: CTO
+    retention: 1 year
+    sample: |
+      bg-oci-admin  mfa=true  lastLogin=2026-10-06T04:12Z (quarterly test)
+      bg-aws-admin  MFA: arn:aws:iam::111122223333:u2f/user/bg-aws-admin/...  rule bg-console-login ENABLED
+  - id: breakglass-tests
+    name: Break-glass test records
+    type: record
+    good: Quarterly tests showing login works, alert fires within minutes, credentials are rotated and storage is resealed, with a witness.
+    collect:
+      - Keep each test record and the PagerDuty alert screenshots.
+    frequency: quarterly
+    owner: CTO
+    retention: 3 years
+    sample: |
+      BG-2026-10 — 4/4 accounts OK, alerts 50 s–1 m 40 s, rotated and resealed; 1 envelope undated (fixed).
+  - id: breakglass-use-log
+    name: Log of real break-glass use
+    type: log
+    good: Every real use is linked to an incident or BCP invocation with reason, user, time, actions and post-use rotation; no unexplained logins in the audit logs.
+    collect:
+      - Compare break-glass logins in OCI/AWS/Workspace audit logs against the use log for the period.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      2026 logins for bg-*: 4 tests (Jan, Apr, Jul, Oct) + 1 real use 2026-07-02 11:05 (bg-oci-admin, INC-2026-031,
+      ADB clone when federated admin group misconfigured) — rotated 2026-07-03. No unexplained logins.
+  - id: dr-security-checklist
+    name: DR environment security checks
+    type: report
+    good: Each DR test or real failover records that logging, encryption, network restrictions, access list and region were verified before go-live.
+    collect:
+      - Attach the completed checklist to each DR test report.
+    frequency: per-event
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      DR-2026-09 security checks (ap-south-1): CloudTrail on ✔ · RDS storage encrypted (KMS dr-key) ✔ ·
+      SG only 443 public, no 22 ✔ · IAM = DR access list (4 roles) ✔ · region pinned ✔
+  - id: exception-review
+    name: Review of exceptions made during disruption
+    type: record
+    good: Temporary relaxations (broader grants, emergency changes) recorded with expiry and shown to be reversed and back-filled into code after the event.
+    collect:
+      - Export the exception section of the incident ticket and the Terraform PRs that back-filled changes.
+    frequency: per-event
+    owner: CTO
+    retention: 3 years
+    sample: |
+      INC-2026-031 exceptions: (1) recovery-team admin grant 10:30–17:00, removed 17:05 ✔
+      (2) manual connection-string change, back-filled PR example-co/infra#812 on 2026-07-06 ✔
+  - id: oob-channel
+    name: Out-of-band communication test
+    type: record
+    good: Out-of-band channel membership matches the responder list, and a test message or exercise use confirmed everyone could be reached.
+    collect:
+      - Screenshot channel membership and test result; note in the tabletop report.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      Signal "EC-IR" test 2026-09-02: 9 members (IC rota + CTO, CEO, ISMS Mgr, Support lead) — 9/9 replied within 20 min.
+audit:
+  questions:
+    - If Google Workspace were down or compromised right now, how would you get into OCI and AWS?
+    - Show me the break-glass accounts. Where are the credentials, who can use them, and how would you know they were used?
+    - When were they last tested, and when were they last used for real?
+    - Which security controls do you keep in place during a DR failover, and which may be relaxed? Who decides?
+    - How do you make sure the DR environment has logging, encryption and network restrictions from the start?
+    - What emergency changes were made during your last major outage, and how were they reversed?
+    - How would responders communicate if Slack were unavailable or compromised?
+  inspect:
+    - BCP section 7 and the IRP out-of-band arrangements.
+    - Break-glass configuration, alert rules and test records.
+    - Audit logs for break-glass logins compared with the use log.
+    - DR test reports with security checklist; incident exception records.
+  sampling: >-
+    Check all break-glass accounts (usually 3–6) for configuration and test history; for the last
+    real outage or DR test, verify the security checklist and the reversal of each exception.
+  nonconformities:
+    major:
+      - No way to securely access critical systems if the identity provider fails, or break-glass credentials shared widely and unmonitored.
+      - DR environment operated without basic security controls (no logging, public admin access) during a real failover.
+    minor:
+      - Break-glass accounts not tested within the defined period, or alerts not firing.
+      - Emergency changes made during disruption not recorded or not reversed.
+      - Continuity plan silent on security requirements for the disrupted state.
+  tips:
+    - Show a break-glass login alert live, or the latest test record with timings — it settles most questions.
+    - Explain why break-glass accounts are deliberately outside SSO; auditors sometimes flag them as exceptions to the access policy unless the reasoning is written down.
+pitfalls:
+  - Federating break-glass accounts through the same identity provider whose failure they are meant to cover.
+  - Storing break-glass credentials in the password manager that itself depends on SSO, with no offline copy.
+  - Building the DR stack by hand during the event instead of from the same code and policies as production.
+  - Never rotating break-glass credentials after tests or real use.
+  - Forgetting that suppliers' outages (PagerDuty, GitHub) also disrupt security tooling, not just delivery.
+related: ["A.5.30", "A.5.24", "A.5.26", "A.5.15", "A.5.18", "A.8.2", "A.8.13", "A.8.14", "A.8.15", "A.7.11"]
+mappings:
+  soc2: ["A1.2", "CC7.5", "CC6.1"]
+  nist-csf: ["PR.AA-05", "RC.RP-01", "ID.IM-04"]
+  nist-800-53: ["CP-02", "CP-04", "AC-02", "CP-07"]
+  cis: ["5.4", "11.5"]
+pahredar:
+  - feature: Endpoint scanner
+    provides: Scan DR endpoints before go-live to confirm TLS, headers and that no unexpected services (e.g. SSH) are exposed.
+    path: /scan
+  - feature: Clients → Accounts & assets
+    provides: Records the DR account and break-glass-relevant platforms with owners and criticality so they are not forgotten in reviews.
+    path: /clients

@@ -2,6 +2,8 @@ package frameworks
 
 import (
 	"fmt"
+	"io/fs"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -142,6 +144,46 @@ func TestGuide(t *testing.T) {
 		for _, s := range g.Journey {
 			if s.Key == "" || s.Title == "" || len(s.Steps) < 3 || len(s.Outputs) < 1 {
 				t.Errorf("%s guide: stage %q incomplete", fw, s.Key)
+			}
+		}
+	}
+}
+
+// TestNoSilentYAMLComments catches a plain YAML value with " #" in it: YAML
+// reads the rest of the line as a comment and the text is cut off without
+// an error (e.g. "Slack #security-report"). Such values must be quoted.
+func TestNoSilentYAMLComments(t *testing.T) {
+	plain := regexp.MustCompile(`^(\s*)(-\s+|[\w-]+:\s+)(.*)$`)
+	blockStart := regexp.MustCompile(`(^-|:)\s*[|>][-+]?\s*$`)
+	files, _ := fs.Glob(detailFS, "data/*/controls/*.yaml")
+	guides, _ := fs.Glob(detailFS, "data/*/guide.yaml")
+	docs, _ := fs.Glob(detailFS, "data/*/documents/*.md")
+	for _, f := range append(append(files, guides...), docs...) {
+		raw, _ := fs.ReadFile(detailFS, f)
+		text := string(raw)
+		if strings.HasSuffix(f, ".md") {
+			text = strings.SplitN(strings.TrimPrefix(text, "---\n"), "\n---\n", 2)[0]
+		}
+		block := -1
+		for i, line := range strings.Split(text, "\n") {
+			indent := len(line) - len(strings.TrimLeft(line, " "))
+			if block >= 0 {
+				if strings.TrimSpace(line) == "" || indent > block {
+					continue
+				}
+				block = -1
+			}
+			trimmed := strings.TrimSpace(line)
+			if blockStart.MatchString(trimmed) {
+				block = indent
+				continue
+			}
+			m := plain.FindStringSubmatch(line)
+			if m == nil || m[3] == "" || strings.ContainsAny(m[3][:1], "\"'|>[{") {
+				continue
+			}
+			if strings.Contains(m[3], " #") {
+				t.Errorf("%s:%d: unquoted value contains \" #\" and is cut off — quote it", f, i+1)
 			}
 		}
 	}

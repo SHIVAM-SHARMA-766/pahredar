@@ -1,0 +1,327 @@
+id: "A.5.30"
+summary: >-
+  Make sure your technology can actually be recovered in time to meet the
+  business's continuity needs. Start from a business impact analysis that
+  identifies which services matter most and how quickly the impact of
+  losing them becomes unacceptable; turn that into recovery time objectives
+  (RTO) and recovery point objectives (RPO) for each service; design ICT
+  continuity to meet them (backups, immutable copies, a recovery region,
+  infrastructure as code, runbooks, trained people); and test recovery
+  regularly with timed exercises — for Example Co, restoring production
+  databases from OCI point-in-time backups and from the AWS DR copies in
+  ap-south-1 — keeping test results as evidence that the targets are met,
+  and fixing what the tests reveal.
+intent: >-
+  Almost every business process now depends on ICT, so business continuity
+  is only as good as the ability to recover systems and data. Readiness has
+  to be designed and proven in advance: an RTO nobody has tested and a
+  backup nobody has restored are assumptions, and the first real disaster is
+  the worst time to discover they were wrong.
+requirements:
+  - A business impact analysis that identifies critical activities and the ICT services they depend on, with the impact of disruption over time and a maximum tolerable period of disruption.
+  - RTO and RPO set for each critical ICT service, consistent with the BIA, customer contracts and SLAs, and approved by management.
+  - ICT continuity strategies and capabilities that can meet the objectives — backups (including immutable/offsite copies), alternative region or provider, infrastructure as code, spare capacity, supplier arrangements.
+  - Documented, current recovery procedures (runbooks) that people other than their authors can execute.
+  - Regular testing of recovery against RTO/RPO, with recorded results (times achieved, data integrity checks, issues) and actions to fix gaps.
+  - Readiness kept current through change management — architecture changes trigger updates to the BIA, runbooks and DR configuration.
+  - Dependencies on suppliers (cloud providers, SaaS) included, with their recovery commitments and your fallback if they fail.
+risks:
+  - Backups have been failing silently for days, or cannot be restored, discovered only when they are needed.
+  - Recovery takes far longer than the RTO promised to customers because the runbook is out of date or the only person who knows it is away.
+  - Ransomware or a malicious admin deletes backups along with production because they were not immutable or isolated.
+  - A region-wide cloud outage has no recovery path because everything runs in one region.
+  - RTOs are set by guesswork, so investment either overspends on low-value systems or leaves critical ones unprotected.
+  - Restored data is incomplete or inconsistent, but no integrity check is performed and the problem surfaces weeks later.
+attributes:
+  control_type: [Corrective]
+  properties: [Availability]
+  concepts: [Respond]
+  capabilities: [Continuity]
+  domains: [Resilience]
+applicability:
+  exclusion: rare
+  notes: >-
+    Any organisation whose operations depend on ICT — nearly all — needs ICT
+    readiness, and SaaS providers with availability commitments cannot
+    credibly exclude it. Depth varies — a company whose only systems are
+    SaaS tools may rely mainly on supplier commitments, data exports and a
+    tested fallback, while one that runs its own platform needs a full BIA,
+    DR architecture and recovery testing.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — OCI provides high availability.' Provider HA does not protect against data corruption, deletion, ransomware or a regional outage, and does not prove your RTO."
+    - "Acceptable tailoring for a tiny SaaS-only firm: 'Implemented through supplier SLAs, weekly exports of critical SaaS data and an annual restore test of those exports' — applicable, implemented proportionately."
+implement:
+  small:
+    - Run a 2-hour BIA workshop with the CEO, CTO, SRE lead, Support lead and Finance head — list services, impact over time, dependencies — and record the maximum tolerable disruption.
+    - Set RTO/RPO per service from the BIA and contracts (Example Co — core-db RTO 8 h, RPO 1 h in-region; region loss RTO 24 h, RPO 24 h) and get CEO approval.
+    - Make backups immutable and offsite — AWS Backup vault with Vault Lock and S3 Object Lock in the separate DR account, so production admins cannot delete them.
+    - Monitor every backup job and page on failure through PagerDuty (not to a personal email).
+    - Write runbooks as commands for the top recovery scenarios and keep a copy outside the systems they recover.
+    - Do a timed restore test every quarter and write a one-page test record.
+  growing:
+    - Keep the DR environment as Terraform modules that can be applied in AWS ap-south-1 on demand, tested yearly with a full rebuild.
+    - Automate restore tests (scheduled clone, integrity checks, timings exported to the metrics report) so evidence is produced without heroics.
+    - Track restore-test success and achieved RTO/RPO as metrics (M-06) and report them to management review.
+    - Cross-train at least two engineers per runbook and have non-authors run tests.
+    - Review supplier continuity (OCI, AWS, Google, GitHub, PagerDuty) — read their status history and DR statements, and define your fallback for each.
+  enterprise:
+    - Formal BCMS aligned with ISO 22301 with BIA per business unit, DR tiers and an annual exercise calendar.
+    - Active-active or warm-standby multi-region architecture for tier-1 services with automated failover and chaos engineering.
+    - Isolated recovery vaults and clean-room recovery for ransomware scenarios.
+    - Independent assurance of DR tests and supplier continuity audits.
+  examples:
+    - title: BIA-to-RTO worked example for ExampleCloud
+      text: >-
+        Impact grows with outage length — under 1 hour stays within the 99.9% monthly SLA budget
+        (about 43 minutes); 1–8 hours breaches SLA and triggers credits of about ₹2 lakh plus a
+        notification to the banking customer; 8–24 hours adds termination rights for two customers;
+        beyond 48 hours key customers are likely lost. So the maximum tolerable period of disruption
+        is 48 hours. RTO is set well inside it — 8 hours for an in-region database restore (the most
+        likely scenario), 24 hours for full region loss, leaving margin for detection, decision and
+        validation. RPO 1 hour in-region follows from Autonomous Database point-in-time recovery and
+        what customers would tolerate re-entering; 24 hours for region loss is what nightly DR copies
+        give, accepted by the CTO as a residual risk (R-009) with the CEO informed.
+    - title: Quarterly restore test — commands and timing capture
+      code: |
+        START=$(date -u +%FT%TZ)
+        # 1. Point-in-time clone of core-db to 2 hours ago (in-region test)
+        oci db autonomous-database create-from-backup-timestamp \
+          --autonomous-database-id "$CORE_DB_OCID" --clone-type FULL \
+          --timestamp "$(date -u -d '-2 hours' +%FT%TZ)" \
+          --db-name coredbt$(date +%m%d) --display-name "restore-test-$(date +%F)" \
+          --compartment-id "$TEST_COMPARTMENT" --admin-password "$TEST_ADMIN_PW" \
+          --wait-for-state AVAILABLE
+        # 2. Integrity checks against values captured from production at the recovery point
+        sql -S admin/"$TEST_ADMIN_PW"@coredbt_high @checks/rowcounts.sql > rowcounts_restored.txt
+        diff rowcounts_expected.txt rowcounts_restored.txt && echo "ROWCOUNTS OK"
+        ./smoke-tests.sh --target restore-test && echo "SMOKE OK"
+        END=$(date -u +%FT%TZ)
+        echo "restore-test,$START,$END" >> dr-tests.csv     # attached to the test record
+
+        # 3. DR copy restore in AWS ap-south-1
+        aws backup start-restore-job --recovery-point-arn "$RP_ARN" \
+          --iam-role-arn arn:aws:iam::111122223333:role/dr-restore \
+          --metadata file://restore-core-db.json --profile dr
+    - title: Backup monitoring that cannot fail silently
+      code: |
+        # AWS Backup job failures → SNS topic whose only subscriber is PagerDuty
+        aws backup put-backup-vault-notifications --backup-vault-name example-dr-vault \
+          --sns-topic-arn arn:aws:sns:ap-south-1:111122223333:pagerduty-backup \
+          --backup-vault-events BACKUP_JOB_FAILED RESTORE_JOB_FAILED COPY_JOB_FAILED --profile dr
+        # Check no SNS topic has a personal email subscriber (metric M-13)
+        aws sns list-subscriptions --profile dr \
+          --query 'Subscriptions[?Protocol==`email`].[TopicArn,Endpoint]' --output table
+    - title: DR test record (one row)
+      code: |
+        | Test ID    | Date       | Scenario                 | RTO / achieved | RPO / achieved | Integrity checks        | Issues                         | Actions   |
+        |------------|------------|--------------------------|----------------|----------------|-------------------------|--------------------------------|-----------|
+        | DR-2026-06 | 2026-06-20 | core-db PITR, in-region  | 8 h / 5 h 40 m | 1 h / 0 h 05 m | rowcounts ✔ smoke 42/42 ✔ | Wallet path in runbook stale | Runbook v1.3 |
+maturity:
+  - level: 0
+    name: None
+    text: No BIA, no recovery objectives; backups may exist but have never been restored.
+  - level: 1
+    name: Informal
+    text: Backups run and engineers believe they could restore, but RTO/RPO are not defined or not tied to business impact, and tests are rare and unrecorded.
+  - level: 2
+    name: Defined
+    text: A BIA with RTO/RPO per service, immutable offsite backups, documented runbooks and an annual recorded restore test.
+  - level: 3
+    name: Managed
+    text: Quarterly timed restore tests and an annual full DR exercise prove the objectives, backup failures page on-call, metrics are reported to management, and runbooks are updated through change management.
+  - level: 4
+    name: Optimised
+    text: Recovery is automated and regularly exercised (including chaos testing), achieved RTO/RPO trend down, and supplier continuity is verified and integrated into the design.
+documents:
+  - slug: business-continuity-plan
+    mandatory: false
+    why: Holds the BIA, RTO/RPO table, recovery strategies and procedures, and the DR test record — the core evidence for ICT readiness.
+  - slug: risk-register
+    mandatory: false
+    why: Shows availability risks (database loss, region outage, key-person dependency) and the treatment decisions behind the chosen RTO/RPO.
+  - slug: security-objectives
+    mandatory: false
+    why: Recovery objectives (e.g. OBJ-03 restore within RTO 8 h / RPO 1 h) make readiness measurable and tracked.
+  - slug: security-metrics
+    mandatory: false
+    why: Backup success and restore-test metrics provide ongoing evidence that readiness is maintained.
+evidence:
+  - id: bia
+    name: Business impact analysis
+    type: document
+    good: >-
+      Critical activities and ICT services identified, impact over time across customer, financial,
+      legal and reputational dimensions, maximum tolerable disruption, dependencies (including
+      suppliers), with participants and date; re-run after major change.
+    collect:
+      - Export BCP section 3 and the workshop notes or attendance.
+    frequency: annual
+    owner: CTO
+    retention: Current plus previous versions for 3 years
+    sample: |
+      BIA 2026-08-28 (CEO, CTO, SRE lead, Support lead, Finance head) — 12 services; 5 tier-1;
+      MTPD ExampleCloud 48 h; re-run trigger: INC-2026-031 lessons and new banking customer contract.
+  - id: rto-rpo
+    name: Approved RTO/RPO per service
+    type: document
+    good: Each critical service has RTO and RPO consistent with the BIA and contracts, approved by management, with the capability that delivers it named.
+    collect:
+      - Export the RTO/RPO table and approval; cross-check against customer contracts.
+    frequency: annual
+    owner: CTO
+    retention: Current plus previous versions
+    sample: |
+      | Service | RTO | RPO | Delivered by |
+      |---|---|---|---|
+      | core-db | 8 h in-region / 24 h region loss | 1 h / 24 h | ADB PITR / nightly DR copy to AWS |
+      | Web app & API | 8 h / 24 h | stateless | Terraform (OCI) / dr-stack (AWS) |
+      | Staff identity | 2 h workaround | n/a | Break-glass accounts |
+  - id: backup-config
+    name: Backup and immutability configuration
+    type: config
+    good: Backups for every tier-1 data store at the frequency the RPO needs, copied to the DR account, protected by Vault Lock / Object Lock, encrypted, with failures routed to PagerDuty.
+    collect:
+      - Export backup plans, vault lock and Object Lock settings, and notification config.
+    commands:
+      - title: Backup readiness checks
+        code: |
+          oci db autonomous-database get --autonomous-database-id "$CORE_DB_OCID" \
+            --query 'data.{retention:"backup-retention-period-in-days",lastBackup:"time-of-last-backup"}'
+          aws backup describe-backup-vault --backup-vault-name example-dr-vault --profile dr \
+            --query '[BackupVaultName,Locked,MinRetentionDays]'
+          aws s3api get-object-lock-configuration --bucket example-prod-backups --profile dr
+          aws backup get-backup-vault-notifications --backup-vault-name example-dr-vault --profile dr
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      core-db: automatic backups, retention 60 days (PITR window), last backup 2026-10-01T21:04Z
+      example-dr-vault: Locked=true, MinRetentionDays=35
+      example-prod-backups: Object Lock COMPLIANCE 35 days
+      notifications: BACKUP_JOB_FAILED, COPY_JOB_FAILED → pagerduty-backup
+  - id: dr-test-records
+    name: DR / restore test records
+    type: report
+    good: >-
+      Timed tests at the planned frequency covering each tier-1 data store and the region-loss scenario,
+      showing achieved RTO/RPO against targets, integrity checks, issues found and actions tracked to
+      closure, signed off.
+    collect:
+      - Export the BCP test record table and the individual test reports with timing evidence.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      FY 2026-27: DR-2026-04 pass (6 h 10 m), DR-2026-06 pass (5 h 40 m), DR-2026-08 pass (billing-db DR copy),
+      DR-2026-09 pass (both DBs incl. ap-south-1 restore); full region rebuild DR-2026-12 scheduled 2026-12-12.
+  - id: backup-job-history
+    name: Backup job history and failure handling
+    type: export
+    good: Job history for the period with success rate, every failure alerted and fixed within the defined time.
+    collect:
+      - Export AWS Backup and OCI backup job history for the period; list failures with ticket references.
+    commands:
+      - title: Count backup job outcomes last quarter
+        code: |
+          aws backup list-backup-jobs --region ap-south-1 --profile dr \
+            --by-created-after 2026-07-01 --by-created-before 2026-10-01 \
+            --query 'BackupJobs[].State' --output text | tr '\t' '\n' | sort | uniq -c
+    frequency: monthly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      Q3 2026: 381 scheduled jobs, 371 COMPLETED, 10 FAILED (billing-db DR copy 2026-08-11..19 + 1 transient)
+      → CA-2026-014; November 2026: 100% success.
+  - id: runbooks
+    name: Recovery runbooks under version control
+    type: document
+    good: Runbooks for each recovery scenario as executable steps, reviewed through pull requests, updated after tests and architecture changes, and run by non-authors in tests.
+    collect:
+      - Export the runbook repo history for the period and note who executed each test.
+    frequency: annual
+    owner: SRE lead
+    retention: Current plus Git history
+    sample: |
+      example-co/dr-runbooks: RP-01 v1.4 (2026-07-20, after INC-2026-031), RP-02 v1.1, DR-02 Terraform dr-stack v0.6;
+      DR-2026-09 executed by engineer (non-author) with SRE lead observing.
+  - id: supplier-continuity
+    name: Supplier continuity review
+    type: record
+    good: For each critical cloud and SaaS supplier, their recovery commitments reviewed, outages in the period noted, and Example Co's fallback defined and tested where feasible.
+    collect:
+      - Keep the annual supplier continuity review sheet linked to the supplier register.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Supplier | Commitment reviewed | Outages in period | Our fallback | Tested |
+      |---|---|---|---|---|
+      | OCI ap-mumbai-1 | SLA + region DR docs | 1 (47 min, network) | dr-stack in AWS | DR-2026-12 planned |
+      | PagerDuty | SLA 99.9% | 0 | OCI Notifications SMS | 2026-09 ✔ |
+  - id: metrics
+    name: Readiness metrics in management reporting
+    type: report
+    good: Backup success and restore-test success (and achieved RTO/RPO) reported at least quarterly and discussed at management review.
+    collect:
+      - Extract M-05 and M-06 from the quarterly metrics report and the review minute.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q3 2026: M-05 backup success 97.4% (Red → CA-2026-014); M-06 restore test success 100% of tier-1 (Green).
+audit:
+  questions:
+    - How did you decide which services are critical and how fast they must be recovered?
+    - What are the RTO and RPO for your production database, and where do customers' contracts set expectations?
+    - Show me the last restore test. How long did it take, and how did you check the data was complete?
+    - Could an attacker with production admin rights delete your backups?
+    - What happens if the whole OCI Mumbai region is unavailable? When was that scenario last tested?
+    - How would you know if backups started failing tonight?
+    - Who besides the SRE lead can run the recovery runbooks?
+    - How do architecture changes get reflected in your DR setup and runbooks?
+    - What did your last DR test reveal, and what did you change?
+  inspect:
+    - BIA, RTO/RPO table and their approval.
+    - Backup configuration, immutability settings and job history.
+    - DR test reports with timing evidence and actions.
+    - Runbook repository history.
+    - Metrics M-05/M-06 and management review minutes.
+  sampling: >-
+    Pick every tier-1 service and check it has RTO/RPO, a backup or recovery capability, and at least
+    one recorded test in the last 12 months; select 2 test reports and verify timings and integrity
+    checks from primary evidence (CLI output, timestamps, logs); sample a month of backup job history.
+  nonconformities:
+    major:
+      - Critical services have no recovery capability, or backups for a tier-1 data store have never been restored, contradicting commitments made to customers.
+      - Backups can be deleted by the same credentials that control production, with no immutable copy, in an organisation with a significant ransomware risk.
+    minor:
+      - RTO/RPO defined but not tested in the planned period, or test results show targets missed with no action.
+      - BIA not reviewed after significant change.
+      - Backup failures not alerted or not resolved in the defined time.
+      - Runbooks out of date relative to the current architecture.
+  tips:
+    - Present achieved times next to targets in one table; auditors want to see the comparison, not just "test passed".
+    - Show a failed or difficult test and what you fixed — it proves testing is real.
+    - Keep the region-loss scenario honest; if a full rebuild has not been tested yet, show the scheduled date and the risk acceptance.
+pitfalls:
+  - Treating backup success as recovery readiness; only a timed restore with integrity checks proves it.
+  - Setting RTOs to match what the architecture happens to deliver instead of what the business needs (or the reverse — promising RTOs the architecture cannot meet).
+  - Keeping backups in the same account and with the same admins as production.
+  - Runbooks in Confluence that is itself unavailable in the disaster.
+  - Ignoring SaaS dependencies (identity, alerting, CI) in the BIA because "the supplier handles it".
+related: ["A.5.29", "A.5.26", "A.5.23", "A.8.13", "A.8.14", "A.8.6", "A.7.11", "A.5.37", "6.1", "8.1"]
+mappings:
+  soc2: ["A1.2", "A1.3", "CC7.5", "CC9.1"]
+  nist-csf: ["ID.IM-04", "PR.DS-11", "PR.IR-03", "RC.RP-01", "RC.RP-03"]
+  nist-800-53: ["CP-02", "CP-04", "CP-06", "CP-07", "CP-09", "CP-10"]
+  cis: ["11.1", "11.2", "11.3", "11.4", "11.5"]
+pahredar:
+  - feature: OCI inventory collector
+    provides: 24-hour refresh of VMs, packages, open ports and ingress rules — compare the rebuilt or DR environment against the production baseline.
+    path: /sync?section=inventory
+  - feature: Clients → Accounts & assets
+    provides: Asset criticality and relations (which app depends on which database and account) as input to the BIA dependency map.
+    path: /clients
+  - feature: Data sync
+    provides: Source freshness and failed runs — a model for monitoring scheduled jobs so failures are visible rather than silent.
+    path: /sync

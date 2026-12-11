@@ -1,0 +1,379 @@
+id: "A.5.9"
+summary: >-
+  Know what you have and who is answerable for it. This control expects an inventory that covers
+  both information (customer databases, source code, backups, contracts, HR files, logs) and the
+  assets that store or process it (laptops, phones, security keys, cloud tenancies and their
+  resources, SaaS applications, domains, certificates, network equipment). Every entry has a named
+  owner — a role that is accountable for its protection and lifecycle — plus enough attributes to
+  drive other controls: classification, location, criticality, data held, and status. The inventory
+  must be accurate and current, which in a cloud-and-SaaS company means it is fed by discovery (OCI
+  and AWS resource search, MDM device lists, Google Workspace OAuth and device reports, GitHub org
+  listings) and reconciled against the register on a schedule, with differences investigated rather
+  than silently fixed. In practice: one register (sheet, CMDB or Pahredar Accounts & assets), a
+  defined set of asset types and fields, automated discovery exports, a monthly or quarterly
+  reconciliation, and owners who confirm their entries.
+intent: >-
+  Almost every other Annex A control assumes you can name the things being protected — access
+  reviews need the list of systems, vulnerability management needs the list of hosts, backup needs
+  the list of data stores, leaver processing needs the list of laptops and tokens issued, and risk
+  assessment needs the list of assets to reason about. An incomplete inventory is where shadow IT,
+  forgotten test VMs with public IPs, unrevoked SaaS integrations and unencrypted exports live. The
+  control makes the organisation able to answer "what do we have, where is it, how sensitive is it
+  and who is responsible?" for anything an auditor or attacker might find.
+requirements:
+  - An inventory exists that covers information assets (data sets, documents, code, backups, logs) and associated assets (end-user devices, servers and cloud resources, SaaS applications, network and security devices, domains and certificates, removable media where allowed).
+  - The asset types in scope and the level of granularity are defined (e.g. one entry per OCI compartment plus each internet-facing resource and each data store, rather than every block volume).
+  - Each asset has an owner — a role or named person accountable for its protection, classification, access approval and secure disposal — and owners have accepted that responsibility.
+  - Each entry records at least type, description, owner, location or tenancy/region, classification, criticality, status (in use, in stock, retired) and the date last verified.
+  - The inventory is kept accurate and up to date — onboarding of new assets, changes and disposal update it, and discovery from source systems is reconciled against it at a defined frequency.
+  - Differences found during reconciliation (unknown assets, missing assets, wrong owners) are investigated and resolved, with the outcome recorded.
+  - The inventory is consistent with and feeds other records — risk register, classification, access reviews, backups, vulnerability scanning scope, supplier register.
+  - Access to the inventory is restricted where it contains sensitive detail (IP addresses, network layout), and its history of changes is kept.
+risks:
+  - Forgotten cloud resources (a test VM with a public IP, an open Object Storage bucket, a stale load balancer) are never patched or monitored and become the entry point for an attack.
+  - Shadow SaaS — a team signs up to a tool with corporate Google SSO and uploads customer data — sits outside access reviews, supplier assessment and DPDP processing records.
+  - A leaver keeps a laptop, YubiKey or test phone because nobody recorded that it was issued.
+  - Data stores containing personal data are unknown, so DPDP data principal requests, retention and breach scoping cannot be done correctly.
+  - Backups or exports exist outside the expected locations (an engineer's S3 bucket, a Google Drive CSV) and are lost or leaked.
+  - Nobody owns a system, so nobody approves access, reviews logs or decides when to retire it.
+  - Incident responders lose hours establishing what a compromised host was and what it held.
+  - Expired domains or certificates in the company's name are taken over or cause outages because no one tracked them.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Asset_management]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation holds information and uses assets, so this control cannot sensibly be
+    excluded; an SoA that excludes it would undermine the risk assessment, which depends on knowing
+    the assets. The flexibility lies in how it is done: granularity (group low-value items such as
+    monitors and keyboards into one line or omit them; list each laptop individually because it
+    holds data), tooling (a spreadsheet is fine for 45 people if it is current), and whether
+    information assets and technical assets sit in one register or two linked ones. What an auditor
+    will not accept is an inventory that is clearly incomplete compared to what discovery shows, or
+    entries without owners.
+  examples:
+    - "Acceptable: one Google Sheet or Pahredar client inventory with tabs for information, endpoints, cloud, SaaS and domains; each row owned by a role; monthly export from MDM, OCI and Google Workspace reconciled with a dated reconciliation note."
+    - "Acceptable: infrastructure discovered automatically into a CMDB from cloud APIs, with a smaller hand-maintained register of information assets that references it."
+    - "Not acceptable: an asset list created for the certification audit that lists 30 laptops while MDM reports 47 enrolled devices and nobody can explain the difference."
+    - "Not acceptable: excluding cloud resources because 'the cloud provider manages them' — the provider manages the hardware, the customer owns the tenancy contents."
+implement:
+  small:
+    - Decide the asset types and the fields — type, ID, name, description, owner role, custodian, location/tenancy/region, classification, criticality, personal data (Y/N), status, date issued/created, last verified.
+    - "Seed the register from source systems, not memory: MDM device export, OCI resource search, AWS Config or resource explorer, Google Workspace device and OAuth app reports, GitHub org repositories, domain registrar and DNS zones."
+    - Add information assets explicitly — production database, backups, source code, customer contracts, HR records, finance records, support tickets, logs — with owner and classification.
+    - Assign an owner role to every row and have each owner confirm their list once (an email reply or a ticket comment is enough).
+    - Tie the register into joiner, mover and leaver steps — laptops and tokens are assigned to a person in the register at issue and closed at return.
+    - Run a reconciliation every month for endpoints and cloud, every quarter for SaaS and information assets; record counts, differences and actions.
+    - Restrict edit rights on the register to the ISMS Manager, SRE lead and IT/HR custodian; keep version history on.
+  growing:
+    - Enforce tagging on cloud resources (OCI defined tags, AWS tags for owner, classification, environment, data) and report untagged resources weekly.
+    - Automate discovery exports with scheduled jobs (OCI CLI in a GitHub Actions workflow, AWS Config aggregator) and diff them against the register.
+    - Detect shadow SaaS through Google Workspace OAuth token reports and expense/card statements reviewed by the Finance head.
+    - Link the register to the risk register, backup plan and vulnerability scanner scope so a new asset automatically appears in each.
+    - Add a "Mark verified" or last-verified date and have owners re-confirm their assets every 90 days.
+    - Track domains and TLS certificates with expiry dates and alerting.
+  enterprise:
+    - Run a CMDB with automated discovery (cloud APIs, MDM, network scanning, SaaS management platform) and relationships between services, components and data.
+    - Use data discovery and classification tools to find personal and confidential data across databases, buckets and drives.
+    - Measure inventory accuracy as a KPI (reconciliation differences per month, untagged resource percentage, time to register a new asset).
+    - Integrate procurement, HR and finance workflows so assets cannot be bought, issued or paid for without a register entry.
+  examples:
+    - title: Register layout with sample rows
+      text: >-
+        One row per asset; information assets point at the systems that hold them. Criticality uses
+        the risk methodology impact scale (1–5). Status drives leaver checks and disposal.
+      code: |
+        | Asset ID | Type | Name | Owner | Custodian | Location | Class. | Crit. | PII | Status | Verified |
+        |---|---|---|---|---|---|---|---|---|---|---|
+        | INF-001 | Information | ExampleCloud customer database | CTO | SRE lead | OCI example-prod / ap-mumbai-1 | Restricted | 5 | Y | In use | 2026-11-30 |
+        | INF-004 | Information | Source code (example-co org) | Head of Eng | Head of Eng | GitHub | Confidential | 4 | N | In use | 2026-11-30 |
+        | CLD-003 | Cloud | Autonomous DB prod-db-01 | CTO | SRE lead | OCI ap-mumbai-1, cmp prod | Restricted | 5 | Y | In use | 2026-11-30 |
+        | CLD-011 | Cloud | S3 bucket example-dr-backups | SRE lead | SRE lead | AWS 1111-2222-3333 ap-south-1 | Restricted | 5 | Y | In use | 2026-11-30 |
+        | SAS-007 | SaaS | PagerDuty | SRE lead | SRE lead | US SaaS | Internal | 4 | Y (staff) | In use | 2026-10-15 |
+        | END-023 | Laptop | MacBook Pro 14 C02XXXX | HR manager | IT custodian | Assigned: Support lead | Confidential | 3 | Y | In use | 2026-12-01 |
+        | TOK-012 | Security key | YubiKey 5C NFC #18843321 | CTO | IT custodian | Assigned: SRE engineer 2 | Internal | 3 | N | In use | 2026-12-01 |
+    - title: Discover OCI resources across the tenancy
+      text: >-
+        Resource search queries every compartment. Export to CSV and diff against the register's cloud tab.
+        Run from a read-only service user; save the dated output as reconciliation evidence.
+      code: |
+        oci search resource structured-search --query-text \
+          "query all resources where lifecycleState != 'TERMINATED' && lifecycleState != 'DELETED'" \
+          --limit 1000 --all \
+          --query 'data.items[].[ "resource-type", "display-name", "compartment-id", "defined-tags"."Ops"."Owner" ]' \
+          --output json > oci-resources-$(date +%F).json
+        # Public-facing items deserve extra attention
+        oci search resource structured-search --query-text \
+          "query instance, loadbalancer, bucket resources" --all --output table
+        # Untagged resources (missing Ops.Owner) — should be zero
+        jq -r '.[] | select(.[3]==null) | @tsv' oci-resources-$(date +%F).json
+    - title: Discover AWS resources in the DR account
+      text: Resource Explorer (or AWS Config) lists everything in the account; tag gaps are found with the tagging API.
+      code: |
+        aws resource-explorer-2 search --query-string "*" --region ap-south-1 \
+          --query 'Resources[].[ResourceType,Arn]' --output text > aws-resources-$(date +%F).tsv
+        aws resourcegroupstaggingapi get-resources --region ap-south-1 \
+          --query 'ResourceTagMappingList[?!(Tags[?Key==`owner`])].ResourceARN' --output text
+        aws s3api list-buckets --query 'Buckets[].Name' --output text
+    - title: Endpoints, tokens and SaaS from MDM and Google Workspace
+      text: >-
+        MDM is the source of truth for laptops; Google Workspace shows mobile devices, OAuth apps that
+        staff have granted access to (shadow SaaS), and 2SV security keys.
+      code: |
+        # Google Workspace with GAM
+        gam print mobile fields deviceid,email,model,os,lastsync,status > ws-mobile-$(date +%F).csv
+        gam all users print tokens > ws-oauth-tokens-$(date +%F).csv     # third-party apps per user
+        # Security keys: Admin console → Security → 2-step verification report (export CSV)
+        # GitHub org repositories, apps and self-hosted runners
+        gh repo list example-co --limit 500 --json name,visibility,isArchived,updatedAt > gh-repos.json
+        gh api orgs/example-co/installations --jq '.installations[].app_slug'
+        gh api orgs/example-co/actions/runners --jq '.runners[].name'
+        # MDM: export the device list from the console (Devices → Export CSV) or API
+    - title: Monthly reconciliation worked example
+      text: >-
+        Compare counts and identities, then explain every difference. The note below is the evidence
+        an auditor wants — not just that numbers match, but that differences were chased.
+      code: |
+        Reconciliation 2026-11 (ISMS Manager, SRE lead)            Register  Source  Diff
+        Laptops (MDM enrolled vs register "In use")                   44       45     +1
+          → END-047 new hire laptop enrolled 2026-11-28, register entry missed. Added. Ticket ISMS-412.
+        OCI resources (search vs cloud tab, grouped)                  38       40     +2
+          → 2 compute instances "perf-test-a/b" in cmp dev created by Eng 2026-11-05, no Owner tag.
+            Owner (Head of Eng) confirmed temporary; terminated 2026-12-02. Ticket ISMS-413.
+        AWS resources                                                  9        9      0
+        SaaS (OAuth grants with >5 users vs SaaS tab)                 21       22     +1
+          → "Loom" granted by 7 users in Sales. Supplier review opened (A.5.19); Restricted data
+            prohibited until approved. Ticket ISMS-414.
+        Domains/certs                                                  6        6      0
+        Result: 3 differences, all resolved or tracked. Accuracy this month 96.4% (110/114).
+maturity:
+  - level: 0
+    name: None
+    text: No inventory; asset knowledge lives in individual heads; nobody could produce a list of laptops, cloud resources or SaaS in use.
+  - level: 1
+    name: Informal
+    text: A spreadsheet exists from a one-off effort, missing whole categories (SaaS, data stores, tokens) and with blank or personal-name owners; never reconciled.
+  - level: 2
+    name: Defined
+    text: Asset types, fields and owners are defined; the register covers information and associated assets; it is updated through joiner/leaver and change processes and reconciled at a set frequency.
+  - level: 3
+    name: Managed
+    text: Discovery exports from cloud, MDM, Workspace and GitHub run automatically; tagging is enforced; reconciliation differences are measured and resolved; owners re-verify every 90 days; the register feeds risk, access review and scanning scope.
+  - level: 4
+    name: Optimised
+    text: Inventory is continuously synchronised from source systems with relationships and data classification; accuracy is a tracked KPI near 100%; assets cannot be procured, deployed or paid for without registration.
+documents:
+  - slug: asset-inventory
+    mandatory: false
+    why: The register itself — the auditor samples rows against reality and reality against rows, and checks owners, classification and verification dates.
+  - slug: information-classification-policy
+    mandatory: false
+    why: Defines the classification levels recorded in the inventory and makes owners responsible for classifying their assets.
+  - slug: risk-register
+    mandatory: true
+    why: Risks are identified against assets; the auditor checks that Critical and High assets in the inventory appear in the risk assessment.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Defines what an asset owner and custodian are accountable for, so ownership in the register means something.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Records A.5.9 as applicable and how it is implemented, pointing at the register and reconciliation process.
+evidence:
+  - id: asset-register
+    name: Asset inventory (information and associated assets)
+    type: export
+    good: >-
+      Covers all asset types in scope — information, endpoints, tokens, cloud resources in both OCI
+      and AWS, SaaS, domains/certificates — with owner, classification, criticality, location,
+      status and last-verified date on every row; no rows without an owner; retired assets kept
+      with retirement date.
+    collect:
+      - Export the register with its change history (Sheet version history or Pahredar client export).
+      - Filter for blank owner, blank classification and last-verified older than 90 days; all should be empty or explained.
+    frequency: continuous
+    owner: ISMS Manager
+    retention: Current plus monthly snapshots for 3 years
+    sample: |
+      Asset register export 2026-12-01 — 114 rows
+      | Type | Rows | Owner blank | Class blank | Verified >90d |
+      |---|---|---|---|---|
+      | Information | 14 | 0 | 0 | 0 |
+      | Laptop | 45 | 0 | 0 | 2 (on leave) |
+      | Security key | 26 | 0 | 0 | 0 |
+      | Cloud (OCI+AWS) | 49 | 0 | 0 | 0 |
+      | SaaS | 22 | 0 | 0 | 1 |
+      | Domain/cert | 6 | 0 | 0 | 0 |
+  - id: discovery-exports
+    name: Dated discovery exports from source systems
+    type: export
+    good: Raw exports from OCI resource search, AWS Resource Explorer/Config, MDM, Google Workspace (devices, OAuth tokens), GitHub org, and DNS/registrar for the period, timestamped and unedited.
+    collect:
+      - Run the discovery commands (see examples) or scheduled workflow; store outputs in the ISMS records drive by month.
+    commands:
+      - title: Scheduled discovery in GitHub Actions (OCI part)
+        text: Runs on the first of each month with a read-only OCI user; uploads the output as an artifact and to the records bucket.
+        code: |
+          on: { schedule: [ { cron: "0 3 1 * *" } ] }
+          jobs:
+            discover:
+              runs-on: ubuntu-latest
+              steps:
+                - run: |
+                    oci search resource structured-search --all \
+                      --query-text "query all resources where lifecycleState != 'TERMINATED'" \
+                      --output json > oci-$(date +%F).json
+                    oci os object put -bn isms-evidence --name "asset-discovery/oci-$(date +%F).json" \
+                      --file oci-$(date +%F).json
+    frequency: monthly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      isms-evidence/asset-discovery/
+        oci-2026-11-01.json      412 KB   40 resources (grouped)
+        aws-2026-11-01.tsv        6 KB    9 resources
+        mdm-devices-2026-11-01.csv        45 devices
+        ws-oauth-tokens-2026-11-01.csv    188 grants / 22 apps
+        gh-repos-2026-11-01.json          63 repos (11 archived)
+  - id: reconciliation-record
+    name: Reconciliation report with differences and actions
+    type: record
+    good: >-
+      Each period shows source counts vs register counts per asset type, lists every difference
+      with its cause and action (ticket), and states an accuracy figure; differences close within
+      the agreed time (e.g. 30 days).
+    collect:
+      - Export the last 3 reconciliation notes and the linked Jira tickets.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Month | Diffs found | Unknown assets | Missing assets | Closed ≤30d | Accuracy |
+      |---|---|---|---|---|---|
+      | 2026-09 | 5 | 3 | 2 | 5 | 95.6% |
+      | 2026-10 | 2 | 1 | 1 | 2 | 98.2% |
+      | 2026-11 | 3 | 3 | 0 | 2 (1 open: Loom review) | 96.4% |
+  - id: owner-acceptance
+    name: Asset owner confirmations
+    type: record
+    good: Each owner role has confirmed the list of assets they own and accepted the responsibilities; re-confirmed at least annually or every 90 days for Critical assets.
+    collect:
+      - Export owner sign-off tickets/emails or the "Mark verified" history from Pahredar.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Owner role | Assets | Confirmed | Via |
+      |---|---|---|---|
+      | CTO | 31 | 2026-11-30 | ISMS-405 comment |
+      | SRE lead | 42 | 2026-11-30 | Pahredar Mark verified |
+      | HR manager | 47 (laptops, HR data) | 2026-12-01 | ISMS-406 comment |
+      | Finance head | 4 | 2026-11-28 | Email, filed |
+  - id: tag-compliance
+    name: Cloud tagging compliance report
+    type: report
+    good: Shows the percentage of OCI and AWS resources carrying the mandatory owner, environment and classification tags, with untagged resources listed and actioned.
+    collect:
+      - Run the untagged-resource queries and attach the output with date.
+    frequency: weekly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      Tag compliance 2026-12-07
+      OCI  (Ops.Owner, Ops.Env, Ops.Class): 40/40 tagged (100%)
+      AWS  (owner, env, class):              9/9  tagged (100%)
+      Previous week: OCI 38/40 — perf-test-a, perf-test-b (terminated 2026-12-02)
+  - id: issue-return-log
+    name: Device and token issue/return records
+    type: record
+    good: Every laptop, phone and security key is linked to a named user with issue date and, after return, a return date and condition; matches the leaver records for the period.
+    collect:
+      - Export the custodian columns and history for endpoints and tokens; pick 3 leavers and 3 joiners and trace them.
+    frequency: per-event
+    owner: HR manager
+    retention: Employment plus 3 years
+    sample: |
+      | Asset | Assigned to | Issued | Returned | Condition |
+      |---|---|---|---|---|
+      | END-031 | Support engineer 4 | 2025-06-02 | 2026-10-31 | Good, wiped (MDM cmd 88412) |
+      | TOK-019 | Support engineer 4 | 2025-06-02 | 2026-10-31 | Returned |
+      | END-047 | Backend engineer 9 | 2026-11-28 | — | — |
+  - id: saas-discovery
+    name: Shadow SaaS discovery review
+    type: report
+    good: OAuth grants and card/expense spend reviewed for unregistered SaaS; each new tool is either registered (with supplier review) or blocked and its grants revoked.
+    collect:
+      - Export Google Workspace OAuth token report and the Finance head's SaaS spend list; compare with the SaaS tab.
+    frequency: quarterly
+    owner: ISMS Manager with Finance head
+    retention: 3 years
+    sample: |
+      Q4 2026 SaaS discovery: 22 apps with org-domain OAuth grants; 21 registered.
+      New: Loom (7 users, Sales) → supplier review ISMS-414; Notion personal workspaces (2 users) →
+      grants revoked, users reminded of AUP §6 on 2026-11-29.
+audit:
+  questions:
+    - Show me your asset inventory. How do you know it is complete?
+    - Which source systems do you discover assets from, and when did you last reconcile?
+    - Walk me through the last reconciliation — what differences did you find and what happened to them?
+    - Who owns the production customer database, and what does that ownership involve?
+    - Where is personal data stored? Show me those data stores in the inventory.
+    - How does a new cloud resource or SaaS tool get into the inventory? What stops shadow SaaS?
+    - How do you know which laptop and security key each person holds? Show me a recent leaver.
+    - How is the inventory used by risk assessment, access reviews and vulnerability scanning?
+    - Who can edit the inventory and how are changes tracked?
+  inspect:
+    - The register, filtered for blank owners and stale verification dates.
+    - Live OCI/AWS console or CLI output, MDM device list, Google Workspace OAuth report — compared against the register on the spot.
+    - Reconciliation notes and tickets for the last quarter.
+    - Owner confirmation records.
+    - Tagging policy and tag compliance reports.
+  sampling: >-
+    Two-way sampling. Floor-to-register: the auditor picks 5–10 real items (a laptop on a desk, a
+    resource in the OCI console, a SaaS app seen in the browser, an S3 bucket) and finds them in the
+    register. Register-to-floor: picks 5–10 rows and asks to see the asset exist with the stated
+    owner and location. Retired rows are sampled against disposal records (A.7.14).
+  nonconformities:
+    major:
+      - No inventory, or one so incomplete that whole categories (cloud resources, SaaS, information assets) are missing, so the risk assessment has no reliable basis.
+      - Systemic absence of ownership — most assets have no owner, or "IT" is the owner of everything.
+    minor:
+      - Assets found in discovery or on the floor that are not in the register, without a recorded reconciliation explaining them.
+      - Owners recorded but unaware of their responsibilities or never confirmed.
+      - Reconciliation defined but not performed at the stated frequency.
+      - Information assets (data sets, backups, logs) not inventoried even though systems are.
+  tips:
+    - Run the discovery commands live in front of the auditor; a clean diff is the strongest evidence you can give.
+    - Keep retired assets in the register with their disposal reference; deleting them breaks the audit trail.
+    - Group low-value peripherals into a single line; the auditor cares about things that hold or reach data.
+pitfalls:
+  - Listing hardware only and forgetting information assets, SaaS, domains and cloud resources.
+  - Using personal names as owners, so ownership vanishes when someone leaves; use roles with a named holder.
+  - Building the register by hand once for the audit and never reconciling it with source systems.
+  - Too fine a granularity (every disk, every IAM policy) — the register becomes unmaintainable and is abandoned.
+  - Silently "fixing" the register during reconciliation instead of recording the difference and its cause.
+  - Ignoring test, staging and personal sandbox resources, which are often the least protected.
+  - Not recording security keys, test phones and loaner laptops, which are then not recovered at exit.
+related: ["6.1.2", "A.5.10", "A.5.11", "A.5.12", "A.5.13", "A.5.19", "A.5.23", "A.5.34", "A.7.9", "A.7.14", "A.8.1", "A.8.8", "A.8.9"]
+mappings:
+  soc2: ["CC6.1", "CC3.2"]
+  nist-csf: ["ID.AM-01", "ID.AM-02", "ID.AM-04", "ID.AM-07", "ID.AM-08"]
+  nist-800-53: ["CM-08", "PM-05", "CM-12"]
+  iso-27701: ["6.5.1"]
+  cis: ["1.1", "1.2", "2.1", "2.2", "3.2"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Inventory of cloud accounts, applications, APIs, servers and DNS with owners, criticality and relations between assets — a ready asset register per client or for your own organisation.
+    path: /clients
+  - feature: Asset history and Mark verified
+    provides: Per-asset change log and a verified date with a 90-day review due, which is exactly the owner re-confirmation evidence auditors ask for.
+    path: /clients
+  - feature: OCI inventory collector
+    provides: 24-hour refresh of VM packages, kernel, open ports and ingress rules from OCI, so the register can be reconciled against live data.
+    path: /sync?section=inventory
+  - feature: Client export (JSON inventory document)
+    provides: A dated snapshot of the inventory to retain as the monthly reconciliation record.
+    path: /clients

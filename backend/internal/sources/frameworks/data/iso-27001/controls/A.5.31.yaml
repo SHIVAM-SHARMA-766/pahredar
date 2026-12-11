@@ -1,0 +1,322 @@
+id: "A.5.31"
+summary: >-
+  Know which laws, regulations, regulator directions and contracts place information security
+  obligations on the organisation, write them down in one place, decide who owns each one and
+  how it is met, and keep that list current as laws, customers and the business change. For an
+  Indian SaaS company the core of the list is the Information Technology Act 2000 (including
+  section 43A and the SPDI Rules 2011 until the DPDP Act fully replaces them, and section 72A on
+  disclosure in breach of contract), the CERT-In directions of April 2022 (6-hour incident
+  reporting, 180-day log retention in India, clock synchronisation, a named point of contact),
+  the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, company, tax and GST
+  record-keeping law, export rules for cryptography, and — often the largest set by volume —
+  the security schedules, DPAs and SLAs in customer and supplier contracts. If the business
+  serves customers abroad, foreign laws such as the GDPR can apply through those contracts or
+  directly. The practical output is a legal and contractual register that drives policies,
+  risks, controls and evidence, plus a routine for spotting changes.
+intent: >-
+  Most security failures that hurt a small company financially are compliance failures: a breach
+  not reported to CERT-In in six hours, a DPDP notice nobody sent, logs deleted before the
+  regulator asked for them, or a customer contract promising "data stays in India" when backups
+  went to Singapore. The control exists so that obligations are discovered deliberately rather
+  than learned from a penalty notice or a lost renewal, and so every obligation is translated
+  into a named owner, a control and evidence that it is met.
+requirements:
+  - A documented register of legal, statutory, regulatory and contractual requirements relevant to information security, covering every jurisdiction the organisation operates in or serves, with the source (act, section, direction, contract clause) of each requirement.
+  - For each requirement, a named owner (a role), how the organisation meets it (policy, control, process), where the evidence is, and when it was last reviewed.
+  - A defined approach for identifying new or changed requirements — who monitors which sources, how often, and how a change is assessed and turned into actions.
+  - Contractual security obligations (customer MSAs, security schedules, DPAs, SLAs, supplier terms) are captured, not only statutes, and new contracts are reviewed against what the ISMS can actually deliver before signature.
+  - Requirements for cryptography (use, import/export, lawful access) are considered for each country where encryption is used or shipped.
+  - Legal requirements feed the risk assessment (as compliance risks), the Statement of Applicability (as justification for controls) and the context register for interested parties.
+  - Legal advice is obtained where interpretation is uncertain, and the register records the conclusion and who gave it.
+risks:
+  - A reportable cyber incident is not reported to CERT-In within 6 hours because nobody knew the obligation or the reporting channel (R-006).
+  - Logs are kept for less than 180 days or outside India, breaching CERT-In directions and leaving incidents uninvestigable (R-007).
+  - A personal data breach is not intimated to the Data Protection Board and affected Data Principals, exposing the company to DPDP penalties of up to ₹200 crore for that failure alone.
+  - Sales signs a customer contract promising a 4-hour breach notification, annual third-party penetration test or India-only data residency that operations cannot deliver, creating breach-of-contract liability.
+  - A new law or amendment (DPDP Rules commencement, a new CERT-In direction, a sector regulator's vendor requirement) is missed and the ISMS keeps operating on outdated obligations.
+  - Statutory records (books of account, GST records, employee files) are destroyed too early or kept far too long, breaching company law or DPDP purpose limitation.
+  - Encryption products are exported or used in a country with restrictions without assessment.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Legal_and_compliance]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation is subject to some law and almost every one has contracts that carry
+    security terms, so excluding this control in the SoA is not defensible. What scales is the
+    size of the register — a 45-person single-country SaaS may have 20–40 entries, a
+    multinational several hundred — and how much is outsourced to legal counsel or a regulatory
+    feed. The register does not need to be a legal opinion; it needs to be complete, owned,
+    current and linked to how each obligation is met.
+  examples:
+    - "Acceptable: a 30-row legal and contractual register in Confluence owned by the ISMS Manager, reviewed quarterly with the CEO and external counsel once a year, each row linked to a policy or control and to evidence."
+    - "Not acceptable: 'Excluded — we comply with all applicable laws' with no list; or a list of statute names copied from the internet with no owner, no 'how met' and nothing about customer contracts."
+implement:
+  small:
+    - Build the first register in a day — list every statute, regulator direction, standard you are contractually bound to, and every customer and supplier contract with security terms; for each, write the requirement in one sentence in your own words.
+    - Assign an owner to each row (CEO for DPDP and contracts, ISMS Manager for CERT-In, Finance head for statutory books, HR manager for employment records, CTO for technical commitments) and write how it is met and where the evidence lives.
+    - Make the CERT-In basics real immediately — point of contact registered with CERT-In, a reporting runbook that fits in 6 hours, NTP synchronised to Indian time sources, logs retained 180 days in India.
+    - Ask counsel once for a short written view on the grey areas (does Example Co count as a "service provider" under the CERT-In directions? is it likely to become a Significant Data Fiduciary? does GDPR apply to EU customers?) and record the answer in the register.
+    - Add a contract-review step to the sales process — every non-standard security clause goes to the ISMS Manager before signature.
+  growing:
+    - Subscribe to and assign monitoring sources — CERT-In website and advisories, MeitY gazette notifications, Data Protection Board announcements, a law-firm technology bulletin — and run a quarterly "legal change" review with minutes.
+    - Keep a contract obligations matrix that extracts every security commitment (notification times, audit rights, pen test frequency, data location, deletion on exit, subprocessors) from customer contracts into one table, so operations can see what has been promised.
+    - Link each register row to the SoA controls and risks it drives; when a law changes, the impact on controls is visible.
+    - Build a standard customer security schedule and DPA template so most contracts carry obligations you already meet, and track deviations.
+    - Track sector-driven flow-down requirements when serving regulated customers (RBI outsourcing and IT governance directions for banks and NBFCs, SEBI cybersecurity framework for regulated entities, IRDAI for insurers).
+  enterprise:
+    - Use a GRC tool or regulatory change service with jurisdiction coverage and automated alerts, with legal and compliance teams triaging changes.
+    - Run a formal regulatory compliance programme per jurisdiction with country owners, compliance attestations and periodic legal audits.
+    - Maintain contract lifecycle management with clause libraries, obligation extraction and automated reminders for audit rights, certification deadlines and renewal reviews.
+  examples:
+    - title: Legal register row format
+      text: Each row is one obligation, written in your own words, with how it is met and where the proof is. The full sample is in the Legal Register (ISMS-DOC-34).
+      code: |
+        | ID | Requirement (own words) | Source | Applies because | Owner | How met | Evidence | Last review |
+        |----|-------------------------|--------|-----------------|-------|---------|----------|-------------|
+        | L-03 | Report specified cyber incidents to CERT-In within 6 hours of noticing them | CERT-In directions 28-Apr-2022, para (ii) | Body corporate operating computer resources in India | ISMS Manager | Incident Response Plan §6; PagerDuty "CERT-In clock" | Incident register CERT-In column; ack emails | 2026-10-15 |
+        | L-04 | Keep ICT system logs securely for a rolling 180 days within India | CERT-In directions para (iv) | Same | SRE lead | OCI Logging 180 d + Mumbai archive 365 d | Quarterly retention check output | 2026-10-15 |
+    - title: Quarterly legal-change review — agenda and output
+      text: >-
+        A 45-minute meeting between the ISMS Manager, CEO and Finance head, with counsel joining
+        once a year. Output is a dated minute and Jira tickets for each change.
+      code: |
+        1. Sources checked since last review (CERT-In, MeitY gazette, DPB site, counsel bulletin, customer notices)
+        2. Changes found:
+           - DPDP Rules 2025 notified; most obligations commence 18 months later -> ticket ISMS-512 (gap plan)
+           - New customer (bank) contract requires RBI-aligned audit rights -> ticket ISMS-518
+        3. Register rows updated: L-07, L-08, L-21 (new)
+        4. Contracts signed this quarter with non-standard security terms: 2 (both reviewed pre-signature)
+        5. Decisions and owners recorded; next review {{2027-01-15}}
+    - title: Verify CERT-In technical obligations from the command line
+      text: Two of the CERT-In obligations can be checked directly — clock synchronisation and log retention. Save the output as evidence each quarter.
+      code: |
+        # NTP: hosts must sync to NIC/NPL or a source traceable to them
+        chronyc sources -v | grep -E 'samay1.nic.in|samay2.nic.in|time.nplindia'
+        grep -E '^(server|pool)' /etc/chrony.conf
+        # Log retention (OCI Mumbai): log objects must remain >= 180 days
+        oci logging log list --log-group-id $LOG_GROUP \
+          --query 'data[].{name:"display-name",days:"retention-duration"}' --output table
+        oci os retention-rule list --bucket-name audit-log-archive
+    - title: Contract obligations matrix (extract)
+      text: Pull every security promise out of signed contracts so SRE and Support know what was promised and to whom.
+      code: |
+        | Customer | Notify breach within | Data location | Pen test | Audit right | Deletion on exit | Subprocessor notice |
+        |----------|----------------------|---------------|----------|-------------|------------------|---------------------|
+        | Bank A (MSA 2026) | 6 h | India only incl. backups | Annual, report summary | Yes, 30 d notice | 30 d + certificate | 30 d prior |
+        | Retailer B | 48 h | India | Annual | Questionnaire only | 60 d | On request |
+        | EU Customer C | 48 h (GDPR Art. 33 support) | India + SCCs | Annual | Yes | 30 d | 30 d prior, objection right |
+maturity:
+  - level: 0
+    name: None
+    text: No list of legal or contractual obligations; the company relies on individuals remembering what applies.
+  - level: 1
+    name: Informal
+    text: Key laws are known by name (IT Act, DPDP, CERT-In) but there is no register, no owners and contracts are signed without security review.
+  - level: 2
+    name: Defined
+    text: A register lists statutes, directions and contracts with owner, how met and evidence; CERT-In and DPDP basics are implemented; contracts are reviewed before signature.
+  - level: 3
+    name: Managed
+    text: Sources are monitored on a schedule, changes are assessed in a minuted quarterly review, the register is linked to risks and SoA, and a contract obligations matrix is used by operations.
+  - level: 4
+    name: Optimised
+    text: Regulatory change is tracked with automated feeds, obligations flow automatically into controls and tests, and contract deviations are measured and reduced over time.
+documents:
+  - slug: legal-register
+    mandatory: false
+    why: The primary evidence for this control — the auditor reads it to see whether obligations are complete, owned, met and kept current.
+  - slug: context-and-interested-parties
+    mandatory: false
+    why: Requirements of interested parties (regulators, customers) start in the context register; the auditor checks they flow through to the legal register.
+  - slug: statement-of-applicability
+    mandatory: true
+    why: Legal and contractual obligations are a justification for including controls; the auditor cross-checks register entries against SoA justifications.
+  - slug: risk-register
+    mandatory: true
+    why: Compliance obligations that are hard to meet (CERT-In reporting, log retention) should appear as risks with treatments.
+  - slug: privacy-policy
+    mandatory: false
+    why: Shows how DPDP obligations from the register are implemented internally.
+  - slug: document-control-procedure
+    mandatory: false
+    why: External documents (laws, directions, contracts) are controlled documents; retention periods derive from legal obligations in the register.
+evidence:
+  - id: legal-register
+    name: Legal, regulatory and contractual register
+    type: document
+    good: >-
+      Covers Indian statutes, regulator directions, sector flow-down terms and contracts, plus any
+      foreign law that applies; every row has source, owner, how met, evidence location and a
+      review date within the last 12 months; grey areas show the legal advice obtained.
+    collect:
+      - Export the current register with version history.
+      - Pick 3 rows and follow them to the control and evidence they cite.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      | ID | Requirement | Source | Owner | How met | Last review |
+      |---|---|---|---|---|---|
+      | L-01 | Reasonable security practices for sensitive personal data | IT Act s.43A + SPDI Rules 2011 | CEO | ISO 27001 ISMS | 2026-10-15 |
+      | L-03 | CERT-In report within 6 h | CERT-In directions 2022 | ISMS Mgr | IRP §6 | 2026-10-15 |
+      | L-07 | Intimate personal data breach to DPB and Data Principals | DPDP Act s.8(6) + Rules | CEO | IRP §7, Privacy Policy §9 | 2026-10-15 |
+  - id: change-review-minutes
+    name: Minutes of legal and regulatory change reviews
+    type: record
+    good: Dated minutes at the defined frequency showing sources checked, changes found, impact assessed, register rows updated and tickets raised with owners.
+    collect:
+      - Export the last 4 quarterly minutes and the linked Jira tickets.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      2026-10-15 Legal change review — attendees CEO, ISMS Manager, Finance head
+      Sources: CERT-In (no new directions), MeitY gazette (DPDP Rules commencement dates), counsel bulletin Q3
+      Changes: 1) DPDP Rules phased dates -> ISMS-512 gap plan, owner CEO, due 2026-12-31
+               2) Bank A contract: 6 h breach notice -> L-22 added, IRP updated (ISMS-518)
+  - id: cert-in-poc
+    name: CERT-In point of contact and reporting readiness
+    type: record
+    good: Evidence that a point of contact has been designated and communicated to CERT-In, the reporting method (email/portal) and format are in the incident runbook, and a test or real report shows it can be done within 6 hours.
+    collect:
+      - Copy of the point-of-contact submission or acknowledgement.
+      - Incident Response Plan section on CERT-In reporting.
+      - Tabletop exercise record showing time-to-report.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 5 years
+    sample: |
+      POC submitted to CERT-In 2024-11-02 (ack ref {{CERTIN-POC-xxxx}}): ISMS Manager, backup CTO
+      Tabletop 2026-06-18 "ransomware on staging" — CERT-In draft ready at T+2h40m (target 6h) ✔
+  - id: contract-review
+    name: Pre-signature security review of contracts
+    type: ticket
+    good: Every new or renewed customer contract with non-standard security terms has a review ticket showing the ISMS Manager's assessment, any deviations accepted by the CEO, and the obligations added to the obligations matrix.
+    collect:
+      - List contracts signed in the period from the CRM and match them to review tickets.
+    commands:
+      - title: Find contract review tickets in Jira
+        text: Uses the Jira REST search API with JQL.
+        code: |
+          curl -s -u "$JIRA_USER:$JIRA_TOKEN" -G \
+            "https://example-co.atlassian.net/rest/api/3/search" \
+            --data-urlencode 'jql=project = ISMS AND labels = contract-review AND created >= -180d' \
+            --data-urlencode 'fields=key,summary,status,resolutiondate' | jq -r '.issues[] | [.key,.fields.summary,.fields.status.name] | @tsv'
+    frequency: per-event
+    owner: ISMS Manager
+    retention: Contract term plus 8 years (with the contract)
+    sample: |
+      ISMS-518  Bank A MSA — security schedule review (6h breach notice, India-only backups)   Done
+      ISMS-523  Retailer B renewal — DPA v3, no deviations                                    Done
+      ISMS-530  EU Customer C — SCCs + GDPR Art.28 terms, counsel consulted                    Done
+  - id: obligations-matrix
+    name: Contract obligations matrix
+    type: record
+    good: All signed contracts with security commitments are represented; the strictest commitment for each obligation type is visible and matches what the IRP, backup and residency controls deliver.
+    collect:
+      - Export the matrix and compare 2 rows to the signed contract clauses.
+    frequency: per-event
+    owner: CEO
+    retention: Contract term plus 8 years
+    sample: |
+      | Obligation | Strictest commitment | Customer | Met by |
+      |---|---|---|---|
+      | Breach notification | 6 h | Bank A | IRP §7 customer notice template |
+      | Data location | India incl. backups | Bank A | DR in AWS ap-south-1 (Mumbai) |
+      | Pen test | Annual, summary shared | 9 customers | Pen test Q4 each year |
+  - id: legal-advice
+    name: Recorded legal opinions on grey areas
+    type: document
+    good: Short written advice from counsel on interpretation questions (CERT-In service provider status, DPDP role as fiduciary or processor, GDPR applicability) with date and conclusion reflected in the register.
+    collect:
+      - Collect the advice memos (restricted) and confirm the register cites them.
+    frequency: annual
+    owner: CEO
+    retention: 8 years
+    sample: |
+      Counsel memo 2026-02-10 (privileged): Example Co acts as Data Processor for customer end-user data
+      in ExampleCloud and as Data Fiduciary for its own staff, leads and customer admin contacts.
+      Not currently notified as a Significant Data Fiduciary. Register rows L-06..L-11 updated.
+  - id: technical-compliance
+    name: Technical proof for technical legal obligations
+    type: config
+    good: Configuration output proving technical obligations — NTP sources, log retention and location, data residency of backups — matches the register.
+    collect:
+      - Run the CERT-In verification commands and the backup location query, save outputs dated.
+    commands:
+      - title: Confirm backup residency for India-only contracts
+        text: Every backup bucket must sit in ap-south-1.
+        code: |
+          for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text --profile dr); do
+            echo "$b $(aws s3api get-bucket-location --bucket $b --profile dr --query LocationConstraint --output text)"
+          done
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      example-prod-db-backups ap-south-1
+      example-prod-object-backups ap-south-1
+      example-dr-tfstate ap-south-1
+      chronyc: ^* samay1.nic.in  stratum 1  offset +0.4ms
+audit:
+  questions:
+    - Which laws and regulations apply to your information security and privacy, and how did you identify them?
+    - Show me your legal register. Who owns it and when was it last reviewed?
+    - How do you find out when a law, regulator direction or rule changes? Show me the last change you picked up and what you did.
+    - How do you know what security commitments you have made to customers? Show me the strictest breach-notification time you have promised and how your incident process meets it.
+    - Who reviews contracts before they are signed, and what happens when a customer asks for something you cannot do?
+    - How would you report an incident to CERT-In within 6 hours on a Sunday night? Who is your registered point of contact?
+    - How do you meet the CERT-In 180-day log retention requirement, and where are the logs stored?
+    - Are you a Data Fiduciary, a Data Processor or both under the DPDP Act, and for which data? How was that decided?
+    - Do any foreign laws apply (for example GDPR for EU customers), and how are cross-border transfers handled?
+    - Have you considered restrictions on the use or export of cryptography?
+  inspect:
+    - Legal and contractual register with version history.
+    - Minutes of the last legal-change reviews and resulting tickets.
+    - A sample of customer contracts and DPAs against the obligations matrix.
+    - CERT-In point of contact evidence and incident reporting procedure.
+    - Log retention and NTP configuration output.
+    - Legal advice memos on scope questions.
+  sampling: >-
+    The auditor typically picks 3–5 register entries and traces each to its control and evidence,
+    and 2–3 recently signed customer contracts to check that their security clauses are in the
+    obligations matrix and are actually met (e.g. breach notice time against the incident plan,
+    data location against backup buckets). They will also test at least one statutory obligation
+    technically, CERT-In log retention being the usual choice in India.
+  nonconformities:
+    major:
+      - No identification of legal, regulatory or contractual requirements at all, or a register so incomplete it omits obviously applicable law (CERT-In directions, DPDP Act) for an Indian company processing personal data.
+      - A known legal obligation is systematically not met — e.g. logs retained 30 days against the 180-day direction, or no mechanism to report incidents to CERT-In.
+    minor:
+      - Register exists but has rows without owners, without "how met" or not reviewed within the defined period.
+      - Customer contract commitments (e.g. 24-hour breach notice) not reflected in the incident process.
+      - No defined method or frequency for monitoring legal changes.
+      - Cryptography export or use restrictions never considered.
+  tips:
+    - Auditors are not lawyers and will not judge legal interpretation; they test that you have a systematic, owned process and that what you wrote is actually done.
+    - Contracts are the gap auditors find most often — bring two signed contracts and show their clauses in the obligations matrix.
+    - Showing CERT-In NTP and log-retention configuration live is much stronger than a sentence in a policy.
+pitfalls:
+  - Listing statutes without saying what each requires of you in practice — the register becomes decoration.
+  - Forgetting contracts entirely; for SaaS companies, customer contracts usually carry more specific and stricter security terms than any statute.
+  - Copying a register from the internet that includes laws from other countries or sectors that do not apply, and missing the ones that do.
+  - Treating DPDP as "not yet in force" and doing nothing, rather than planning to the phased commencement dates.
+  - Relying on the legal team or an external firm without any ISMS link — they track law changes, nobody updates the controls.
+  - Never reviewing the register after the first certification audit.
+related: ["4.2", "6.1.3", "7.5", "A.5.5", "A.5.20", "A.5.24", "A.5.32", "A.5.33", "A.5.34", "A.5.36", "A.8.15", "A.8.17", "A.8.24"]
+mappings:
+  soc2: ["CC3.1", "CC2.3"]
+  nist-csf: ["GV.OC-03"]
+  nist-800-53: ["PL-01", "PM-09", "SA-04"]
+  iso-27701: ["6.15.1.1"]
+pahredar:
+  - feature: News & advisories
+    provides: A running feed of security news and advisories, including CERT-In advisories, that helps the ISMS Manager spot regulatory and threat changes for the quarterly legal-change review.
+    path: /advisories
+  - feature: Standards library
+    provides: This guidance and the Legal Register template with an Indian SaaS sample, giving a starting set of statutes, directions and contract obligations.
+    path: /compliance

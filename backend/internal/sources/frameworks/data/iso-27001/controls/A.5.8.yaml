@@ -1,0 +1,299 @@
+id: "A.5.8"
+summary: >-
+  Build information security into every project the organisation runs,
+  whatever kind of project it is — a new product feature, an infrastructure
+  migration, a new SaaS tool for HR, an office move, a data analytics
+  initiative or a customer integration. In practice that means a light,
+  mandatory security step at project start (classify the project, identify
+  information and risks, set security requirements), security checks at
+  defined gates (design, before go-live, at closure), clear ownership of the
+  security requirements inside the project team, and records showing it
+  happened. The method should fit how you actually work — at Example Co,
+  Jira epics with a security triage, a design review for higher-risk work
+  and a go-live checklist — rather than a separate bureaucracy.
+intent: >-
+  Security that is bolted on at the end of a project is expensive, late and
+  often skipped under deadline pressure. Projects are also where most new
+  risk enters an organisation: new suppliers, new data flows, new internet-
+  facing systems. This control makes sure every project considers security
+  early enough to change the design, and that nothing goes live without the
+  agreed controls in place.
+requirements:
+  - A project management method (formal or agile) that includes information security steps for all projects, not only IT or software projects.
+  - Early identification of information security requirements, based on the information involved, its classification, legal and contractual obligations (e.g. DPDP, customer contracts) and risks.
+  - Risk assessment proportionate to the project — a quick triage for low-risk work and a fuller assessment for projects touching customer data, production, identity or new suppliers.
+  - Security checkpoints at defined stages (initiation, design, pre-go-live, closure) with criteria and an accountable approver.
+  - Security requirements tracked as project deliverables with owners, and verified before go-live.
+  - Coverage of non-functional aspects — supplier security (A.5.19–A.5.23), privacy, access, logging, backup, secure development, change management.
+  - Records of the security assessment, decisions and accepted risks for each project, and lessons learned fed back.
+risks:
+  - A new feature exposes customer personal data through an unauthenticated API because nobody reviewed the design.
+  - A team adopts a new SaaS tool holding customer data without supplier assessment, DPA or SSO.
+  - An infrastructure migration opens SSH to the internet or disables logging and goes unnoticed.
+  - Security issues are found days before launch and are either ignored or delay the release.
+  - Non-IT projects (office move, HR system change, marketing data campaign) create risks the ISMS never sees.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Governance]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: rare
+  notes: >-
+    Every organisation runs projects of some kind, so excluding A.5.8 is
+    almost never defensible. What varies is formality: an agile company
+    without a PMO can meet the control through its delivery workflow
+    (epic triage, design review, definition of done) as long as it applies
+    to all project types and leaves records.
+  examples:
+    - "Acceptable: 'Example Co has no PMO; security is integrated into the Jira epic workflow (security triage, design review, go-live checklist) for all initiatives, including non-engineering ones.'"
+    - "Not acceptable: 'Not applicable — we use agile, not projects.'"
+implement:
+  small:
+    - Define what counts as a "project" — e.g. any Jira epic, any new supplier or SaaS tool, any infrastructure change beyond routine, any initiative over 2 person-weeks or involving personal data.
+    - Add a mandatory security triage to project initiation — 8–10 yes/no questions that classify the project as Low, Medium or High security impact.
+    - For Medium and High projects, require a short security requirements list and a design review with the ISMS Manager or a security champion before build starts.
+    - Use a go-live checklist (access, logging, backups, secrets, vulnerability scan, supplier assessment, DPDP notice, monitoring) signed off before release.
+    - Record risks the project accepts in the risk register with the right owner, and close the project with a short lessons-learned note.
+  growing:
+    - Encode the gates in Jira — custom fields and a workflow that blocks moving an epic to "In development" without triage, and to "Released" without a completed go-live checklist for Medium/High.
+    - Maintain reusable security requirement sets (e.g. based on OWASP ASVS levels for web features, a SaaS adoption checklist, a cloud migration checklist).
+    - Train project leads and product managers on the triage and when to call for a design review.
+    - Include security effort in project estimates and the project's definition of done.
+    - Report monthly on projects by security impact, gate status and open security items.
+  enterprise:
+    - Integrate security into the PMO's stage-gate methodology with a security architect assigned to major programmes.
+    - Use threat modelling as standard for High-impact projects and track mitigations to closure.
+    - Run portfolio-level reporting on security debt and risk accepted by projects for the risk committee.
+    - Require security sign-off in investment and business-case approval for large programmes.
+  examples:
+    - title: Project security triage (Jira epic, required at creation)
+      text: Two or more "yes" answers in rows 1–6 make the project Medium; any "yes" in rows 1–3 combined with internet exposure makes it High.
+      code: |
+        | # | Question | Y/N |
+        |---|---|---|
+        | 1 | Will it create, store or process customer data or personal data (DPDP)? | |
+        | 2 | Does it change authentication, authorisation, tenancy isolation or admin functions? | |
+        | 3 | Does it add or change an internet-facing endpoint, API or integration? | |
+        | 4 | Does it introduce a new supplier, SaaS tool, open-source component or AI service? | |
+        | 5 | Does it change production infrastructure, network rules, IAM or encryption? | |
+        | 6 | Does it move or copy data between environments, regions or organisations? | |
+        | 7 | Does it affect logging, monitoring, backups or disaster recovery? | |
+        | 8 | Is there a contractual or regulatory requirement involved (customer MSA, CERT-In, DPDP)? | |
+        Result: Low → standard DoD · Medium → requirements + go-live checklist · High → + design review / threat model + ISMS Manager sign-off
+    - title: Security gates in the Jira epic workflow
+      text: Workflow statuses with conditions enforced by Jira automation.
+      code: |
+        Idea → Triage [security impact field required]
+             → Discovery [Medium/High: "Security requirements" sub-task created]
+             → Design review [High: threat model attached; approver = ISMS Manager or CTO]
+             → In development [blocked until design review approved for High]
+             → Go-live check [Medium/High: checklist sub-task Done; open High findings = 0 or accepted risk linked]
+             → Released → Closed [lessons-learned comment required for High]
+        # Jira automation rule (pseudo):
+        WHEN issue transitioned to "In development"
+        IF issuetype = Epic AND "Security impact" = High AND "Design review" != Approved
+        THEN revert transition AND comment "@assignee design review required — see ISMS-DOC-21"
+    - title: Worked example — non-software project
+      text: >-
+        HR wants to replace the payroll provider. Triage: personal data (yes), new supplier (yes),
+        data moved between organisations (yes) → Medium. Security requirements: supplier security
+        assessment and DPA (A.5.19/A.5.20), SSO with Google Workspace and MFA, data export from the old
+        provider via encrypted transfer and deletion certificate, access limited to HR manager and Finance
+        head, DPDP notice to staff updated. Go-live checklist signed by HR manager and ISMS Manager;
+        residual risk R-012 updated with the new provider.
+    - title: Worked example — engineering project
+      text: >-
+        "Customer bulk export API" epic. Triage: customer data, new internet-facing API, tenancy isolation
+        → High. Design review with a STRIDE threat model found two issues: export links guessable and no
+        per-tenant rate limit. Requirements added: signed, expiring URLs (24 h), tenant ID checked server-side,
+        rate limit 5 exports/hour/tenant, audit log of every export, export files encrypted in Object Storage
+        and deleted after 7 days. Pre-go-live: ZAP scan and manual test of cross-tenant access; one Medium finding
+        fixed. Sign-off by Head of Engineering and ISMS Manager on 2026-04-28.
+    - title: Go-live security checklist (excerpt)
+      code: |
+        - [ ] Access: least-privilege roles, no shared accounts, SSO/MFA for any new tool
+        - [ ] Secrets in OCI Vault / GitHub OIDC, none in code or config
+        - [ ] Logs sent to OCI Logging, retained ≥ 180 days in India; alerts routed to PagerDuty
+        - [ ] Backups configured and one restore tested (if new data store)
+        - [ ] SBOM scan clean of Critical/High or exceptions accepted
+        - [ ] Endpoint scan of new hostnames: TLS, headers, no exposed admin paths
+        - [ ] Supplier assessment + DPA done (if new supplier)
+        - [ ] Privacy notice / DPDP consent updated (if new personal data use)
+        - [ ] Asset inventory updated with owner and criticality
+        - [ ] Runbook and on-call handover done
+      text: Completed as a Jira sub-task; each line links to its evidence.
+maturity:
+  - level: 0
+    name: None
+    text: Projects run without any security consideration; issues are found in production or by customers.
+  - level: 1
+    name: Informal
+    text: Security is considered for some engineering projects when a security-minded person happens to be involved; nothing is required or recorded.
+  - level: 2
+    name: Defined
+    text: A documented procedure requires security triage for all projects, requirements and a go-live checklist for Medium/High, with records.
+  - level: 3
+    name: Managed
+    text: Gates are enforced in the project tooling, reusable requirement sets are used, project risks feed the risk register and compliance with the procedure is reported monthly.
+  - level: 4
+    name: Optimised
+    text: Threat modelling is routine for high-impact work, security effort is planned in estimates, lessons learned improve the requirement sets, and late-found security issues are trending down.
+documents:
+  - slug: project-security-procedure
+    mandatory: false
+    why: Defines what counts as a project, the security triage, gates, requirement sets and records — the main evidence for this control.
+  - slug: risk-methodology
+    mandatory: true
+    why: The project risk assessment should use the same scales and acceptance criteria as the ISMS risk methodology.
+  - slug: risk-register
+    mandatory: true
+    why: Risks accepted by projects must appear in the register with the right owner.
+  - slug: supplier-security-policy
+    mandatory: false
+    why: Projects that bring in new suppliers or SaaS tools must follow it; the auditor traces that link.
+evidence:
+  - id: procedure
+    name: Project security procedure
+    type: document
+    good: Defines project scope (all types), triage questions, impact levels, gates with criteria and approvers, requirement sets, go-live checklist and records; approved and communicated to project leads.
+    collect:
+      - Export ISMS-DOC-21 with approval and communication record.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-DOC-21 v1.2 approved by CTO 2026-05-20 (v1.1 of 2026-01-30 briefed to product managers and team leads 2026-02-05, 9/9 attended).
+  - id: project-list
+    name: Project list with security impact and gate status
+    type: export
+    good: All projects in the period (including non-engineering ones) are listed with triage result, gate status and sign-offs; no Medium/High project released without a completed checklist.
+    collect:
+      - Run the Jira query for epics created in the period and export the security fields.
+    commands:
+      - title: Jira query for the audit period
+        text: All epics with security fields.
+        code: |
+          issuetype = Epic AND created >= "2026-01-01" AND created <= "2026-06-30"
+            ORDER BY "Security impact" DESC
+          # export columns: key, summary, project, Security impact, Design review, Go-live check, status, resolved
+    frequency: monthly
+    owner: Head of Engineering
+    retention: 3 years
+    sample: |
+      | Epic | Summary | Impact | Design review | Go-live check | Status |
+      |---|---|---|---|---|---|
+      | EC-881 | Customer bulk export API | High | Approved 2026-03-30 | Done 2026-04-28 | Released |
+      | EC-902 | Dark mode | Low | n/a | n/a (DoD) | Released |
+      | OPS-77 | Migrate DB to OCI MySQL HeatWave | High | Approved 2026-02-14 | Done 2026-03-20 | Released |
+      | HR-12 | New payroll provider | Medium | n/a | Done 2026-05-31 | Released |
+  - id: triage-records
+    name: Completed security triage and requirements for sampled projects
+    type: ticket
+    good: For each sampled project the triage answers, resulting impact level and the security requirements list exist and were created before build started.
+    collect:
+      - Open sampled epics and export triage fields, requirement sub-tasks and their created dates.
+    frequency: per-event
+    owner: Project leads
+    retention: 3 years after project closure
+    sample: |
+      EC-881 triage (2026-03-11): Q1 Y, Q2 Y, Q3 Y, Q6 N → High. Requirements sub-task EC-884 created 2026-03-12,
+      8 requirements; development started 2026-04-01.
+  - id: design-reviews
+    name: Design review and threat model records for High projects
+    type: record
+    good: Threat model or design review notes with findings, decisions and approver, dated before development started, and findings tracked to closure.
+    collect:
+      - Export the Confluence design review pages linked from High epics.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years after project closure
+    sample: |
+      DR-2026-04 "Customer bulk export API" — STRIDE; 6 threats; 2 required changes (signed URLs, per-tenant
+      rate limit) → EC-890, EC-891 Done. Approved by ISMS Manager 2026-03-30.
+  - id: go-live-checklists
+    name: Signed go-live security checklists
+    type: record
+    good: Completed checklist for each Medium/High release with evidence links (scan results, log config, inventory entry) and sign-off by the project owner and ISMS Manager.
+    collect:
+      - Export the checklist sub-tasks with their comments and attachments.
+    frequency: per-event
+    owner: Project leads
+    retention: 3 years after project closure
+    sample: |
+      EC-881 go-live checklist — 10/10 complete; ZAP report attached (0 High, 1 Medium fixed); asset
+      "export-api" added to inventory (owner Head of Eng, criticality High). Signed 2026-04-28.
+  - id: project-risks
+    name: Project risks recorded in the risk register
+    type: record
+    good: Risks identified or accepted during projects appear in the risk register with owners and a reference to the project.
+    collect:
+      - Filter the risk register for entries referencing project keys.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      R-012 updated 2026-05-31 from HR-12 (new payroll provider): likelihood 2, impact 3, Share + retain.
+  - id: lessons-learned
+    name: Project closure lessons learned
+    type: record
+    good: High-impact projects close with a lessons-learned note covering security, and recurring lessons lead to changes in the procedure or requirement sets.
+    collect:
+      - Export closure comments from High epics and any resulting procedure changes.
+    frequency: per-event
+    owner: Project leads
+    retention: 3 years
+    sample: |
+      OPS-77 closure: "Logging for the new DB was missed until go-live check — add DB audit logging to the
+      cloud migration requirement set." → RS-INFRA updated in ISMS-DOC-21 v1.2.
+audit:
+  questions:
+    - What counts as a project here, and how do you make sure security is considered for all of them, including non-IT ones?
+    - Show me how a new project is triaged for security. Who decides the impact level?
+    - For this high-impact project, when were the security requirements defined, and how were they verified before go-live?
+    - How do projects handle new suppliers or SaaS tools?
+    - What happens if security findings are still open on release day?
+    - Where do risks accepted by projects end up?
+    - How have lessons from past projects changed your approach?
+  inspect:
+    - The project security procedure and requirement sets.
+    - The list of projects/epics with triage and gate fields.
+    - Triage, design review and go-live records for sampled projects.
+    - Risk register entries arising from projects.
+  sampling: >-
+    From the list of projects in the audit period, sample 3–6 across types and impact levels — at least
+    one High engineering project, one infrastructure change, and one non-IT project (HR, facilities,
+    marketing, new SaaS tool). Trace each from triage to closure.
+  nonconformities:
+    major:
+      - No consideration of information security in projects; high-impact projects (new customer-data features, migrations) went live with no security review.
+    minor:
+      - Procedure exists but some projects skipped triage or the go-live check.
+      - Non-IT projects not covered.
+      - Security requirements identified but not verified before go-live.
+  tips:
+    - Auditors almost always pick a non-IT project; make sure HR, finance and office projects go through triage too.
+    - Show the Jira workflow enforcing the gate — enforcement beats a procedure that relies on memory.
+    - Keep triage short; a 10-question form people actually fill in beats a 5-page assessment nobody does.
+pitfalls:
+  - Applying the procedure only to software projects.
+  - A security review so heavy that teams route around it by not calling work a "project".
+  - Treating the go-live checklist as a formality signed without evidence.
+  - Project risks that are accepted by the project manager without the authority to do so.
+related: ["6.1", "8.1", "8.2", "A.5.9", "A.5.19", "A.5.23", "A.5.34", "A.8.25", "A.8.26", "A.8.27", "A.8.29", "A.8.32"]
+mappings:
+  soc2: ["CC3.4", "CC8.1"]
+  nist-csf: ["GV.RM-03", "ID.RA-07"]
+  nist-800-53: ["SA-03", "SA-08", "SA-15", "PL-08"]
+  cis: ["16.1", "16.10", "16.14"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Where a project's new applications, APIs, servers and DNS names are registered with owners and criticality at go-live.
+    path: /clients
+  - feature: Endpoint scanner
+    provides: Pre-go-live and post-release checks of new hostnames — TLS, headers, DNS and exposed technology.
+    path: /scan
+  - feature: SBOM scanner
+    provides: OSV-checked dependency list for the project's application, used in the go-live checklist.
+    path: /sbom

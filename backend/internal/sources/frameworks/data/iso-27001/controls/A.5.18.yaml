@@ -1,0 +1,436 @@
+id: "A.5.18"
+summary: >-
+  This control is about the day-to-day operation of access rights: how they
+  are requested, approved, granted, changed and removed, and how you check at
+  regular intervals that what people actually hold is still right. In
+  practice auditors expect a request-and-approval workflow where the system
+  owner (not the requester, and not just the requester's friend in IT)
+  approves against the role matrix; provisioning that records who granted
+  what and when; prompt adjustment when people change roles; removal of all
+  access on leaving within a defined target (Example Co uses 24 hours, and
+  immediately for dismissals); and periodic access reviews — quarterly for
+  privileged and production access, at least half-yearly for everything else
+  — performed by owners who sign off each account as keep, change or remove,
+  with every removal actually carried out and verified. Evidence comes from
+  system exports (Google Workspace via GAM, GitHub via `gh api`, OCI via
+  `oci iam`, AWS via the IAM credential report and Identity Center
+  assignments) rather than from memory.
+intent: >-
+  Access rights drift. People change teams and keep their old rights,
+  projects end but temporary grants stay, leavers are removed from Workspace
+  but not from the AWS console, and admin rights granted for an incident are
+  never taken back. A disciplined grant-and-review cycle keeps actual access
+  close to intended access, catches orphaned and excessive rights before an
+  attacker does, and produces the records customers and auditors ask for
+  first. It is one of the most heavily sampled controls in any ISO 27001 or
+  SOC 2 audit.
+requirements:
+  - A defined process to request, approve and provision access, where the approver is the system or information owner (or delegate) and is not the person receiving the access.
+  - Access granted is consistent with the access control policy and the role matrix (A.5.15); anything outside it is a time-limited, recorded exception.
+  - A record is kept of every grant, change and removal — who requested, who approved, who implemented, when.
+  - Access is adjusted promptly on role change, removing rights no longer needed rather than only adding new ones.
+  - All access is removed or disabled on termination of employment or contract within a defined target, including SaaS, cloud, code hosting, VPN/bastion, shared credentials known to the person and physical access.
+  - Access rights are reviewed at planned intervals by owners, with more frequent review of privileged rights; the review compares actual exports from systems with HR data and the matrix.
+  - Review outcomes are recorded, removals and changes are executed and verified, and findings feed back into the process (root cause for orphans or approval gaps).
+  - Temporary and emergency access is time-bound and removed automatically or tracked to removal.
+risks:
+  - A leaver keeps console access to the AWS DR account because Identity Center was not in the leaver checklist, and downloads backups weeks later.
+  - An engineer who moved to Sales still has OCI production rights; their less-protected laptop is compromised.
+  - Access requests are approved by the requester's peer in IT without the system owner knowing, so customer data access spreads.
+  - Access reviews are "rubber-stamped" — managers approve everything without looking — so orphaned and excessive access persists (R-005).
+  - Emergency admin rights granted during an incident are never revoked and become standing privilege.
+  - Without records of grants, the company cannot show customers or regulators who had access to personal data at the time of an incident.
+attributes:
+  control_type: [Preventive, Detective, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Identity_and_access_management]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation that grants access must manage and review it; this
+    control is not excludable in practice. Flexibility: the workflow can be a
+    Jira issue type, the review can be a spreadsheet signed by owners, and the
+    frequency can be set by risk (quarterly for privileged, semi-annual or
+    annual for low-risk systems) as long as the rule is written and followed.
+    SCIM/IGA automation helps but is not required.
+  examples:
+    - "Acceptable: Jira 'Access request' workflow with system-owner approval, a 24-hour leaver target, quarterly reviews of OCI/AWS/GitHub/Workspace-admin/PagerDuty and semi-annual reviews of Jira/Confluence and other SaaS."
+    - "Acceptable: annual review only for a low-risk internal wiki, documented as a risk-based choice."
+    - "Not acceptable: no reviews because 'we would notice if someone had wrong access'."
+    - "Not acceptable: reviews performed by the IT admin alone, with no system or data owner involved, approving 100% of accounts every time."
+implement:
+  small:
+    - "Create a Jira 'Access request' issue type with fields: requester, beneficiary, system, role/permission, reason, duration (permanent or end date), approver (auto-assigned to the system owner from the role matrix). Validator: approver ≠ beneficiary ≠ implementer where possible."
+    - "Grant by group membership only (Workspace groups mapped via SSO/SCIM to GitHub teams, OCI groups, AWS permission sets); the implementer links the ticket in the group change description."
+    - "Leaver target: all access disabled within 24 hours of the last working day, immediately (within 1 hour) for dismissals or suspected misconduct — enforced by the leaver checklist in the user access procedure (ISMS-DOC-27)."
+    - "Quarterly access review (RTP-06) for privileged and production access: Workspace admins, OCI groups, AWS Identity Center assignments and IAM users, GitHub owners and teams with write to production repos, PagerDuty admins, prod DB users, service accounts. Semi-annual for all other in-scope SaaS."
+    - "Prepare review packs by script — exports from GAM, gh api, oci iam, aws iam — merged with the HR roster and the role matrix, highlighting anomalies (not in HR, role mismatch, dormant > 45 days, admin)."
+    - "Owners mark each line Keep / Change / Remove, sign with date; IT executes removals within 5 working days; ISMS Manager verifies with a fresh export and closes the review."
+  growing:
+    - "SCIM from Workspace to GitHub, Jira, PagerDuty and AWS Identity Center (RTP-05) so group changes propagate and leaver suspension cascades automatically."
+    - "Just-in-time access for production: a 4-hour `prod-operator` group membership granted by ticket approval and removed by a scheduled job."
+    - "Automate review pack generation and anomaly flags; send each owner only their own system's list."
+    - "Track metrics: leaver SLA compliance %, review completion on time, % of accounts changed in review (a 0% change rate several times running suggests rubber-stamping)."
+    - "Use AWS IAM Access Analyzer unused-access findings and GitHub audit log activity to propose removals before the review."
+  enterprise:
+    - "IGA platform running certification campaigns with reminders, escalation, delegation and auto-revocation for unanswered items."
+    - "Event-driven mover processing: HR role change automatically removes the old birthright role and opens approvals for the new one."
+    - "Continuous access monitoring with risk scoring (toxic combinations, peer-group outliers) between campaigns."
+    - "Internal audit re-performs a sample of reviews annually to test quality, not just completion."
+  examples:
+    - title: Access review pack — export commands
+      text: >-
+        Run by the ISMS Manager in the first week of the quarter; outputs go into one
+        workbook, one tab per system, with HR status and matrix role joined in.
+      code: |
+        D=$(date +%F); mkdir -p review-$D && cd review-$D
+        # Google Workspace — users, admins, group membership
+        gam print users fields primaryemail,suspended,orgunitpath,isadmin,lastlogintime > ws-users.csv
+        gam print admins > ws-admins.csv
+        gam print group-members group eng-prod-read@example.co,sre@example.co,support@example.co > ws-groups.csv
+        # GitHub — owners, members, teams, outside collaborators
+        gh api "orgs/example-co/members?role=admin" --paginate --jq '.[].login' > gh-owners.txt
+        gh api orgs/example-co/members --paginate --jq '.[].login' > gh-members.txt
+        gh api orgs/example-co/outside_collaborators --paginate --jq '.[].login' > gh-outside.txt
+        for t in $(gh api orgs/example-co/teams --paginate --jq '.[].slug'); do
+          gh api orgs/example-co/teams/$t/members --paginate --jq ".[] | \"$t,\(.login)\""; done > gh-teams.csv
+        # OCI — groups and members (classic IAM or identity domain)
+        for g in $(oci iam group list --all --query 'data[].id' --raw-output | jq -r '.[]'); do
+          n=$(oci iam group get --group-id $g --query 'data.name' --raw-output)
+          oci iam group list-users --group-id $g --all --query 'data[].name' --raw-output | jq -r ".[] | \"$n,\(.)\""
+        done > oci-groups.csv
+        # AWS — credential report + Identity Center assignments
+        aws iam generate-credential-report >/dev/null; sleep 5
+        aws iam get-credential-report --query Content --output text | base64 -d > aws-cred.csv
+        aws sso-admin list-account-assignments --instance-arn "$SSO_INSTANCE" \
+          --account-id 111122223333 --permission-set-arn "$PS_BACKUP_ADMIN" > aws-assign-backupadmin.json
+        # PagerDuty — users and roles
+        curl -s -H "Authorization: Token token=$PD_TOKEN" "https://api.pagerduty.com/users?limit=100" \
+          | jq -r '.users[] | [.email,.role] | @csv' > pd-users.csv
+    - title: Worked quarterly access review — Q1 2026 (privileged and production)
+      text: >-
+        Population 112 account-entitlements across 6 systems; HR roster dated 2026-03-27 (45
+        staff). Each anomaly is shown with the owner's decision. Note the review found real
+        problems — a review that finds nothing quarter after quarter is itself a warning sign.
+      code: |
+        Review AR-2026-Q1 · prepared 2026-03-27 by ISMS Manager · owners: CTO, SRE lead, ISMS Manager
+        | # | System    | Account / entitlement                      | Anomaly                                   | Owner decision | Done       | Ticket  |
+        |---|-----------|--------------------------------------------|-------------------------------------------|----------------|------------|---------|
+        | 1 | GitHub    | e11-dev (team engineering, write)          | Left 2026-02-27; personal acct, SSO not enforced before SCIM | Remove | 2026-03-28 | SEC-461 |
+        | 2 | PagerDuty | e11@example.co (Responder)                 | Leaver; PagerDuty not yet on SCIM (RTP-05)| Remove         | 2026-03-28 | SEC-462 |
+        | 3 | OCI       | e07 in group sre                           | Moved Eng → SRE 2026-03-16; still also in eng-staging | Change: drop eng-staging | 2026-03-29 | SEC-463 |
+        | 4 | OCI       | sales-s02 in group eng-staging             | Moved Eng → Sales 2025-11; mover ticket missed staging | Remove | 2026-03-28 | SEC-464 |
+        | 5 | AWS       | IAM user `legacy-backup` with active key   | Key 212 days old, last used 2025-09-02; pre-OIDC leftover | Remove user | 2026-03-30 | SEC-465 |
+        | 6 | Workspace | 4 super admins                             | Policy max 3 (CTO, SRE lead, break-glass) | Change: demote Head of Eng to Groups admin | 2026-03-28 | SEC-466 |
+        | 7 | GitHub    | auditor-ro (outside collaborator, read)    | Exception EXC-007 valid to 2026-06-30     | Keep           | —          | —       |
+        | 8 | OCI       | svc-oci-ci-deploy                          | Owner E-11 left; ownership transferred    | Keep (owner SRE lead) | —   | JML-236 |
+        Totals: 112 reviewed · keep 105 · change 2 · remove 5 (4.5% changed)
+        Root cause (CAR-2026-04): mover tickets only add groups; leaver checklist lacked PagerDuty and
+        personal GitHub accounts. Fixes: mover template step "remove old role groups" + 30-day check;
+        PagerDuty SCIM (RTP-05); GitHub SAML SSO enforced. R-005 likelihood stays 4 until SCIM complete.
+        Verification export 2026-04-01: all 7 actions confirmed. Signed: CTO 2026-03-28, SRE lead 2026-03-29.
+    - title: Leaver SLA measurement
+      text: Compute from JML tickets and IdP audit logs every quarter; report in the security metrics.
+      code: |
+        | Leaver | Last day/time         | Workspace suspended   | All systems done      | Hours | Met 24h? |
+        |--------|-----------------------|-----------------------|-----------------------|-------|----------|
+        | E-11   | 2026-02-27 18:00      | 2026-02-27 19:12      | 2026-03-28 (PD, GH)   | 690   | No       |
+        | S-04   | 2026-01-15 18:00      | 2026-01-15 18:40      | 2026-01-16 11:05      | 17    | Yes      |
+        | F-02   | 2026-03-06 13:00 (dismissal) | 2026-03-06 12:55 | 2026-03-06 13:40    | 0.7   | Yes (1h) |
+        Q1 2026: 2 of 3 met (67%) → target 100%. E-11 miss found by access review → CAR-2026-04.
+    - title: Access request ticket — what a good one looks like
+      text: The record an auditor samples for a grant.
+      code: |
+        SEC-458  Access request
+        Beneficiary: Engineer E-14       Requester: Head of Engineering
+        System: OCI example-prod         Role: eng-staging → add prod-logs-read
+        Reason: on-call rotation from 2026-04-01 needs read access to prod logs
+        Matrix: Engineer row = none on prod → EXCEPTION, duration 90 days (EXC-009)
+        Approver: SRE lead (system owner) — approved 2026-03-25 10:02
+        Implemented: SRE-2 — Workspace group prod-logs-read, 2026-03-25 10:31; expiry job set 2026-06-23
+maturity:
+  - level: 0
+    name: None
+    text: Access granted on verbal request; no records; leavers removed when someone remembers; no reviews.
+  - level: 1
+    name: Informal
+    text: Some requests go through tickets; leavers removed from Workspace but other systems are hit and miss; an occasional review happens before audits.
+  - level: 2
+    name: Defined
+    text: Documented request/approval workflow with system-owner approval; leaver checklist with 24-hour target; scheduled quarterly privileged and semi-annual general reviews with signed records.
+  - level: 3
+    name: Managed
+    text: Reviews driven by system exports with anomaly flags; removals verified by re-export; leaver SLA and review completion measured; root causes of findings corrected; JIT for production.
+  - level: 4
+    name: Optimised
+    text: SCIM/IGA automation for JML and reviews; continuous detection of unused or toxic access; review quality tested by internal audit; near-zero orphans across consecutive quarters.
+documents:
+  - slug: user-access-procedure
+    mandatory: false
+    why: The operating procedure for requests, approvals, mover and leaver handling, SLAs and the access review — the auditor samples records against it.
+  - slug: access-control-policy
+    mandatory: false
+    why: Sets the review frequencies, leaver target and approval authority that the records must conform to.
+  - slug: security-metrics
+    mandatory: true
+    why: Leaver SLA compliance and access review completion are typical measured indicators reported to management.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Systematic review findings (orphans, missed movers) should become corrective actions with root cause.
+  - slug: risk-treatment-plan
+    mandatory: true
+    why: Holds the treatment actions (RTP-05 SCIM, RTP-06 quarterly review) that implement this control for R-005.
+evidence:
+  - id: access-request-tickets
+    name: Access request and approval tickets
+    type: ticket
+    good: >-
+      Each grant in the sample has a ticket with beneficiary, system, role, reason, duration,
+      approval by the system owner before implementation, implementer and timestamp; grants
+      outside the matrix reference an exception with expiry.
+    collect:
+      - Export the Jira 'Access request' filter for the period with approval and resolution timestamps.
+      - For a sample, match the IdP or cloud audit log entry to the ticket.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Ticket | Beneficiary | System / role | Approver (owner) | Approved | Implemented |
+      |---|---|---|---|---|---|
+      | SEC-449 | Support agent S-09 | Jira SUP project, agent | Support lead | 2026-01-30 09:14 | 2026-01-30 09:40 |
+      | SEC-458 | Engineer E-14 | OCI prod-logs-read (EXC-009, 90 d) | SRE lead | 2026-03-25 10:02 | 2026-03-25 10:31 |
+  - id: quarterly-access-review
+    name: Quarterly privileged/production access review record
+    type: record
+    good: >-
+      Covers every in-scope privileged system; based on dated system exports joined with HR
+      data; each entitlement marked keep/change/remove by the owner with date; removals
+      executed and verified with a fresh export; findings analysed for root cause.
+    collect:
+      - Save the review workbook, owner sign-offs, removal tickets and the verification export.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      AR-2026-Q1 · 112 entitlements · 6 systems (Workspace admins, GitHub, OCI, AWS, PagerDuty, prod DB)
+      Keep 105 · Change 2 · Remove 5 · Removals complete 2026-03-30 · verified 2026-04-01
+      Root cause → CAR-2026-04 (mover tickets only add groups; PagerDuty missing from leaver checklist)
+  - id: semiannual-general-review
+    name: Semi-annual review of standard user access
+    type: record
+    good: >-
+      All other in-scope systems (Jira/Confluence, password manager shared vaults, support tooling,
+      accounting tool, MDM) reviewed by owners at least every 6 months with the same
+      keep/change/remove decisions and follow-through.
+    collect:
+      - Save the review workbook and closure tickets.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      AR-2026-H1-GEN · 9 systems · 398 entitlements · removed 11 (mainly Confluence spaces for ex-project members)
+      Password manager shared vault "Support-vendors": 2 former support agents removed (SEC-470)
+  - id: leaver-checklists
+    name: Completed leaver checklists with timestamps
+    type: record
+    good: >-
+      Every leaver in the period has a checklist covering all systems, shared credentials
+      rotated, devices returned and wiped, physical access cards disabled, ownership of
+      service accounts transferred, with completion within 24 hours (1 hour for dismissals).
+    collect:
+      - Export JML-L tickets with their checklist sub-tasks and timestamps.
+      - Compare with the HR leaver list for completeness.
+    frequency: per-event
+    owner: HR manager
+    retention: Employment period plus 3 years
+    sample: |
+      JML-236 Leaver E-11 · last day 2026-02-27 18:00
+      [x] Workspace suspended 19:12  [x] GitHub removed 19:20 (org)  [ ] PagerDuty  ← missed, fixed SEC-462 2026-03-28
+      [x] OCI/AWS SSO groups removed 19:15  [x] Laptop returned, MDM wipe 2026-02-28  [x] Badge disabled 18:05
+      [x] Shared vault items rotated (3)  [x] svc-oci-ci-deploy ownership → SRE lead
+  - id: workspace-export
+    name: Google Workspace users, admins and group membership export
+    type: export
+    good: >-
+      Dated GAM exports used as the review baseline: active and suspended users with last
+      login, admin role holders, membership of access groups mapped to roles; suspended
+      leavers have no group memberships that grant access.
+    collect:
+      - Run the GAM commands in the review pack and keep the CSVs.
+    commands:
+      - title: Workspace review exports
+        text: GAM (GAM7 / GAMADV-XTD3).
+        code: |
+          gam print users fields primaryemail,suspended,orgunitpath,isadmin,lastlogintime > ws-users.csv
+          gam print admins > ws-admins.csv
+          gam print groups members > ws-groups-members.csv
+    frequency: quarterly
+    owner: CTO
+    retention: 3 years
+    sample: |
+      ws-admins.csv (2026-03-27): Super Admin — admin-cto, admin-sre-lead, admin-hoe, breakglass-ws  ← 4, policy max 3
+      ws-users.csv: active 47 · suspended 3 (leavers within 90-day hold) · dormant > 45 days: 1 (on parental leave, HR confirmed)
+  - id: github-export
+    name: GitHub organisation membership and team export
+    type: export
+    good: >-
+      Owners, members, team memberships, outside collaborators and pending invitations
+      exported with date; every member maps to an active employee via SAML identity; no
+      outside collaborators without an exception.
+    collect:
+      - Run the gh api commands in the review pack; include pending invitations.
+    commands:
+      - title: GitHub review exports
+        text: Org owner token with read:org.
+        code: |
+          gh api orgs/example-co/members --paginate --jq '.[].login' > gh-members.txt
+          gh api "orgs/example-co/members?role=admin" --paginate --jq '.[].login' > gh-owners.txt
+          gh api orgs/example-co/outside_collaborators --paginate --jq '.[].login' > gh-outside.txt
+          gh api orgs/example-co/invitations --jq '.[] | [.login,.email,.created_at] | @tsv' > gh-invites.tsv
+    frequency: quarterly
+    owner: CTO
+    retention: 3 years
+    sample: |
+      gh-members.txt 34 · gh-owners.txt 3 · gh-outside.txt 1 (auditor-ro, EXC-007) · invitations 0
+      Unmatched to HR via SAML: e11-dev → removed SEC-461
+  - id: oci-export
+    name: OCI IAM groups, members and identity-domain users export
+    type: export
+    good: >-
+      Lists every OCI group with its members and the policies that apply, plus local and
+      federated users; production-capable groups contain only SRE role holders; no local
+      human users except break-glass.
+    collect:
+      - Run the OCI group loop and the identity-domain user listing.
+    commands:
+      - title: OCI groups and members
+        text: Classic IAM shown; use `oci identity-domains` for identity domains.
+        code: |
+          for g in $(oci iam group list --all --query 'data[].id' --raw-output | jq -r '.[]'); do
+            n=$(oci iam group get --group-id $g --query 'data.name' --raw-output)
+            oci iam group list-users --group-id $g --all --query 'data[].name' --raw-output | jq -r ".[] | \"$n,\(.)\""
+          done > oci-groups.csv
+          oci identity-domains users list --endpoint "$DOMAIN_URL" --all --attributes userName,active > oci-domain-users.json
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      Administrators: breakglass-oci, sre-admin-1, sre-admin-2
+      sre: sre-lead, e07, sre-2, sre-3
+      eng-staging: 19 members (incl. sales-s02 ← moved to Sales, removed SEC-464; e07 ← removed SEC-463)
+      isms-audit: isms-manager, pahredar-collector
+  - id: aws-export
+    name: AWS credential report and Identity Center assignments
+    type: export
+    good: >-
+      Credential report and permission-set assignments for account 1111-2222-3333 dated in
+      the review; only break-glass as IAM user; every Identity Center assignment maps to a
+      current SRE/ISMS role; no unused access keys.
+    collect:
+      - Generate the credential report and list assignments per permission set.
+    commands:
+      - title: AWS access exports
+        text: Run with SecurityAudit in the DR account and sso-admin read in the management account.
+        code: |
+          aws iam generate-credential-report && sleep 5
+          aws iam get-credential-report --query Content --output text | base64 -d > aws-cred.csv
+          for ps in $(aws sso-admin list-permission-sets --instance-arn "$SSO_INSTANCE" --query 'PermissionSets[]' --output text); do
+            aws sso-admin list-account-assignments --instance-arn "$SSO_INSTANCE" \
+              --account-id 111122223333 --permission-set-arn "$ps" \
+              --query 'AccountAssignments[].[PermissionSetArn,PrincipalType,PrincipalId]' --output text
+          done > aws-assignments.tsv
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      aws-cred.csv: <root_account> mfa=true keys=none · break-glass mfa=true keys=none ·
+        legacy-backup password=false key1_active=true last_rotated=2025-08-27 last_used=2025-09-02 ← removed SEC-465
+      aws-assignments.tsv: BackupAdmin → group sre-lead (1) · BackupOperator → group sre (4) · SecurityAudit → isms (1)
+  - id: access-metrics
+    name: Access management metrics reported to management
+    type: report
+    good: >-
+      Quarterly figures for leaver SLA compliance, review completion on time, number and age
+      of removals, exceptions open and expired, presented in the security metrics report with
+      trend and actions.
+    collect:
+      - Extract the access section of the security metrics report (ISMS-DOC-14).
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q1 2026 — Leavers removed ≤ 24 h: 2/3 (67%, target 100%) · Reviews on time: 1/1 ·
+      Entitlements removed in review: 5 · Exceptions open: 2 (0 expired) · Orphans found: 2 (target 0)
+audit:
+  questions:
+    - Show me how someone gets access to production. Who approves it and where is that recorded?
+    - Pick a joiner from last quarter — show me their request, approval and what was granted.
+    - Pick a leaver — show me that every system, including AWS, PagerDuty and shared credentials, was removed, and when.
+    - What is your target for removing leaver access, and how often do you meet it?
+    - When someone changes role, how do you make sure the old rights are removed?
+    - How often do you review access, who performs it, and what did the last review find?
+    - How do you know reviewers are not just approving everything?
+    - How is temporary or emergency access removed?
+    - Show me that the removals decided in the review were actually done.
+  inspect:
+    - User access procedure and the policy's review frequencies and leaver target.
+    - Access request tickets and the matching audit log entries.
+    - HR joiner/mover/leaver list for the period.
+    - Leaver checklists and timestamps.
+    - The last two quarterly reviews, including exports, owner sign-offs, removal tickets and verification exports.
+    - Access metrics and related corrective actions.
+  sampling: >-
+    Common practice is to take the HR list for the audit period and sample leavers heavily
+    (often 5–10, or all if fewer), plus 3–5 joiners and 2–3 movers. For each leaver the
+    auditor checks every in-scope system's current account list, not just the checklist.
+    For reviews they inspect all quarterly reviews in the period and re-perform a small
+    sample — picking 5–10 accounts from a live export and checking that the review covered
+    them and the decision was implemented.
+  nonconformities:
+    major:
+      - No periodic access reviews performed, or reviews missing for privileged/production systems for an extended period.
+      - Several leavers retaining access to production or customer data well beyond the defined target.
+    minor:
+      - One leaver removed late from a secondary system.
+      - Access granted before approval, or approved by the beneficiary.
+      - Review performed but removals not executed or not verified.
+      - Mover retaining old-role rights.
+      - Review frequency in practice differs from the policy (e.g. semi-annual instead of quarterly).
+      - Temporary access past its expiry date.
+  tips:
+    - Present a review that found and fixed real issues, with root cause — it shows the control works.
+    - Keep the raw exports; auditors trust system output over typed lists.
+    - Pre-check every leaver of the period against all systems a week before the audit.
+pitfalls:
+  - Reviewing only Workspace and assuming SSO covers everything — local accounts, API tokens and AWS IAM users survive SSO suspension.
+  - Sending a whole-company spreadsheet to every manager; nobody reviews 400 lines properly. Send each owner their own slice with anomalies flagged.
+  - Approval by email with no link to what was actually provisioned.
+  - Counting a review as done when decisions are recorded but removals are not executed.
+  - Forgetting non-human accounts and outside collaborators in the review.
+  - Movers only gaining access ("add the new groups") and never losing the old.
+  - Leaver timing based on HR paperwork date rather than the actual last working moment.
+related: ["A.5.15", "A.5.16", "A.5.17", "A.6.1", "A.6.5", "A.8.2", "A.8.3", "A.8.15", "A.7.2", "9.1"]
+mappings:
+  soc2: ["CC6.2", "CC6.3"]
+  nist-csf: ["PR.AA-05"]
+  nist-800-53: ["AC-02", "AC-06", "PS-04", "PS-05"]
+  cis: ["5.3", "6.1", "6.2"]
+  iso-27701: ["6.6.2.2", "6.6.2.5", "6.6.2.6"]
+pahredar:
+  - feature: Client People & access tab
+    provides: Current list of who can access each client's data in Pahredar — itself a system to include in the quarterly review, and a model for per-customer access lists.
+    path: /clients
+  - feature: Client offboarding flow
+    provides: Revokes access and retires assets when a client engagement ends, giving a recorded removal for the leaver/contract-end side of this control.
+    path: /clients
+  - feature: Client Activity
+    provides: Who/when/what event log of client and asset changes, used to prove when access was granted or removed.
+    path: /clients
+  - feature: Asset "Mark verified"
+    provides: Records a verified date with a 90-day review due on assets such as cloud accounts, a lightweight prompt for the quarterly review cycle.
+    path: /clients
+  - feature: Standards library
+    provides: User access procedure template with sample quarterly review record and leaver checklist.
+    path: /compliance

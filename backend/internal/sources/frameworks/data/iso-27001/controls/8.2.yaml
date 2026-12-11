@@ -183,7 +183,7 @@ evidence:
     owner: ISMS Manager
     retention: 3 years
     sample: |
-      INC-2026-004 (credential stuffing on login API, 2026-05) → R-019 added (L3×I3=9), treatment: rate limiting + breached-password check.
+      INC-2026-021 (credential stuffing on login API, 2026-05) → R-019 added (L3×I3=9), treatment: rate limiting + breached-password check.
 audit:
   questions:
     - When was the risk assessment last performed, and when before that? Does that match your methodology?

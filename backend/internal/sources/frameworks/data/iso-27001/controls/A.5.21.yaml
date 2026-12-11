@@ -1,0 +1,363 @@
+id: "A.5.21"
+summary: >-
+  Manage the security risks that come in through the products and services
+  you build on — the open-source libraries in your code, the container base
+  images, the GitHub Actions in your pipelines, the SaaS and cloud services
+  your platform calls, and the laptops and network gear you buy. In practice
+  this means: know what components you use (a software bill of materials per
+  application and image), scan them continuously for known vulnerabilities
+  and malicious packages, pin and verify what your build pulls in (lock files,
+  Actions pinned to commit SHAs, signed artifacts and provenance), judge open
+  source for licence and maintenance risk before adopting it, require
+  suppliers to pass security requirements down to their own suppliers and to
+  tell you about vulnerabilities in what they deliver, and buy hardware only
+  from trusted channels. A.5.19 manages the supplier relationship; A.5.21 is
+  about the chain of components behind it.
+intent: >-
+  Modern software is mostly other people's code. A compromised package
+  (event-stream, ua-parser-js), a hijacked build tool (Codecov bash
+  uploader), a poisoned GitHub Action (tj-actions/changed-files, 2025) or a
+  backdoored library (xz-utils) reaches production through trusted channels
+  and skips every perimeter control. The control exists so that you can
+  answer "are we affected?" within hours when the next one hits, stop
+  untrusted components from entering builds, and avoid depending on
+  abandoned or wrongly licensed code that you cannot fix or legally ship.
+requirements:
+  - An inventory of software components per application and deployable artifact (SBOM in a standard format such as CycloneDX or SPDX), generated automatically and kept for each release.
+  - Continuous checking of components against vulnerability and malware data (Dependabot, OSV, GitHub Advisory Database) with remediation timelines by severity, linked to vulnerability management (A.8.8).
+  - Build-chain integrity — dependency lock files committed, third-party GitHub Actions pinned to full commit SHAs, least-privilege workflow tokens, protected release branches, and signed artifacts or build provenance verified before deployment.
+  - Criteria for adopting new open-source components — licence compatibility, maintenance activity, number of maintainers, security history, popularity/typosquatting check — with an approval route for exceptions.
+  - Supplier requirements that flow down the chain — Tier 1 suppliers disclose and control their subprocessors and components, notify vulnerabilities in delivered products, and provide SBOMs or security advisories where relevant.
+  - Hardware supply chain basics — laptops and network equipment bought from authorised channels, enrolled in MDM on receipt, firmware kept current.
+  - Ability to answer "where do we use component X version Y?" across all applications within hours, tested at least once.
+risks:
+  - A malicious or compromised package version is pulled into a build and exfiltrates secrets from CI or production.
+  - A third-party GitHub Action referenced by a mutable tag is re-pointed by an attacker and runs with write access and cloud credentials.
+  - A critical CVE in a widely used library (Log4Shell-type) is announced and nobody can say within a day which services are affected.
+  - A core dependency is abandoned; a vulnerability is found and no fix arrives, forcing an emergency rewrite.
+  - Code under a strong copyleft licence is linked into the SaaS product or shipped in the mobile app, creating legal exposure in customer contracts.
+  - Grey-market or tampered hardware is introduced with altered firmware.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Supplier_relationships_security, Application_security, Threat_and_vulnerability_management]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: rare
+  notes: >-
+    Any organisation that develops software or relies on ICT products has an
+    ICT supply chain, so exclusion is almost never defensible for a SaaS
+    company. A business with no in-house development and only off-the-shelf SaaS
+    may implement it lightly (relying on A.5.19/A.5.20 terms and supplier
+    advisories), but should still say how it learns of vulnerabilities in the
+    products it uses.
+  examples:
+    - "Acceptable light implementation (non-developer): 'We develop no software; ICT supply chain risk is managed via supplier terms requiring vulnerability notification, subscription to vendor advisories, and MDM-managed hardware bought from authorised resellers.'"
+    - "Not acceptable for Example Co: 'Excluded — our cloud provider handles supply chain security.' The provider does not choose ExampleCloud's npm and Go dependencies or its GitHub Actions."
+implement:
+  small:
+    - "Turn on GitHub Dependabot alerts, Dependabot security updates and the dependency graph for every repository in `example-co`; enable secret scanning and push protection while there."
+    - "Generate a CycloneDX SBOM per release in GitHub Actions (e.g. with Syft) and attach it to the release; also scan the container image."
+    - "Pin every third-party Action to a full commit SHA with the version in a comment; set the org default `GITHUB_TOKEN` permission to read-only and use OIDC instead of long-lived cloud keys."
+    - "Set remediation SLAs for vulnerable dependencies (e.g. Critical 7 days, High 30 days) and review open Dependabot alerts weekly in the engineering sync."
+    - "Write a one-page open-source adoption checklist (licence on the allow list, last release < 12 months, > 1 maintainer, no known malicious history, name checked for typosquatting) used in pull request review."
+    - "Buy laptops only from the manufacturer or an authorised reseller and enrol them in MDM before handing them out."
+  growing:
+    - "Run an organisation-wide SBOM inventory (Pahredar SBOM scanner, Dependency-Track or similar) so you can query 'which services use library X version Y' in one place."
+    - "Sign container images and generate build provenance (cosign / GitHub artifact attestations) and verify the signature in the deploy step before OCI deployment."
+    - "Use a licence scanner in CI with an allow list (MIT, BSD, Apache-2.0, ISC) and a deny list (AGPL in the SaaS core, unlicensed code)."
+    - "Restrict GitHub Actions to approved actions (GitHub-owned, verified creators, and an explicit allow list) at the organisation level."
+    - "Use a dependency cooldown or quarantine (don't auto-merge versions published in the last few days) and review new transitive dependencies in pull requests."
+    - "Ask Tier 1 software suppliers for SBOMs or VEX statements for the agents or SDKs you install, and subscribe to their security advisories."
+  enterprise:
+    - "Adopt a supply chain framework (SLSA build levels, OpenSSF Scorecard thresholds for dependencies) and measure each repository against it."
+    - "Run an internal package proxy/registry with malware scanning so builds never pull directly from public registries."
+    - "Use reproducible or hermetic builds for critical services and verify provenance across the chain."
+    - "Run a hardware supply chain programme for data-centre equipment — approved vendors, tamper-evident shipping, firmware verification on receipt."
+  examples:
+    - title: Pin GitHub Actions to commit SHAs and lock down the token
+      text: A mutable tag (`@v4`) can be re-pointed; a full SHA cannot. Keep the version as a comment so Dependabot can still update it.
+      code: |
+        # .github/workflows/release.yml
+        permissions:
+          contents: read          # default read-only; grant more per job only when needed
+          id-token: write         # OIDC to OCI/AWS, no static keys
+        jobs:
+          build:
+            runs-on: ubuntu-latest
+            steps:
+              - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+              - uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b  # v5.4.0
+              - run: go build ./...
+
+        # .github/dependabot.yml — keeps pinned SHAs and modules current
+        version: 2
+        updates:
+          - package-ecosystem: github-actions
+            directory: /
+            schedule: { interval: weekly }
+          - package-ecosystem: gomod
+            directory: /
+            schedule: { interval: weekly }
+    - title: Generate, sign and verify an SBOM and image in CI
+      text: The SBOM is attached to the release and loaded into the inventory; the deploy job refuses unsigned images.
+      code: |
+        # build job
+        syft ghcr.io/example-co/api:${GITHUB_SHA} -o cyclonedx-json > sbom-api.cdx.json
+        grype sbom:sbom-api.cdx.json --fail-on critical
+        cosign sign --yes ghcr.io/example-co/api@${DIGEST}             # keyless, OIDC identity
+        cosign attest --yes --type cyclonedx --predicate sbom-api.cdx.json ghcr.io/example-co/api@${DIGEST}
+
+        # deploy job (before pushing to OCI)
+        cosign verify ghcr.io/example-co/api@${DIGEST} \
+          --certificate-identity-regexp 'https://github.com/example-co/api/.github/workflows/release.yml@refs/heads/main' \
+          --certificate-oidc-issuer https://token.actions.githubusercontent.com
+    - title: Answer "are we affected?" in minutes
+      text: >-
+        When an advisory lands (e.g. a critical CVE in a Go module), query open Dependabot alerts across the
+        organisation and the SBOM inventory. Record the time from advisory to answer — it is your
+        supply-chain readiness metric.
+      code: |
+        # All open critical/high Dependabot alerts in the org
+        gh api --paginate "/orgs/example-co/dependabot/alerts?state=open&severity=critical,high" \
+          --jq '.[] | [.repository.name, .dependency.package.name, .security_advisory.ghsa_id, .security_vulnerability.severity] | @tsv'
+
+        # Search stored SBOMs for a component
+        jq -r '.components[] | select(.name=="golang.org/x/crypto") | .version' sboms/*.cdx.json | sort | uniq -c
+    - title: Open-source adoption decision (worked example)
+      text: >-
+        An engineer proposes a PDF-rendering library for invoices. Licence AGPL-3.0 → on the deny list
+        for the SaaS core (network use would oblige source disclosure). Alternative library: Apache-2.0,
+        last release 3 months ago, 14 maintainers, OpenSSF Scorecard 7.1, no malicious history → approved
+        in PR review with the checklist ticked. The decision is noted in the PR so the auditor can see the
+        criteria were applied.
+maturity:
+  - level: 0
+    name: None
+    text: No idea which libraries or Actions are in use; dependencies pulled with floating versions; no vulnerability alerts.
+  - level: 1
+    name: Informal
+    text: Dependabot alerts are on for some repositories but ignored; Actions use mutable tags; no SBOMs.
+  - level: 2
+    name: Defined
+    text: SBOMs per release, dependency scanning in all repositories with SLAs, Actions pinned, token permissions read-only by default, an open-source adoption checklist and hardware bought via authorised channels.
+  - level: 3
+    name: Managed
+    text: Central SBOM inventory answers impact questions in under an hour, images are signed and verified at deploy, licences are scanned in CI, and supplier flow-down terms and advisories are tracked.
+  - level: 4
+    name: Optimised
+    text: SLSA-style provenance end to end, internal package proxy with malware scanning, dependency health scored and trended, and supply-chain response drills timed.
+documents:
+  - slug: supplier-security-policy
+    mandatory: false
+    why: Contains the ICT supply chain rules — flow-down to subprocessors, vulnerability notification, SBOM requests and the open-source adoption criteria.
+  - slug: supplier-register
+    mandatory: false
+    why: Shows which suppliers deliver software/agents into the environment and which are required to provide advisories or SBOMs.
+  - slug: asset-inventory
+    mandatory: false
+    why: Applications and their SBOMs are assets; the auditor checks components are tracked per application.
+  - slug: risk-register
+    mandatory: true
+    why: Supply chain risks (R-003 vulnerable dependency, R-004 leaked CI secrets) are recorded with treatments that this control implements.
+evidence:
+  - id: sbom-per-release
+    name: SBOMs for released applications and images
+    type: export
+    good: >-
+      A machine-readable SBOM (CycloneDX or SPDX) exists for each production application and image,
+      generated by the pipeline for the release that is actually deployed, and stored with the release.
+    collect:
+      - Download the SBOM attached to the current production release of 2–3 services.
+      - Show the pipeline step that creates it.
+    commands:
+      - title: List release assets including the SBOM
+        text: Shows the SBOM is produced per release.
+        code: gh release view v2026.06.2 -R example-co/api --json assets --jq '.assets[].name'
+    frequency: per-event
+    owner: Head of Engineering
+    retention: For each release, kept for the life of the release plus 1 year
+    sample: |
+      v2026.06.2  api-linux-amd64.tar.gz
+      v2026.06.2  sbom-api.cdx.json          (CycloneDX 1.6, 412 components)
+      v2026.06.2  api-linux-amd64.tar.gz.sigstore.json
+  - id: dependency-alerts
+    name: Dependency vulnerability alerts and remediation within SLA
+    type: report
+    good: >-
+      Scanning is enabled on all repositories; open alerts are triaged; Critical/High fixed within
+      the SLA or exceptions approved; trend is visible over months.
+    collect:
+      - Export open and closed Dependabot alerts for the period; compute time-to-fix by severity.
+      - Show the org-level settings that enable alerts for new repositories.
+    frequency: monthly
+    owner: Head of Engineering
+    retention: Monthly reports, 3 years
+    sample: |
+      Dependency hygiene — May 2026: repos scanned 18/18; Critical closed 3 (median 2 d, SLA 7 d);
+      High closed 11 (median 9 d, SLA 30 d); open High 2 (both < 14 d); exceptions 1 (SEC-441,
+      no fix upstream, WAF rule applied, expires 2026-07-31).
+  - id: actions-hardening
+    name: GitHub Actions and organisation hardening settings
+    type: config
+    good: >-
+      Organisation defaults show read-only workflow token, allowed-actions policy restricted,
+      third-party Actions pinned to SHAs in all workflows, OIDC used for cloud deploys.
+    collect:
+      - Export org Actions permissions via API.
+      - Grep workflows for unpinned third-party actions.
+    commands:
+      - title: Check org policy and find unpinned Actions
+        text: Any `uses:` line not ending in a 40-character SHA (excluding local actions) is a finding.
+        code: |
+          gh api /orgs/example-co/actions/permissions
+          gh api /orgs/example-co/actions/permissions/workflow
+          grep -rhoE 'uses: [^ ]+' .github/workflows | grep -v './' | grep -vE '@[0-9a-f]{40}' || echo "all pinned"
+    frequency: quarterly
+    owner: SRE lead
+    retention: Quarterly snapshots, 3 years
+    sample: |
+      {"enabled_repositories":"all","allowed_actions":"selected"}
+      {"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}
+      all pinned
+  - id: signed-artifacts
+    name: Signature and provenance verification at deploy
+    type: log
+    good: >-
+      Deploy logs show signature/attestation verification for the deployed digest and that an
+      unsigned or wrongly signed image fails the deploy.
+    collect:
+      - Deploy job log for a recent production release.
+      - Evidence of a negative test (a deliberately unsigned image rejected).
+    frequency: per-event
+    owner: SRE lead
+    retention: Workflow logs 400 days (org setting); key runs exported to the audit folder
+    sample: |
+      2026-06-03T09:41:12Z Verification for ghcr.io/example-co/api@sha256:9f2c… --
+      The following checks were performed: the cosign claims were validated; the code-signing
+      certificate was verified using trusted certificate authority certificates
+      2026-06-03T09:41:13Z deploy: signature OK, proceeding to OCI ap-mumbai-1
+  - id: oss-adoption
+    name: Open-source adoption checklist and licence scan
+    type: record
+    good: >-
+      A defined checklist and licence allow/deny list; pull requests adding new direct dependencies
+      show the checklist; CI licence scan results with no denied licences in production code.
+    collect:
+      - The checklist page; 3 recent PRs that added dependencies; latest licence scan output.
+    frequency: per-event
+    owner: Head of Engineering
+    retention: 3 years
+    sample: |
+      PR #1834 "add invoice PDF renderer" — checklist: licence Apache-2.0 ✔, last release 2026-03 ✔,
+      maintainers 14 ✔, Scorecard 7.1 ✔, typosquat check ✔. Rejected alternative: AGPL-3.0 (deny list).
+      Licence scan 2026-06-01: 0 denied, 2 "review" (MPL-2.0, approved file-level use).
+  - id: impact-drill
+    name: "\"Are we affected?\" response record"
+    type: record
+    good: >-
+      For at least one real or simulated supply-chain advisory, a timestamped record from advisory to
+      a complete list of affected services and actions, within the target time (e.g. 4 hours).
+    collect:
+      - Incident or SEC ticket for a recent advisory with timestamps.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      SEC-447 Advisory GHSA-xxxx (critical, Go module) published 2026-05-14 06:10 IST.
+      07:02 SBOM query: used by api, worker (indirect). 07:20 Dependabot PRs raised.
+      11:45 both deployed. Time to answer 52 min (target 4 h); time to fix 5 h 35 min.
+  - id: supplier-flowdown
+    name: Supplier flow-down terms and advisory subscriptions
+    type: record
+    good: >-
+      Tier 1 suppliers delivering software, agents or SDKs (MDM agent, SMS SDK, OCI/AWS CLIs) are
+      bound to notify vulnerabilities and control subprocessors; advisories are subscribed and routed
+      to a monitored channel.
+    collect:
+      - Clause matrix columns S5/S8 (see A.5.20) and the list of advisory feeds with destination.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Supplier | Delivers | Advisory feed | Routed to |
+      |---|---|---|---|
+      | {{MDM vendor}} | Endpoint agent | Vendor security bulletin RSS | Pahredar /advisories → #sec-intel |
+      | Oracle | OCI CLI, images | OCI security alerts | #sec-intel |
+      | {{SMS-OTP provider}} | Go SDK | GitHub releases watch + email | #sec-intel |
+  - id: hardware-sourcing
+    name: Hardware purchase and enrolment records
+    type: record
+    good: >-
+      Laptops and network gear bought from authorised channels (invoice shows reseller), serial
+      numbers in the asset inventory and MDM enrolment on receipt.
+    collect:
+      - Purchase invoices for the period matched to MDM enrolment dates.
+    frequency: annual
+    owner: CTO
+    retention: Asset life plus 1 year
+    sample: |
+      | Serial | Model | Supplier (authorised) | Invoice date | MDM enrolled |
+      |---|---|---|---|---|
+      | {{C02XXXX1}} | {{14" laptop}} | {{Authorised reseller, Pune}} | 2026-02-03 | 2026-02-04 |
+audit:
+  questions:
+    - How do you know which open-source components are in the version of ExampleCloud running in production today?
+    - A critical vulnerability in a popular library is announced this morning. Walk me through how you find out whether you are affected and how long it takes.
+    - How do you prevent a compromised GitHub Action or package from running in your pipeline with access to production credentials?
+    - What criteria do engineers use before adding a new dependency, and who checks licences?
+    - What are your remediation timelines for vulnerable dependencies, and are you meeting them?
+    - How do you know the image you deploy is the one your pipeline built?
+    - Which suppliers deliver software into your environment, and how do they tell you about vulnerabilities in it?
+    - Where do company laptops come from, and how do you make sure they have not been tampered with before use?
+  inspect:
+    - SBOMs attached to recent releases and the pipeline that generates them.
+    - Dependabot or equivalent alert exports and SLA metrics.
+    - GitHub organisation Actions settings and a sample of workflow files.
+    - Deploy logs with signature verification; licence scan output.
+    - Open-source adoption checklist in sampled pull requests.
+    - Supplier clauses on vulnerability notification and subprocessors.
+  sampling: >-
+    Pick 2–3 production services and trace: repository settings → workflow pinning → SBOM for the
+    deployed release → open alerts and their age. Add 2–3 pull requests that introduced new
+    dependencies and 1–2 software-delivering suppliers.
+  nonconformities:
+    major:
+      - No way to know what components are in production software and no vulnerability scanning of dependencies.
+      - Production pipelines use long-lived cloud admin keys with unrestricted third-party Actions and no review of what runs.
+    minor:
+      - Dependency alerts enabled but critical alerts left open well past the defined SLA without exception approval.
+      - Some workflows reference third-party Actions by mutable tag despite the policy.
+      - SBOMs generated but not for the release actually deployed.
+      - Open-source criteria defined but not evidenced in pull requests.
+  tips:
+    - Show a live "are we affected?" query during the audit — it is more convincing than any document.
+    - Keep SBOMs with releases; an SBOM of the main branch today does not describe what ran in production last quarter.
+    - Link this control's metrics into A.8.8 vulnerability management so they are reported once.
+pitfalls:
+  - Generating SBOMs and never querying them.
+  - Pinning Actions to SHAs but turning off Dependabot for actions, so pins rot with known vulnerabilities.
+  - Auto-merging every dependency update immediately, which makes you the first victim of a malicious release.
+  - Ignoring transitive dependencies and container base images, where most vulnerabilities live.
+  - Treating licences as a legal-only issue discovered at due diligence for funding or a big customer deal.
+  - Forgetting the hardware and the endpoint agents that run with kernel privileges on every laptop.
+related: ["A.5.19", "A.5.20", "A.5.22", "A.5.23", "A.5.7", "A.5.9", "A.5.32", "A.8.8", "A.8.25", "A.8.28", "A.8.32", "A.8.19"]
+mappings:
+  soc2: ["CC9.2", "CC7.1", "CC8.1"]
+  nist-csf: ["GV.SC-05", "GV.SC-07", "ID.AM-02", "ID.RA-01", "PR.PS-02"]
+  nist-800-53: ["SR-03", "SR-04", "SR-05", "SR-11", "SA-15", "CM-10", "SI-07"]
+  cis: ["2.1", "16.4", "16.5", "7.5"]
+pahredar:
+  - feature: SBOM scanner
+    provides: OSV-checked dependency inventory per application and VM, answering which services use a vulnerable component and tracking remediation.
+    path: /sbom
+  - feature: OCI inventory collector
+    provides: Daily OS package lists and OS SBOMs for every OCI VM, covering the operating-system layer of the supply chain.
+    path: /sync?section=inventory
+  - feature: CVE explorer
+    provides: CVE details with KEV and EPSS context to prioritise vulnerable components found in SBOMs.
+    path: /cves
+  - feature: News & advisories
+    provides: Vendor and CERT-In advisories in one feed, so supply-chain advisories for products you use reach a monitored channel.
+    path: /advisories

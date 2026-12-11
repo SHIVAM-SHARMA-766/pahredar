@@ -1,0 +1,249 @@
+id: "A.5.6"
+summary: >-
+  Build and keep up deliberate links with groups outside the organisation
+  that help you stay current on security — professional associations,
+  security communities, information sharing and analysis centres (ISACs),
+  vendor security advisory channels, open-source project security lists and
+  peer forums. For Example Co that means things like the local OWASP
+  chapter, the null community, the cloud providers' security bulletins,
+  GitHub security advisories, CERT-In's mailing lists and a relevant ISAC or
+  industry group, with named people responsible for following each, a way
+  to bring what they learn back into the ISMS, and rules for what may be
+  shared outward.
+intent: >-
+  No small security team can track every new attack, vulnerability or good
+  practice alone. Membership of the right groups gives early warning, access
+  to expertise when an incident hits, benchmarks for what "good" looks like
+  and a channel to share indicators safely. The control turns these
+  relationships from personal hobbies into an organisational capability —
+  chosen on purpose, owned, and feeding decisions.
+requirements:
+  - A list of special interest groups, forums and advisory channels the organisation follows or belongs to, why each is relevant, and who is responsible for it.
+  - Coverage of the areas your risks depend on — cloud platforms in use, your technology stack, your industry and region, and general security practice.
+  - A route for bringing useful information back into the organisation (threat intelligence intake, vulnerability management, awareness, policy updates).
+  - Rules for what staff may share with groups (e.g. TLP, no customer data, sanitised indicators only, approval for incident details) and for representing the company.
+  - Periodic review of whether each membership is still useful and whether gaps exist.
+  - Evidence that participation actually happens — attended meetings, subscriptions, actions taken from information received.
+risks:
+  - The team learns about a widely exploited vulnerability in its own stack days late, from customers or the news.
+  - Security practice stagnates — controls lag what peers and attackers are doing.
+  - In an incident, there is nobody outside the company to ask for advice or indicators.
+  - Staff overshare in community channels (incident details, customer names, internal architecture), creating confidentiality and legal issues.
+  - Subscriptions pile up unread, giving a false sense of coverage.
+attributes:
+  control_type: [Preventive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Respond, Recover]
+  capabilities: [Governance]
+  domains: [Defence]
+applicability:
+  exclusion: rare
+  notes: >-
+    Any organisation benefits from outside security knowledge, and the bar is
+    low — following vendor advisories and one community counts. Exclusion is
+    hard to defend because your SoA almost certainly depends on timely
+    vulnerability information (A.8.8) and threat intelligence (A.5.7). The
+    scale of involvement should match your size; a 45-person company does not
+    need ISAC board seats.
+  examples:
+    - "Acceptable scale-down: 'The CTO and SRE lead follow OCI, AWS, GitHub and Google Workspace security advisories, CERT-In advisories and the Pune OWASP chapter; membership reviewed yearly.'"
+    - "Not acceptable: 'Excluded — staff read security news in their own time.'"
+implement:
+  small:
+    - List the groups and channels you will follow, mapped to your technology and risks — vendor security bulletins (Oracle, AWS, Google Workspace, GitHub), CERT-In advisories, OWASP Pune chapter, null Pune, an industry peer group or relevant ISAC.
+    - Give each entry an owner and a cadence (e.g. SRE lead reads cloud advisories daily via a Slack feed; Head of Engineering attends one OWASP/null meetup per quarter).
+    - Route subscriptions into one Slack channel (#sec-intel) using RSS/email-to-Slack, so they are visible and triaged rather than lost in personal inboxes.
+    - Write a short participation rule — what may be shared, use of TLP, no customer identifiers, CTO approval for anything about our incidents.
+    - Note in the threat intelligence procedure how useful items become tickets.
+  growing:
+    - Join a sector or regional ISAC or information-sharing community and set up indicator exchange (e.g. MISP feed) where available.
+    - Encourage staff to speak or contribute (OWASP talks, CTF participation, open-source security fixes) and recognise it in performance reviews.
+    - Track value — count of tickets, policy changes or detections that originated from a community source; review memberships yearly against that.
+    - Budget for one or two conferences a year (e.g. a regional security conference, a cloud provider summit) with a written trip report shared internally.
+    - Maintain a vetted list of external experts (incident response firm, cloud TAMs, community contacts) you can call during an incident.
+  enterprise:
+    - Hold formal memberships in industry ISACs and national information-sharing programmes, with participation in working groups.
+    - Run a structured external engagement programme with a register of affiliations, conflict-of-interest checks and legal review of sharing agreements.
+    - Contribute intelligence back via trusted sharing platforms under TLP and data-sharing agreements.
+    - Sponsor and host community events and maintain relationships with academic and research groups.
+  examples:
+    - title: Special interest groups register (Example Co excerpt)
+      text: Part of the external contacts register (ISMS-DOC-19, section 3).
+      code: |
+        | Group / channel | Why | Owner | How followed | Cadence | Last value |
+        |---|---|---|---|---|---|
+        | CERT-In advisories and vulnerability notes | National advisories incl. products we run | ISMS Manager | Email list → #sec-intel | Daily | CIVN on nginx → patched 2026-04 |
+        | Oracle Cloud security alerts / Critical Patch Updates | Our production cloud | SRE lead | RSS → #sec-intel | Daily + quarterly CPU | OCI CLI update |
+        | AWS Security Bulletins | DR account | SRE lead | RSS → #sec-intel | Daily | — |
+        | GitHub Security Advisories / Dependabot | Dependencies of ExampleCloud | Head of Engineering | Dependabot alerts + advisories feed | Continuous | 9 PRs in Q2 |
+        | Google Workspace status & security updates | Identity provider | ISMS Manager | Admin console alerts | Weekly | Passkey rollout |
+        | OWASP Pune chapter | Application security practice | Head of Engineering | Meetups, mailing list | Quarterly | ASVS L2 adoption talk |
+        | null Pune | Local security community, incident peers | SRE lead | Monthly meetups | Monthly | Cloud IR contacts |
+        | {{Sector ISAC / peer SaaS security group}} | Peer intel, indicators | CTO | Member portal, MISP | Weekly | Phishing kit IOCs |
+    - title: Sharing rules (participation guideline)
+      text: >-
+        "Use the Traffic Light Protocol: TLP:CLEAR material may be reposted; TLP:GREEN stays in the
+        community; TLP:AMBER only with need-to-know inside Example Co. Never share customer names,
+        personal data, credentials, internal hostnames or unreleased vulnerability details. Anything
+        about an Example Co incident requires prior approval by the CTO, and must be sanitised
+        (indicators only). Speak as an individual unless the CEO has approved representing the
+        company."
+    - title: Feed advisories into Slack
+      text: 'A simple scheduled job (GitHub Actions cron or n8n) posts new advisories to #sec-intel for triage.'
+      code: |
+        # .github/workflows/sec-intel.yml (excerpt) — runs hourly
+        on: { schedule: [ { cron: "15 * * * *" } ] }
+        jobs:
+          feeds:
+            runs-on: ubuntu-latest
+            steps:
+              - run: |
+                  for f in https://aws.amazon.com/security/security-bulletins/rss/feed/ \
+                           https://github.com/advisories.atom; do
+                    curl -fsS "$f" | python3 scripts/new_items.py --state .state \
+                      | python3 scripts/post_slack.py --channel sec-intel
+                  done
+                env: { SLACK_WEBHOOK: "${{ secrets.SEC_INTEL_WEBHOOK }}" }
+    - title: Yearly membership review
+      text: >-
+        At the January review the CTO found the generic "infosec news" newsletter produced zero
+        actions in 12 months, while the GitHub advisories feed produced 31 tickets. The newsletter was
+        dropped; a cloud security community was added because R-014 (console misconfiguration) needed
+        better OCI hardening guidance.
+maturity:
+  - level: 0
+    name: None
+    text: No deliberate external security contacts; information arrives by chance.
+  - level: 1
+    name: Informal
+    text: Individuals follow some feeds or attend meetups personally; nothing is recorded or fed back.
+  - level: 2
+    name: Defined
+    text: A list of groups and advisory channels with owners exists; feeds land in a shared channel; sharing rules are written.
+  - level: 3
+    name: Managed
+    text: Information from groups is triaged into tickets, participation is evidenced, memberships are reviewed yearly for value and coverage.
+  - level: 4
+    name: Optimised
+    text: The organisation contributes back (talks, indicators, open-source fixes), measures the value of each relationship and uses peers actively in incidents and exercises.
+documents:
+  - slug: external-contacts-register
+    mandatory: false
+    why: Section 3 lists the special interest groups and advisory channels with owners, cadence and value — the core evidence for this control.
+  - slug: threat-intelligence-procedure
+    mandatory: false
+    why: Shows how information from groups and advisories is collected, triaged and turned into actions.
+  - slug: competence-records
+    mandatory: true
+    why: Records conference attendance, community participation and learning that maintain staff competence.
+evidence:
+  - id: sig-register
+    name: Special interest group and advisory channel register
+    type: document
+    good: Lists groups and channels relevant to the stack, industry and region, each with an owner, cadence, how followed and the last useful outcome; reviewed in the last year.
+    collect:
+      - Export section 3 of ISMS-DOC-19.
+    frequency: annual
+    owner: CTO
+    retention: 3 years
+    sample: |
+      ISMS-DOC-19 §3 — 11 groups/channels; reviewed 2026-01-15 by CTO; 1 removed, 1 added.
+  - id: memberships
+    name: Membership and subscription proof
+    type: screenshot
+    good: Current membership confirmations, mailing list subscriptions and meetup attendance for the groups in the register.
+    collect:
+      - Screenshot member portal profiles and subscription confirmations.
+      - Keep meetup RSVPs or attendance photos/notes.
+    frequency: annual
+    owner: Group owners
+    retention: 3 years
+    sample: |
+      OWASP Pune — attendance: Head of Engineering 2026-02-21, 2026-05-16; null Pune — SRE lead 4 of 6 meetups H1 2026;
+      CERT-In advisory list subscription confirmed for security@example.co.
+  - id: intel-tickets
+    name: Actions originating from community and advisory sources
+    type: ticket
+    good: Tickets in Jira carrying the source label (e.g. "src:cert-in", "src:owasp") show that information from groups led to patches, detections, policy or awareness changes.
+    collect:
+      - Run a Jira query for tickets labelled with a community source in the period.
+    commands:
+      - title: Jira query
+        text: Counts actions by source for the review.
+        code: |
+          project = ISMS AND labels in (src-cert-in, src-vendor, src-owasp, src-isac, src-null)
+            AND created >= startOfYear() ORDER BY created DESC
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      2026 H1 — src-vendor 18, src-cert-in 6, src-isac 3, src-owasp 2
+      Example: ISMS-215 "Rotate GitHub Actions secrets after tj-actions style compromise advisory" (src-vendor) — Done.
+  - id: sharing-guideline
+    name: Participation and information sharing guideline
+    type: document
+    good: Defines TLP use, what may never be shared, approval for incident details and rules for representing the company; communicated to participants.
+    collect:
+      - Export the guideline (often a section of the threat intelligence procedure or AUP).
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-DOC-20 §8 "Sharing with communities" — TLP 2.0; CTO approval for any Example Co incident detail;
+      acknowledged by the 4 staff who represent the company in groups.
+  - id: trip-reports
+    name: Conference and meetup notes shared internally
+    type: record
+    good: Short write-ups after events with takeaways and proposed actions, posted to Confluence and linked to tickets.
+    collect:
+      - Export the Confluence "Security learning" page tree for the period.
+    frequency: per-event
+    owner: Attendees
+    retention: 2 years
+    sample: |
+      "OWASP Pune May 2026 — SSRF in cloud metadata": takeaway — enforce IMDSv2 on AWS DR instances →
+      ISMS-238 (done, verified with aws ec2 describe-instances --query HttpTokens).
+audit:
+  questions:
+    - Which external security groups or communities do you participate in, and why those?
+    - Who follows the Oracle Cloud and AWS security advisories, and how quickly?
+    - Give me an example of something you learned from a group that changed what you do.
+    - What are staff allowed to share in these groups? Has anyone shared incident details?
+    - How do you decide whether a membership is still worth it?
+    - If you had a serious incident tomorrow, which outside experts could you call?
+  inspect:
+    - The register of groups and channels with owners.
+    - Evidence of participation and subscriptions.
+    - Tickets or changes that originated from community sources.
+    - The sharing guideline.
+  sampling: >-
+    Pick 2–3 groups or channels from the register and ask the owner to show recent activity and one
+    action that came from it; check a recent high-profile vulnerability in your stack and trace when
+    and through which channel you learned about it.
+  nonconformities:
+    major:
+      - No contact with any external security sources, and the organisation was unaware of critical advisories affecting its own systems.
+    minor:
+      - Register exists but owners do not actually follow the channels.
+      - No rules on what may be shared externally.
+      - No evidence that information from groups leads to action.
+  tips:
+    - The best evidence is a short story — "we heard via X on Tuesday, patched by Thursday" — with the ticket to prove it.
+    - Keep the list short and real; auditors are not impressed by 30 subscriptions nobody reads.
+pitfalls:
+  - Relying on individual employees' personal networks that leave with them.
+  - Subscribing everything to one person's inbox.
+  - Sharing too much in community channels after an incident.
+  - Never pruning memberships that bring no value.
+related: ["A.5.5", "A.5.7", "A.6.3", "A.8.8", "7.2", "7.4"]
+mappings:
+  soc2: ["CC2.3", "CC3.2"]
+  nist-csf: ["ID.RA-02"]
+  nist-800-53: ["PM-15", "SI-05"]
+pahredar:
+  - feature: News & advisories
+    provides: Aggregated security news and vendor/CERT advisories in one place, so the owners in the register see updates without separate subscriptions.
+    path: /advisories
+  - feature: CVE explorer
+    provides: Looks up CVEs mentioned in community and vendor posts, with KEV and EPSS context to decide urgency.
+    path: /cves

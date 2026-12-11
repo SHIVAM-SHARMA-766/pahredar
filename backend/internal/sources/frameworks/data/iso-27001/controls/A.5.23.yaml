@@ -1,0 +1,377 @@
+id: "A.5.23"
+summary: >-
+  Treat cloud services as a lifecycle you manage — choosing them, using them,
+  running them day to day and leaving them — under rules you have written
+  down. In practice this means a cloud services policy that says which cloud
+  services may be used and for what data; a shared responsibility matrix per
+  provider (OCI, AWS, SaaS) so it is clear which controls the provider runs
+  and which you must configure; tenancy and account guardrails (organisation
+  structure, compartments and accounts, region restrictions to India, SSO
+  and MFA, no root/owner use, logging and threat detection on by default);
+  configuration measured against a recognised baseline such as the CIS
+  benchmarks for OCI and AWS; monitoring of provider changes and incidents;
+  and an exit plan that has been at least walked through — how data and
+  workloads would be extracted and deleted if you had to leave. A.5.19–A.5.22
+  cover the supplier side; A.5.23 is about how you use and configure the
+  cloud.
+intent: >-
+  In the cloud, the provider secures the infrastructure, but most real cloud
+  breaches come from the customer's side of the line — public buckets,
+  over-permissive IAM, leaked keys, logging switched off, unknown accounts.
+  A deliberate cloud lifecycle makes those customer responsibilities explicit
+  and enforced by guardrails rather than by hope, keeps data in the regions
+  you promised customers, and means the business could survive a provider
+  failure, price change or forced migration without losing data.
+requirements:
+  - A cloud services policy or standard covering how cloud services are acquired (approval, tiering via A.5.19), used (permitted data, regions, accounts), managed (guardrails, baselines, monitoring) and exited (exit plan, data retrieval and deletion).
+  - A documented shared responsibility matrix for each significant cloud service (IaaS/PaaS and key SaaS) and evidence that the customer-side responsibilities are implemented.
+  - Tenancy/account structure with guardrails — separation of production, staging and backup/DR; region restriction; central identity with MFA; break-glass accounts for root/tenancy admin; preventive policies (SCPs, OCI IAM policies and security zones); logging and audit trails enabled and protected.
+  - Secure configuration measured against a recognised benchmark (CIS OCI Foundations, CIS AWS Foundations or provider best-practice checks) with findings tracked to remediation.
+  - Inventory of cloud accounts, compartments, subscriptions and resources, with owners, so that no unmanaged account or resource exists.
+  - Monitoring of the provider's service health, security bulletins and changes that affect your configuration.
+  - An exit strategy per critical cloud service — data export formats and tools, estimated effort and time, alternative provider, deletion confirmation — reviewed and exercised in part (e.g. via the DR test).
+  - Data location and encryption decisions documented (regions used, key management, customer-managed keys where needed) in line with customer contracts and law.
+risks:
+  - A storage bucket or database is exposed publicly through a console change and customer data is downloaded.
+  - A root/tenancy administrator or long-lived access key is compromised and used to destroy production and backups.
+  - Data or backups are created in a region outside India, breaching customer contracts and expectations under Indian law.
+  - An engineer creates an unmanaged cloud account or tenancy for testing with real data, invisible to monitoring.
+  - The provider changes a default or retires a service and nobody notices until something breaks or becomes exposed.
+  - The provider raises prices, fails or suspends the account, and there is no practical way to move workloads and data out.
+  - Responsibilities are assumed to be the provider's (e.g. OS patching on VMs, backup of SaaS data) and are not done by anyone.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Supplier_relationships_security, Secure_configuration, Governance]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: rare
+  notes: >-
+    Almost every organisation uses cloud services today, even if only email and
+    file sharing, so exclusion is rarely defensible. A company with no IaaS and
+    only a few SaaS tools implements a lighter version — the policy, shared
+    responsibility for each SaaS and an exit approach — without the tenancy
+    guardrail and benchmark work. For Example Co, whose whole production runs in
+    OCI with DR in AWS, this is one of the most important controls in the SoA.
+  examples:
+    - "Acceptable light implementation: 'We use only Google Workspace and a SaaS accounting package; cloud use is governed by the Cloud Services Policy, with SSO/MFA, admin role limits, data export procedure and the providers' shared responsibility documents reviewed annually.'"
+    - "Not acceptable: 'A.5.23 excluded — our cloud provider is ISO 27001 certified.' The certificate covers the provider's side; your configuration is your responsibility."
+implement:
+  small:
+    - "Write a short Cloud Services Policy (template ISMS-DOC-30): approved providers, permitted data per service, regions (ap-mumbai-1, ap-south-1), account structure, guardrails, baseline, monitoring and exit."
+    - "Produce a shared responsibility matrix for OCI, AWS and Google Workspace using the providers' published models and mark, for each customer responsibility, the Example Co control and owner."
+    - "OCI: separate compartments for prod, staging, network and security; tenancy admin only via break-glass account with hardware MFA; federate with Google Workspace SSO; enable Audit, Cloud Guard and VCN flow logs; archive logs 365 days in ap-mumbai-1."
+    - "AWS: use AWS Organizations even for the single DR account; SCP that denies regions other than ap-south-1 and blocks leaving the organisation and disabling CloudTrail; root user with MFA and no access keys; IAM Identity Center for people; S3 Object Lock for backups."
+    - "Run a CIS benchmark check monthly (OCI CIS compliance script / Cloud Guard recommended recipe, AWS Security Hub CIS standard or Prowler) and track findings in Jira."
+    - "Write a one-page exit plan per provider and test the AWS side as part of the annual DR exercise (RTP-12)."
+  growing:
+    - "Manage all cloud configuration through Terraform with PR review; detect console drift daily (Pahredar OCI inventory collector or terraform plan in CI) and alert."
+    - "Use OCI Security Zones for the production compartment to block public buckets and unencrypted resources, and AWS SCPs/Config rules for the same on the DR account."
+    - "Use customer-managed keys in OCI Vault / AWS KMS for production data and backups, with key administration separated from data administration."
+    - "Track a cloud posture score monthly (percentage of CIS checks passing) as a security objective."
+    - "Inventory SaaS settings too (SSPM-style checks for Google Workspace and GitHub) and include them in the baseline."
+  enterprise:
+    - "Run a cloud centre of excellence with a landing-zone pattern, account vending with guardrails baked in, and policy-as-code tests in CI."
+    - "Use a CSPM/CNAPP across providers with risk-prioritised findings and automatic remediation for low-risk drift."
+    - "Hold a costed, tested multi-provider exit plan for regulated workloads and review it with the board."
+    - "Negotiate enterprise agreements with security addenda, named technical account managers and incident escalation routes."
+  examples:
+    - title: Shared responsibility matrix (excerpt) — OCI IaaS for ExampleCloud
+      text: Build one per provider; the right-hand column is what the auditor tests.
+      code: |
+        | Area | Oracle (provider) | Example Co (customer) | Example Co control / evidence |
+        |---|---|---|---|
+        | Physical DC, hardware, hypervisor | ✔ | – | SOC 2 report (A.5.22) |
+        | Region/AD availability | ✔ | Design for failure, DR | DR runbook, RTP-12 (A.5.30) |
+        | IAM users, groups, policies | – | ✔ | IAM policies in Terraform; access review (A.5.18) |
+        | Guest OS patching on VMs | – | ✔ | Patch SLA; OCI inventory collector (A.8.8) |
+        | Network: VCN, security lists, NSGs | – | ✔ | Network Standard; Cloud Guard (A.8.20) |
+        | Encryption at rest (default) | ✔ | Key choice/rotation (CMK) | OCI Vault keys (A.8.24) |
+        | Audit logging service | ✔ provides | Enable, retain 180+ days in India | Log archive 365 d (A.8.15) |
+        | Backups of DB and object data | Tools | ✔ configure, test | Backups to AWS, restore tests (A.8.13) |
+        | Data classification, who sees it | – | ✔ | Classification policy (A.5.12) |
+    - title: AWS guardrail — Service Control Policy restricting regions and protecting CloudTrail
+      text: Attached to the root OU of the Example Co AWS organisation that holds the DR account 1111-2222-3333.
+      code: |
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyOutsideMumbai",
+              "Effect": "Deny",
+              "NotAction": ["iam:*", "organizations:*", "sts:*", "support:*", "cloudfront:*", "route53:*", "budgets:*"],
+              "Resource": "*",
+              "Condition": { "StringNotEquals": { "aws:RequestedRegion": ["ap-south-1"] } }
+            },
+            {
+              "Sid": "ProtectAuditTrail",
+              "Effect": "Deny",
+              "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail", "cloudtrail:UpdateTrail"],
+              "Resource": "*"
+            },
+            { "Sid": "NoLeavingOrg", "Effect": "Deny", "Action": "organizations:LeaveOrganization", "Resource": "*" }
+          ]
+        }
+        # verify what is attached
+        aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query 'Policies[].[Name,Id]' --output table
+    - title: OCI tenancy checks an auditor will ask for
+      text: Quick CLI evidence that guardrails are in place in `example-prod`.
+      code: |
+        # Compartment structure
+        oci iam compartment list --compartment-id-in-subtree true --all \
+          --query 'data[?"lifecycle-state"==`ACTIVE`].name' --output table
+        # Who is in the Administrators group (should be break-glass only)
+        oci iam group list --query 'data[?name==`Administrators`].id' --raw-output
+        oci iam group list-users --group-id "$ADMIN_GROUP_OCID" --query 'data[].name'
+        # Cloud Guard enabled and open problems
+        oci cloud-guard configuration get --compartment-id "$TENANCY_OCID"
+        oci cloud-guard problem-summary list-problems --compartment-id "$TENANCY_OCID" --all \
+          --query 'data.items[?"lifecycle-state"==`ACTIVE`].{risk:"risk-level",rule:"detector-rule-id",res:"resource-name"}' --output table
+        # Any public buckets in prod?
+        for b in $(oci os bucket list -c "$PROD_OCID" --query 'data[].name' --raw-output | jq -r '.[]'); do
+          oci os bucket get -bn "$b" --query 'data."public-access-type"' --raw-output | sed "s/^/$b: /"; done
+    - title: Exit plan summary (OCI production)
+      text: >-
+        Trigger: provider failure, unacceptable price/terms change, account suspension, regulatory
+        demand. Data out: nightly encrypted database dumps and object data already replicated to AWS
+        ap-south-1 (S3 Object Lock, 35-day retention) — no dependency on OCI to retrieve them.
+        Workloads: container images in GHCR; Terraform modules for AWS equivalent (ECS/RDS) kept
+        buildable and tested in the annual DR exercise; estimated rebuild 24 h (RTO), effort 3 engineers
+        × 2 weeks for full migration. Dependencies to replace: OCI Vault keys (re-key into AWS KMS),
+        OCI Logging (CloudWatch + S3 archive in ap-south-1), DNS records. Deletion: terminate all
+        resources, delete buckets and keys, request tenancy closure and Oracle's deletion confirmation.
+        Owner CTO; reviewed yearly with the DR test.
+maturity:
+  - level: 0
+    name: None
+    text: Cloud accounts created ad hoc with root/owner credentials in daily use; no idea which settings are the company's responsibility.
+  - level: 1
+    name: Informal
+    text: Production is in a known tenancy, some good practice is followed by the SRE lead, but nothing is written, regions are unrestricted and there is no baseline or exit thinking.
+  - level: 2
+    name: Defined
+    text: Cloud Services Policy, shared responsibility matrices, compartment/account structure with SSO/MFA and break-glass, region restriction, logging on, CIS benchmark run and an exit plan exist.
+  - level: 3
+    name: Managed
+    text: Configuration is code-reviewed Terraform with drift detection, CIS findings are tracked to SLA, preventive guardrails (security zones, SCPs) block risky changes, and the exit plan is exercised through DR tests.
+  - level: 4
+    name: Optimised
+    text: Landing zone with policy-as-code, continuous posture scoring with automatic remediation, cost/security/exit reviewed together, and provider changes assessed before they reach production.
+documents:
+  - slug: cloud-services-policy
+    mandatory: false
+    why: The defined rules for acquiring, using, managing and exiting cloud services; the auditor tests the configuration against it.
+  - slug: supplier-register
+    mandatory: false
+    why: Lists the cloud providers and SaaS services with tier, data, region and assurance — the population for this control.
+  - slug: asset-inventory
+    mandatory: false
+    why: Cloud tenancies, accounts and key resources must be in the inventory with owners so unmanaged accounts can be found.
+  - slug: risk-register
+    mandatory: true
+    why: Cloud risks (R-002 backup destruction, R-009 region outage, R-014 insecure console change) are treated by this control.
+  - slug: business-continuity-plan
+    mandatory: false
+    why: The exit plan and provider-failure scenarios connect to continuity and DR arrangements.
+evidence:
+  - id: cloud-policy
+    name: Approved Cloud Services Policy
+    type: document
+    good: >-
+      Covers acquisition, permitted use and data, regions, account structure, guardrails, baseline,
+      monitoring, roles and exit; approved and reviewed in the last year.
+    collect:
+      - Current ISMS-DOC-30 with approval record.
+    frequency: annual
+    owner: CTO
+    retention: Current plus previous versions, 3 years
+    sample: |
+      ISMS-DOC-30 Cloud Services Policy v1.2, approved CTO 2026-01-29. Approved IaaS: OCI
+      (ap-mumbai-1), AWS (ap-south-1, DR/backup only). Restricted data allowed only in these.
+  - id: shared-responsibility
+    name: Shared responsibility matrices
+    type: document
+    good: >-
+      One matrix per significant cloud service, with each customer responsibility mapped to a control,
+      owner and evidence; reviewed with the supplier review.
+    collect:
+      - Matrices for OCI, AWS, Google Workspace, GitHub.
+    frequency: annual
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      OCI matrix v1.3 (2026-05-20): 24 rows; customer responsibilities 15, all mapped; 1 gap
+      (VM OS patching evidence for bastion) → SEC-455.
+  - id: guardrail-config
+    name: Tenancy and account guardrail configuration
+    type: config
+    good: >-
+      Exports show compartment/account separation, SSO federation, MFA on all humans, break-glass
+      admin only, region-restricting SCP, CloudTrail/OCI Audit enabled and protected, security zones
+      or equivalent preventive policies on production.
+    collect:
+      - OCI compartment list, Administrators group membership, identity provider config, security zone list.
+      - AWS SCP list and content, CloudTrail status, IAM credential report for root.
+    commands:
+      - title: AWS root user and trail checks
+        text: Root must have MFA and no access keys; the organisation trail must be logging.
+        code: |
+          aws iam generate-credential-report >/dev/null; sleep 5
+          aws iam get-credential-report --query Content --output text | base64 -d \
+            | awk -F, 'NR==1 || $1=="<root_account>" {print $1,$4,$8,$9,$14}'
+          aws cloudtrail get-trail-status --name org-trail --query '{logging:IsLogging,latest:LatestDeliveryTime}'
+    frequency: quarterly
+    owner: SRE lead
+    retention: Quarterly exports, 3 years
+    sample: |
+      user password_enabled mfa_active access_key_1_active access_key_2_active
+      <root_account> true true false false
+      {"logging": true, "latest": "2026-06-10T04:12:55Z"}
+  - id: cis-benchmark
+    name: CIS benchmark / posture results with remediation
+    type: report
+    good: >-
+      Monthly results against CIS OCI Foundations and CIS AWS Foundations (or Cloud Guard / Security
+      Hub equivalents), with failing checks ticketed, fixed or accepted, and a trend.
+    collect:
+      - Latest benchmark output and the Jira tickets for failed checks.
+    frequency: monthly
+    owner: SRE lead
+    retention: Monthly reports, 3 years
+    sample: |
+      CIS OCI Foundations v{{x}} — 2026-06-01: 51/58 pass (88%, May 84%). Fails: 2.5 default security
+      list allows SSH from 0.0.0.0/0 (staging) → SEC-457; 4.x notification for IAM policy change
+      missing → SEC-458; 5 others accepted/NA with reasons.
+      CIS AWS Foundations (Security Hub) — 2026-06-01: 94% pass; 1 high (S3 access logging on DR bucket) → SEC-459.
+  - id: cloud-inventory
+    name: Cloud accounts and resource inventory
+    type: export
+    good: >-
+      All tenancies, accounts, compartments and key resources listed with owners; reconciled against
+      billing so no unknown account or tenancy exists.
+    collect:
+      - Export from Pahredar Accounts & assets and the OCI inventory collector; AWS Organizations account list; billing reconciliation.
+    commands:
+      - title: List all AWS accounts in the organisation
+        text: Compare with the register and the inventory.
+        code: aws organizations list-accounts --query 'Accounts[].[Id,Name,Status,JoinedTimestamp]' --output table
+    frequency: monthly
+    owner: SRE lead
+    retention: Monthly snapshots, 1 year; annual snapshots, 3 years
+    sample: |
+      | Provider | Account / compartment | Purpose | Owner | Verified |
+      |---|---|---|---|---|
+      | OCI | example-prod / prod | Production | SRE lead | 2026-06-02 |
+      | OCI | example-prod / staging | Staging | Head of Engineering | 2026-06-02 |
+      | AWS | 1111-2222-3333 | Backups and DR | SRE lead | 2026-06-02 |
+  - id: provider-change-monitoring
+    name: Provider change and health monitoring
+    type: log
+    good: >-
+      Provider announcements, deprecations and health events for used services reach an owned channel;
+      relevant changes produce tickets with impact assessment.
+    collect:
+      - OCI announcements subscription, AWS Health events, and tickets raised from them.
+    frequency: continuous
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      2026-03-18 OCI announcement: change to default boot volume image retention → SEC-440 assessed, no impact.
+      2026-04-07 AWS Health: scheduled maintenance ap-south-1 RDS (not used) → no action.
+  - id: exit-plan
+    name: Cloud exit plan and exercise record
+    type: document
+    good: >-
+      Per critical cloud service: triggers, data retrieval method, alternative, estimated time/effort,
+      deletion steps; exercised at least in part (restore/rebuild from AWS in the DR test) with results.
+    collect:
+      - Exit plan section of ISMS-DOC-30 and the latest DR test report.
+    frequency: annual
+    owner: CTO
+    retention: 3 years
+    sample: |
+      DR/exit exercise 2026-04-25 (RTP-12): rebuilt ExampleCloud API + DB in AWS ap-south-1 from
+      Object Lock backups; data restored in 3 h 10 min; service reachable in 19 h 40 min (RTO 24 h ✔).
+      Gaps: DNS cut-over manual (SEC-453), OCI Vault keys not exportable — re-encryption step added.
+  - id: data-location
+    name: Data location and encryption records
+    type: config
+    good: >-
+      Evidence that production data, backups and logs reside only in approved Indian regions and that
+      keys are customer-managed where the policy requires it.
+    collect:
+      - OCI bucket/DB region list, AWS S3 bucket locations, key inventory (OCI Vault, AWS KMS).
+    commands:
+      - title: Check AWS bucket regions
+        text: Every bucket should report ap-south-1.
+        code: |
+          for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do
+            echo "$b $(aws s3api get-bucket-location --bucket $b --query LocationConstraint --output text)"; done
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      example-dr-backups ap-south-1
+      example-dr-tfstate ap-south-1
+      example-log-archive ap-south-1
+audit:
+  questions:
+    - Which cloud services do you use, who approved them, and what data may go in each?
+    - Show me your shared responsibility matrix for OCI. Pick one customer responsibility and show me it is done.
+    - How is your OCI tenancy and AWS organisation structured, and who can act as tenancy administrator or root?
+    - How do you stop someone creating resources or copying data outside India?
+    - How do you know your cloud configuration is secure today? Show me your latest benchmark results and what you did about failures.
+    - How would you notice a public bucket or an SSH port opened to the internet in production?
+    - Could someone create a cloud account or tenancy with company data that you do not know about?
+    - If you had to leave OCI in three months, what would you do? Has any part of that been tested?
+    - How do you hear about changes the providers make that might affect your security?
+  inspect:
+    - Cloud Services Policy and shared responsibility matrices.
+    - Live or exported configuration — compartments, IAM/admin membership, SSO, SCPs, security zones, logging status.
+    - CIS benchmark/Cloud Guard/Security Hub results and remediation tickets.
+    - Cloud inventory reconciled with billing.
+    - Exit plan and DR test report.
+  sampling: >-
+    Auditors usually pick a few customer-side responsibilities from the matrix and test them live
+    (admin membership, public access, region restriction, logging), sample 3–5 failed benchmark checks
+    to see they were handled, and compare the account list with billing.
+  nonconformities:
+    major:
+      - Production data in a cloud service with root/owner credentials in shared use, no MFA, or publicly exposed data stores, with no awareness of customer responsibilities.
+      - No defined approach to cloud services at all while production runs entirely in the cloud.
+    minor:
+      - Shared responsibility matrix missing for a significant service, or customer responsibilities not implemented.
+      - Benchmark run but failing high-severity checks left without action or acceptance.
+      - Region restriction promised in policy but not enforced (resources found in another region).
+      - Exit plan absent or never reviewed for a critical provider.
+  tips:
+    - Demonstrate live — auditors trust a console or CLI output more than a screenshot from months ago.
+    - Keep the matrix short and specific to the services you actually use; generic provider diagrams do not count.
+    - Link exit planning to the DR test so one exercise serves A.5.23, A.5.30 and A.8.13.
+pitfalls:
+  - Assuming the provider's certification covers your configuration.
+  - Using the tenancy admin or AWS root for daily work "temporarily".
+  - Policy says India-only but nothing technically prevents another region.
+  - Forgetting SaaS — Google Workspace, GitHub and Jira are cloud services with customer-side settings too.
+  - Running a CIS benchmark once for the audit and never again.
+  - Writing an exit plan that relies on the provider's cooperation at the moment you most need to leave.
+related: ["A.5.19", "A.5.20", "A.5.22", "A.5.21", "A.5.9", "A.5.15", "A.5.30", "A.8.2", "A.8.9", "A.8.13", "A.8.15", "A.8.20", "A.8.24", "4.3"]
+mappings:
+  soc2: ["CC9.2", "CC6.1", "CC6.6", "CC7.1"]
+  nist-csf: ["GV.SC-05", "GV.SC-10", "PR.PS-01", "PR.AA-05"]
+  nist-800-53: ["SA-09", "AC-20", "CM-02", "CM-06", "SC-07"]
+  cis: ["4.1", "3.11", "5.4", "15.4", "15.7"]
+pahredar:
+  - feature: OCI inventory collector
+    provides: 24-hour refresh of VM packages, kernel, open ports and ingress rules in the OCI tenancy — drift and exposure evidence for the customer side of the shared responsibility model.
+    path: /sync?section=inventory
+  - feature: Clients → Accounts & assets
+    provides: Inventory of cloud accounts and resources with owners and criticality, with Mark verified for periodic confirmation and client export for audit.
+    path: /clients
+  - feature: Endpoint scanner
+    provides: External checks of internet-facing cloud endpoints (TLS, headers, exposed technology, matched CVEs) to catch misconfiguration visible from outside.
+    path: /scan
+  - feature: Asset history
+    provides: Per-asset change log showing who changed which cloud asset and when, supporting drift investigation.
+    path: /clients

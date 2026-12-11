@@ -1,0 +1,274 @@
+id: "A.5.5"
+summary: >-
+  Know in advance which authorities you may need to contact — and who may
+  contact you — about information security, and keep that contact
+  information, the triggers for contacting them, the deadlines and the
+  people allowed to make contact ready and current. For an Indian SaaS
+  company that means at least CERT-In (cyber incidents, 6-hour reporting
+  under its 2022 directions), the Data Protection Board of India (personal
+  data breaches under the DPDP Act 2023 and Rules), law enforcement (police
+  cyber cell and the national cybercrime portal), any sector regulator your
+  customers bring with them (RBI, SEBI, IRDAI), and the operational contacts
+  that behave like authorities during an incident — cloud provider and ISP
+  abuse desks, domain registrar, utilities and emergency services. The point
+  is that during an incident nobody should be searching for a phone number,
+  a portal login or permission to call.
+intent: >-
+  When something serious happens, the clock starts immediately: CERT-In
+  expects a report within six hours of noticing certain incidents, the DPDP
+  regime expects prompt breach intimation, and evidence for police must be
+  preserved correctly. Organisations that have not prepared miss deadlines,
+  say the wrong thing to a regulator, or lose evidence. This control makes
+  the relationship with authorities planned, documented and rehearsed, so
+  reporting is timely, accurate and made by the right person.
+requirements:
+  - A register of relevant authorities with what each is for, the trigger for contacting them, deadlines, the channel (portal, email, phone) and who in the organisation may make contact.
+  - Clear assignment of who decides to contact an authority and who makes the contact, with deputies, written into the incident response plan.
+  - Pre-prepared reporting content — the fields CERT-In and the Data Protection Board require, holding statements, evidence-preservation steps for law enforcement.
+  - A process to keep contacts current — scheduled verification (e.g. quarterly), plus updates when laws, directions or regulator portals change.
+  - Records of every contact made with authorities (date, who, what was said or submitted, reference numbers) kept as incident evidence.
+  - Handling of inbound requests from authorities (e.g. CERT-In information requests, police notices) — verification of authenticity, legal review and a named responder.
+  - Points of contact designated where a law requires it (e.g. the CERT-In point of contact that service providers must nominate).
+risks:
+  - A reportable incident is reported to CERT-In late or not at all, exposing the company to penalties under the IT Act.
+  - A personal data breach is not notified to the Data Protection Board and affected people as the DPDP regime requires.
+  - During an incident, staff waste hours finding the right portal, number or credentials, or the only person who knows is unavailable.
+  - Someone without authority makes an inaccurate or premature statement to a regulator or police.
+  - A fake "regulator" or "police" request is answered with customer data (social engineering).
+  - Abuse from OCI or AWS infrastructure is not reported to the provider, so attacker infrastructure keeps running.
+attributes:
+  control_type: [Preventive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect, Respond, Recover]
+  capabilities: [Governance]
+  domains: [Defence, Resilience]
+applicability:
+  exclusion: rare
+  notes: >-
+    Every organisation is subject to some authority for incidents and law
+    enforcement, and in India CERT-In reporting applies very broadly to
+    service providers, intermediaries, data centres and body corporates.
+    Exclusion is therefore almost never defensible. What varies is the list:
+    a company with no regulated customers will not need RBI or SEBI contacts,
+    and one that processes no personal data (rare) has a lighter DPDP entry.
+  examples:
+    - "Acceptable scoping note: 'No sector regulator contacts are maintained because Example Co has no regulated-entity customers; this is checked at each annual customer contract review.'"
+    - "Not acceptable: 'Excluded — we would just call the police if needed.'"
+implement:
+  small:
+    - Build an external contacts register (authorities section) with CERT-In, the Data Protection Board, the cybercrime portal and local police cyber cell, cloud and ISP abuse desks, domain registrar, and emergency services — each with trigger, deadline, channel and who may contact.
+    - Nominate the CERT-In point of contact and a deputy, and record the nomination.
+    - 'Put the contacts and the regulatory clocks into the incident response plan and a pinned page in Slack #incident and PagerDuty runbooks, with an offline copy (printed or in a password manager note) in case Google Workspace is down.'
+    - Prepare a CERT-In report draft template with the required fields and a DPDP breach intimation draft so the reporter only fills in facts.
+    - Verify every contact quarterly (open the portal, check the page still exists, check the email domain) and log the check.
+  growing:
+    - Assign the legal register owner to monitor CERT-In, MeitY and Data Protection Board publications and update the register when directions, forms or rules change.
+    - Rehearse authority notification in a yearly tabletop exercise with a running clock (detection at T0, CERT-In report by T0+6h, DPDP intimation, customer notices).
+    - Define an inbound authority request procedure — verify via an independently sourced number, involve legal counsel, log the request, disclose only what is legally required.
+    - Record every authority contact as part of the incident record with reference numbers and copies of submissions.
+    - Agree with key customers in regulated sectors how and when you will notify them so they can meet their own regulator's deadlines.
+  enterprise:
+    - Maintain jurisdiction-specific authority registers for every country you operate in (e.g. GDPR supervisory authorities, US state breach laws) with a legal owner per jurisdiction.
+    - Build formal relationships — named liaison officers with CERT-In, sector CSIRTs and law enforcement, participation in national cyber exercises.
+    - Integrate regulatory clocks into the incident management tool so deadlines are tracked automatically from declaration.
+    - Retain external counsel and a CERT-In empanelled forensic firm on retainer with pre-agreed engagement terms.
+  examples:
+    - title: Authorities section of the external contacts register (excerpt)
+      text: >-
+        Values shown as placeholders must be verified from the official website at each quarterly check.
+        Full register in ISMS-DOC-19.
+      code: |
+        | Authority | When | Deadline | Channel | Who contacts | Deputy |
+        |---|---|---|---|---|---|
+        | CERT-In | Incident types in the CERT-In 2022 directions (e.g. compromise of systems, data breach, ransomware, attacks on servers/apps, unauthorised access) | Within 6 h of noticing | incident@cert-in.org.in + reporting form; phone {{toll-free number from cert-in.org.in}} | ISMS Manager | CTO |
+        | Data Protection Board of India | Personal data breach affecting customers' or staff personal data | Without delay; detailed report within the period set by the DPDP Rules (72 h) | Board's online portal {{URL}} | ISMS Manager with legal counsel | CEO |
+        | Affected Data Principals | Same breach | Without delay, as the Rules require | Email / in-app notice | Support lead (content approved by CEO) | CTO |
+        | National Cyber Crime Reporting Portal / Pune cyber police | Financial fraud, extortion, ransomware demand, insider theft | As soon as decided; 1930 for financial fraud | cybercrime.gov.in; {{Pune cyber police station}} | CEO | CTO |
+        | OCI abuse / security | Attack from or against OCI resources; compromised tenancy | Immediately | Oracle security/abuse reporting {{URL}} + support SR Sev 1 | SRE lead | CTO |
+        | AWS Trust & Safety | Abuse from AWS IPs; compromised account 1111-2222-3333 | Immediately | AWS abuse form; Support case (Security) | SRE lead | CTO |
+        | Domain registrar | Domain hijack, DNS tampering | Immediately | Registrar abuse/support {{contact}} | SRE lead | CTO |
+    - title: CERT-In 6-hour clock worked example
+      text: >-
+        At 02:40 IST PagerDuty pages the on-call engineer for mass failed logins and a successful admin
+        login from an unknown ASN. At 03:05 the incident commander confirms unauthorised access to the
+        OCI console — this is the moment of "noticing" a reportable incident. The ISMS Manager is
+        paged at 03:10 and decides at 03:30 that it is reportable. The CERT-In report is due by 09:05.
+        The deputy (CTO) is paged at 06:00 because the ISMS Manager has not confirmed submission. The
+        report is sent at 07:20 with known facts and marked "initial"; the update with root cause follows
+        when available. Every timestamp goes into the incident timeline (INC record).
+    - title: Inbound authority request procedure (short)
+      text: >-
+        1. Do not reply from the email or number given in the request. 2. Verify the requester through
+        an independently sourced official contact. 3. Log it as a Jira ISMS ticket labelled
+        "authority-request". 4. Legal counsel reviews the legal basis and scope. 5. The CEO approves
+        disclosure; only the minimum data required is provided, through a secure channel. 6. Record
+        what was disclosed and when; inform the customer if the contract and law allow.
+    - title: Quarterly contact verification record
+      text: Logged as a recurring Jira ticket; one line per contact.
+      code: |
+        ISMS-240 "Quarterly authority contact check — 2026-Q2" (ISMS Manager, 2026-06-30)
+        | Contact | Checked | Result |
+        |---|---|---|
+        | CERT-In reporting email/form | Website contact page re-read | Unchanged |
+        | DPB portal | Portal opened, login for designated reporter verified | Unchanged |
+        | AWS abuse form | Page opened | URL changed → register updated v1.6 |
+        | Registrar support | Test ticket answered in 3 h | OK |
+maturity:
+  - level: 0
+    name: None
+    text: Nobody knows which authorities to contact or when; reporting obligations such as CERT-In's 6-hour rule are unknown.
+  - level: 1
+    name: Informal
+    text: The ISMS Manager knows the main contacts, but they are not written down, there is no deputy and deadlines are not built into incident handling.
+  - level: 2
+    name: Defined
+    text: A register lists authorities with triggers, deadlines, channels and authorised contacts; the incident plan refers to it; a CERT-In point of contact is nominated.
+  - level: 3
+    name: Managed
+    text: Contacts are verified quarterly, report templates are ready, the regulatory clock is rehearsed yearly, inbound requests follow a procedure and every contact is recorded.
+  - level: 4
+    name: Optimised
+    text: Regulatory deadlines are tracked automatically from incident declaration, relationships with authorities are established, and lessons from real notifications and exercises refine the process.
+documents:
+  - slug: external-contacts-register
+    mandatory: false
+    why: The single list of authorities and operational contacts with triggers, deadlines, channels and authorised contacts — the main evidence for this control.
+  - slug: incident-response-plan
+    mandatory: false
+    why: Shows where authority notification sits in incident handling, who decides, and how the CERT-In and DPDP clocks are tracked.
+  - slug: legal-register
+    mandatory: false
+    why: Records the laws and directions (IT Act, CERT-In directions 2022, DPDP Act and Rules) that create the reporting obligations.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Names who is authorised to contact authorities and their deputies.
+evidence:
+  - id: contacts-register
+    name: Authorities section of the external contacts register
+    type: document
+    good: >-
+      Lists CERT-In, Data Protection Board, law enforcement, relevant sector regulators and abuse
+      contacts with trigger, deadline, channel, authorised person and deputy; version and last
+      verification date within the last quarter.
+    collect:
+      - Export the current ISMS-DOC-19 with its version history.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-DOC-19 v1.6 — last verified 2026-06-30 by ISMS Manager — 14 authority/abuse contacts,
+      22 special interest and supplier contacts. Change: AWS abuse form URL updated.
+  - id: cert-in-poc
+    name: CERT-In point of contact nomination
+    type: record
+    good: A record that the designated point of contact and deputy were nominated and communicated as required, with current names and contact details.
+    collect:
+      - Keep the nomination email or form submission and any acknowledgement.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: While current plus 3 years
+    sample: |
+      Nomination sent 2025-09-12 from compliance@example.co — POC: ISMS Manager; deputy: CTO;
+      phone and email per register. Re-sent 2026-03-20 after deputy change.
+  - id: verification-log
+    name: Quarterly contact verification log
+    type: ticket
+    good: A dated ticket each quarter showing every authority contact was checked and changes were made to the register.
+    collect:
+      - Export the recurring Jira tickets for the year.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-180 (Q3-2025) ✓ · ISMS-201 (Q4-2025) ✓ · ISMS-219 (Q1-2026) ✓ · ISMS-240 (Q2-2026) ✓ — 1 change
+  - id: notification-records
+    name: Records of notifications made to authorities
+    type: record
+    good: For every reportable incident, the submission (or reason it was judged not reportable), timestamp of noticing, timestamp of submission within 6 hours, reference number, and follow-up updates.
+    collect:
+      - From each incident record, export the regulatory notification section and attached submissions.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 5 years after incident closure
+    sample: |
+      INC-2026-007 (leaked GitHub token) — noticed 2026-02-11 07:10 IST; CERT-In report sent 12:50
+      (5 h 40 m — within deadline but close; corrective action raised for deputy access and template).
+      INC-2026-014 (staging DB access) — noticed 2026-05-17 09:20; sent 11:15 (1 h 55 m); follow-up 2026-05-20.
+  - id: tabletop
+    name: Tabletop exercise including authority notification
+    type: report
+    good: An exercise report shows the team ran the regulatory clock, used the templates and contacts, and recorded gaps with actions.
+    collect:
+      - Keep the exercise plan, timeline and lessons-learned report.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Tabletop TT-2026-01 (2026-02-18) "Ransomware on staging" — CERT-In draft ready at T+3h40m;
+      gap: deputy did not have DPB portal access → action CA-2026-03 (closed 2026-03-05).
+  - id: inbound-requests
+    name: Log of inbound requests from authorities
+    type: ticket
+    good: Each request is logged with verification of the requester, legal review, approval and what was disclosed.
+    collect:
+      - Filter Jira for the "authority-request" label.
+    frequency: per-event
+    owner: CEO
+    retention: 5 years
+    sample: |
+      ISMS-233 "Police notice under BNSS s.94 — user account details" — received 2026-04-11;
+      verified via Pune Police official number; counsel review 2026-04-12; customer consulted per contract;
+      minimum data disclosed 2026-04-15 over encrypted email.
+audit:
+  questions:
+    - Which authorities would you contact in a data breach, and how quickly?
+    - Who is your CERT-In point of contact, and who covers when they are on leave?
+    - How do you know the contact details are still correct? When were they last checked?
+    - Show me the last incident — was it reportable? When was it noticed and when was it reported?
+    - How would you handle a phone call claiming to be from the police asking for a customer's data?
+    - Which sector regulators do your customers care about, and do you have obligations to notify them or the customer?
+    - If Google Workspace is down, where do you find these contacts?
+    - Have you rehearsed notifying CERT-In and the Data Protection Board?
+  inspect:
+    - The external contacts register and its verification log.
+    - The incident response plan sections on regulatory notification.
+    - Notification records for incidents in the period.
+    - The CERT-In POC nomination and tabletop exercise reports.
+  sampling: >-
+    Pick all incidents assessed as reportable in the period (usually few) plus 2–3 that were judged
+    not reportable, and check the decision and timing. Pick 3–5 contacts from the register and ask
+    the team to show the current official source.
+  nonconformities:
+    major:
+      - No identified authorities or no awareness of the CERT-In 6-hour reporting obligation.
+      - A reportable incident occurred and was not reported to the relevant authority.
+    minor:
+      - Contacts out of date or never verified.
+      - No deputy for the authorised reporter.
+      - Notification made but not recorded with timestamps and references.
+  tips:
+    - Keep an offline copy of the contacts; incidents often take down the tools you would look them up in.
+    - Record the decision "not reportable" with the reasoning too — it is evidence of judgement.
+    - Phone numbers and portals change; link to the official source in the register so checks are quick.
+pitfalls:
+  - Listing authorities but not the trigger and deadline, so nobody knows when to call.
+  - Only one person knows the CERT-In process and holds the portal access.
+  - Treating cloud and ISP abuse desks as optional — they are often the fastest way to stop an attack.
+  - Answering inbound "authority" requests without verifying the requester.
+  - Forgetting customers' contractual notification deadlines, which are often shorter than the regulator's.
+related: ["A.5.6", "A.5.24", "A.5.26", "A.5.28", "A.5.29", "A.5.31", "A.5.34", "A.6.8", "7.4"]
+mappings:
+  soc2: ["CC2.3", "CC7.4"]
+  nist-csf: ["GV.OC-03", "RS.CO-02", "RS.CO-03"]
+  nist-800-53: ["IR-06", "IR-07", "SI-05"]
+  cis: ["17.2"]
+pahredar:
+  - feature: Incidents
+    provides: Grouped alerts with acknowledge/resolve timestamps that give the "noticed at" time used to start the CERT-In 6-hour clock.
+    path: /incidents
+  - feature: Notifications / alert channels
+    provides: Routes urgent incidents to the people authorised to notify authorities and their deputies.
+    path: /notifications
+  - feature: News & advisories
+    provides: Follows CERT-In and vendor advisories, helping the register owner notice when authorities publish new directions or contact changes.
+    path: /advisories

@@ -1,0 +1,347 @@
+id: "A.5.22"
+summary: >-
+  Keep watching suppliers after the contract is signed. In practice this
+  means: review each supplier on a schedule set by its tier (Tier 1 at least
+  yearly), refresh and actually read its assurance — the new SOC 2 report
+  including exceptions, the complementary user entity controls you must run,
+  the bridge letter covering the gap since the report period, the renewed ISO
+  certificate — track its service levels, incidents and outages, follow its
+  security notices and subprocessor changes, and assess changes on either
+  side (new features that move data, a new region, an acquisition, a price
+  plan that drops SSO) before they take effect. The outcome of each review is
+  a recorded decision: continue, continue with actions, or exit — fed back
+  into the supplier register and risk register.
+intent: >-
+  A supplier that was safe when you signed can drift: certifications lapse,
+  SOC 2 exceptions appear, the company is acquired, data moves to a new
+  region, a breach happens and is disclosed only in a blog post. Most of the
+  harm from supplier incidents comes from not noticing these changes. Regular
+  monitoring and a change gate keep the original due diligence true over
+  time, and give you early warning to act — or to leave — before an
+  incident.
+requirements:
+  - A schedule of supplier reviews driven by tier, with an owner per supplier, recorded in the supplier register (last review, next review).
+  - Each review covers current assurance (report period, opinion, exceptions, CUECs, bridge letter, certificate validity and scope), service performance against SLA, incidents and breaches, changes in subprocessors or data location, open actions and contract renewal.
+  - Monitoring between reviews — supplier status pages, security advisories, breach news and notifications routed to an owned channel and acted on.
+  - Supplier incidents affecting Example Co are handled through the incident process with the supplier's cooperation as contracted.
+  - Changes to supplier services (by the supplier or by you) are assessed for security impact before adoption — new features, data flows, regions, plan downgrades, mergers and acquisitions, subprocessor changes.
+  - Your own complementary controls listed in supplier reports are implemented and checked.
+  - Review outcomes (continue / actions / exit) recorded, with follow-up actions tracked to closure and the register and risk register updated.
+risks:
+  - A supplier's SOC 2 report shows exceptions in access control or change management that affect your data, but nobody reads beyond the opinion page.
+  - The ISO certificate a supplier relied on lapses or its scope narrows and you keep relying on it.
+  - A supplier is breached; you learn from the news weeks later and miss your own notification obligations.
+  - A supplier silently adds a subprocessor or region outside India, breaking customer commitments.
+  - A plan downgrade removes SSO/audit logs or an acquisition changes data handling, and the change is never assessed.
+  - Repeated SLA failures by a critical supplier are tolerated until they cause a major outage.
+attributes:
+  control_type: [Preventive, Detective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Detect]
+  capabilities: [Supplier_relationships_security, Information_security_assurance]
+  domains: [Governance_and_Ecosystem, Protection, Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    If you have suppliers (A.5.19 applies), they need monitoring; exclusion is
+    not defensible. Effort scales with tier — a Tier 3 supplier may be looked at
+    only on renewal, a Tier 1 hyperscaler annually with continuous status and
+    advisory monitoring.
+  examples:
+    - "Acceptable scaling: 'Tier 3 suppliers are reviewed at renewal only; Tier 2 every two years; Tier 1 annually and on any incident or material change.'"
+    - "Not acceptable: 'Suppliers are assessed once at onboarding; ongoing monitoring is not needed because they are certified.'"
+implement:
+  small:
+    - "Add 'last review' and 'next review' columns to the supplier register and a monthly calendar reminder for the ISMS Manager to send reviews due."
+    - "Use a one-page annual review template for Tier 1 — assurance refreshed, exceptions read, CUECs checked, incidents/outages in the year, SLA met?, subprocessors/data location changed?, contract renewal, decision."
+    - "Download new SOC 2 reports from AWS Artifact, Oracle's compliance documents in the OCI Console, Google's Compliance Reports Manager, GitHub's trust portal and Atlassian/PagerDuty trust centres when they are published; ask for bridge letters where the period ended more than 3 months ago."
+    - "Subscribe the #sec-intel Slack/Chat channel (or an email group) to status pages and security advisories of Tier 1 suppliers."
+    - "Log every supplier incident or outage that affected Example Co in the incident register with the supplier's ID."
+    - "Before enabling a new feature or integration that sends data to a supplier (e.g. an AI add-on), raise a change ticket that re-checks tier, terms and data location."
+  growing:
+    - "Track SLA data monthly for critical suppliers (availability, support response) from status page histories and your own monitoring, not only the supplier's reports."
+    - "Maintain a CUEC mapping table per Tier 1 report, with the Example Co control and evidence for each, reviewed when a new report arrives."
+    - "Watch subprocessor list pages for changes (scheduled diff or vendor email notifications) and assess each change."
+    - "Hold a quarterly supplier review meeting for Tier 1 owners and summarise supplier risk in the management review."
+    - "Score supplier performance (security, availability, responsiveness) yearly to inform renewal decisions."
+  enterprise:
+    - "Use a TPRM platform with evidence expiry tracking, continuous external ratings and automatic re-assessment triggers."
+    - "Run joint incident exercises or business reviews with critical suppliers and test contractual notification paths."
+    - "Monitor fourth-party concentration (many suppliers depending on the same cloud or CDN) and include it in scenario planning."
+    - "Audit the most critical suppliers on site or through a third-party assessor where reports are not sufficient."
+  examples:
+    - title: Reading a SOC 2 Type II report in 20 minutes
+      text: >-
+        What to check, in order, and what to write down. Most of the value is in sections the opinion page
+        does not show.
+      code: |
+        1. Opinion (section 1)  — unqualified? A qualified or adverse opinion names the failing criteria.
+        2. Period and type      — Type II, period end within the last 12 months? e.g. 2025-04-01..2026-03-31.
+        3. Scope / system       — does the system description cover the service we buy (e.g. "OCI IaaS
+                                  and PaaS, all commercial regions") and our region?
+        4. Subservice orgs      — carved out (their controls not tested) or inclusive? If carved out,
+                                  do we need their reports too (e.g. colocation provider)?
+        5. Exceptions (section 4) — list each test exception; ask: does it touch access, change,
+                                  logging or availability of our data? Is management's response credible?
+        6. CUECs                — copy every complementary user entity control into our mapping table
+                                  and name the Example Co control that meets it.
+        7. Bridge letter        — if today is > 3 months after period end, request the bridge (gap)
+                                  letter: management's statement that no material changes or
+                                  failures occurred since period end. It is not audited — note that.
+        Decision: rely / rely with follow-up / do not rely.
+    - title: Annual Tier 1 review record — Oracle Cloud Infrastructure (SUP-01)
+      text: Completed by the CTO (supplier owner) with the ISMS Manager.
+      code: |
+        Review date 2026-05-20 · Previous 2025-05-14 · Tier 1 · Owner CTO
+        Assurance: SOC 2 Type II period 2025-04-01..2026-03-31, unqualified; scope includes
+          ap-mumbai-1. ISO 27001 certificate valid to {{2027-xx}}. Bridge letter: not needed (< 3 months).
+        Exceptions: 1 — two terminated employees' access removed late (sampled 2 of 60).
+          Our view: low impact on us; supplier remediation described. No action.
+        CUECs: 9 listed; all mapped (e.g. "customer manages IAM policies" → A.5.15/A.8.2; "customer
+          configures encryption keys" → A.8.24). 1 weak: MFA on local IAM users — fixed SEC-452.
+        Service: availability ap-mumbai-1 per our monitoring 99.97%; 1 incident (2026-02-11 object
+          storage latency, 47 min) → logged as supplier event SE-2026-03 (no customer impact).
+        Changes: new subprocessor list v{{x}} — no change affecting our region; contract renewal
+          2026-09 (universal credits).
+        Decision: CONTINUE. Actions: SEC-452 (closed 2026-05-28). Next review 2026-05.
+    - title: Change assessment — enabling an AI feature in a SaaS tool
+      text: >-
+        Atlassian offers an AI assistant for Jira/Confluence. The Support lead wants it on. The change
+        ticket checks — what data it sends (ticket text may include customer names), where it is processed,
+        whether the DPA covers it, whether it can be limited to certain spaces, whether outputs are used
+        for training. Outcome — enabled for Engineering spaces only, not for the Support project
+        (Confidential customer data), terms reviewed and the register row updated.
+    - title: Watch suppliers' subprocessor pages for changes
+      text: A small scheduled job that alerts when a Tier 1 supplier's subprocessor page changes.
+      code: |
+        #!/usr/bin/env bash
+        # runs daily from cron on the ops box; URLs from the supplier register
+        while read -r id url; do
+          new=$(curl -fsSL "$url" | sed 's/<[^>]*>//g' | tr -s ' \n' | sha256sum | cut -c1-16)
+          old=$(cat "state/$id" 2>/dev/null || true)
+          [ "$new" != "$old" ] && [ -n "$old" ] && \
+            echo "Subprocessor page changed for $id: $url" | mail -s "[supplier] $id change" isms@example.co
+          echo "$new" > "state/$id"
+        done < subprocessor-urls.txt
+maturity:
+  - level: 0
+    name: None
+    text: Suppliers are never looked at again after signing; nobody knows whether certificates are still valid.
+  - level: 1
+    name: Informal
+    text: New reports are collected when a customer asks, but not read; supplier outages are complained about but not recorded.
+  - level: 2
+    name: Defined
+    text: Tiered review schedule in the register, a review template, assurance refreshed and read (exceptions, CUECs, bridge letters), supplier incidents logged, and service changes assessed.
+  - level: 3
+    name: Managed
+    text: Reviews happen on time with recorded decisions and closed actions, SLA data is tracked, subprocessor changes are detected, CUECs are mapped and tested, and supplier risk is reported to management review.
+  - level: 4
+    name: Optimised
+    text: Continuous monitoring with automated triggers, supplier performance scored and used in renewals, joint exercises with critical suppliers, and concentration risk managed.
+documents:
+  - slug: supplier-register
+    mandatory: false
+    why: Holds review dates, assurance expiry and outcomes; the auditor checks reviews are current against it.
+  - slug: supplier-security-policy
+    mandatory: false
+    why: Defines review frequency per tier, review content, change triggers and who decides to continue or exit.
+  - slug: incident-register
+    mandatory: false
+    why: Supplier-caused incidents and outages should appear with the supplier ID, showing monitoring feeds into incident management.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Supplier performance and risk is an input to management review; minutes show it was considered.
+  - slug: risk-register
+    mandatory: true
+    why: Review findings that change supplier risk (new exceptions, region changes) must update the risk register.
+evidence:
+  - id: review-schedule
+    name: Supplier review schedule and status
+    type: export
+    good: >-
+      Register shows last and next review per supplier consistent with tier; no Tier 1 review overdue,
+      or overdue items have an approved reason and date.
+    collect:
+      - Export the register with review columns; filter for overdue.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: Quarterly snapshots, 3 years
+    sample: |
+      | ID | Supplier | Tier | Last review | Next review | Status |
+      |---|---|---|---|---|---|
+      | SUP-01 | OCI | 1 | 2026-05-20 | 2027-05 | Current |
+      | SUP-02 | AWS | 1 | 2026-03-11 | 2027-03 | Current |
+      | SUP-06 | PagerDuty | 1 | 2025-06-02 | 2026-06 | Due this month |
+  - id: annual-reviews
+    name: Completed Tier 1 review records
+    type: record
+    good: >-
+      Each Tier 1 review documents assurance period/opinion/scope, exceptions considered, CUECs mapped,
+      bridge letter where needed, incidents and SLA, changes, renewal and a decision with actions.
+    collect:
+      - Review records for each Tier 1 supplier reviewed in the period.
+    frequency: annual
+    owner: Supplier owner
+    retention: 3 years after the supplier exits
+    sample: |
+      SUP-01 OCI 2026-05-20 — SOC 2 T2 to 2026-03-31 unqualified, 1 exception (late leaver removal,
+      low impact), 9 CUECs mapped, availability 99.97%, decision CONTINUE, action SEC-452 closed.
+  - id: assurance-files
+    name: Current supplier assurance reports and bridge letters
+    type: document
+    good: >-
+      For Tier 1/2 suppliers, the current report or certificate with its period/validity, and bridge
+      letters where the period ended over 3 months ago; access to restricted reports is controlled per NDA.
+    collect:
+      - The assurance folder listing (file, supplier, period, downloaded date).
+    commands:
+      - title: List AWS reports available in AWS Artifact
+        text: AWS Artifact reports can be listed and fetched by API (requires agreement acceptance where applicable).
+        code: |
+          aws artifact list-reports --region us-east-1 --profile audit \
+            --query 'reports[?contains(name, `SOC 2`)].[name,id,periodStart,periodEnd]' --output table
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous period, 3 years
+    sample: |
+      | Supplier | Document | Period / validity | Downloaded |
+      |---|---|---|---|
+      | AWS | SOC 2 Type II | 2025-04-01..2026-03-31 | 2026-05-08 |
+      | GitHub | SOC 2 Type II + bridge letter | 2025-04-01..2025-09-30; bridge to 2026-03-31 | 2026-04-12 |
+      | {{Payroll provider}} | ISO 27001 certificate | valid to 2027-11-30 | 2026-04-18 |
+  - id: cuec-mapping
+    name: Complementary user entity controls mapping
+    type: record
+    good: >-
+      Every CUEC from Tier 1 SOC 2 reports mapped to an Example Co control with evidence; gaps raised
+      as actions.
+    collect:
+      - Export the CUEC table per supplier.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Supplier | CUEC (summary) | Example Co control | Evidence |
+      |---|---|---|---|
+      | GitHub | Customer enforces 2FA/SSO for org members | A.5.17 / A.8.5 | Org requires SAML SSO + 2FA |
+      | AWS | Customer restricts IAM and root access | A.8.2 | Root MFA, SCPs, IAM Identity Center |
+      | PagerDuty | Customer reviews user access | A.5.18 | Quarterly access review RTP-06 |
+  - id: sla-incidents
+    name: Supplier SLA and incident tracking
+    type: report
+    good: >-
+      Monthly or quarterly figures for critical suppliers' availability and support, and supplier-related
+      incidents linked to the incident register with root cause from the supplier.
+    collect:
+      - Quarterly supplier performance sheet; incident register filtered by supplier field.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      Q1 2026 — OCI ap-mumbai-1 99.97% (SLA 99.95%) ✔; AWS S3 ap-south-1 100% ✔;
+      PagerDuty notification delay 2026-03-04 (12 min, vendor RCA received 2026-03-09) ✔ logged as supplier event SE-2026-05;
+      {{SMS-OTP provider}} delivery success 98.6% (target 98%) ✔.
+  - id: change-assessments
+    name: Supplier service change assessments
+    type: ticket
+    good: >-
+      Changes such as new features sending data, region changes, plan changes, acquisitions and
+      subprocessor changes have a ticket with impact assessment and decision before adoption.
+    collect:
+      - Jira filter label = supplier-change for the period.
+    frequency: per-event
+    owner: Supplier owner
+    retention: 3 years
+    sample: |
+      SEC-438 Atlassian AI features — data: Jira/Confluence content; processing per vendor DPA
+      addendum; decision: enable for ENG spaces only, block SUP project; approved CTO 2026-04-02.
+      SEC-446 {{SMS-OTP provider}} acquired by {{Company}} — terms unchanged, data location unchanged;
+      watch at next review.
+  - id: advisory-monitoring
+    name: Supplier status, advisory and breach monitoring
+    type: log
+    good: >-
+      Status pages and advisories of Tier 1 suppliers feed an owned channel; items are acknowledged and
+      significant ones produce tickets or incidents.
+    collect:
+      - 'Export of the #sec-intel channel or Pahredar advisory feed for a month, with linked tickets.'
+    frequency: continuous
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      2026-04-15 09:12 [status] GitHub Actions degraded — ack SRE lead, no action
+      2026-04-22 18:40 [advisory] Vendor bulletin: MDM agent privilege escalation, CVSS 8.1 — SEC-449 opened
+      2026-05-02 11:05 [news] Breach reported at {{a SaaS vendor}} — not in register, no action
+  - id: management-review-input
+    name: Supplier summary in management review
+    type: record
+    good: >-
+      Management review minutes include supplier review status, notable findings, incidents and
+      exit/concentration decisions.
+    collect:
+      - The supplier section of the latest management review minutes (ISMS-DOC-17).
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      MR 2026-06: 17 active suppliers, Tier 1 reviews 7/8 current (PagerDuty due June); 1 exception of
+      note (OCI late leaver removal — low); 2 supplier incidents; decision — keep single cloud, revisit
+      AWS DR test result in Q3.
+audit:
+  questions:
+    - How often do you review each supplier, and how is that decided?
+    - Show me the last review of your most critical supplier. What did the latest SOC 2 report say, and were there exceptions?
+    - Which complementary user entity controls are you responsible for, and how do you know you meet them?
+    - What do you do when a supplier's report period ended months ago?
+    - How would you find out that a supplier had a breach or changed its subprocessors?
+    - Tell me about a supplier incident or outage this year and how it was handled.
+    - How do you assess changes to a supplier's service before you use them — give me an example.
+    - What would make you exit a supplier, and has a review ever produced actions?
+  inspect:
+    - Supplier register review columns and overdue items.
+    - Review records for a sample of Tier 1/2 suppliers.
+    - Assurance folder with reports, certificates and bridge letters; CUEC mapping.
+    - Incident register entries linked to suppliers; supplier change tickets.
+    - Management review minutes covering suppliers.
+  sampling: >-
+    Typically all Tier 1 suppliers (small population) or 3–5 of them, plus 1–2 Tier 2 suppliers and any
+    supplier involved in an incident or a significant change during the audit period.
+  nonconformities:
+    major:
+      - No monitoring or review of critical suppliers at all since onboarding, while they hold customer data or run production.
+    minor:
+      - Tier 1 review overdue without reason; assurance expired.
+      - Report on file but exceptions and CUECs never assessed.
+      - A supplier service change (new region, new AI feature sending data) adopted without assessment.
+      - Supplier incident not recorded in the incident register.
+  tips:
+    - Note in the review record that a bridge letter is a management statement, not an audit opinion — it shows you understand what you are relying on.
+    - Keep CUECs in one table; auditors increasingly ask for it.
+    - Supplier reviews are short for hyperscalers — focus effort where reports are thin.
+pitfalls:
+  - Filing SOC 2 reports unread; the opinion page is the least informative part.
+  - Relying on an ISO certificate without checking its scope and expiry each year.
+  - Ignoring carve-outs — the supplier's data centre or payment provider controls may not be covered.
+  - Not reviewing your own CUECs, so the supplier's controls assume protections you never set up.
+  - Monitoring only security, not availability and support performance of critical suppliers.
+  - Treating vendor acquisitions and plan changes as commercial events with no security review.
+related: ["A.5.19", "A.5.20", "A.5.21", "A.5.23", "A.5.7", "A.5.24", "A.5.25", "A.5.30", "A.8.32", "9.1", "9.3"]
+mappings:
+  soc2: ["CC9.2", "CC4.1"]
+  nist-csf: ["GV.SC-07", "GV.SC-09", "ID.RA-10"]
+  nist-800-53: ["SA-09", "SR-06", "CA-07"]
+  cis: ["15.5", "15.6"]
+pahredar:
+  - feature: News & advisories
+    provides: One feed of vendor advisories, CERT-In advisories and security news to spot supplier breaches and product vulnerabilities between reviews.
+    path: /advisories
+  - feature: Endpoint scanner
+    provides: Periodic TLS, header and exposed-technology checks of supplier-hosted endpoints you rely on (e.g. status, API and login hosts) to notice configuration drift.
+    path: /scan
+  - feature: Incidents
+    provides: Grouped alerts and incident records where supplier-caused events are tracked to resolution and linked to the supplier.
+    path: /incidents
+  - feature: Data sync
+    provides: Freshness and failure tracking of data sources, useful as evidence that supplier feeds and integrations are monitored.
+    path: /sync

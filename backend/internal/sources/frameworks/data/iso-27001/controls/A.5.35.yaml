@@ -1,0 +1,261 @@
+id: "A.5.35"
+summary: >-
+  Have the organisation's approach to information security — its management system, policies,
+  controls and their implementation — reviewed by someone independent of the people who run it,
+  on a planned schedule and whenever something significant changes. "Independent" means the
+  reviewer does not review their own work: it can be an internal audit function, a person from
+  another department with suitable competence, an external consultant, a certification body, a
+  customer audit or a penetration testing firm, provided they are objective and competent for
+  what they review. A small company typically combines three layers: an internal ISMS audit by
+  cross-auditing plus an external contract auditor for areas the ISMS Manager runs, an annual
+  third-party penetration test of the product and cloud, and the certification body's own
+  audits. Results go to management review, and findings become tracked corrective actions.
+  Triggers for an extra review include a major architecture change, a merger, a new product
+  line, a serious incident or a change of key personnel.
+intent: >-
+  People who design and operate a control are the worst placed to see its weaknesses — they
+  share its assumptions. Independent review gives top management, customers and regulators an
+  objective view of whether security is adequate and effective, and catches drift that internal
+  monitoring normalises. It also provides the external assurance customers now expect, such as
+  a recent third-party penetration test report summary.
+requirements:
+  - A planned schedule of independent reviews covering the ISMS and the technical controls, with defined scope and frequency (at least annual for the ISMS and a technical security test of the product).
+  - Reviewers whose independence from the reviewed area and competence for the subject are documented.
+  - Review triggers on significant change — architecture, organisation, regulatory, after major incidents — with evidence that the trigger was assessed.
+  - Results reported to the management responsible and to top management, normally through management review.
+  - Findings recorded and tracked through corrective action or risk treatment to closure, with re-testing where appropriate.
+risks:
+  - The ISMS Manager audits their own processes and reports everything as conforming, so systemic weaknesses go unseen.
+  - The product has never been tested by an outside tester, and an exploitable authorisation flaw found by a customer's own test costs a renewal (R-003).
+  - A pen test is scoped to the marketing website only, giving false assurance about the API and cloud configuration.
+  - A major change — moving DR to AWS, adopting a new identity provider — goes live without any independent look.
+  - Findings from reviews sit in a PDF and are never fixed; the next test finds the same issues.
+  - Customer audit findings are handled by Sales and never reach the ISMS.
+attributes:
+  control_type: [Preventive, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Information_security_assurance]
+  domains: [Governance_and_Ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Independent review is essential to any ISMS; the internal audit clause already requires
+    objectivity, and this control widens it to the overall approach and technical controls.
+    Exclusion is not defensible. Scale is flexible — small companies do not need an internal
+    audit department; cross-auditing with documented independence plus external specialists is
+    normal. The certification body audit counts as an independent review but should not be the
+    only one, because it samples lightly and is not designed to find technical vulnerabilities.
+  examples:
+    - "Acceptable: annual internal audit by cross-auditors and an external contract auditor, annual CREST-accredited or equivalent pen test of ExampleCloud API and OCI configuration, and the certification body's surveillance audit, all reported to management review."
+    - "Not acceptable: relying only on the certification audit, or the CTO running a vulnerability scanner and calling it an independent review."
+implement:
+  small:
+    - Write the independent review schedule into the internal audit programme — internal ISMS audit, external auditor for ISMS Manager's own areas, annual pen test, certification audits, customer audits.
+    - Record why each reviewer is independent and competent (auditor pool table with "must not audit" column).
+    - Commission an annual third-party pen test covering the ExampleCloud web app and API (authenticated, multi-tenant isolation), OCI tenancy configuration and external attack surface.
+    - Put every finding from every review into the corrective action register or risk register with owner and due date; schedule a retest for High and Critical findings.
+    - Add an "independent review needed?" question to the change process for significant changes.
+  growing:
+    - Rotate pen test vendors every 2–3 years, or at least the testers, to avoid familiarity.
+    - Add a cloud configuration review by an external specialist (CIS OCI Foundations benchmark plus IAM review) every 1–2 years.
+    - Have the external auditor peer-review one internal audit report a year for quality.
+    - Report independent review results and closure rates as a management review input with trends.
+    - Share pen test executive summaries and certificates with customers through a trust page under NDA.
+  enterprise:
+    - Establish an internal audit function reporting to the board audit committee, with a risk-based multi-year plan.
+    - Run continuous or quarterly pen testing and a bug bounty programme alongside annual deep tests and red team exercises.
+    - Obtain additional independent attestations (SOC 2 Type II, ISO/IEC 27701, sector certifications) and coordinate their scopes.
+  examples:
+    - title: Independent review plan for a 45-person SaaS
+      text: One table, owned by the ISMS Manager and approved at management review.
+      code: |
+        | Review | Scope | Reviewer (independence) | Frequency / trigger | Next |
+        |--------|-------|-------------------------|---------------------|------|
+        | Internal ISMS audit | Clauses 4–10, all applicable Annex A over 3 years | Cross-auditors + external contract auditor for ISMS Manager areas | Annual programme | Q2 2027 |
+        | Penetration test | ExampleCloud web + API (authenticated, tenant isolation), OCI external surface | Accredited third-party firm, no involvement in build | Annual + major release with new auth/tenant model | Nov 2027 |
+        | Cloud configuration review | OCI tenancy IAM, network, logging vs CIS OCI benchmark; AWS DR account | External cloud security specialist | Every 2 years + after landing zone change | Q3 2027 |
+        | Certification audit | ISMS | Accredited certification body | Annual surveillance, 3-yearly recertification | Nov 2027 |
+        | Customer audits | Per contract | Customer or its auditor | Per contract (Bank A annual) | Mar 2027 |
+    - title: Pen test scope statement (excerpt)
+      text: A tight scope avoids paying for a test of the wrong thing.
+      code: |
+        In scope:  app.examplecloud.example (web), api.examplecloud.example (REST v2, 214 endpoints, OpenAPI supplied),
+                   two test tenants with admin/user roles each (tenant isolation focus),
+                   OCI public endpoints in example-prod (load balancers, bastion), OCI IAM read-only review
+        Out of scope: Denial of service, social engineering, third-party SaaS (Google, GitHub)
+        Rules: testing window 10–21 Nov 2026, source IPs whitelisted in WAF, stop on any production data access,
+               emergency contact SRE lead via PagerDuty; CERT-In empanelled auditor preferred for customer acceptance
+        Deliverables: report with CVSS 3.1 / 4.0 scores, executive summary for customers, free retest within 60 days
+    - title: Change-triggered independent review decision
+      text: Recorded on the change ticket for significant changes.
+      code: |
+        CHG-2026-118 "Move customer authentication to new OIDC provider"
+        Significant change? YES (authentication, all tenants)
+        Independent review needed? YES — targeted pen test of login, token and session flows before GA
+        Reviewer: {{pen test firm}} (no involvement in design) — booked 2026-08-04, report PT-2026-02
+        Approved: CTO 2026-07-21
+maturity:
+  - level: 0
+    name: None
+    text: Nobody independent has ever looked at the company's security; reviews are self-assessments.
+  - level: 1
+    name: Informal
+    text: An occasional pen test is done when a customer asks; internal audits are run by the people who own the processes.
+  - level: 2
+    name: Defined
+    text: A schedule of independent reviews with documented reviewer independence exists; an annual pen test and internal audit are performed and findings are tracked.
+  - level: 3
+    name: Managed
+    text: Significant changes trigger extra reviews, findings are retested and closed on time, results and trends are reported at management review, and scopes are risk-based.
+  - level: 4
+    name: Optimised
+    text: Layered independent assurance (internal audit function, continuous testing, bug bounty, multiple attestations) is coordinated and used to drive strategy.
+documents:
+  - slug: internal-audit-programme
+    mandatory: true
+    why: Holds the schedule of independent reviews, the auditor pool and the independence rules the auditor checks.
+  - slug: internal-audit-report
+    mandatory: true
+    why: Shows an independent review was performed with objective evidence and graded findings.
+  - slug: management-review-minutes
+    mandatory: true
+    why: Shows results of independent reviews were presented to top management and acted on.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Findings from audits, pen tests and customer audits must be tracked to closure here.
+evidence:
+  - id: review-schedule
+    name: Independent review schedule
+    type: document
+    good: Covers ISMS audit, technical testing, cloud configuration review, certification and customer audits with scope, reviewer, frequency and change triggers; approved and current.
+    collect:
+      - Export the review table from the internal audit programme.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Review | Frequency | Last | Next |
+      |---|---|---|---|
+      | Internal ISMS audit | Annual | 2026-06 | 2027-06 |
+      | Pen test ExampleCloud | Annual + major auth change | 2026-11 | 2027-11 |
+      | Cloud config review | 2-yearly | 2025-09 | 2027-09 |
+  - id: independence-record
+    name: Reviewer independence and competence record
+    type: record
+    good: For each review, the reviewer's name/firm, relevant qualifications and a statement of what they must not review; external firms' accreditation and confirmation of no conflict.
+    collect:
+      - Auditor pool table; pen test firm engagement letter with tester qualifications.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Reviewer | Qualification | Reviews | Must not review |
+      |---|---|---|---|
+      | External contract auditor | ISO 27001 LA, 8 yrs | Clauses 4–10, A.5.31–5.37 | — |
+      | Finance head | Internal auditor course 2025-11 | A.5.9–5.18 | A.5.19–5.23 |
+      | {{Pen test firm}} | CERT-In empanelled; OSCP/OSWE testers | ExampleCloud, OCI | — (no build involvement, declared) |
+  - id: pentest-report
+    name: Penetration test report and executive summary
+    type: report
+    good: Dated report from an independent tester covering the agreed scope including authenticated API and tenant isolation, findings with severity and reproduction, and a retest letter confirming High/Critical fixes.
+    collect:
+      - Latest full report (restricted) and the retest letter.
+    frequency: annual
+    owner: CTO
+    retention: 3 years
+    sample: |
+      PT-2026-03 ExampleCloud annual test, 10–21 Nov 2026 — {{Pen test firm}}
+      Findings: Critical 0 · High 1 (IDOR on /v2/reports/{id} across tenants) · Medium 3 · Low 5 · Info 4
+      High fixed 2026-11-24 (PR #2291), retest passed 2026-11-28 (letter RT-2026-03)
+  - id: audit-reports
+    name: Internal and external audit reports
+    type: report
+    good: Internal audit reports and certification body reports for the period, with findings and auditor names; external contract auditor report on ISMS Manager areas.
+    collect:
+      - Reports from the audit records folder for the last 12 months.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 4 years
+    sample: |
+      IA-2026-06 Annex A.5.19–5.23 (Finance-head excluded) — 0 major, 2 minor, 3 OFI
+      IA-2026-08 Clauses 4–10 (external contract auditor) — 0 major, 1 minor, 4 OFI
+      CB Stage 1 2026-09-02 — 3 areas of concern, all addressed
+  - id: findings-tracking
+    name: Findings tracked to closure
+    type: ticket
+    good: Every finding from every independent review appears in the corrective action register or risk register with owner, due date and closure evidence; overdue items explained.
+    collect:
+      - Filter the CA register by source (pen test, internal audit, CB, customer).
+    frequency: continuous
+    owner: ISMS Manager
+    retention: 4 years after closure
+    sample: |
+      | ID | Source | Finding | Owner | Due | Status |
+      |---|---|---|---|---|---|
+      | CA-2026-024 | PT-2026-03 | Cross-tenant IDOR /v2/reports | Head of Eng | 2026-11-30 | Closed (retest) |
+      | CA-2026-023 | IA-2026-08 | Legal register review overdue | ISMS Mgr | 2026-10-31 | Closed |
+      | CA-2026-025 | Bank A audit | No annual DR test evidence shared | SRE lead | 2027-01-31 | Open |
+  - id: mr-input
+    name: Management review input on independent reviews
+    type: record
+    good: Management review minutes show results of independent reviews, trends, and decisions (resources, scope changes) taken in response.
+    collect:
+      - Extract the relevant section from the latest management review minutes.
+    frequency: annual
+    owner: CEO
+    retention: 6 years
+    sample: |
+      MR-2026-2 item 4: Pen test PT-2026-03 — 1 High fixed and retested; decision: add tenant-isolation
+      tests to CI (ISMS-552) and fund 2027 cloud config review (₹{{x}}).
+audit:
+  questions:
+    - Who independently reviews your information security, and how do you make sure they are not reviewing their own work?
+    - When was your last penetration test, who did it, and what was in scope? Did it include authenticated testing and tenant isolation?
+    - How were the findings handled? Show me the retest.
+    - What significant changes happened this year, and did any of them trigger an independent review?
+    - Who audits the ISMS Manager's own processes?
+    - How are results of independent reviews reported to top management?
+    - Have customers audited you? How were their findings handled?
+  inspect:
+    - Internal audit programme with independent review schedule and auditor pool.
+    - Latest pen test report and retest letter.
+    - Internal and external audit reports.
+    - Corrective action register filtered by review source.
+    - Management review minutes.
+  sampling: >-
+    The auditor reviews the full schedule, then samples the latest pen test end-to-end (scope,
+    tester independence, findings, retest) and 2–3 audit findings through to closure, and checks
+    one significant change for a review decision.
+  nonconformities:
+    major:
+      - No independent review of any kind beyond the certification body, or internal audits conducted entirely by people auditing their own work.
+      - Critical findings from independent reviews left unaddressed without risk acceptance.
+    minor:
+      - Pen test scope omits the main product API or cloud configuration without justification.
+      - Independence of a reviewer not documented.
+      - Significant change implemented with no consideration of independent review.
+      - Review results not reported to management review.
+  tips:
+    - Keep a one-page summary of all independent assurance activities — it answers this control and helps with customer questionnaires.
+    - A retest letter is the strongest evidence that pen test findings were really fixed.
+    - CERT-In empanelled auditors are often expected by Indian regulated customers; check customer contracts before choosing a firm.
+pitfalls:
+  - Choosing the cheapest unauthenticated scan marketed as a penetration test.
+  - Letting the team that built a system choose and manage the tester with no ISMS oversight of scope.
+  - Treating the certification audit as the only independent review.
+  - Not retesting after fixes.
+  - Filing customer audit findings with Sales rather than the corrective action process.
+related: ["9.2", "9.3", "10.2", "A.5.36", "A.5.31", "A.8.8", "A.8.29", "A.8.34"]
+mappings:
+  nist-800-53: ["CA-02", "CA-02(01)", "CA-08", "CA-08(01)"]
+  cis: ["18.1", "18.2", "18.3"]
+  soc2: ["CC4.1", "CC4.2"]
+  nist-csf: ["ID.IM-01", "ID.IM-02"]
+pahredar:
+  - feature: Endpoint scanner
+    provides: A baseline external view (TLS, headers, DNS, exposed technology, matched CVEs) to fix low-hanging issues before an independent pen test, so the paid test time goes to deeper findings. It is not itself an independent review.
+    path: /scan
+  - feature: Standards library
+    provides: This guidance and the internal audit programme template with an auditor independence table.
+    path: /compliance

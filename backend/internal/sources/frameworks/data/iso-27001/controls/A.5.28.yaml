@@ -1,0 +1,325 @@
+id: "A.5.28"
+summary: >-
+  Have a defined way to identify, collect, acquire and preserve evidence
+  about security events and incidents so that it can be relied on later —
+  for internal disciplinary action, insurance claims, customer disputes,
+  regulator enquiries (CERT-In can ask for logs and information) or court.
+  In practice this means keeping logs long enough to investigate (CERT-In
+  expects 180 days held within India), capturing volatile and cloud
+  evidence before it disappears (snapshots, log exports, memory where
+  feasible), proving integrity with cryptographic hashes, storing evidence
+  where it cannot be altered, recording every hand-off on a chain of custody
+  form, and knowing what an Indian court needs to admit electronic records —
+  notably the certificate for electronic evidence under the Bharatiya Sakshya
+  Adhiniyam 2023 (which replaced section 65B of the Indian Evidence Act).
+intent: >-
+  Evidence that was altered, collected carelessly or cannot be shown to be
+  unaltered is worthless when it matters most — when you need to dismiss an
+  insider, defend a customer claim, prove to a regulator what was accessed,
+  or support a police complaint. Handling evidence properly from the first
+  minute costs little; recreating it later is usually impossible.
+requirements:
+  - A procedure for evidence identification, collection, acquisition and preservation, covering on-premises devices, laptops, cloud resources and SaaS logs, known to incident responders.
+  - Log sources needed for investigation are enabled and retained long enough (at least 180 days within India for the logs CERT-In expects), with clocks synchronised to a reliable time source.
+  - Evidence is collected in order of volatility where practical and before destructive actions, using methods that do not alter the original or that document any change.
+  - Integrity is demonstrated with cryptographic hashes recorded at collection and verified at every transfer and before use.
+  - Evidence is stored with restricted access, tamper resistance (e.g. object lock / WORM) and logging of access.
+  - A chain of custody is kept for every item — who collected it, when, how, every transfer, storage location.
+  - Legal requirements of the relevant jurisdictions are considered, including what makes electronic records admissible, and legal counsel or a qualified forensic examiner is involved when evidence may go to court or law enforcement.
+  - Legal holds suspend normal deletion for evidence relevant to a dispute or investigation.
+risks:
+  - Logs needed to establish what data an attacker touched were already rotated away, forcing notification of every customer as a worst-case assumption.
+  - Responders terminate a compromised cloud instance to "clean up", destroying the disk and memory that held the attacker's tools.
+  - Evidence copied to a laptop and emailed around cannot be shown to be unaltered, and the dismissal of an insider is overturned.
+  - Timestamps across OCI, AWS, Google Workspace and GitHub disagree, making the timeline unreliable.
+  - Evidence is accessed or modified by someone who was themselves a suspect.
+  - Electronic records are rejected in court for want of the required certificate or a credible chain of custody.
+attributes:
+  control_type: [Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Detect, Respond]
+  capabilities: [Information_security_event_management]
+  domains: [Defence]
+applicability:
+  exclusion: rare
+  notes: >-
+    Almost every organisation may need evidence from an incident — for HR,
+    insurance, customers or regulators — so exclusion is rarely defensible.
+    Organisations covered by the CERT-In directions must in any case keep
+    logs and provide information on request. What scales is depth — a small
+    company needs a hashing and custody routine plus a forensic provider on
+    call, not an in-house forensic lab.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — we would never go to court.' Evidence is also needed for regulators, insurers, customers and HR action, and the decision to litigate is often made after the evidence is gone."
+    - "Acceptable tailoring: 'Evidence acquisition for court purposes is performed by a retained CERT-In empanelled forensic firm; internal staff perform preservation (snapshots, log exports, hashing, custody) per the IRP appendix.'"
+implement:
+  small:
+    - Add an evidence appendix to the incident response plan — what to collect for each playbook, order of volatility, hashing, custody form and storage location.
+    - Create a dedicated evidence store — an S3 bucket `example-forensics` in the AWS DR account with Object Lock (compliance mode) and access limited to the ISMS Manager and SRE lead.
+    - Ensure log retention meets CERT-In — OCI audit and service logs archived to Object Storage in ap-mumbai-1 with a 365-day retention rule; Workspace and GitHub audit logs exported daily.
+    - Synchronise all servers to a reliable NTP source (CERT-In points to NIC/NPL time servers; cloud provider time services are themselves traceable) and record the time zone used in each log.
+    - Teach responders the golden rule — snapshot and export first, then contain destructively; never "power off and reimage" a suspect machine without the IC's decision.
+    - Keep the contact of a CERT-In empanelled forensic firm and the company's legal adviser in the plan.
+  growing:
+    - Script evidence capture for common cases (cloud instance, compromised user, leaked secret) so it takes minutes and produces a hash manifest automatically.
+    - Use a standard chain of custody form (digital, in the incident folder) and require it for every item.
+    - Apply legal holds through the tools — Google Vault holds for mailboxes and Drive, S3 legal hold for objects, suspension of retention rules.
+    - Train two responders in basic forensic acquisition (disk image, memory capture with LiME or AVML, triage collection) and rehearse once a year.
+    - Agree with counsel a template for the electronic evidence certificate under the Bharatiya Sakshya Adhiniyam 2023.
+  enterprise:
+    - In-house DFIR team with validated tools, documented methods and accreditation where required (ISO/IEC 17025 labs, or examiners notified under section 79A of the IT Act for formal expert opinion).
+    - Centralised immutable log lake with integrity chaining and long retention.
+    - eDiscovery tooling and legal hold workflows integrated with HR and legal.
+    - Cross-border evidence handling procedures (data residency, mutual legal assistance considerations).
+  examples:
+    - title: Order of volatility for a compromised OCI VM
+      code: |
+        1. Running state — network connections, processes, logged-in users (run triage script via
+           OCI Bastion session; save output, do not install tools on the host)
+        2. Memory — AVML/LiME capture to an attached block volume if the playbook calls for it
+        3. Disk — boot and block volume backups (crash-consistent snapshots)
+        4. Cloud control plane — OCI audit events, VCN flow logs, load balancer logs for the window
+        5. Application and SaaS logs — API logs, Workspace, GitHub audit log
+        6. Only then — quarantine NSG / stop instance as decided by the IC
+    - title: Preserve cloud evidence and hash it
+      code: |
+        # OCI: back up the boot volume of the suspect instance (no change to the original)
+        oci bv boot-volume-backup create --boot-volume-id "$BOOT_VOL_OCID" \
+          --display-name "INC-2026-014-E04-bootvol-$(date -u +%FT%H%MZ)" --type FULL
+
+        # OCI: export audit events for the incident window
+        oci audit event list --compartment-id "$PROD_COMPARTMENT" --all \
+          --start-time 2026-05-17T03:00:00Z --end-time 2026-05-17T09:00:00Z \
+          > INC-2026-014-E05-oci-audit.json
+
+        # AWS: snapshot a volume in the DR account and tag it as evidence
+        aws ec2 create-snapshot --volume-id vol-0abc123 --profile dr \
+          --description "INC-2026-014 E06" \
+          --tag-specifications 'ResourceType=snapshot,Tags=[{Key=evidence,Value=INC-2026-014-E06}]'
+
+        # Hash everything, then verify the manifest before upload
+        sha256sum INC-2026-014-E0* > INC-2026-014-SHA256SUMS
+        sha256sum -c INC-2026-014-SHA256SUMS
+
+        # Upload to the WORM evidence bucket and place a legal hold
+        aws s3 cp . s3://example-forensics/INC-2026-014/ --recursive --profile dr
+        aws s3api put-object-legal-hold --bucket example-forensics \
+          --key INC-2026-014/INC-2026-014-E05-oci-audit.json --legal-hold Status=ON --profile dr
+    - title: Chain of custody form
+      code: |
+        CHAIN OF CUSTODY — Incident INC-2026-014        Item E05
+        Description : OCI audit events, compartment example-prod, 2026-05-17 03:00–09:00 UTC (JSON)
+        Source      : OCI Audit API, tenancy example-prod, ap-mumbai-1
+        Collected by: SRE lead            Date/time (IST): 2026-05-17 10:12   Method: oci audit event list (CLI 3.x)
+        SHA-256     : 9f2c…e41a (full value in SHA256SUMS)    Size: 4,812,331 bytes
+        Stored at   : s3://example-forensics/INC-2026-014/ (Object Lock COMPLIANCE 365 d, legal hold ON)
+        | # | Date/time        | Released by  | Received by          | Purpose              | Hash verified |
+        |---|------------------|--------------|----------------------|----------------------|---------------|
+        | 1 | 2026-05-17 10:20 | SRE lead     | Evidence bucket      | Storage              | Yes           |
+        | 2 | 2026-05-19 11:00 | ISMS Manager | {{Forensic firm}}    | Analysis (copy)      | Yes           |
+    - title: Indian admissibility basics (not legal advice)
+      text: >-
+        Under the Bharatiya Sakshya Adhiniyam 2023 (in force from 1 July 2024), electronic records are
+        admissible as documents, but a party relying on a computer output must normally produce a
+        certificate in the prescribed form (section 63, which replaced section 65B of the Indian
+        Evidence Act). The certificate identifies the record and the device that produced it,
+        describes how it was produced, states that the device was operating properly, and includes
+        the hash value of the record; the prescribed form has a part signed by the person in charge
+        of the device and a part signed by an expert. In practice this means — record which system
+        produced each log, keep hashes from the moment of collection, keep custody records, and know
+        who in the company would sign the certificate. Involve counsel before evidence goes to police
+        or court; a CERT-In empanelled auditor or a notified examiner of electronic evidence may be
+        needed for expert opinion.
+    - title: Check log retention meets 180 days in India
+      code: |
+        # OCI Logging: retention (in days) of each log in the prod log group
+        oci logging log list --log-group-id "$LOG_GROUP_OCID" \
+          --query 'data[].{name:"display-name",days:"retention-duration"}' --output table
+        # Archive bucket retention rule (ap-mumbai-1)
+        oci os retention-rule list --bucket-name log-archive-prod --region ap-mumbai-1
+        # Chrony is synchronised and which source is used
+        chronyc tracking | grep -E 'Reference ID|System time'
+maturity:
+  - level: 0
+    name: None
+    text: No thought given to evidence; logs are short-lived and systems are rebuilt immediately after incidents.
+  - level: 1
+    name: Informal
+    text: Some engineers save screenshots and logs, but there is no hashing, no custody record, retention is below 180 days and evidence sits on laptops.
+  - level: 2
+    name: Defined
+    text: A documented evidence procedure with order of volatility, hashing, custody form, WORM evidence store and 180-day log retention in India; responders know to snapshot before containment.
+  - level: 3
+    name: Managed
+    text: Evidence capture is scripted per playbook, custody and hashes are complete for every incident, legal holds are applied through tooling, and evidence handling is rehearsed and checked in PIRs.
+  - level: 4
+    name: Optimised
+    text: Evidence is captured automatically when incidents are declared, logs are immutable with integrity chaining, trained examiners are available, and evidence has been accepted by external parties without challenge.
+documents:
+  - slug: incident-response-plan
+    mandatory: false
+    why: Contains the evidence handling appendix — order of volatility, per-playbook evidence list, hashing, custody form and storage — that the auditor checks responders follow.
+  - slug: incident-register
+    mandatory: false
+    why: Links each incident to its evidence references, letting the auditor sample custody records.
+  - slug: document-control-procedure
+    mandatory: false
+    why: The retention schedule there must cover evidence, logs (180 days CERT-In) and legal holds.
+evidence:
+  - id: evidence-procedure
+    name: Evidence handling procedure
+    type: document
+    good: >-
+      Covers identification, collection by source type (cloud, SaaS, laptop), order of volatility,
+      hashing, custody, WORM storage, access control, legal holds, retention and when to involve
+      counsel or a forensic firm; reviewed with legal input.
+    collect:
+      - Export the IRP evidence appendix and its version history.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions
+    sample: |
+      IRP Appendix C "Evidence handling" v1.2 (reviewed with external counsel 2026-04-18): sources table
+      for OCI, AWS, Workspace, GitHub, laptops; custody form EV-01; BSA s.63 certificate template EV-02.
+  - id: log-retention
+    name: Log retention and time synchronisation configuration
+    type: config
+    good: Logs needed for investigation are retained at least 180 days in India (archive in ap-mumbai-1), SaaS audit logs exported before their native retention expires, and all hosts synchronised to a reliable NTP source.
+    collect:
+      - Export retention settings for OCI logs and the archive bucket; show SaaS export job status.
+      - Run chronyc tracking on a sample of hosts.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year of quarterly checks
+    sample: |
+      log-archive-prod (ap-mumbai-1) retention rule 365 days · OCI audit retention 365 days ·
+      Workspace audit export daily to archive (last run 2026-10-01 02:00 OK) · 12/12 hosts chrony
+      synchronised, max offset 3 ms
+  - id: custody-records
+    name: Chain of custody forms and hash manifests
+    type: record
+    good: For each sampled incident, every evidence item has a custody form with collector, method, time, hash and transfers, and the hash manifest verifies.
+    collect:
+      - Pull custody forms and SHA256SUMS from the evidence bucket for sampled incidents.
+      - Re-run sha256sum -c on a copy in front of the auditor.
+    commands:
+      - title: Verify an incident's evidence manifest
+        code: |
+          aws s3 sync s3://example-forensics/INC-2026-014/ /tmp/verify/ --profile dr
+          cd /tmp/verify && sha256sum -c INC-2026-014-SHA256SUMS
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 7 years or end of legal proceedings, whichever is later
+    sample: |
+      INC-2026-014-E01-github-audit.json: OK
+      INC-2026-014-E02-ci-run-8812.log: OK
+      INC-2026-014-E05-oci-audit.json: OK
+      (7/7 items verified, custody forms EV-01 complete)
+  - id: evidence-store
+    name: Immutable evidence store configuration
+    type: config
+    good: Evidence bucket with Object Lock in compliance mode, versioning, access limited to named roles, access logging enabled and reviewed.
+    collect:
+      - Export Object Lock, bucket policy and access log settings.
+    commands:
+      - title: Evidence bucket controls
+        code: |
+          aws s3api get-object-lock-configuration --bucket example-forensics --profile dr
+          aws s3api get-bucket-policy --bucket example-forensics --profile dr | jq -r .Policy | jq .
+          aws s3api get-bucket-logging --bucket example-forensics --profile dr
+    frequency: annual
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      ObjectLockEnabled: Enabled · DefaultRetention: COMPLIANCE 365 days
+      Policy: s3:GetObject/PutObject only for roles ForensicsCollector, ISMSManager; Deny DeleteObject *
+      Logging: target example-audit-logs/forensics/
+  - id: legal-holds
+    name: Legal hold records
+    type: record
+    good: Holds placed when a dispute or investigation is foreseeable, listing scope, systems and date, and released only with legal approval.
+    collect:
+      - Export Google Vault holds and S3 legal holds; keep the hold notices.
+    frequency: per-event
+    owner: CEO
+    retention: Until release plus 3 years
+    sample: |
+      HOLD-2026-01 (INC-2026-002): Google Vault hold on support agent mailbox and Drive, S3 legal hold on
+      INC-2026-002/* — placed 2026-01-14 by ISMS Manager on counsel advice; released 2026-07-30.
+  - id: bsa-certificate
+    name: Electronic evidence certificate template and example
+    type: document
+    good: A counsel-reviewed template for the certificate under the Bharatiya Sakshya Adhiniyam 2023 (s.63), naming who signs for each system, and a completed example where evidence has been provided externally.
+    collect:
+      - Keep the template and any issued certificates with the incident evidence.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 7 years
+    sample: |
+      EV-02 certificate (INC-2026-002, issued 2026-02-03 to cyber police): record "Google Drive audit
+      export, 2026-01-12 to 2026-01-14"; device "Google Workspace Admin console, tenant example.co";
+      SHA-256 b7e1…09cd; Part A signed by CTO (person in charge); Part B signed by {{forensic examiner}}.
+  - id: evidence-drill
+    name: Evidence collection drill results
+    type: report
+    good: A yearly drill where responders collect evidence from a test instance and SaaS logs within target time, with complete hashes and custody.
+    collect:
+      - Keep the drill plan, timings and the resulting manifest.
+    frequency: annual
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      Drill 2026-09-12 (staging VM): running-state triage 6 min, boot volume backup 14 min, audit export 4 min,
+      manifest verified; gap — memory capture tool not pre-staged → ISMS-640 (AVML in golden image).
+audit:
+  questions:
+    - What is your procedure for collecting evidence during an incident? Who is trained to do it?
+    - Show me the evidence from your last significant incident. How can you prove it has not been changed?
+    - How long do you keep logs, and where are they stored? How does that meet CERT-In requirements?
+    - How are clocks synchronised across your systems and cloud services?
+    - Who can access the evidence store, and is access logged?
+    - What would you need to produce electronic records in an Indian court, and who would sign the certificate?
+    - How do you place a legal hold, and when did you last use one?
+    - When would you bring in an external forensic firm, and who is it?
+  inspect:
+    - The evidence procedure and custody form templates.
+    - Log retention settings and NTP configuration.
+    - Evidence bucket configuration and access logs.
+    - Custody records and hash manifests for sampled incidents.
+  sampling: >-
+    For each SEV-1/2 incident in the period (or the latest exercise if none), select 3–5 evidence
+    items and verify hash, custody entries and storage controls; check retention on 3 log sources
+    against the 180-day requirement.
+  nonconformities:
+    major:
+      - Logs required for investigation are not retained or not available, so incidents cannot be investigated and regulatory log retention duties are breached.
+      - Evidence for a serious incident was destroyed or altered contrary to the procedure, preventing investigation or legal action.
+    minor:
+      - Evidence collected without hashes or custody records.
+      - Evidence stored on personal laptops or shared drives without access restriction.
+      - Time synchronisation not configured on some in-scope systems.
+  tips:
+    - Re-verify a hash manifest live during the audit — it takes seconds and is very persuasive.
+    - Say clearly which evidence work you do yourselves and which a retained firm does; auditors accept a proportionate split.
+pitfalls:
+  - Assuming the cloud provider keeps logs forever — native retention is often 90 days or less unless you archive.
+  - Taking screenshots as the only evidence; they are easy to dispute and lack metadata.
+  - Running analysis tools on the original evidence instead of a verified copy.
+  - Letting a person implicated in the incident collect or hold the evidence.
+  - Mixing time zones (UTC in OCI, IST in Slack) in the timeline without stating which is which.
+related: ["A.5.24", "A.5.26", "A.5.31", "A.5.33", "A.8.15", "A.8.16", "A.8.17", "A.6.4"]
+mappings:
+  soc2: ["CC7.4"]
+  nist-csf: ["RS.AN-06", "RS.AN-07", "PR.PS-04"]
+  nist-800-53: ["AU-09", "AU-11", "IR-04", "AU-08"]
+  cis: ["8.3", "8.4", "8.10"]
+pahredar:
+  - feature: Client Activity / asset history
+    provides: A who/when/what record of asset changes that supports a reconstructed timeline and shows the inventory itself was not altered after the event.
+    path: /clients
+  - feature: Client export
+    provides: A dated JSON snapshot of a client's accounts and assets that can be hashed and stored with incident evidence as the state of the environment at the time.
+    path: /clients
+  - feature: Incidents
+    provides: Timestamps of alert grouping, acknowledgement and resolution for the evidence timeline.
+    path: /incidents

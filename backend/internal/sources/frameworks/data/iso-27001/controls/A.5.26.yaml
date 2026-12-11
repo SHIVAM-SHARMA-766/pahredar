@@ -1,0 +1,325 @@
+id: "A.5.26"
+summary: >-
+  When an incident is declared, respond to it the way the plan says: contain
+  it to stop the damage spreading, collect and protect evidence, find and
+  remove the cause (eradication), restore systems and data to a trusted
+  state, escalate and communicate to the right people at the right time, and
+  close the incident only when the service is secure and the records are
+  complete. For Example Co this includes the external duties that run on a
+  clock — CERT-In within 6 hours of noticing a reportable incident, the Data
+  Protection Board and affected individuals for personal data breaches,
+  customers within their contractual windows — and the internal discipline
+  of an incident commander, a single incident channel, a timestamped
+  timeline and decisions recorded as they are made.
+intent: >-
+  Preparation (A.5.24) and assessment (A.5.25) only matter if the response
+  itself is controlled. A disciplined response limits how much data leaves,
+  how long customers are down and how many systems the attacker reaches,
+  keeps evidence usable, meets legal deadlines and produces the record that
+  regulators, customers, insurers and auditors will ask for afterwards.
+requirements:
+  - Incidents are handled according to the documented procedure and playbooks, led by a named incident commander, with the response proportionate to severity.
+  - Containment is performed promptly with decisions and their reasons recorded (isolate, disable accounts, revoke credentials, block traffic, take services offline).
+  - Evidence is collected and preserved before destructive steps (reimage, delete, restore over) wherever practicable — see A.5.28.
+  - The root cause is identified and eradicated (vulnerability patched, malware removed, persistence removed, credentials rotated), and recovery is to a known-good state with verification.
+  - Escalation to management and communication to internal and external parties happen within defined timescales — including CERT-In, the Data Protection Board and affected individuals under the DPDP Act, customers, suppliers, insurer and law enforcement where relevant.
+  - Every action and communication is logged with time and actor in the incident record.
+  - Closure criteria are defined and checked (threat removed, service restored and monitored, notifications done, evidence stored, post-incident review scheduled).
+risks:
+  - The attacker keeps access because containment only addressed the first compromised account and missed persistence (OAuth grants, new keys, scheduled tasks).
+  - Systems are rebuilt before evidence is captured, so the scope of data accessed can never be established and notifications must assume the worst.
+  - The service is restored from a backup that already contains the attacker's backdoor, and the incident restarts.
+  - Regulatory or contractual notifications are late or contradictory, leading to penalties and customer churn.
+  - Responders work in parallel without coordination, undoing each other's actions or tipping off the attacker.
+  - The incident is closed with no record of what was done, so lessons cannot be learned and claims cannot be defended.
+attributes:
+  control_type: [Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Respond, Recover]
+  capabilities: [Information_security_event_management]
+  domains: [Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    Responding to incidents is unavoidable for any organisation in scope of
+    an ISMS, so the control is always applicable. Tailoring is in depth —
+    which playbooks exist, whether forensics is in-house or retained, how
+    much is automated. Using a managed detection and response provider is a
+    way of implementing it, not a reason to exclude it.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — incidents are rare.' Rarity affects likelihood, not applicability."
+    - "Acceptable tailoring: containment and recovery performed in-house; forensic analysis bought from a CERT-In empanelled firm under a pre-agreed call-off, documented in the plan."
+implement:
+  small:
+    - Follow the phases in the incident response plan — declare, contain, preserve evidence, eradicate, recover, notify, close — with a short checklist for each in the Jira incident ticket.
+    - Open one Slack channel per incident (#inc-YYYY-NNN), name the IC in the channel topic and keep all decisions there; the scribe copies key events to the ticket timeline.
+    - Give the SRE lead and IC authority to contain production without prior approval (isolate, revoke, block), informing the CTO immediately — written into roles and responsibilities.
+    - Start the CERT-In and DPDP assessment within the first 30 minutes and put the deadline in the channel topic ("CERT-In due 15:20").
+    - Use prepared templates for the CERT-In report, customer notice, status page and staff advisory (Communication Plan section 7).
+    - Define closure — threat removed, credentials rotated, service monitored for 24–72 h with no recurrence, notifications sent, evidence stored, review scheduled.
+  growing:
+    - Script common containment actions (quarantine NSG, Workspace sign-out and password reset, GitHub token revocation, OCI API key deletion) and keep them in the runbook repo.
+    - Use PagerDuty response plays to page the communications lead and ISMS Manager automatically for SEV-1/2.
+    - Run status page updates on a fixed cadence (SEV-1 every 30 min) owned by the communications lead, not the IC.
+    - Monitor for recurrence after recovery with temporary high-sensitivity detections on the affected systems.
+    - Track response metrics — time to acknowledge, contain, recover; notification timeliness.
+  enterprise:
+    - SOAR-driven containment with approval gates, automatic evidence capture and case management.
+    - Dedicated crisis management team for SEV-1 with legal, communications, HR and business leaders on a separate bridge.
+    - Retained forensic and breach-counsel firms engaged under privilege for serious incidents.
+    - Multi-jurisdiction notification workflows managed by legal with templates per regulator.
+  examples:
+    - title: Containment commands — compromised staff account and cloud keys
+      text: >-
+        From playbook PB-01. Capture evidence (audit logs, token list) before revoking where it does not
+        delay containment by more than a few minutes; revocation wins if the attacker is active.
+      code: |
+        # Google Workspace (GAM): kill sessions, reset password, list and revoke OAuth tokens
+        gam user jdoe@example.co signout
+        gam update user jdoe@example.co password random changepassword on
+        gam user jdoe@example.co show tokens > evidence/jdoe_tokens_$(date +%FT%H%M).txt
+        gam user jdoe@example.co deprovision     # removes app passwords, backup codes, OAuth tokens
+
+        # GitHub: suspend org membership while investigating
+        gh api -X DELETE /orgs/example-co/memberships/jdoe-gh
+
+        # OCI: list and delete the user's API signing keys
+        oci iam user api-key list --user-id "$USER_OCID" > evidence/jdoe_oci_keys.json
+        oci iam user api-key delete --user-id "$USER_OCID" --fingerprint "$FP" --force
+
+        # OCI: move a suspicious VM into the quarantine NSG (no ingress, egress only to forensic subnet)
+        oci network vnic update --vnic-id "$VNIC_OCID" --nsg-ids "[\"$QUARANTINE_NSG\"]" --force
+    - title: Phases and exit criteria
+      code: |
+        | Phase       | Key actions                                              | Exit criterion                                   |
+        |-------------|----------------------------------------------------------|--------------------------------------------------|
+        | Declare     | IC named, severity set, channel + ticket opened, clock set | Roles assigned; deadlines in channel topic      |
+        | Contain     | Isolate hosts, revoke creds, block IOCs, protect backups   | Attacker activity stopped / damage not spreading |
+        | Preserve    | Snapshots, log exports, hashes, custody form (A.5.28)      | Evidence stored in example-forensics bucket     |
+        | Eradicate   | Patch, remove persistence, rotate all exposed secrets      | Root cause addressed; no known foothold         |
+        | Recover     | Restore from known-good, verify integrity, staged return   | Service healthy; extra monitoring 72 h quiet    |
+        | Notify      | CERT-In, DP Board, individuals, customers, supplier, insurer | All required notices sent, acks stored        |
+        | Close       | Checklist complete, review scheduled within 10 working days | IC and ISMS Manager sign off                    |
+    - title: Worked timeline — personal data breach (INC-2026-002)
+      text: A support agent shared a customer data export through a public link; illustrates parallel technical and notification tracks.
+      code: |
+        2026-01-14 08:40  Customer reports seeing an Example Co export link posted in a public forum
+        08:52  Triage → SEV-2, personal data involved, CERT-In category "data leak"; noticed 08:40
+               CERT-In deadline 14:40; customer contract (Customer B, DPA §8) 24 h → 2026-01-15 08:40
+        09:05  Containment: link sharing disabled, file moved to restricted folder; Drive audit log
+               exported and hashed (evidence E-01..E-03)
+        09:40  Drive access log shows 37 downloads from 21 external IPs since 2026-01-12
+        10:30  Scope: 1,284 end-user records of Customer B (names, emails, phone numbers); no passwords
+        11:55  CERT-In report sent by ISMS Manager (approved CTO); ack received 12:20     (3 h 15 m)
+        13:00  Customer B security contact called by CEO, written notice sent 13:30       (4 h 50 m)
+        15:00  Legal adviser — Example Co acts as Data Processor for Customer B; Customer B (Data
+               Fiduciary) notifies the Board and individuals; Example Co supports with facts in writing
+        16:00  Forum post removed after takedown request; Workspace external sharing restricted to
+               allow-listed domains for the Support OU (eradication)
+        2026-01-16  Follow-up report to CERT-In and Customer B; closure checklist complete 2026-01-20
+        2026-01-23  Post-incident review PIR-2026-002 (actions RTP-14 DLP, AUP refresher)
+    - title: Notification decision table
+      code: |
+        | Trigger                                            | Notify                      | Deadline                     | Owner        |
+        |----------------------------------------------------|-----------------------------|------------------------------|--------------|
+        | CERT-In reportable category                         | CERT-In (incident@cert-in.org.in) | 6 h from noticing      | ISMS Manager |
+        | Personal data breach, Example Co is Data Fiduciary   | Data Protection Board + each affected person | Without delay; detailed report per DPDP Rules (72 h) | CEO |
+        | Personal data breach, Example Co is Data Processor   | Customer (the Data Fiduciary) | Per DPA, default 24 h      | CEO          |
+        | Customer data or service affected                    | Customer security contact    | Per contract (6/24/48/72 h) | CEO          |
+        | Supplier involved                                    | Supplier security / support case | 24 h                     | SRE lead     |
+        | Possible insurance claim                             | Cyber insurer                | Per policy (72 h)            | Finance head |
+        | Crime (extortion, fraud)                             | Cyber police / cybercrime.gov.in | CEO decision             | CEO          |
+    - title: Closure checklist
+      code: |
+        [ ] Root cause identified and eradicated (link)          [ ] All exposed secrets rotated
+        [ ] Restored systems verified (checksums, tests)         [ ] Enhanced monitoring 72 h, no recurrence
+        [ ] CERT-In initial + follow-up sent, acks attached      [ ] DPDP / customer notices sent or "not required" decision recorded
+        [ ] Evidence stored, hashes recorded, custody form done  [ ] Incident register updated (ISMS-DOC-32)
+        [ ] Post-incident review scheduled ≤ 10 working days     [ ] IC + ISMS Manager sign-off
+maturity:
+  - level: 0
+    name: None
+    text: Incidents are fixed by whoever is around; no containment discipline, no records, no notifications.
+  - level: 1
+    name: Informal
+    text: Technical fixes happen quickly but without an IC, evidence is often lost, and notifications depend on someone remembering.
+  - level: 2
+    name: Defined
+    text: Incidents follow documented phases with an IC, a ticket timeline, containment authority, templates and a notification table with deadlines.
+  - level: 3
+    name: Managed
+    text: Containment actions are scripted, response metrics (time to contain, recover, notify) are tracked against targets, closure criteria are enforced and notification deadlines are consistently met.
+  - level: 4
+    name: Optimised
+    text: Automated containment with approval gates, evidence capture built into the tooling, and response times improving measurably through post-incident reviews and exercises.
+documents:
+  - slug: incident-response-plan
+    mandatory: false
+    why: Defines phases, playbooks, containment authority, notification deadlines and closure criteria that each response is checked against.
+  - slug: incident-register
+    mandatory: false
+    why: Summarises every incident with timings, notifications and status; the auditor samples from it.
+  - slug: communication-plan
+    mandatory: false
+    why: Holds the incident communication rows and templates used during the response; timings are tested against it.
+  - slug: business-continuity-plan
+    mandatory: false
+    why: Major incidents that cause outages hand over to recovery procedures and RTO/RPO targets in the continuity plan.
+evidence:
+  - id: incident-tickets
+    name: Incident records with full timeline
+    type: ticket
+    good: >-
+      Each incident ticket shows IC, severity, timestamped actions from detection to closure,
+      containment decisions with reasons, evidence references, notifications with times and
+      acknowledgements, and closure sign-off.
+    collect:
+      - Export the Jira ticket (with history) and the Slack channel archive for sampled incidents.
+    frequency: per-event
+    owner: Incident commander
+    retention: 5 years (longer if legal hold)
+    sample: |
+      INC-2026-014 (SEV-1 → SEV-2 at 13:00) — IC SRE lead · noticed 09:20 · contained 10:05 (token revoked, staging DB
+      creds rotated) · CERT-In 11:15 · eradicated 2026-05-18 (CI log masking, OIDC) · closed 2026-05-22
+  - id: cert-in-reports
+    name: CERT-In reports and acknowledgements
+    type: record
+    good: For every reportable incident, the report as sent, the time sent relative to time noticed (≤ 6 h), the CERT-In acknowledgement and any follow-up correspondence.
+    collect:
+      - Save the sent email (with headers) and acknowledgement to the incident's evidence folder.
+      - Calculate elapsed time from noticed to sent.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 5 years
+    sample: |
+      | Incident | Noticed | Sent | Elapsed | Ack |
+      |---|---|---|---|---|
+      | INC-2026-002 | 08:40 | 11:55 | 3 h 15 m | 12:20 |
+      | INC-2026-007 | 07:10 | 12:50 | 5 h 40 m | 13:31 |
+      | INC-2026-014 | 09:20 | 11:15 | 1 h 55 m | 11:42 |
+  - id: dpdp-customer-notices
+    name: Personal data breach and customer notifications
+    type: record
+    good: >-
+      For incidents involving personal or customer data, a recorded role decision (fiduciary or
+      processor), the notices sent to the Board, individuals or customers with times, or a reasoned
+      "not required" decision approved by the CEO.
+    collect:
+      - Export notices, send logs and the decision record from the incident folder.
+    frequency: per-event
+    owner: CEO
+    retention: 7 years
+    sample: |
+      INC-2026-002 — Example Co = Data Processor for Customer B; Customer B notified 13:30 (4 h 50 m,
+      contract 24 h); written fact pack sent 2026-01-15 for their Board/individual notices.
+  - id: containment-logs
+    name: Logs proving containment and eradication actions
+    type: log
+    good: Audit-log entries matching the actions in the timeline (session revocations, key deletions, NSG changes, rotations), showing they really happened and when.
+    collect:
+      - Export the relevant OCI audit, Workspace admin and GitHub audit log entries for the incident window.
+    commands:
+      - title: OCI audit events for the containment window
+        code: |
+          oci audit event list --compartment-id "$PROD_COMPARTMENT" \
+            --start-time 2026-05-17T03:30:00Z --end-time 2026-05-17T06:00:00Z --all \
+            --query 'data[?contains("event-name", `ApiKey`) || contains("event-name", `Vnic`)].{t:"event-time",e:"event-name",who:data."identity"."principal-name"}' \
+            --output table
+    frequency: per-event
+    owner: SRE lead
+    retention: 5 years with the incident evidence
+    sample: |
+      2026-05-17T04:35:12Z  DeleteApiKey        sre-lead@example.co
+      2026-05-17T04:36:40Z  UpdateVnic (quarantine NSG) sre-lead@example.co
+      2026-05-17T04:52:03Z  UpdateDbSystem (password rotate) sre-lead@example.co
+  - id: status-comms
+    name: Status page and customer communication history
+    type: export
+    good: Status page posts with timestamps meeting the cadence for the severity, and customer emails consistent with the facts at the time.
+    collect:
+      - Export the status page incident history for sampled incidents.
+    frequency: per-event
+    owner: Support lead
+    retention: 3 years
+    sample: |
+      INC-2026-031 status: Investigating 09:52 · Identified 10:20 · Monitoring 15:10 · Resolved 16:10
+      (first post 40 min after SEV-1 → CA-2026-010; INC-2026-037 first post at 8 min)
+  - id: response-metrics
+    name: Response time metrics
+    type: report
+    good: Time to acknowledge, contain, recover and notify per incident, compared with targets by severity and trended quarterly.
+    collect:
+      - Compute from ticket timestamps and include in the quarterly security metrics report.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q3 2026: SEV-1/2 incidents 3 · median ack 6 min (≤ 15) · median contain 48 min (≤ 2 h) ·
+      CERT-In ≤ 6 h 2/2 · customer notices on time 3/3
+  - id: closure-signoff
+    name: Closure checklist and sign-off
+    type: record
+    good: Each closed incident has the completed closure checklist signed off by the IC and ISMS Manager, with the post-incident review linked.
+    collect:
+      - Export the closure sub-task from each sampled incident.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 5 years
+    sample: |
+      INC-2026-031 closure 2026-07-06: 10/10 items done; PIR-2026-031 held 2026-07-08; signed SRE lead (IC),
+      ISMS Manager.
+audit:
+  questions:
+    - Take me through your most serious incident this year from the first alert to closure.
+    - Who was the incident commander and how was that decided?
+    - What did you do to contain it, and how did you know containment worked?
+    - Was any evidence collected before systems were rebuilt? Where is it?
+    - How did you decide whether to notify CERT-In, the Data Protection Board, individuals and customers? Show me the notices and the times.
+    - How did you make sure the restored system was clean?
+    - What are your closure criteria, and who signed this incident off?
+    - Have you ever missed a notification deadline? What happened?
+  inspect:
+    - Incident tickets and channel archives for sampled incidents.
+    - CERT-In reports, acknowledgements and customer/DPDP notices.
+    - Cloud and SaaS audit logs matching the containment actions.
+    - Status page history and response metrics.
+  sampling: >-
+    Select all SEV-1 and SEV-2 incidents in the period (usually few) plus 2–3 SEV-3; for each,
+    reconstruct the timeline from primary records (audit logs, sent emails) rather than the summary,
+    and test every applicable notification deadline.
+  nonconformities:
+    major:
+      - A reportable incident not reported to CERT-In, or a personal data breach not notified as required, with no justified decision recorded.
+      - Incidents handled with no record of actions, so the response cannot be reconstructed.
+    minor:
+      - Notification sent but outside the defined deadline without escalation.
+      - Containment or recovery performed without recording decisions, or evidence destroyed contrary to the plan.
+      - Incidents closed without meeting the closure criteria (e.g. secrets not rotated, review not scheduled).
+  tips:
+    - Bring one incident fully reconstructed — ticket, channel, audit logs, notices — it answers most questions at once.
+    - If you missed a deadline, show the corrective action; honesty with a fix scores better than an implausibly perfect record.
+pitfalls:
+  - Containing the obvious account but not hunting for persistence (new OAuth apps, SSH keys, IAM users, CI secrets).
+  - Restoring before identifying how the attacker got in, leading to re-compromise within days.
+  - The IC doing hands-on technical work and losing the overview.
+  - Notifying customers before facts are checked and then contradicting yourself in the next update.
+  - Forgetting to stop the clock records — without times you cannot prove you met CERT-In or contract deadlines.
+related: ["A.5.24", "A.5.25", "A.5.27", "A.5.28", "A.5.29", "A.5.30", "A.5.5", "A.5.34", "A.8.13", "A.8.16", "7.4"]
+mappings:
+  soc2: ["CC7.4", "CC7.5"]
+  nist-csf: ["RS.MA-01", "RS.AN-03", "RS.MI-01", "RS.MI-02", "RS.CO-02", "RS.CO-03", "RC.RP-01"]
+  nist-800-53: ["IR-04", "IR-05", "IR-06", "IR-07"]
+  cis: ["17.4", "17.6"]
+pahredar:
+  - feature: Incidents
+    provides: Acknowledge, resolve and escalate grouped alerts, with timestamps usable in the incident timeline.
+    path: /incidents
+  - feature: Endpoint scanner
+    provides: Re-scan affected endpoints after eradication to confirm exposed services, TLS and headers are back to the expected state.
+    path: /scan
+  - feature: Client Activity
+    provides: Who changed which asset and when — helps reconstruct changes made during containment and recovery.
+    path: /clients
+  - feature: Threat intelligence
+    provides: Check observed IPs, domains and hashes against IOCs to scope the attack and block related infrastructure.
+    path: /threats

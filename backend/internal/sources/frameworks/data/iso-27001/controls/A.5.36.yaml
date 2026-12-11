@@ -1,0 +1,307 @@
+id: "A.5.36"
+summary: >-
+  Regularly check that the organisation actually follows its own information security policy,
+  topic-specific policies, rules and standards — both by managers looking at their own areas and
+  by technical checks of systems against the agreed configuration standards. Managers own
+  compliance in their teams: the Support lead checks that customer data exports follow the
+  rules, the Head of Engineering checks branch protection and code review, the HR manager checks
+  joiner and leaver steps. Technical compliance means comparing real configuration with the
+  baseline — CIS benchmark scans of servers and cloud tenancies, infrastructure-as-code drift
+  detection, MDM compliance reports, SaaS posture checks — on a schedule and ideally
+  continuously. When non-compliance is found, the cause is identified, the issue is fixed or a
+  time-limited exception is approved against the risk, and repeat issues lead to corrective
+  action. Results feed management review.
+intent: >-
+  Policies drift away from reality quietly: a firewall rule opened "for an hour" stays for a
+  year, MFA is disabled for a service account, a team stops doing code review under deadline.
+  Internal audit samples once a year; this control makes compliance checking part of normal
+  management and automation, so drift is caught in days, and gives top management a reliable
+  picture of whether the rules they approved are being followed.
+requirements:
+  - Managers are assigned responsibility for checking compliance with security policies and standards in their area, with a defined method and frequency.
+  - Technical compliance of systems is checked against documented configuration standards or benchmarks using appropriate tools, with results retained.
+  - Non-compliance is recorded, its cause analysed, and it is either corrected within a defined time or covered by an approved, time-limited exception with risk assessment.
+  - Exceptions are registered, reviewed and expire.
+  - Results of compliance reviews are reported (to the ISMS Manager and management review) and trends are tracked.
+  - Technical checks are performed by competent people, in a way that does not disrupt operations (read-only, approved windows).
+risks:
+  - An insecure OCI change made in the console (public bucket, SSH open to 0.0.0.0/0) is not noticed for months (R-014).
+  - Leavers keep access because the HR manager never checks offboarding completion against the leaver list (R-005).
+  - Laptops fall out of compliance (disk encryption off, OS out of date) and nobody looks at MDM reports.
+  - Exceptions granted "temporarily" become permanent and unreviewed.
+  - Managers assume the ISMS Manager or internal audit checks compliance, so nobody does it between audits.
+  - Compliance scanning tools themselves run with excessive privileges or cause outages.
+attributes:
+  control_type: [Preventive, Detective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect, Detect]
+  capabilities: [Legal_and_compliance, Information_security_assurance, Secure_configuration]
+  domains: [Governance_and_Ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Policies without compliance checking are not a management system, so this control cannot
+    be excluded. The mix between manager checks and automated technical checks is flexible —
+    cloud-native companies can automate most technical compliance, while people-process rules
+    (clear desk, data handling, code review) need manager checks or sampling.
+  examples:
+    - "Acceptable: a compliance calendar with manager checks per area, weekly automated CIS OCI benchmark scans and Terraform drift detection, MDM compliance reports reviewed monthly, an exceptions register with expiry dates."
+    - "Not acceptable: relying on the annual internal audit as the only compliance check."
+implement:
+  small:
+    - Build a compliance calendar — for each policy, the manager who checks it, how and how often (most monthly or quarterly), and where the result is recorded.
+    - Run a CIS benchmark scan of the OCI tenancy and a host benchmark (e.g. CIS Linux via OpenSCAP or Lynis) on production VMs, fix the quick wins and schedule the scans.
+    - Turn on Terraform drift detection — a scheduled plan that alerts when the real cloud differs from code.
+    - Review the MDM compliance dashboard monthly; non-compliant devices get a ticket and lose access after a grace period.
+    - Create an exceptions register — what, why, risk, compensating control, approver, expiry.
+  growing:
+    - Use continuous posture tools — OCI Cloud Guard detector and responder recipes, AWS Config rules / Security Hub CIS standard in the DR account, GitHub org settings checks.
+    - Define configuration standards per platform (OCI baseline, Linux baseline, laptop baseline, GitHub org baseline) and score compliance as a metric.
+    - Automate SaaS checks — Google Workspace MFA enforcement, external sharing, admin roles — with GAM scripts on a schedule.
+    - Require root cause on repeat non-compliance and raise corrective actions.
+    - Report compliance percentages per area at the quarterly leadership meeting and at management review.
+  enterprise:
+    - Run continuous control monitoring with a GRC platform pulling evidence and posture from cloud, identity and endpoint tools.
+    - Use policy-as-code (OPA, Sentinel, OCI security zones, AWS SCPs) to prevent non-compliant configurations rather than detect them.
+    - Have a second-line compliance team performing independent checks and attestation by control owners each quarter.
+  examples:
+    - title: Compliance calendar (excerpt)
+      text: Manager checks have an owner, a method and a record; technical checks are automated with a named reviewer.
+      code: |
+        | Policy / standard | Check | Method | Owner | Frequency | Record |
+        |-------------------|-------|--------|-------|-----------|--------|
+        | Access Control Policy | Leavers fully deprovisioned | Compare HR leaver list vs Google, GitHub, OCI, PagerDuty | HR manager + SRE lead | Monthly | Jira ISMS-ACC |
+        | Secure Development Standard | Branch protection + 1 review on all prod repos | gh api check script | Head of Eng | Weekly (auto) | CI artefact |
+        | Cloud Services Policy (ISMS-DOC-30) | CIS OCI Foundations | Cloud Guard + cis_reports.py | SRE lead | Weekly | Bucket compliance-reports |
+        | Endpoint Standard | Encryption, OS patch, screen lock | MDM compliance report | SRE lead | Monthly | MDM export |
+        | Data Handling (Support) | No exports to personal storage | Workspace DLP + sample 10 tickets | Support lead | Quarterly | Checklist |
+        | Clear desk / screen | Office walk-through | Checklist | Office admin | Quarterly | Checklist |
+    - title: CIS OCI benchmark and Terraform drift checks
+      text: >-
+        Oracle publishes a CIS compliance checking script for OCI tenancies; run it read-only with an
+        auditor group. A scheduled Terraform plan reports drift — exit code 2 means changes detected.
+      code: |
+        # Read-only CIS OCI Foundations report
+        python3 cis_reports.py -dt --report-directory ./cis-$(date +%F) --region ap-mumbai-1
+        # Drift detection (GitHub Actions scheduled job)
+        terraform plan -detailed-exitcode -lock=false -input=false > plan.txt; rc=$?
+        if [ $rc -eq 2 ]; then
+          gh issue create --repo example-co/infra --title "Drift detected $(date +%F)" --body-file plan.txt --label drift
+        fi
+        # Host benchmark on a prod VM
+        sudo oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
+          --results results.xml --report report.html /usr/share/xml/scap/ssg/content/ssg-ol9-ds.xml
+    - title: GitHub and Google Workspace policy checks
+      text: Short scripts that turn a policy statement into a yes/no result.
+      code: |
+        # Every repo with production code must protect main with 1+ review
+        for r in $(gh repo list example-co --topic prod --json name -q '.[].name'); do
+          n=$(gh api repos/example-co/$r/branches/main/protection --jq '.required_pull_request_reviews.required_approving_review_count' 2>/dev/null || echo 0)
+          echo "$r $n"
+        done | awk '$2<1 {print "NON-COMPLIANT", $0}'
+        # Users without 2-step verification enforced
+        gam print users query "isEnrolledIn2Sv=False" fields primaryemail,suspended
+    - title: Handling non-compliance and exceptions
+      text: The decision path when a check fails.
+      code: |
+        Finding -> ticket (owner = area manager) -> cause?
+          ├─ fixable within SLA (Critical 7 d, High 30 d, Medium 90 d) -> fix, attach evidence, close
+          └─ cannot fix now -> exception request: risk, compensating control, expiry (max 6 months)
+                -> approved by risk owner (High risk: CTO; Critical: CEO) -> exceptions register
+        Same finding twice in 6 months -> corrective action (CA register) with root cause
+maturity:
+  - level: 0
+    name: None
+    text: Nobody checks whether policies are followed until an audit or incident reveals it.
+  - level: 1
+    name: Informal
+    text: Some managers check some things when they remember; occasional manual configuration reviews; exceptions agreed verbally.
+  - level: 2
+    name: Defined
+    text: A compliance calendar assigns manager checks; benchmark scans and MDM reports run on a schedule; non-compliance and exceptions are recorded.
+  - level: 3
+    name: Managed
+    text: Technical compliance is largely automated with drift alerts, compliance scores are tracked as metrics, exceptions expire and are reviewed, repeat issues drive corrective actions.
+  - level: 4
+    name: Optimised
+    text: Policy-as-code prevents most non-compliant configurations, continuous control monitoring provides real-time compliance status, and manager attestations are evidence-backed.
+documents:
+  - slug: information-security-policy
+    mandatory: true
+    why: Sets the requirement for compliance checking and the consequences of non-compliance; the auditor checks the policy's own rules are verified.
+  - slug: security-metrics
+    mandatory: true
+    why: Compliance percentages (CIS score, MDM compliance, leaver deprovisioning) are measured and reported as metrics.
+  - slug: corrective-action-register
+    mandatory: true
+    why: Repeat or significant non-compliance becomes corrective actions with root cause.
+  - slug: internal-audit-programme
+    mandatory: true
+    why: Internal audits complement manager checks; the auditor checks the two are coordinated, not duplicated or both missing.
+  - slug: access-control-policy
+    mandatory: false
+    why: A frequently sampled policy for compliance checks (access reviews, leaver deprovisioning).
+evidence:
+  - id: compliance-calendar
+    name: Compliance check calendar with owners
+    type: document
+    good: Every topic-specific policy and configuration standard has at least one check with owner, method, frequency and record location; approved by the ISMS Manager.
+    collect:
+      - Export the calendar and pick 3 rows to trace to records.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Policy | Check | Owner | Freq | Last done |
+      |---|---|---|---|---|
+      | Access Control | Leaver deprovisioning | HR mgr + SRE lead | Monthly | 2026-11-30 |
+      | Cloud Security Std | CIS OCI scan | SRE lead | Weekly | 2026-12-07 |
+      | Endpoint Std | MDM compliance | SRE lead | Monthly | 2026-12-01 |
+  - id: manager-checks
+    name: Completed manager compliance checks
+    type: record
+    good: Records of manager checks performed as scheduled, with what was sampled, results, and follow-up tickets for failures.
+    collect:
+      - Export the last two cycles of manager-check tickets.
+    frequency: monthly
+    owner: Area managers
+    retention: 3 years
+    sample: |
+      ISMS-ACC-2026-11 Leaver check (HR manager): 3 leavers in Nov; Google ✔ GitHub ✔ OCI ✔ PagerDuty ✘ (1 left active 4 days) -> ISMS-560 fixed 2026-12-02
+      SUP-CHK-2026-Q4 Support data handling (Support lead): 10 tickets sampled, 0 exports outside approved channel
+  - id: cis-scan
+    name: CIS benchmark scan results and trend
+    type: report
+    good: Dated benchmark results for cloud tenancies and host baselines with compliance percentage, failed checks with tickets or exceptions, and a trend over the last quarters.
+    collect:
+      - Latest CIS OCI report summary, AWS Security Hub CIS score for the DR account, host OpenSCAP summary.
+    commands:
+      - title: AWS Security Hub CIS standard score in the DR account
+        text: Summarise failed controls for the CIS AWS Foundations standard.
+        code: |
+          aws securityhub get-findings --region ap-south-1 --profile dr \
+            --filters '{"ComplianceStatus":[{"Value":"FAILED","Comparison":"EQUALS"}],"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}]}' \
+            --query 'Findings[].[Compliance.SecurityControlId,Title]' --output text | sort | uniq -c
+    frequency: weekly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      | Date | OCI CIS (L1) | AWS DR CIS | Hosts OpenSCAP L1 |
+      |---|---|---|---|
+      | 2026-06 | 78% | 81% | 72% |
+      | 2026-09 | 91% | 93% | 88% |
+      | 2026-12 | 95% (3 fails: 2 tickets, 1 exception EX-07) | 97% | 92% |
+  - id: drift-alerts
+    name: Configuration drift detections and resolution
+    type: ticket
+    good: Drift detection runs on schedule; each detected drift has an issue showing whether it was reverted or codified, by whom and when.
+    collect:
+      - List drift issues for the period from the infra repo.
+    commands:
+      - title: List drift issues
+        text: From the GitHub infra repository.
+        code: |
+          gh issue list --repo example-co/infra --label drift --state all --limit 50 \
+            --json number,title,state,closedAt --jq '.[] | [.number,.title,.state,.closedAt] | @tsv'
+    frequency: continuous
+    owner: SRE lead
+    retention: 2 years
+    sample: |
+      412  Drift detected 2026-10-14  CLOSED 2026-10-14  (NSG rule 22/tcp 0.0.0.0/0 added in console — reverted, R-014)
+      425  Drift detected 2026-11-09  CLOSED 2026-11-10  (bucket lifecycle change — codified in PR #318)
+  - id: exceptions-register
+    name: Exceptions register
+    type: record
+    good: Each exception has the policy clause, reason, risk rating, compensating control, approver at the right level, and an expiry within 6 months; expired exceptions are closed or renewed with fresh approval.
+    collect:
+      - Export the register and check expiry dates against today.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years after expiry
+    sample: |
+      | ID | Policy clause | Exception | Risk | Compensating control | Approver | Expires |
+      |---|---|---|---|---|---|---|
+      | EX-07 | Cloud Std 4.2 | Legacy bucket without customer-managed key | Medium | Private, IAM-restricted, migration ISMS-566 | CTO | 2027-03-31 |
+      | EX-09 | Endpoint Std 3.1 | Designer Mac on macOS 14 for plugin compatibility | Low | MDM-enforced FileVault, EDR | SRE lead | 2027-01-31 |
+  - id: mdm-compliance
+    name: Endpoint compliance report
+    type: export
+    good: MDM report showing compliance against the endpoint standard (encryption, OS version, screen lock, EDR) with non-compliant devices ticketed and resolved or blocked.
+    collect:
+      - Monthly MDM compliance export.
+    frequency: monthly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      2026-12-01 MDM compliance: 47 devices — 45 compliant (95.7%)
+      LT-038 OS update pending 9 days -> ISMS-571 ; LT-044 EX-09 exception
+  - id: compliance-reporting
+    name: Compliance reporting to management
+    type: record
+    good: Quarterly summary to leadership and annual input to management review with compliance percentages per area, open exceptions and repeat findings.
+    collect:
+      - Latest quarterly compliance summary and the management review section.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 6 years
+    sample: |
+      Q4-2026 compliance summary: manager checks 23/24 done (96%); OCI CIS 95%; MDM 95.7%; drift events 2 (both
+      closed < 24 h); open exceptions 4 (0 expired); repeat finding: PagerDuty leaver step -> CA-2026-026.
+audit:
+  questions:
+    - How do managers check that the security policies are followed in their area? Show me the last check for the Support team.
+    - How do you know your cloud configuration still matches your standard? Show me the latest benchmark or drift result.
+    - What happens when a check finds non-compliance? Show me an example from detection to closure.
+    - How are exceptions to policy approved, and when do they expire? Show me any expired exception.
+    - Who checks endpoint compliance and how often?
+    - How do you report compliance status to top management?
+    - Do your technical checks run with read-only access, and who reviews their results?
+    - Which non-compliance repeated this year, and what did you do about the root cause?
+  inspect:
+    - Compliance calendar and completed manager check records.
+    - CIS benchmark and drift detection outputs.
+    - MDM compliance report.
+    - Exceptions register.
+    - Compliance summaries and management review minutes.
+  sampling: >-
+    The auditor picks 2–3 topic-specific policies and asks for the manager's compliance check
+    records over the last two cycles, inspects one technical benchmark result and follows 2–3
+    failed checks to resolution or exception, and checks the exceptions register for expired items.
+  nonconformities:
+    major:
+      - No compliance checking of policies or technical standards at all between audits, with significant non-compliance found by the auditor.
+      - Systemic non-compliance known for months with no action or approved exception.
+    minor:
+      - Scheduled compliance checks missed for some areas.
+      - Exceptions without expiry or approved at the wrong level.
+      - Technical scan results produced but not reviewed or acted on.
+      - Repeat non-compliance without root cause analysis.
+  tips:
+    - Show the trend in benchmark scores — it demonstrates that compliance checking drives improvement.
+    - Keep exception approvals tied to risk ratings so the approval level is obvious.
+    - Manager checks can be short; what matters is that they happen and leave a record.
+pitfalls:
+  - Leaving all compliance checking to the ISMS Manager instead of managers owning their areas.
+  - Running scanners whose output nobody reads.
+  - Approving exceptions with no expiry.
+  - Benchmarks applied blindly — some CIS items do not fit the architecture; document deviations as exceptions with reasons instead of ignoring them.
+  - Fixing drift by hand in the console, which creates more drift from code.
+related: ["5.2", "9.1", "9.2", "10.2", "A.5.1", "A.5.35", "A.5.37", "A.8.8", "A.8.9", "A.8.32"]
+mappings:
+  nist-800-53: ["CA-02", "CA-07", "CM-06"]
+  cis: ["4.1", "4.2"]
+  soc2: ["CC4.1", "CC4.2", "CC5.3"]
+  nist-csf: ["ID.IM-01", "PR.PS-01"]
+pahredar:
+  - feature: OCI inventory collector
+    provides: Every 24 hours, VM packages, kernel, open ports and ingress rules for each OCI instance — a ready source for spotting configuration that departs from the standard (e.g. unexpected open ports).
+    path: /sync?section=inventory
+  - feature: Endpoint scanner
+    provides: Checks public endpoints for TLS settings, security headers and exposed technology against the web standard.
+    path: /scan
+  - feature: Asset history and Mark verified
+    provides: Records when each asset's details were last verified (90-day review due), supporting manager checks of the inventory.
+    path: /clients
+  - feature: Standards library
+    provides: Policy templates and this guidance to base the compliance calendar on.
+    path: /compliance

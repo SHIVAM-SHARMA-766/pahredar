@@ -1,0 +1,316 @@
+id: "A.5.20"
+summary: >-
+  Put the security you need from each supplier into the signed agreement, so
+  it is enforceable and not just a promise in a sales call. In practice this
+  means a standard set of clauses scaled by supplier tier — what information
+  the supplier may handle and for what purpose, the security controls it must
+  keep (access control, MFA, encryption, logging, vulnerability management),
+  how fast it must tell you about a breach (fast enough for you to meet the
+  CERT-In 6-hour report and DPDP Act notifications), where the data may be
+  stored (India where customers require it), the right to audit or receive
+  independent reports, control over subprocessors, confidentiality, support
+  for your incident investigations, and the return and deletion of data when
+  the contract ends. For processors of personal data this sits in a data
+  processing agreement (DPA). Where you cannot negotiate (hyperscaler
+  click-through terms), you review the standard terms, record the gaps and
+  manage them as risks.
+intent: >-
+  A supplier's security obligations are only as strong as the contract that
+  holds them. Without written terms you cannot demand breach notification in
+  time for your own regulatory deadlines, stop data leaving India, find out
+  who the subprocessors are, inspect controls after an incident or get your
+  data back when you leave. Customers and the DPDP Act also expect a data
+  fiduciary to bind its processors by contract, so missing clauses become
+  your compliance failure, not the supplier's.
+requirements:
+  - A defined set of security requirements (a clause library or security schedule) for supplier agreements, scaled by tier, maintained by the ISMS Manager with legal input.
+  - Agreements with Tier 1 and Tier 2 suppliers that include, as relevant, information and purpose, required controls, confidentiality, breach notification timeline and content, data location, subprocessor approval/notification, right to audit or provision of independent assurance, incident cooperation, business continuity commitments, and return/deletion of data at exit.
+  - A data processing agreement with every supplier that processes personal data on your behalf, consistent with the DPDP Act 2023 obligations you carry as data fiduciary.
+  - Breach notification timelines in contracts that leave you enough time to meet your own obligations (CERT-In reporting within 6 hours of noticing a reportable incident; DPDP breach intimation to the Data Protection Board and affected data principals).
+  - A recorded review of non-negotiable standard terms (cloud and SaaS click-through agreements and DPAs), with gaps documented and accepted or treated through the risk process.
+  - A contract register (or the supplier register) linking each supplier to its agreement, DPA, version/date, renewal date and the security clauses present.
+  - Contract changes and renewals re-checked against the current clause library.
+risks:
+  - A supplier is breached and tells you after 7 days because the contract says "without undue delay" or nothing at all, so you miss the CERT-In 6-hour window and DPDP notification.
+  - The contract allows the supplier to host data anywhere or add subprocessors freely, breaching customer commitments to keep data in India.
+  - At exit, there is no obligation to return or delete data, so copies persist indefinitely at a supplier you no longer monitor.
+  - No right to audit and no obligation to provide reports, so you cannot verify the supplier's controls or investigate an incident.
+  - Liability caps and indemnities ignore data breaches, leaving the company to absorb the full cost.
+  - Different suppliers get different ad-hoc clauses, so nobody knows what any given supplier is bound to do.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Supplier_relationships_security, Legal_and_compliance]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation that uses suppliers has agreements with them, even if they
+    are click-through terms, so this control cannot sensibly be excluded. The
+    flexibility is in depth: Tier 3 suppliers may need only standard terms with a
+    confidentiality clause, while hyperscalers' non-negotiable terms are
+    reviewed and the gaps accepted rather than renegotiated.
+  examples:
+    - "Acceptable: 'OCI and AWS terms are non-negotiable; we reviewed the standard DPA and security addenda on 2026-01-15, confirmed breach notification, data region selection and audit report access, and accepted the absence of a fixed notification hour count as a risk (R-009 note).'"
+    - "Not acceptable: 'We do not sign contracts with our SaaS suppliers, so A.5.20 is not applicable.' Click-through terms are agreements and must be reviewed."
+implement:
+  small:
+    - "Write a two-page Supplier Security Schedule (clause library) with tiered clauses — mandatory for Tier 1, mandatory if personal data for Tier 2 — and ask your lawyer to check it once."
+    - "For negotiable suppliers (payroll, SMS-OTP, pen test firm, Indian vendors) attach the schedule and a DPA to the contract."
+    - "For hyperscalers and large SaaS (OCI, AWS, Google, GitHub, Atlassian, PagerDuty) download their standard DPA and security terms, accept/countersign the DPA where offered, and record in a one-page review which of your required clauses are covered and which are gaps."
+    - "Add contract fields to the supplier register: agreement, DPA (Y/N, date), breach-notice hours, data location, subprocessor terms, audit/assurance right, deletion on exit, renewal date."
+    - "Set a renewal reminder 60 days before each Tier 1/2 renewal so security terms can be revisited before auto-renewal."
+  growing:
+    - "Keep a clause matrix: rows = suppliers, columns = required clauses, cells = clause reference or GAP; review gaps at the supplier review (A.5.22)."
+    - "Align breach notice wording with your own incident plan: supplier notifies within 24 hours of becoming aware (6 hours for suppliers running your production or security monitoring), with a named contact and minimum content."
+    - "Require advance notice (e.g. 30 days) of new subprocessors with the right to object, and a public subprocessor list you check at review."
+    - "Specify data return format (machine-readable export) and deletion timeline (e.g. 30 days after exit, with a written certificate) so exit is practical."
+    - "Have legal and the ISMS Manager co-approve any deviation from the schedule, with the deviation recorded as a risk."
+  enterprise:
+    - "Maintain the clause library in a contract lifecycle management (CLM) tool with clause tracking and automatic deviation flags."
+    - "Tie liability caps for data breach to data volume and tier (super-cap for data protection breaches) with insurance requirements for suppliers."
+    - "Include security performance indicators and service credits in Tier 1 SLAs (patch timelines, incident response times, availability)."
+    - "Use standard contractual frameworks across group companies and jurisdictions, with country-specific DPDP, GDPR and sector annexes."
+  examples:
+    - title: Clause library excerpt (Supplier Security Schedule)
+      text: Sample wording in plain English; have your own counsel adapt it.
+      code: |
+        S1 Purpose limitation — The Supplier shall process Customer Information only to provide
+           the Services described in Schedule A and on Example Co's documented instructions.
+        S2 Security controls — The Supplier shall maintain controls at least equivalent to those
+           described in its current ISO/IEC 27001 certification or SOC 2 Type II report, including
+           MFA for all administrative access, encryption in transit (TLS 1.2+) and at rest, logging
+           retained for at least 180 days, and remediation of critical vulnerabilities within 14 days.
+        S3 Breach notification — The Supplier shall notify security@example.co and the named
+           contact by phone within 24 hours (6 hours for Tier 1 production/security services) of
+           becoming aware of any incident affecting Customer Information, giving: nature of the
+           incident, data and data principals affected, time of detection, containment actions
+           and a contact. Updates every 24 hours until closure.
+        S4 Data location — Customer Information shall be stored and processed only in India
+           ({{ap-mumbai-1 / ap-south-1 or named Indian data centres}}) unless Example Co agrees in writing.
+        S5 Subprocessors — The Supplier shall list its subprocessors, give 30 days' notice of any
+           change and allow Example Co to object; the Supplier remains liable for them.
+        S6 Assurance and audit — The Supplier shall provide its latest SOC 2 Type II report or ISO
+           certificate and SoA annually, and allow Example Co or its auditor to audit on 30 days'
+           notice (or within 5 days after a Security Incident).
+        S7 Exit — Within 30 days of termination the Supplier shall return Customer Information in
+           {{CSV/JSON}} format and then securely delete all copies, including backups within
+           {{90}} days, and certify deletion in writing.
+        S8 Cooperation — The Supplier shall preserve logs and assist Example Co's investigation and
+           regulatory reporting (CERT-In, Data Protection Board).
+    - title: Why 24 hours (and sometimes 6) — working back from your deadlines
+      text: >-
+        CERT-In expects a reportable incident to be reported within 6 hours of the organisation
+        noticing it. If a supplier running production monitoring notices a compromise of your tenant
+        at 10:00 and tells you at 18:00, the incident was arguably noticed in your service at 10:00
+        and you are already late. So suppliers that operate or monitor production get a 6-hour
+        contractual notice; other processors get 24 hours, which still gives you time to assess,
+        notify customers under the MSA and prepare DPDP intimation to the Data Protection Board and
+        affected data principals "without delay". Record the reasoning in the policy so the auditor
+        sees the timelines were derived, not guessed.
+    - title: Standard-terms review for a non-negotiable supplier (AWS)
+      text: Kept as a one-page record and linked in the supplier register.
+      code: |
+        Supplier: Amazon Web Services (SUP-02)   Terms: AWS Customer Agreement + AWS DPA (GDPR DPA
+        incorporated in Service Terms) as of 2026-01-15   Reviewer: ISMS Manager + CTO
+        | Clause | Required | Covered? | Where / note |
+        |---|---|---|---|
+        | S2 Controls | Yes | Yes | Security standards in DPA; SOC 2/ISO via AWS Artifact |
+        | S3 Breach notice | Yes | Partly | "without undue delay" — no hour count → GAP, risk accepted, we monitor via CloudTrail/GuardDuty ourselves |
+        | S4 Data location | Yes | Yes | Customer selects region; SCP restricts to ap-south-1 |
+        | S5 Subprocessors | Yes | Yes | Published list, notification by subscription |
+        | S6 Audit | Yes | Partly | Reports via Artifact instead of on-site audit → acceptable |
+        | S7 Exit | Yes | Yes | Customer deletes; AWS deletes per its data-deletion terms |
+        Decision: accept with gaps noted; review at renewal / annual supplier review.
+maturity:
+  - level: 0
+    name: None
+    text: No security terms in supplier contracts; click-through terms accepted without reading.
+  - level: 1
+    name: Informal
+    text: Some contracts have confidentiality and a DPA, but the clauses differ per supplier and nobody has checked breach-notice timelines or data location.
+  - level: 2
+    name: Defined
+    text: A clause library scaled by tier exists, DPAs are in place for personal-data processors, and standard terms of large suppliers have been reviewed with gaps recorded.
+  - level: 3
+    name: Managed
+    text: The clause matrix is complete for all Tier 1/2 suppliers, notice timelines align with CERT-In/DPDP needs, renewals trigger a re-check, and deviations are approved as risks.
+  - level: 4
+    name: Optimised
+    text: Clauses are tracked in a CLM tool with automatic deviation flags, security SLAs and service credits are measured, and contract terms are tested in incident exercises.
+documents:
+  - slug: supplier-security-policy
+    mandatory: false
+    why: Contains or references the clause library and says which clauses each tier must have — the standard each agreement is compared with.
+  - slug: supplier-register
+    mandatory: false
+    why: Links each supplier to its agreement, DPA, breach-notice hours, data location and renewal date; the auditor samples contracts from it.
+  - slug: legal-register
+    mandatory: false
+    why: Shows the legal drivers for contract terms (DPDP Act processor contracts, CERT-In directions) that the clauses must support.
+  - slug: risk-register
+    mandatory: true
+    why: Gaps in non-negotiable terms (e.g. no fixed breach-notice hours) are recorded as accepted or treated risks.
+  - slug: incident-response-plan
+    mandatory: false
+    why: The plan's regulatory clocks are the reason for the contractual notice timelines and the supplier contacts it lists must match the contracts.
+evidence:
+  - id: clause-library
+    name: Supplier security schedule / clause library
+    type: document
+    good: >-
+      Tiered clauses covering purpose, controls, breach notice (with hours), data location,
+      subprocessors, audit/assurance, cooperation, continuity and exit; legal review recorded;
+      timelines traced to the incident plan and legal obligations.
+    collect:
+      - Export the schedule (annex to ISMS-DOC-28) with its approval and legal review note.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions, 3 years
+    sample: |
+      Supplier Security Schedule v1.1 (annex B to ISMS-DOC-28), legal review by {{external counsel}}
+      2025-12-04. Clauses S1–S8. Tier 1: all mandatory; Tier 2: S1, S2, S3 (24 h), S7, + DPA if
+      personal data; Tier 3: confidentiality only.
+  - id: signed-agreements
+    name: Signed agreements and DPAs for sampled suppliers
+    type: document
+    good: >-
+      For each sampled Tier 1/2 supplier, the executed agreement and DPA (or accepted standard terms
+      with date/version), showing the security clauses in place and signed before data was shared.
+    collect:
+      - Pull the agreement and DPA PDFs from the contract repository for the auditor's sample.
+      - Note signature dates against the supplier's first data transfer date.
+    frequency: per-event
+    owner: Finance head (contract repository) with supplier owner
+    retention: Contract life plus 8 years (financial/legal records)
+    sample: |
+      SUP-07 {{Payroll provider}} — Master Services Agreement 2024-04-01; DPA v2 signed 2026-04-18
+      (RTP-17): breach notice 24 h, data in India, subprocessors listed (2), deletion within
+      30 days of exit with certificate, annual ISO certificate.
+  - id: clause-matrix
+    name: Clause coverage matrix
+    type: export
+    good: >-
+      Every Tier 1/2 supplier against every required clause, with references or GAP; each GAP
+      has a risk decision; matrix updated at renewal or review.
+    collect:
+      - Export the matrix tab of the supplier register.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Annual snapshots, 3 years
+    sample: |
+      | Supplier | Tier | S2 | S3 notice | S4 India | S5 Sub | S6 Audit | S7 Exit | DPA |
+      |---|---|---|---|---|---|---|---|---|
+      | OCI | 1 | Y | "undue delay" GAP | Y region | Y | Reports | Y | Y |
+      | {{SMS-OTP provider}} | 1 | Y | 24 h | Y | Y | Y | Y | Y |
+      | PagerDuty | 1 | Y | 48 h GAP (accepted) | N (US) — no customer PII | Y | Reports | Y | Y |
+      | {{Payroll provider}} | 2 | Y | 24 h | Y | Y | Y | Y | Y |
+  - id: standard-terms-reviews
+    name: Reviews of non-negotiable standard terms
+    type: record
+    good: >-
+      One-page reviews for hyperscalers and large SaaS stating the terms version reviewed, clause
+      coverage, gaps and the accepted risk or compensating controls, signed off by the CTO.
+    collect:
+      - Reviews for OCI, AWS, Google Workspace, GitHub, Atlassian, PagerDuty.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Google Workspace — Cloud Data Processing Addendum accepted in Admin console 2024-11-20;
+      data regions policy: not available on our edition → GAP; customer data is not stored in
+      Workspace by policy (support exports go to OCI); risk accepted by CTO 2026-01-15.
+  - id: deviation-approvals
+    name: Approved deviations from the clause library
+    type: ticket
+    good: >-
+      Each deviation (shorter notice, foreign data location, no audit right) has a ticket with the
+      business reason, compensating controls, a risk score and approval by CTO and ISMS Manager.
+    collect:
+      - Jira filter for issues labelled contract-deviation.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: Contract life plus 3 years
+    sample: |
+      SEC-409 PagerDuty breach notice 48 h vs required 6 h. Data held: on-call names, phone numbers,
+      alert text (no customer PII by alert-template rule). Compensating: alert templates reviewed;
+      risk 2×2=4 Low. Approved CTO + ISMS Manager 2025-12-10.
+  - id: renewal-checks
+    name: Renewal re-check records
+    type: record
+    good: >-
+      Renewals of Tier 1/2 contracts in the period show a check of current terms against the
+      clause library before the renewal was signed or allowed to auto-renew.
+    collect:
+      - Renewal calendar from the supplier register and the linked check notes.
+    frequency: per-event
+    owner: Supplier owner
+    retention: 3 years
+    sample: |
+      Atlassian Cloud renewal 2026-02-01 — checked 2025-12-03: DPA current ({{version}}), data
+      residency setting confirmed in admin.atlassian.com and recorded; breach notice unchanged
+      (gap still accepted); attachments with customer data prohibited by AUP. Renewed.
+  - id: deletion-certificates
+    name: Data return and deletion certificates at exit
+    type: record
+    good: >-
+      For suppliers exited in the period, written confirmation that data was returned and deleted
+      within the contractual period, as the contract required.
+    collect:
+      - Certificates attached to offboarding tickets (see A.5.19 offboarding-records).
+    frequency: per-event
+    owner: Supplier owner
+    retention: 3 years after exit
+    sample: |
+      "{{Old helpdesk vendor}} certifies that all Example Co data, including backups, was deleted on
+      2025-11-20 in accordance with §12.3 of the Agreement." — signed DPO, 2025-11-21.
+audit:
+  questions:
+    - What security requirements do you expect in supplier agreements, and where are they written down?
+    - Show me the agreement and DPA for this Tier 1 supplier — where is the breach notification clause and how many hours does it give?
+    - How did you decide the breach-notice timelines, and how do they fit your CERT-In 6-hour obligation?
+    - Which suppliers process personal data, and does each have a DPA?
+    - How do you ensure customer data stays in India where your contracts promise that?
+    - What can you do if a supplier refuses your terms? Show me how you handled AWS or Google standard terms.
+    - How are subprocessor changes notified to you and reviewed?
+    - What does the contract say happens to your data when the agreement ends? Show me a deletion confirmation.
+  inspect:
+    - Clause library / supplier security schedule and its legal review.
+    - A sample of signed agreements and DPAs, compared with the clause library.
+    - Standard-terms reviews for hyperscalers and the risk decisions on gaps.
+    - Deviation tickets and renewal checks.
+  sampling: >-
+    Usually 3–5 agreements from Tier 1/2 suppliers, chosen to include at least one negotiated
+    contract, one hyperscaler standard-terms review, one personal-data processor DPA and any
+    contract signed or renewed in the audit period.
+  nonconformities:
+    major:
+      - Suppliers processing customer personal data have no agreement or DPA addressing security and data protection.
+      - No defined security requirements for supplier agreements at all.
+    minor:
+      - Breach-notice clause missing or vague in a Tier 1 contract without a recorded risk decision.
+      - DPA signed after data processing started.
+      - Standard terms of a hyperscaler never reviewed against the requirements.
+      - No deletion confirmation for a supplier exited during the period.
+  tips:
+    - Bring the clause matrix — it answers most questions on one page.
+    - Hyperscalers will not sign your schedule; a reasoned review of their terms is the accepted answer.
+    - Align the notice hours in contracts with the incident response plan; auditors cross-check them.
+pitfalls:
+  - Copying a generic NDA and calling it a security agreement.
+  - Using "without undue delay" as the only breach-notice term for suppliers that run production.
+  - Forgetting renewals — auto-renewed contracts keep old terms for years.
+  - Agreeing data location in the contract but leaving the cloud region unrestricted in configuration.
+  - Asking for on-site audit rights from hyperscalers instead of relying on their independent reports.
+  - No exit clause, so the supplier's backups keep your data for years after leaving.
+related: ["A.5.19", "A.5.21", "A.5.22", "A.5.23", "A.5.14", "A.5.31", "A.5.34", "A.5.24", "A.6.6", "A.8.30"]
+mappings:
+  soc2: ["CC9.2", "P6.4"]
+  nist-csf: ["GV.SC-05", "GV.SC-10"]
+  nist-800-53: ["SA-04", "SA-09", "SR-03", "PS-07"]
+  cis: ["15.4"]
+pahredar:
+  - feature: Clients → client page
+    provides: Engagement details and onboarding workflow where contract and DPA references for a client or supplier relationship can be recorded alongside the inventory.
+    path: /clients

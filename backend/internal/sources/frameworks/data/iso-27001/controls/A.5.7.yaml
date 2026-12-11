@@ -1,0 +1,297 @@
+id: "A.5.7"
+summary: >-
+  Collect information about threats that are relevant to your organisation,
+  analyse it, and turn it into decisions and actions. Threat intelligence
+  works at three levels: strategic (who targets companies like you and why —
+  input to risk assessment and management decisions), tactical (attacker
+  techniques and tooling — input to detection rules, hardening and awareness)
+  and operational/technical (specific indicators, exploited vulnerabilities
+  and campaigns — input to blocking, patching and hunting). For Example Co
+  the sources include CERT-In advisories, the CISA Known Exploited
+  Vulnerabilities catalogue, vendor PSIRT bulletins (Oracle, AWS, Google,
+  GitHub and the open-source projects in the SBOM), abuse.ch feeds and
+  community sharing. The control is met when there is a defined process —
+  sources, relevance filter, analysis, distribution, action and measurement —
+  not when someone simply reads the news.
+intent: >-
+  Defences built without knowing what attackers are actually doing get the
+  priorities wrong: patching by CVSS order while a lower-scored bug in the
+  KEV list is exploited, or training for phishing styles nobody uses any
+  more. Threat intelligence lets a small team spend its limited time on the
+  threats most likely to hurt it, and gives early warning so action happens
+  before exploitation rather than after.
+requirements:
+  - Defined objectives for threat intelligence — what decisions it should support (risk assessment, patch priority, detection, awareness).
+  - Identified sources at strategic, tactical and operational levels that are relevant to the organisation's industry, region, technology and suppliers.
+  - A process to collect, filter for relevance, analyse, and distribute intelligence to the people who can act, at a speed that matches its urgency.
+  - Intelligence that is relevant, insightful, contextual and actionable — not raw feeds dumped on engineers.
+  - Defined actions intelligence can trigger — risk register updates, emergency patching, blocking of indicators, new detections, awareness messages, supplier queries.
+  - Records showing intelligence received, decisions made and actions taken, and a way to measure whether the process works.
+  - Periodic review of sources and the process itself, including feedback from consumers of the intelligence.
+risks:
+  - A vulnerability actively exploited in the wild in a component you run is patched on the normal monthly cycle and exploited first.
+  - Detection rules miss current attacker techniques (e.g. AiTM phishing, OAuth consent abuse, CI/CD secret theft) because nobody tracks them.
+  - Known-bad IP addresses, domains and file hashes reach production or staff laptops when they could have been blocked.
+  - Risk assessment relies on generic threat lists and underestimates threats specific to Indian SaaS companies.
+  - Feeds overload the team with irrelevant alerts until they are ignored.
+attributes:
+  control_type: [Preventive, Detective, Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Detect, Respond]
+  capabilities: [Threat_and_vulnerability_management]
+  domains: [Defence, Resilience]
+applicability:
+  exclusion: rare
+  notes: >-
+    A.5.7 is new in the 2022 edition and auditors look at it closely. Every
+    organisation faces threats and can collect at least basic, free
+    intelligence, so excluding it is almost never defensible. Scale is the
+    flexible part: a small company can meet it with curated free sources, a
+    weekly triage and clear action rules; it does not need a commercial
+    threat-intel platform.
+  examples:
+    - "Acceptable scale: 'Threat intelligence is collected from CERT-In, CISA KEV, vendor PSIRTs and abuse.ch, triaged daily by the on-call SRE and weekly by the ISMS Manager, per ISMS-DOC-20.'"
+    - "Not acceptable: 'Excluded — we rely on our antivirus vendor to handle threats.'"
+implement:
+  small:
+    - Write a short threat intelligence procedure (ISMS-DOC-20) — objectives, sources by level, who triages, triage cadence, action rules and records.
+    - Choose free, relevant sources — CERT-In advisories and vulnerability notes, CISA KEV, vendor PSIRTs (Oracle Critical Patch Updates and OCI security alerts, AWS bulletins, Google Workspace, GitHub advisories), OSV for dependencies, abuse.ch (URLhaus, ThreatFox, Feodo Tracker), and the community groups from A.5.6.
+    - Match intelligence against your inventory automatically — SBOM and package lists against KEV/OSV, so relevance is computed rather than guessed.
+    - Define action rules, e.g. "KEV-listed or vendor-confirmed exploited in a component we run → emergency patch within 72 hours or mitigate within 24"; "indicator from a trusted feed → block at WAF/DNS within 1 day".
+    - Hold a 30-minute weekly intel triage (ISMS Manager + SRE lead) and a quarterly strategic summary for the risk review and management review.
+  growing:
+    - Run an indicator pipeline — pull abuse.ch and community feeds into a MISP instance or the SIEM, expire indicators automatically and push blocklists to OCI WAF / Network Firewall, DNS filtering and MDM.
+    - Use EPSS together with KEV and CVSS to prioritise vulnerabilities, and record the reason for each prioritisation.
+    - Map tactical intelligence to MITRE ATT&CK techniques and check detection coverage for the top techniques used against SaaS companies.
+    - Produce a short monthly threat brief for engineering and support (e.g. new phishing lures targeting Indian SaaS, recent CI/CD supply-chain attacks).
+    - Measure — time from advisory to triage, time from relevant KEV entry to patch, number of actions triggered, blocked indicator hits.
+  enterprise:
+    - Run a dedicated cyber threat intelligence function with intelligence requirements set by leadership (priority intelligence requirements).
+    - Subscribe to commercial intelligence and brand/dark-web monitoring for leaked credentials and impersonation.
+    - Use a threat intelligence platform with automated enrichment, scoring and orchestration into SOAR playbooks.
+    - Share intelligence with ISACs and partners, and run threat-led penetration testing based on current actor profiles.
+  examples:
+    - title: Intelligence levels and how each is used at Example Co
+      text: The three levels, their sources and the decision each feeds.
+      code: |
+        | Level | Question it answers | Sources | Consumer | Output / action |
+        |---|---|---|---|---|
+        | Strategic | Who targets SaaS companies in India and why? What is changing? | CERT-In annual reports, vendor threat reports, ISAC briefings, DPDP enforcement news | CEO, CTO, ISMS Manager | Quarterly threat summary → risk register (6.1), management review |
+        | Tactical | Which techniques and tools are being used? | MITRE ATT&CK updates, vendor research blogs, OWASP/null talks, incident write-ups | SRE lead, Head of Engineering, Support lead | New detection rules, hardening tasks, awareness content |
+        | Operational / technical | Which specific vulnerabilities and indicators matter now? | CISA KEV, CERT-In CIVN/advisories, vendor PSIRTs, OSV/GitHub advisories, abuse.ch URLhaus/ThreatFox/Feodo | On-call SRE, engineers | Emergency patch, WAF/DNS blocks, hunting queries |
+    - title: Match the CISA KEV catalogue against our SBOM
+      text: Daily job; any hit opens a P1 vulnerability ticket in Jira with the KEV due date.
+      code: |
+        curl -fsS https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json \
+          | jq -r '.vulnerabilities[].cveID' | sort -u > kev.txt
+        # sbom-cves.txt: CVE ids from the latest SBOM scan of ExampleCloud and the OCI VMs
+        comm -12 kev.txt <(sort -u sbom-cves.txt) > kev-hits.txt
+        [ -s kev-hits.txt ] && while read cve; do
+          jira issue create -p VULN -t Bug -s "KEV hit: $cve in ExampleCloud" -l kev,src-cisa -y Highest
+        done < kev-hits.txt
+    - title: Pull abuse.ch indicators into a blocklist
+      text: ThreatFox recent IOCs (requires a free Auth-Key) and URLhaus online URLs, de-duplicated and pushed to DNS filtering.
+      code: |
+        curl -fsS -X POST https://threatfox-api.abuse.ch/api/v1/ \
+          -H "Auth-Key: $ABUSECH_KEY" -d '{"query":"get_iocs","days":1}' \
+          | jq -r '.data[] | select(.ioc_type=="domain") | .ioc' > tf-domains.txt
+        curl -fsS https://urlhaus.abuse.ch/downloads/text_online/ \
+          | grep -v '^#' | awk -F/ '{print $3}' | cut -d: -f1 >> tf-domains.txt
+        sort -u tf-domains.txt > blocklist-$(date +%F).txt   # pushed to DNS filter; entries expire after 30 days
+    - title: From advisory to action — worked example
+      text: >-
+        Day 0 09:10 — CERT-In publishes a high-severity advisory for an nginx vulnerability with
+        exploitation reported; CISA adds it to KEV at 18:00. The intel feed posts both to #sec-intel. Day 0
+        09:40 — on-call SRE checks relevance: the OCI inventory collector shows nginx 1.24 on 4 production
+        VMs → relevant. Action rule "known exploited + internet-facing" applies: ticket VULN-412 P1, owner
+        SRE lead, due 72 h. Day 0 13:00 — temporary WAF rule blocks the exploit pattern (mitigation within 24
+        h). Day 1 16:30 — patched via Terraform/Ansible change CHG-2026-118; endpoint scanner re-scan
+        confirms version. Recorded: advisory-to-triage 30 min, advisory-to-patch 31 h 20 min.
+    - title: Measuring the process
+      text: Reported quarterly in the security metrics (ISMS-DOC-14).
+      code: |
+        | Metric | Target | Q1 2026 | Q2 2026 |
+        |---|---|---|---|
+        | Median advisory-to-triage time (operational intel) | ≤ 1 business day | 6 h | 3 h |
+        | KEV hits in our stack patched or mitigated within 72 h | 100% | 3/4 | 5/5 |
+        | Actions triggered by intel (patch, block, detection, awareness) | track | 14 | 21 |
+        | Blocked connections to feed indicators (DNS filter) | track | 37 | 52 |
+        | Irrelevant items triaged as noise | ≤ 70% | 81% | 64% (source pruned) |
+maturity:
+  - level: 0
+    name: None
+    text: No threat intelligence; the team reacts to incidents and news headlines.
+  - level: 1
+    name: Informal
+    text: Individuals read advisories and occasionally act, but there is no defined source list, triage or record.
+  - level: 2
+    name: Defined
+    text: A procedure defines objectives, sources at three levels, triage cadence and action rules; intel and actions are recorded.
+  - level: 3
+    name: Managed
+    text: Relevance is computed against the asset inventory and SBOM, indicators are pushed to controls automatically, strategic summaries feed risk assessment, and metrics are tracked.
+  - level: 4
+    name: Optimised
+    text: Intelligence requirements are set by leadership, detection coverage is mapped to current attacker techniques, the organisation shares intelligence back, and the process is tuned from metrics and consumer feedback.
+documents:
+  - slug: threat-intelligence-procedure
+    mandatory: false
+    why: Defines objectives, sources, triage, action rules, sharing and measurement — the auditor's starting point for A.5.7.
+  - slug: external-contacts-register
+    mandatory: false
+    why: Lists the advisory channels and communities the intelligence comes from and who owns each.
+  - slug: risk-register
+    mandatory: true
+    why: Shows that strategic intelligence changed risk likelihoods or added risks (input to 6.1.2 and 8.2).
+  - slug: security-metrics
+    mandatory: true
+    why: Holds the measures that show whether threat intelligence leads to timely action.
+evidence:
+  - id: ti-procedure
+    name: Approved threat intelligence procedure
+    type: document
+    good: Defines objectives, sources at strategic/tactical/operational level, relevance filter, triage roles and cadence, action rules with timings, sharing rules, records and metrics; approved and reviewed in the last year.
+    collect:
+      - Export ISMS-DOC-20 with its approval.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-DOC-20 v1.2 — approved by CTO 2026-02-02 — 14 sources, 6 action rules, weekly triage, quarterly strategic summary.
+  - id: intel-log
+    name: Threat intelligence log (items received, relevance decision, action)
+    type: record
+    good: Each relevant item is logged with date, source, level, relevance reasoning (e.g. matched inventory), decision and linked action ticket; irrelevant items are dismissed with a short reason.
+    collect:
+      - Export the intel log (Jira project ISMS, issue type "Intel") for the period.
+    frequency: weekly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | ID | Date | Source | Level | Item | Relevant? | Action |
+      |---|---|---|---|---|---|---|
+      | TI-2026-061 | 2026-05-12 | CERT-In / CISA KEV | Operational | nginx exploited vuln | Yes — 4 prod VMs | VULN-412 P1, patched 31h |
+      | TI-2026-062 | 2026-05-13 | ThreatFox | Operational | 42 phishing domains | Yes | Added to DNS blocklist |
+      | TI-2026-063 | 2026-05-14 | Vendor report | Tactical | OAuth consent phishing on Workspace | Yes | Restricted third-party app access (ISMS-236) |
+      | TI-2026-064 | 2026-05-14 | CISA KEV | Operational | Exchange Server CVE | No — not in inventory | Dismissed |
+  - id: strategic-summary
+    name: Quarterly strategic threat summary
+    type: report
+    good: A short report summarising threat trends relevant to the company, with explicit recommendations for the risk register and management review, and evidence it was considered there.
+    collect:
+      - Keep the summary and the risk review/management review minute referencing it.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Threat summary Q1 2026 — (1) AiTM phishing kits targeting Workspace admins up → R-001 likelihood kept at 4;
+      (2) CI/CD secret theft via compromised Actions → new action RTP-08b pin actions by SHA;
+      (3) DPDP enforcement starting → R-006 impact reviewed. Considered at risk review 2026-03-12.
+  - id: kev-matching
+    name: Automated KEV / advisory matching against inventory and SBOM
+    type: log
+    good: Scheduled job output showing daily comparison of KEV and advisories against the SBOM and OCI inventory, with hits turned into tickets.
+    collect:
+      - Export the job run history and a sample of outputs.
+    frequency: daily
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      2026-05-12T18:30:02Z kev-match: kev=1,412 sbom_cves=318 hits=1 → VULN-412 created
+      2026-05-13T18:30:01Z kev-match: kev=1,413 sbom_cves=301 hits=0
+  - id: action-tickets
+    name: Actions taken from intelligence
+    type: ticket
+    good: Tickets for patches, blocks, detections and awareness items carry an intel source label and show completion within the action-rule timings.
+    collect:
+      - Jira query on labels src-* for the period, with created/resolved times.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q2 2026: 21 intel-driven actions — patch 9, block 6, detection 3, awareness 2, supplier query 1; all within rule timings except 1 (VULN-398, 5 days, mitigated day 1).
+  - id: blocklist-config
+    name: Indicator blocking configuration and hits
+    type: config
+    good: Feed indicators are deployed to DNS filtering, WAF or firewall with expiry, and blocked hits are logged and reviewed.
+    collect:
+      - Export the current blocklist metadata (source, count, expiry) and the monthly hit report.
+    frequency: monthly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      DNS filter list "abusech-threatfox" — 3,912 domains, refreshed daily, 30-day expiry.
+      May 2026: 52 blocked lookups from 7 laptops; 1 investigated (SEC-2026-047, adware, cleaned).
+  - id: ti-metrics
+    name: Threat intelligence effectiveness metrics
+    type: report
+    good: Metrics for timeliness and outcome are tracked against targets and reviewed, with changes to sources or rules when targets are missed.
+    collect:
+      - Export the TI section of the quarterly metrics report.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q2 2026 — median triage 3 h (target ≤ 1 day); KEV patch ≤ 72 h 5/5; noise 64% (after pruning 2 feeds).
+audit:
+  questions:
+    - What do you want threat intelligence to tell you? Which decisions does it support?
+    - Which sources do you use at strategic, tactical and operational level, and why those?
+    - How do you decide whether an advisory is relevant to you? Show me how you check it against your systems.
+    - Walk me through the last known-exploited vulnerability that affected your stack, from advisory to fix.
+    - How did threat intelligence influence your last risk assessment?
+    - What happens to indicators of compromise you receive?
+    - How do you know the process works? What do you measure?
+    - When did you last add or remove a source, and why?
+  inspect:
+    - The threat intelligence procedure and source list.
+    - The intel log with relevance decisions and linked actions.
+    - Quarterly strategic summaries and the risk review where they were used.
+    - KEV/advisory matching output and resulting tickets.
+    - Blocklist configuration and metrics.
+  sampling: >-
+    Choose 3–5 high-profile advisories or KEV entries from the audit period; check whether each was
+    received, assessed for relevance and, if relevant, acted on within the procedure's timings. Sample
+    one quarter's strategic summary and trace it into the risk register.
+  nonconformities:
+    major:
+      - No threat intelligence activity at all, or an actively exploited vulnerability in an in-scope internet-facing system went unaddressed despite public advisories.
+    minor:
+      - Intelligence is collected but there is no record of relevance assessment or resulting action.
+      - Strategic intelligence never reaches risk assessment or management review.
+      - Action timings defined but not met without escalation.
+  tips:
+    - Auditors ask "what changed because of threat intelligence?" — have three concrete examples ready with tickets.
+    - Automated matching against your SBOM and inventory is the strongest relevance evidence you can show.
+    - Record dismissed items too; it proves triage happens.
+pitfalls:
+  - Subscribing to dozens of feeds without a relevance filter, then ignoring them all.
+  - Treating threat intelligence as only IOCs and forgetting the strategic level that feeds risk assessment.
+  - Prioritising by CVSS alone while ignoring exploitation status (KEV, EPSS).
+  - Blocking indicators forever without expiry, until the blocklist breaks legitimate traffic.
+  - No measurement, so nobody can show the process is worth the time.
+related: ["6.1", "8.2", "A.5.6", "A.5.24", "A.5.25", "A.6.3", "A.8.7", "A.8.8", "A.8.16", "A.8.23"]
+mappings:
+  soc2: ["CC3.2", "CC7.1"]
+  nist-csf: ["ID.RA-02", "ID.RA-03", "DE.AE-07"]
+  nist-800-53: ["PM-16", "RA-03", "SI-05"]
+  cis: ["7.1", "7.2"]
+pahredar:
+  - feature: Threat intelligence (IOCs)
+    provides: Collected indicators of compromise with source and freshness, ready to feed blocklists and hunting.
+    path: /threats
+  - feature: CVE explorer
+    provides: CVE details with CISA KEV status and EPSS scores to prioritise operational intelligence.
+    path: /cves
+  - feature: News & advisories
+    provides: CERT-In and vendor advisories and security news in one place for daily triage and strategic summaries.
+    path: /advisories
+  - feature: SBOM scanner
+    provides: OSV-checked dependencies per application/VM — the inventory that advisories and KEV entries are matched against.
+    path: /sbom
+  - feature: OCI inventory collector
+    provides: 24-hour refresh of VM packages, kernel and open ports so relevance of an advisory can be checked against what is really running.
+    path: /sync?section=inventory
+  - feature: Data sync
+    provides: Shows whether intelligence sources are fresh or failing, so a silent feed outage is noticed.
+    path: /sync

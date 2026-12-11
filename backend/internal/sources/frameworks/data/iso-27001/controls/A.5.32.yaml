@@ -1,0 +1,282 @@
+id: "A.5.32"
+summary: >-
+  Respect other people's intellectual property and protect your own. In practice for a software
+  company this covers three things. First, commercial software and SaaS — buy legitimately, stay
+  within the licence terms (seats, named users, cores, environments) and be able to prove it.
+  Second, open-source components in your own product — know which licences you ship, follow
+  their conditions (attribution, notices, source-offer) and avoid licences that conflict with
+  how you distribute or operate the product, especially strong copyleft such as GPL in shipped
+  code and AGPL in anything offered over a network. Third, ownership of what staff and
+  contractors create — employment contracts and contractor agreements must assign IP to the
+  company, and confidential material received from customers or partners (their code, designs,
+  data) must be used only as the contract allows. Proprietary information such as source code,
+  architecture and pricing is protected as a trade secret through access control and
+  confidentiality terms.
+intent: >-
+  Licence violations cost money (true-up bills from vendor audits, litigation), can force a
+  company to publish its own source code or rewrite a feature at short notice, and can block an
+  acquisition or a large customer deal during due diligence. Unclear IP ownership — a contractor
+  who never signed an assignment — can mean the company does not legally own part of its own
+  product. The control makes licence and IP obligations visible and checked before they become
+  expensive.
+requirements:
+  - A policy or standard stating how software is acquired (approved sources only), how licences are recorded, which open-source licences are allowed, restricted or forbidden, and the rules for using third-party content (images, fonts, documents, datasets).
+  - A licence inventory for commercial software and SaaS (product, licence type, quantity, renewal, owner) that can be reconciled with actual use.
+  - Open-source licence identification for every component shipped or run in the product, normally via an SBOM with licence data, and a review/approval step for restricted licences.
+  - Employment contracts and contractor agreements that assign IP created in the course of work to the company and include confidentiality, plus records showing everyone signed.
+  - Controls preventing installation of unlicensed or unapproved software on company devices.
+  - Handling of third-party proprietary material (customer code, partner documents, licensed datasets) according to contract terms, and protection of the company's own trade secrets.
+risks:
+  - An AGPL-licensed library is embedded in the ExampleCloud backend, creating an obligation to offer source code to network users that the company never intended.
+  - A GPL component is shipped inside an on-premises agent distributed to customers without complying with source-offer terms.
+  - A contractor writes a core module under a contract with no IP assignment clause, leaving ownership disputed during funding due diligence.
+  - Staff install cracked or personal-licence software (design tools, IDE plugins) on company laptops, leading to vendor audit penalties and malware risk.
+  - Seats in SaaS tools exceed the purchased quantity after growth, triggering a true-up at list price.
+  - Customer-supplied source code or data used to train internal tools or demos in breach of contract.
+  - Departing employees take source code or customer lists, and without clear confidentiality terms the company cannot enforce its rights.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Legal_and_compliance]
+  domains: [Governance_and_Ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation uses software and creates or receives material protected by copyright, so
+    this control is effectively always applicable. Software companies carry the heaviest load
+    because open-source licences in their own product create obligations. Depth scales: a pure
+    SaaS company that distributes nothing has lower GPL exposure but must watch AGPL and
+    licences with network-use clauses; a company distributing agents, SDKs or on-premise builds
+    needs a full licence compliance process for distributed artefacts.
+  examples:
+    - "Acceptable: approved software list and SaaS licence register, an open-source licence policy enforced by a CI licence check on SBOMs, and signed IP assignment in every employment and contractor agreement."
+    - "Not acceptable: 'Not applicable — we only use open source', which ignores that open-source licences carry legal conditions and that staff and contractors create IP."
+implement:
+  small:
+    - Write a one-page software and IP standard — approved acquisition channels, open-source licence categories (allowed / review / forbidden), rules for fonts, images and datasets, and the IP assignment expectation.
+    - Create a SaaS and software licence register from finance records (every paid tool, quantity, renewal date, owner) and reconcile seat counts against Google Workspace SSO users each quarter.
+    - Generate an SBOM for each application with licence fields and review it once against the allowed list; fix or document any GPL/AGPL/SSPL component.
+    - Check that every employee and contractor agreement contains IP assignment and confidentiality; get missing ones signed now.
+    - Block local admin rights on MDM laptops so staff cannot install unapproved software; publish the approved software list.
+  growing:
+    - Add an automated licence gate in GitHub Actions that fails a pull request introducing a forbidden licence and flags review-category licences to the Head of Engineering.
+    - Produce third-party notices (attribution file) automatically for each release.
+    - Use SaaS management or SSO logs to find unused seats and unapproved SaaS sign-ups monthly.
+    - Run an annual IP and licence review with the CTO and counsel — new licence changes upstream (e.g. projects relicensing from Apache to BSL/SSPL), contractor agreements, trade-mark registrations.
+    - Include IP and licence questions in acquisition and customer due-diligence packs so answers are ready.
+  enterprise:
+    - Run an open-source programme office (OSPO) with policy, contribution rules, licence scanning across all repositories and approval workflow for outbound contributions.
+    - Use software asset management (SAM) tooling for desktop and server licences with vendor audit readiness and effective licence position reporting.
+    - Register and monitor patents and trade marks; run trade-secret programmes with classification and exit procedures for key engineers.
+  examples:
+    - title: Open-source licence policy (categories)
+      text: Category decides the action. Licences are identified by SPDX ID from the SBOM.
+      code: |
+        | Category  | SPDX examples                                          | Rule for ExampleCloud (SaaS)          | Rule for distributed agent/SDK |
+        |-----------|--------------------------------------------------------|---------------------------------------|--------------------------------|
+        | Allowed   | MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, 0BSD | Use; keep notices                      | Use; include NOTICE + licence text |
+        | Review    | MPL-2.0, LGPL-2.1, LGPL-3.0, EPL-2.0, CC-BY-4.0         | Allowed after Head of Eng review       | Review dynamic linking / file-level copyleft |
+        | Forbidden | AGPL-3.0, SSPL-1.0, BUSL-1.1 (prod use limits), CC-BY-NC | Not without CTO + counsel approval    | GPL-2.0/GPL-3.0 also forbidden in shipped code |
+        | Unknown   | NOASSERTION, missing                                    | Treat as forbidden until identified    | Same |
+    - title: Generate an SBOM with licences and gate on forbidden licences in CI
+      text: Syft writes a CycloneDX SBOM including licence data; a short jq check fails the build on forbidden SPDX IDs.
+      code: |
+        # .github/workflows/licence-check.yml (step)
+        - name: SBOM and licence gate
+          run: |
+            syft dir:. -o cyclonedx-json=sbom.cdx.json
+            jq -r '.components[] | [.name, .version, ((.licenses // [])|map(.license.id // .license.name // .expression)|join("|"))] | @tsv' sbom.cdx.json > licences.tsv
+            if grep -E -w 'AGPL-3.0(-only|-or-later)?|SSPL-1.0|GPL-3.0(-only|-or-later)?|BUSL-1.1' licences.tsv; then
+              echo "::error::Forbidden licence found — see licences.tsv; request exception via ISMS ticket"; exit 1
+            fi
+    - title: Reconcile SaaS seats against active users
+      text: Compare purchased seats with active Google Workspace users who have the app assigned; remove leavers and unused seats.
+      code: |
+        gam print users query "isSuspended=False" fields primaryemail,lastlogintime > active.csv
+        # GitHub seats in use vs purchased
+        gh api orgs/example-co --jq '{seats: .plan.seats, filled: .plan.filled_seats}'
+        # Jira/Confluence: Atlassian admin -> Products -> user count export
+    - title: IP assignment wording (own words, for counsel to adapt)
+      text: A clause for contractor agreements; employment contracts carry the equivalent.
+      code: |
+        All work product, code, documentation, designs and inventions created by the Contractor in
+        performing this Agreement are assigned to Example Co Pvt Ltd on creation, worldwide and for
+        the full term of the rights. The Contractor waives moral rights to the extent permitted by
+        law, will sign any further documents reasonably needed to record the assignment, and will
+        not include third-party or open-source material except as approved in writing.
+maturity:
+  - level: 0
+    name: None
+    text: No licence records, no knowledge of open-source licences in the product, contracts without IP clauses.
+  - level: 1
+    name: Informal
+    text: Paid tools are known through finance, engineers avoid GPL by habit, and most contracts have IP terms, but nothing is checked.
+  - level: 2
+    name: Defined
+    text: A software/IP standard, licence register and open-source licence policy exist; SBOMs with licence data are produced; all staff and contractors have signed IP assignment.
+  - level: 3
+    name: Managed
+    text: CI enforces the licence policy, seats are reconciled quarterly, third-party notices are generated per release and exceptions are approved and tracked.
+  - level: 4
+    name: Optimised
+    text: Licence and IP posture is reported continuously, due-diligence packs are produced on demand, and upstream relicensing events are detected and acted on automatically.
+documents:
+  - slug: legal-register
+    mandatory: false
+    why: Copyright, licence and contractual IP obligations are recorded there with owner and how they are met.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: Sets the staff-facing rules on installing software, using personal licences and handling third-party material.
+  - slug: asset-inventory
+    mandatory: false
+    why: Software and SaaS licences are assets; the inventory links them to owners and is reconciled against the licence register.
+  - slug: supplier-register
+    mandatory: false
+    why: Commercial software and SaaS suppliers and their licence terms are tracked with the supplier records.
+evidence:
+  - id: licence-register
+    name: Software and SaaS licence register
+    type: record
+    good: Lists every paid product with licence model, quantity purchased, quantity in use, renewal date and owner; reconciled within the last quarter with no unexplained overuse.
+    collect:
+      - Export the register and the last reconciliation note.
+      - Compare 3 products against admin console seat counts.
+    frequency: quarterly
+    owner: Finance head
+    retention: Life of licence plus 3 years
+    sample: |
+      | Product | Model | Bought | In use | Renewal | Owner | Reconciled |
+      |---|---|---|---|---|---|---|
+      | Google Workspace Business Plus | per user | 50 | 46 | 2027-03 | ISMS Mgr | 2026-10-02 |
+      | GitHub Team | per seat | 35 | 31 | 2027-01 | Head of Eng | 2026-10-02 |
+      | Jira + Confluence Standard | per user | 50 | 44 | 2026-12 | ISMS Mgr | 2026-10-02 |
+      | PagerDuty Business | per user | 10 | 9 | 2027-05 | SRE lead | 2026-10-02 |
+  - id: oss-licence-report
+    name: Open-source licence report from SBOMs
+    type: report
+    good: For each application, a dated licence breakdown from the SBOM showing all components have an identified licence, forbidden licences are absent or covered by an approved exception, and review-category items were reviewed.
+    collect:
+      - Export the licence summary for each production application from the latest release build.
+    commands:
+      - title: Licence summary from a CycloneDX SBOM
+        text: Counts components by licence for the evidence file.
+        code: |
+          jq -r '.components[] | ((.licenses // [])|map(.license.id // .license.name // .expression)|join("|")) // "NONE"' sbom.cdx.json \
+            | sort | uniq -c | sort -rn
+    frequency: per-event
+    owner: Head of Engineering
+    retention: 3 years per release
+    sample: |
+      examplecloud-api v4.12.0 (2026-11-20) — 412 components
+        241 MIT   88 Apache-2.0   37 BSD-3-Clause   19 ISC   12 BSD-2-Clause
+          9 MPL-2.0 (reviewed ISMS-497)   4 LGPL-2.1 (dynamic link, reviewed)   2 NONE -> ISMS-541 open
+          0 AGPL / GPL / SSPL
+  - id: licence-exceptions
+    name: Licence exception approvals
+    type: ticket
+    good: Each use of a review or forbidden category licence has a ticket with the use case, legal reasoning, approver (CTO, counsel for forbidden) and an expiry or re-review date.
+    collect:
+      - Export tickets labelled licence-exception.
+    frequency: per-event
+    owner: CTO
+    retention: Life of component use plus 3 years
+    sample: |
+      ISMS-497  MPL-2.0 'hashicorp/go-version' — unmodified, file-level copyleft only; approved Head of Eng 2026-08-04
+      ISMS-503  GPL-2.0 tool 'pv' in internal runbook container — not distributed, internal use; approved CTO 2026-08-20
+  - id: ip-assignment
+    name: Signed IP assignment and confidentiality agreements
+    type: record
+    good: Every current employee and contractor has a signed agreement containing IP assignment and confidentiality; reconciliation of the HR list against signed agreements shows no gaps.
+    collect:
+      - HR report of all staff and contractors with agreement signature date and template version.
+      - Sample 5 signed agreements including at least 2 contractors.
+    frequency: quarterly
+    owner: HR manager
+    retention: Employment or engagement end plus 8 years
+    sample: |
+      | Person ID | Type | Agreement | IP clause | Signed |
+      |---|---|---|---|---|
+      | E-031 | Employee | Employment v2024.2 | §11 | 2025-06-02 |
+      | C-007 | Contractor (frontend) | Contractor v2025.1 | §6 | 2026-01-15 |
+      | C-009 | Contractor (data) | Contractor v2025.1 | §6 | 2026-07-01 |
+      Gaps: 0 of 52
+  - id: install-controls
+    name: Software installation restrictions on endpoints
+    type: config
+    good: MDM policy removes local admin rights, restricts installation to the managed app catalogue, and reports installed software; the latest report shows no unapproved or unlicensed software.
+    collect:
+      - Export the MDM configuration profile and the installed-software report.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      MDM profile "Std-Laptop-2026": standard user, app catalogue only, Gatekeeper/SmartScreen enforced
+      Installed-software scan 2026-10-05: 47 devices, 2 findings (personal Adobe licence on LT-033,
+      unapproved VPN client on LT-041) -> removed, ISMS-509
+  - id: notices-file
+    name: Third-party notices shipped with distributed artefacts
+    type: document
+    good: Each distributed artefact (agent, SDK, mobile app) includes licence texts and attributions generated from the SBOM for that release.
+    collect:
+      - Download the latest agent release and confirm THIRD_PARTY_NOTICES is present and complete.
+    frequency: per-event
+    owner: Head of Engineering
+    retention: Per release, life of product
+    sample: |
+      examplecloud-agent-2.8.1/THIRD_PARTY_NOTICES.txt — 63 components, generated 2026-11-02 from sbom.cdx.json
+      Includes Apache-2.0 NOTICE files for 11 components.
+audit:
+  questions:
+    - How do you make sure software used in the company is properly licensed? Show me the licence register and the last reconciliation.
+    - Which open-source licences do you allow in your product, and how is that enforced?
+    - Do you distribute any software to customers (agents, SDKs, apps)? How do you meet attribution and source-offer obligations?
+    - Is there any AGPL, GPL or SSPL code in production? How would you know?
+    - Who owns the code written by contractors? Show me the IP clause in a contractor agreement.
+    - Can staff install software on their laptops? How do you detect unapproved software?
+    - How do you protect customer-provided code or data from being used beyond what the contract allows?
+    - What happens when an upstream project changes its licence?
+  inspect:
+    - Software/IP standard and open-source licence policy.
+    - Licence register and reconciliation evidence.
+    - SBOM licence reports and CI licence gate configuration.
+    - Licence exception tickets.
+    - Sample employee and contractor agreements.
+    - MDM installation restrictions and software inventory.
+  sampling: >-
+    Typically 3–5 commercial products are traced from purchase records to seat counts, one or two
+    applications' SBOM licence reports are reviewed (with the auditor picking a component to check),
+    and 3–5 staff agreements are sampled with emphasis on contractors and recent joiners.
+  nonconformities:
+    major:
+      - No process for software licensing or open-source licence compliance in a company whose product is software, with evidence of unlicensed or non-compliant use.
+      - Contractors developing core product code with no IP assignment, systemically.
+    minor:
+      - Licence register incomplete or not reconciled; seats over-used.
+      - Open-source policy exists but is not enforced or SBOMs lack licence data.
+      - Individual missing IP assignment or confidentiality agreement.
+      - Unapproved software found on endpoints without follow-up.
+  tips:
+    - Auditors increasingly ask for SBOMs; having licence data in the same SBOM used for vulnerability scanning answers two controls at once.
+    - Be ready to explain the AGPL position specifically — it is the licence most relevant to SaaS.
+    - Contractor agreements are the most common gap; check them before the audit.
+pitfalls:
+  - Assuming "open source" means "no obligations".
+  - Licence scanning only the top-level dependencies and missing transitive ones.
+  - Forgetting container base images and OS packages, which also carry licences.
+  - Not re-checking when upstream projects relicense to source-available terms.
+  - Letting contractors work under purchase orders without a proper agreement.
+  - Using fonts, icons or stock images from the web in the product or marketing without licence.
+related: ["A.5.9", "A.5.10", "A.5.19", "A.5.20", "A.5.31", "A.6.2", "A.6.6", "A.8.19", "A.8.25", "A.8.28", "A.8.30"]
+mappings:
+  nist-800-53: ["CM-10", "CM-11"]
+  cis: ["2.1", "2.2", "2.3", "16.4"]
+  nist-csf: ["ID.AM-02"]
+  soc2: ["CC6.8"]
+pahredar:
+  - feature: SBOM scanner
+    provides: A per-application and per-VM list of dependencies with versions, which is the component inventory that licence review starts from; pair it with a licence-aware SBOM generator in CI for SPDX licence IDs.
+    path: /sbom
+  - feature: OCI inventory collector
+    provides: OS package inventory (OS SBOM) for each VM, so licensed or restricted packages installed on servers are visible.
+    path: /sync?section=inventory

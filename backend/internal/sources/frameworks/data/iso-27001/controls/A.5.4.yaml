@@ -1,0 +1,261 @@
+id: "A.5.4"
+summary: >-
+  Managers at every level — not only top management — must require the
+  people who work for them to follow the information security policy, the
+  topic-specific policies and the procedures that apply to their work. In
+  practice that means managers brief new team members on security before
+  they get access, make policy compliance part of how work is planned and
+  reviewed, model the behaviour themselves, give people the time and tools
+  to comply, act when rules are broken, and support people who report
+  incidents or weaknesses. The control is about line management making
+  security part of normal management, so the ISMS is not left to one
+  security person chasing everyone.
+intent: >-
+  Employees follow what their manager pays attention to. If a team lead
+  tolerates shared passwords, skips access reviews to hit a deadline or
+  ignores phishing training, the policy is dead in that team no matter what
+  the CEO signed. A.5.4 makes managers accountable for compliance in their
+  area and gives the ISMS a way to check that they are doing it.
+requirements:
+  - Managers understand their own security responsibilities and those of their team, and those responsibilities are written down (role descriptions, manager handbook or RACI).
+  - New starters receive a security briefing from or arranged by their manager before or at the point they get access to information and systems.
+  - Managers make sure their staff have acknowledged the relevant policies and completed required awareness training, and follow up on gaps.
+  - Managers give staff the resources and time to comply (e.g. sprint capacity for vulnerability fixes, time for training).
+  - Managers support and protect people who report incidents, weaknesses or policy breaches, and escalate breaches through the disciplinary process where needed.
+  - Security behaviour is part of performance and objective setting for staff with security-relevant roles.
+  - Management commitment is visible — managers follow the rules themselves and are measured on their team's compliance.
+risks:
+  - Teams under delivery pressure routinely skip security steps with their manager's tacit approval.
+  - New joiners get access on day one without knowing the rules for customer data, AI tools or reporting incidents.
+  - Policy breaches go unaddressed, so staff learn that rules are optional.
+  - People hide mistakes (a misdirected export, a clicked phishing link) because they fear blame, delaying response.
+  - Training and acknowledgement completion stays low in some teams with nobody accountable.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify]
+  capabilities: [Governance, Human_resource_security]
+  domains: [Governance_and_Ecosystem]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation with people who report to others needs managers to
+    enforce security; A.5.4 is applicable in practice everywhere. In a very
+    flat company the "managers" may be the founders and two leads — the
+    control still applies to them. The flexibility is in the mechanism: a
+    small company can use a manager checklist and a monthly compliance
+    report rather than a formal manager training programme.
+  examples:
+    - "Acceptable implementation for a flat 15-person startup: 'The two founders act as managers for all staff; they run the onboarding security briefing and review the monthly training and acknowledgement report.'"
+    - "Not acceptable: 'Not applicable — security compliance is the ISMS Manager's responsibility.'"
+implement:
+  small:
+    - Write a one-page "manager's security responsibilities" section (in the roles document or manager handbook) — brief joiners, check acknowledgements and training, support reporters, act on breaches, request access removal for leavers.
+    - Create an onboarding security briefing checklist the manager completes with each new starter in week one (policies, MFA, laptop rules, customer data handling, AI tool rules, how to report an incident), and store the completed checklist in the HR record.
+    - Send managers a monthly report showing which of their people have outstanding policy acknowledgements, training or phishing simulation follow-ups.
+    - Add a security behaviour line to performance reviews for engineering, SRE and support staff.
+    - Brief all managers once a year (45 minutes) on their duties, the disciplinary process for security breaches and the no-blame reporting rule.
+  growing:
+    - Track the manager briefing checklist as a step in the HRIS onboarding workflow; access to production or customer data is blocked until the step is complete.
+    - Include team-level security metrics (training completion, overdue vulnerabilities, access review completion) in managers' monthly dashboards and quarterly objectives.
+    - Make reserved capacity for security work explicit in sprint planning (e.g. 10–15% of engineering time for vulnerability and hardening tickets).
+    - Run short scenario sessions for managers (e.g. "your engineer admits to emailing a customer export to their personal Gmail — what do you do?").
+    - Record and trend disciplinary cases linked to security breaches with HR.
+  enterprise:
+    - Run formal manager security training as part of leadership development, with attestation and refresher cycles.
+    - Hold managers accountable through balanced scorecard metrics for security compliance in their units, reviewed by senior leadership.
+    - Use culture surveys and anonymous reporting channels to measure whether staff feel safe reporting and whether managers enforce policy.
+    - Integrate compliance attestation campaigns where managers certify quarterly that their team understands and follows applicable policies.
+  examples:
+    - title: Onboarding security briefing checklist (manager-led, week 1)
+      text: Completed by the line manager with the new starter; signed copy stored by HR. Access to production and customer data is granted only after it is complete.
+      code: |
+        | # | Topic | Done | Notes |
+        |---|---|---|---|
+        | 1 | Information Security Policy and Acceptable Use Policy read and acknowledged | ☐ | link in onboarding email |
+        | 2 | Google Workspace 2-Step Verification enrolled (security key for admins) | ☐ | |
+        | 3 | Laptop enrolled in MDM, disk encryption on, screen lock 5 min | ☐ | MDM compliance screen |
+        | 4 | Classification and handling — what is Confidential, where customer data may live | ☐ | |
+        | 5 | AI tools — approved list; never paste customer data or secrets into unapproved tools | ☐ | |
+        | 6 | Code and secrets — no secrets in Git, use the secrets manager; PR reviews required | ☐ | engineers only |
+        | 7 | How to report: Slack #security, security@example.co, PagerDuty for urgent; no blame for honest reports | ☐ | |
+        | 8 | Phishing — how to spot and report (Report button in Gmail) | ☐ | |
+        | 9 | Role-specific procedures (on-call, support data access, finance approvals) | ☐ | |
+        Manager: __________  New starter: __________  Date: __________
+    - title: Monthly manager compliance report
+      text: Generated from the HR acknowledgement list, LMS and Jira; sent to each manager on the first working day of the month.
+      code: |
+        Team: Support (Support lead) — 2026-06-01
+        | Person | Policy ack (v3.0) | Annual training | Phishing sim (May) | Overdue tickets |
+        |---|---|---|---|---|
+        | Support agent 1 | ✓ | ✓ | Reported | 0 |
+        | Support agent 2 | ✓ | Due 2026-06-15 | Clicked → refresher assigned | 0 |
+        | Support agent 3 (joined 2026-05-20) | ✓ | In progress | n/a | 0 |
+        Action for manager: confirm agent 2 completes refresher by 2026-06-15.
+    - title: Sample wording for performance objectives
+      text: >-
+        Head of Engineering objective FY2026-27 — "Keep critical and high vulnerabilities in
+        ExampleCloud within SLA (critical 7 days, high 30 days) for ≥ 95% of findings each quarter;
+        100% of engineers complete secure coding training by Q2; reserve 15% sprint capacity for
+        security and reliability work."
+    - title: Manager response when a breach is reported
+      text: >-
+        A developer tells their manager they pasted a stack trace with a customer email address into
+        an unapproved AI chatbot. The manager thanks them, logs the event in Slack #security within
+        the hour, keeps the developer involved in the assessment, and only involves HR if the
+        behaviour was deliberate or repeated after coaching. The ISMS Manager records it as a
+        security event; the AUP section on AI tools is reinforced at the next team meeting.
+maturity:
+  - level: 0
+    name: None
+    text: Managers see security as somebody else's job; no onboarding briefing, no follow-up of breaches.
+  - level: 1
+    name: Informal
+    text: Some managers brief new starters and chase training, others do not; nothing is recorded.
+  - level: 2
+    name: Defined
+    text: Manager security duties are documented; an onboarding briefing checklist exists; managers receive compliance reports for their teams.
+  - level: 3
+    name: Managed
+    text: Briefings are recorded for every joiner before access, team compliance metrics are reviewed monthly, security is in performance objectives and breaches are handled consistently with HR.
+  - level: 4
+    name: Optimised
+    text: Managers are measured on team security outcomes, culture surveys show staff feel safe to report, and compliance gaps are rare and quickly closed.
+documents:
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Describes managers' security responsibilities and the authority they have to enforce policy in their area.
+  - slug: information-security-policy
+    mandatory: true
+    why: The policy that managers must require their staff to follow, including the duty to report and the consequences of breaches.
+  - slug: awareness-programme
+    mandatory: false
+    why: Defines the onboarding briefing and training that managers must make sure their people complete.
+  - slug: competence-records
+    mandatory: true
+    why: Records completion of briefings and training per person, which managers use to follow up gaps.
+evidence:
+  - id: manager-duties
+    name: Documented manager security responsibilities
+    type: document
+    good: A written description of what managers must do (brief, check, support, enforce, request leaver access removal), approved and communicated to all managers.
+    collect:
+      - Export the manager section of ISMS-DOC-04 or the manager handbook.
+      - Keep the record of the annual manager briefing (attendance list).
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      ISMS-DOC-04 §4.9 "All people managers" — 6 duties; manager briefing 2026-02-12, attended by
+      CTO, Head of Engineering, SRE lead, HR manager, Support lead, Finance head (6/6).
+  - id: onboarding-briefings
+    name: Completed onboarding security briefing checklists
+    type: record
+    good: A signed or system-recorded checklist for each new starter, completed by the manager on or before the date production or customer-data access was granted.
+    collect:
+      - Pull new starters for the period from HR.
+      - For each, retrieve the checklist and compare its date with the first access grant in the IdP/IAM logs.
+    frequency: per-event
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      | Joiner | Start | Briefing done | Prod / customer-data access granted |
+      |---|---|---|---|
+      | Backend engineer (E-147) | 2026-04-06 | 2026-04-06 (Head of Eng) | 2026-04-08 |
+      | Support agent (E-149) | 2026-05-20 | 2026-05-21 (Support lead) | 2026-05-22 |
+  - id: compliance-reports
+    name: Monthly team compliance reports sent to managers
+    type: report
+    good: Reports show acknowledgement, training and simulation status per person and team, are sent monthly, and gaps reduce over time with recorded manager follow-up.
+    collect:
+      - Keep the monthly report emails or dashboard snapshots.
+      - Keep evidence of follow-up for overdue items (manager reply, ticket).
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      June 2026 summary — Policy ack 46/47 (98%), annual training 44/47 (94%), phishing click rate 4%.
+      Overdue: Support (1), Engineering (2) — managers confirmed completion dates.
+  - id: performance-objectives
+    name: Security objectives in performance reviews
+    type: record
+    good: Performance objectives for security-relevant roles include specific security outcomes, and reviews record whether they were met.
+    collect:
+      - Request anonymised objective excerpts for 3–5 role holders from HR.
+    frequency: annual
+    owner: HR manager
+    retention: Duration of employment plus 3 years
+    sample: |
+      SRE lead FY2025-26 review — "Quarterly restore tests completed 4/4; OCI IAM review completed 4/4 —
+      objective met."
+  - id: breach-handling
+    name: Records of policy breaches handled by managers
+    type: record
+    good: Breaches reported or discovered are logged, managers' actions are recorded, outcomes are proportionate and consistent, and reporters were not penalised for honest reports.
+    collect:
+      - Export security events with the "policy breach" category from the incident register.
+      - Cross-check with HR disciplinary records (counts only, anonymised).
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Event | Breach | Manager action | Outcome |
+      |---|---|---|---|
+      | SEC-2026-031 | Customer email in unapproved AI tool (self-reported) | Coached, AUP refresher | Closed — no disciplinary |
+      | SEC-2026-044 | Shared staging credentials in Slack (second time) | Escalated to HR | Written warning |
+  - id: staff-interviews
+    name: Interviews with staff on manager enforcement
+    type: interview
+    good: Staff sampled can describe the onboarding briefing, know the rules that apply to them, and confirm their manager follows up on training and security issues.
+    collect:
+      - Auditor or internal auditor interviews 3–6 staff from different teams.
+    frequency: annual
+    owner: Internal auditor
+    retention: 3 years (audit working papers)
+    sample: |
+      Internal audit IA-2026-02 note: "3 of 3 support agents described the briefing and the
+      #security reporting channel; 1 of 2 engineers unsure of the AI tool rule → OFI-07."
+audit:
+  questions:
+    - What are you, as a manager, responsible for in terms of information security?
+    - How did your newest team member learn about the security rules? Show me the record.
+    - How do you know your team has completed training and acknowledged the policies?
+    - What did you do the last time someone in your team broke a security rule?
+    - How do you make time for security work against delivery deadlines?
+    - If someone in your team made a mistake that exposed data, would they tell you? Why?
+    - How are managers themselves held to account for their team's compliance?
+  inspect:
+    - Manager responsibilities in the roles document or handbook.
+    - Onboarding briefing checklists versus first access dates.
+    - Monthly compliance reports and follow-ups.
+    - Performance objectives and disciplinary/breach records (anonymised).
+  sampling: >-
+    Interview 2–4 managers and 3–6 staff across engineering, support and business teams; trace
+    3–5 recent joiners from start date to briefing to access grant; review 2–3 months of compliance
+    reports.
+  nonconformities:
+    major:
+      - Managers are unaware of any security responsibilities and staff widely ignore policies with management knowledge.
+      - Joiners routinely receive production or customer-data access with no briefing and no policy acknowledgement.
+    minor:
+      - Briefing checklists missing for some joiners.
+      - Compliance gaps visible in reports but no follow-up by the manager.
+      - Security not reflected in objectives of key roles.
+  tips:
+    - The interview with a team lead is the real test — prepare managers with the one-page duties list, not a script.
+    - Compare briefing dates with first-access timestamps; auditors do this.
+pitfalls:
+  - Treating the onboarding briefing as an HR slide deck nobody discusses with the joiner's actual manager.
+  - Sending compliance reports to the ISMS Manager only, so managers never see their team's gaps.
+  - Punishing honest reporters, which kills incident reporting.
+  - Managers exempting themselves (shared admin accounts, skipping training).
+related: ["5.1", "7.3", "A.5.1", "A.5.2", "A.6.1", "A.6.2", "A.6.3", "A.6.4", "A.6.8"]
+mappings:
+  soc2: ["CC1.1", "CC1.4", "CC1.5", "CC2.2"]
+  nist-csf: ["GV.RR-01", "GV.RR-04", "PR.AT-01"]
+  nist-800-53: ["PS-06", "PS-08", "PM-13"]
+  cis: ["14.1"]
+pahredar:
+  - feature: Standards library
+    provides: Sample roles, awareness programme and competence record templates that include the manager duties and onboarding briefing.
+    path: /compliance

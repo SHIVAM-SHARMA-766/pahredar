@@ -1,0 +1,285 @@
+id: "A.5.27"
+summary: >-
+  Use what incidents teach you. After an incident, hold a blameless
+  post-incident review that establishes what happened, why it happened (the
+  root cause and contributing factors, not just the trigger), what worked
+  and what did not in detection and response, and what will change. Turn
+  every lesson into a tracked action with an owner and due date, feed new or
+  changed risks into the risk register, update playbooks, controls and
+  training, and look across incidents over time for trends — recurring
+  causes, slow detection, the same team or system appearing again — so that
+  the organisation reduces the likelihood and impact of future incidents
+  instead of fixing the same thing twice.
+intent: >-
+  An incident is an expensive, unplanned test of your controls. If nothing
+  changes afterwards, you paid the price and threw away the result. Learning
+  systematically from incidents — and from near misses and exercises — is
+  one of the strongest drivers of real security improvement and one of the
+  clearest signs to an auditor that the ISMS is alive.
+requirements:
+  - A post-incident review is held for every incident above a defined severity (and for selected lower-severity incidents and near misses) within a set time after closure.
+  - Reviews are blameless and fact-based, involve the people who responded, and record the timeline, root cause and contributing factors, what went well and what did not.
+  - Lessons are converted into specific actions with owners, due dates and tracking to completion, and their effectiveness is checked.
+  - Knowledge gained updates the risk assessment, incident playbooks, controls, awareness and training content.
+  - Incident data (types, causes, severities, detection and response times, costs where known) is analysed periodically for trends and reported to management.
+  - Lessons are shared with people who need them (engineering, support, all staff) without exposing confidential details unnecessarily.
+risks:
+  - The same root cause produces repeat incidents because the review stopped at "human error".
+  - Actions from reviews are agreed in the meeting and never done, and nobody notices until the next incident.
+  - Blame culture makes staff hide mistakes and near misses, so the organisation learns about problems only when they become serious.
+  - Risks in the register stay rated as before even though an incident proved the likelihood is higher.
+  - Management never sees incident trends, so investment goes elsewhere while the same weakness recurs.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Information_security_event_management]
+  domains: [Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    Learning from incidents applies to every organisation that has incidents,
+    which is all of them. In a quiet year the evidence comes from near
+    misses, tabletop exercises and incidents at suppliers or peers — "we had
+    no incidents so there is nothing to learn" is not accepted. Formality
+    scales with severity — a SEV-4 may get a three-line lesson in the ticket,
+    a SEV-1 a full written review.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — no incidents occurred.' Learning also covers near misses and exercises, and the control must be ready when an incident does occur."
+    - "Acceptable tailoring: full written reviews only for SEV-1/2; SEV-3/4 capture a lessons field in the ticket, reviewed quarterly as a batch."
+implement:
+  small:
+    - Set a rule in the incident plan — post-incident review (PIR) within 10 working days for every SEV-1/2, lessons field mandatory in every SEV-3/4 ticket.
+    - Use a one-page PIR template — summary, impact, timeline, root cause (5 whys), contributing factors, what went well, what went badly, actions.
+    - Open every action as a Jira ticket linked to the incident, with owner and due date; review open PIR actions in the monthly ISMS meeting.
+    - After each PIR, ask three questions explicitly — does a risk need re-scoring, does a playbook need changing, does training need updating?
+    - Present an incident summary (count by severity and cause, open actions) at every management review.
+  growing:
+    - Run PIRs as facilitated blameless sessions with a facilitator who was not the IC; publish a sanitised summary to engineering.
+    - Categorise root causes consistently (e.g. identity, secrets, patching, configuration, supplier, process, people) to enable trend analysis.
+    - Log near misses and exercise findings in the same register so trends include them.
+    - Feed PIR actions into the corrective action register (ISMS-DOC-18) where they correct a nonconformity, so effectiveness review happens there.
+    - Produce a quarterly trend report — incidents by cause, MTTD/MTTR, repeat causes, action closure rate.
+  enterprise:
+    - Maintain a lessons-learned knowledge base searchable by system, cause and control, used in design reviews and threat modelling.
+    - Use formal causal analysis (fault trees, CAST) for major incidents and share learnings across business units.
+    - Benchmark incident metrics against industry data and share anonymised lessons with sector ISACs or CERT-In where appropriate.
+    - Link incident cost data to risk quantification models.
+  examples:
+    - title: Blameless 5-whys — INC-2026-007 leaked GitHub token
+      code: |
+        Problem: a classic personal access token with repo scope was pushed to a public gist and used
+        from an unknown IP to clone 3 private repositories.
+        Why 1  The engineer pasted a debugging script containing the token into a public gist.
+        Why 2  The script read the token from a hard-coded variable rather than the environment.
+        Why 3  Classic PATs were allowed, had no expiry, and were the documented way to run the tool.
+        Why 4  The org had no policy restricting PAT type, scope or lifetime; secret scanning only
+               covered org repos, not gists.
+        Why 5  Token governance was never risk-assessed (not in the register).
+        Root cause: missing token governance (process/tooling), not "careless engineer".
+        Actions: enforce fine-grained PATs with 30-day max expiry (ISMS-455); tool rewritten to use
+        GitHub App auth (ISMS-456); new risk "long-lived tokens" added and scored 12;
+        awareness tip on gists (ISMS-457).
+    - title: Post-incident review template
+      code: |
+        PIR-YYYY-NNN — {{incident id}} — {{title}}           Facilitator: {{role}}   Date: {{date}}
+        1. Summary (3 lines, non-technical)
+        2. Impact — customers, data, duration, cost, regulatory notices sent
+        3. Timeline — detection, declaration, containment, recovery, notifications (from ticket)
+        4. Root cause and contributing factors (5 whys / fishbone)
+        5. Detection — how found, how long undetected, could monitoring have caught it sooner?
+        6. Response — what went well / what slowed us down / plan and playbook gaps
+        7. Actions — | ID | action | type (prevent/detect/respond) | owner | due | Jira |
+        8. ISMS updates — risks re-scored, playbooks, SoA, training, supplier follow-up
+        9. Sharing — who receives the sanitised summary
+    - title: Quarterly trend analysis
+      text: Counting causes across the register shows where investment matters.
+      code: |
+        Incidents Oct 2025 – Jul 2026 (10 incidents in the ISMS-DOC-32 extract)
+        Root cause category      Count   Repeat?   Linked risk
+        Identity & credentials     2      yes      R-001, R-005
+        Secrets handling           2      yes      R-004
+        Backup & monitoring        1      no*      R-007
+        Change management          1      no*      R-002, R-009
+        Configuration drift        1      no       R-014
+        Data handling by staff     1      no       R-011
+        Lost/stolen device         1      no       R-008
+        External attack (DDoS)     1      no       R-003
+        * INC-2026-031 PIR also found a backup-alert routing gap → treated as a repeat of the
+          monitoring theme (CA-2026-014)
+        Conclusion → 40% credential-related (identity + secrets): management review MR-2026-02 prioritised FIDO2 rollout
+        (OBJ-01) and SCIM deprovisioning over new tooling.
+    - title: Query open PIR actions and their age
+      code: |
+        curl -s -u "$JIRA_USER:$JIRA_TOKEN" -G "https://example-co.atlassian.net/rest/api/3/search" \
+          --data-urlencode 'jql=project=ISMS AND labels=pir-action AND statusCategory != Done ORDER BY duedate' \
+          --data-urlencode 'fields=key,summary,assignee,duedate' \
+          | jq -r '.issues[] | [.key, .fields.duedate, .fields.assignee.displayName, .fields.summary] | @tsv'
+maturity:
+  - level: 0
+    name: None
+    text: Incidents are closed and forgotten; no reviews, no actions.
+  - level: 1
+    name: Informal
+    text: Major incidents are discussed informally; some fixes are made, but actions are not tracked and root causes often stop at "human error".
+  - level: 2
+    name: Defined
+    text: PIRs are required by severity, use a template with root cause and actions, and actions are tracked in Jira to closure.
+  - level: 3
+    name: Managed
+    text: PIRs are blameless and timely, update risks, playbooks and training, actions are closed on time with effectiveness checks, and trends are reported to management review.
+  - level: 4
+    name: Optimised
+    text: Near misses and exercises feed the same learning loop, cause categories drive investment decisions, repeat incidents are rare and measured, and lessons are shared externally where useful.
+documents:
+  - slug: incident-register
+    mandatory: false
+    why: Holds the root cause category, PIR reference and action status per incident — the data for trend analysis.
+  - slug: incident-response-plan
+    mandatory: false
+    why: Defines when a PIR is required, the template and how lessons update the plan and playbooks.
+  - slug: corrective-action-register
+    mandatory: false
+    why: PIR actions that correct nonconformities are tracked there with root cause and effectiveness review.
+  - slug: risk-register
+    mandatory: false
+    why: The auditor checks that incidents led to new or re-scored risks where they revealed higher likelihood or impact.
+  - slug: management-review-minutes
+    mandatory: false
+    why: Shows incident trends and lessons were presented to top management and led to decisions.
+evidence:
+  - id: pir-reports
+    name: Post-incident review reports
+    type: report
+    good: >-
+      A PIR for every SEV-1/2 within the defined time, with timeline, root cause beyond the
+      immediate trigger, contributing factors, what went well and badly, and specific actions with
+      owners and dates; written in blameless language.
+    collect:
+      - Export PIRs for the period from Confluence and map them to incidents in the register.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 5 years
+    sample: |
+      PIR-2026-031 (INC-2026-031, held 2026-07-08, 5 working days after closure) — root cause:
+      schema migration ran without a tested rollback; contributing: restore runbook referenced an
+      old ADB wallet; backup-failure alerts went to a personal mailbox. 7 actions (ISMS-590..596).
+  - id: action-tracking
+    name: PIR action tracker
+    type: ticket
+    good: All PIR actions in Jira with owner and due date, status visible, overdue actions escalated, and closure evidence attached.
+    collect:
+      - Run the open/closed PIR action query and export it.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      PIR actions FY 2026-27: 31 raised · 26 closed (24 on time) · 5 open (1 overdue: ISMS-594
+      "second-region DR test", due 2026-11-30, escalated to CTO)
+  - id: risk-updates
+    name: Risk register changes driven by incidents
+    type: record
+    good: Register change history shows new risks or re-scored likelihood linked to specific incidents.
+    collect:
+      - Extract register changes that cite incident IDs.
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      R-005 re-scored 9 → 12 after INC-2025-016 (orphaned GitHub account);
+      R-007 re-scored 9 → 12 after INC-2025-019 (SaaS logs under 180 days).
+  - id: trend-report
+    name: Incident trend analysis
+    type: report
+    good: Periodic analysis of incidents and near misses by type, cause, severity, detection source and timings, with conclusions and recommendations presented to management.
+    collect:
+      - Keep the quarterly trend slide and the management review minute that discussed it.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q3 2026 trend: 4 incidents (1 SEV-1, 1 SEV-2, 2 SEV-3); MTTD median 35 min (Q2: 2 h 10 m);
+      repeat cause "alert routed to individual" seen twice → CA-2026-014 raised.
+  - id: playbook-updates
+    name: Playbook and training updates from lessons
+    type: document
+    good: Version histories of playbooks, awareness content and the IR plan referencing the incident or exercise that triggered the change.
+    collect:
+      - Export version history of changed playbooks and awareness materials.
+    frequency: per-event
+    owner: SRE lead
+    retention: Current plus previous versions
+    sample: |
+      PB-09 "Backup failure / restore" v1.0 2026-07-20 — new after INC-2026-031
+      Awareness Apr 2026 refresher — includes INC-2026-007 lessons (gists, token hygiene)
+  - id: effectiveness
+    name: Effectiveness check of lessons
+    type: record
+    good: For significant actions, evidence after a set period that the change worked (no recurrence, improved metric, successful test).
+    collect:
+      - Record the check date, method and result against the action or corrective action.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      CA-2026-010 (status page delay, from INC-2026-031) — effectiveness: INC-2026-037 first update
+      8 min, INC-2026-041 11 min (target 15) → effective.
+  - id: blameless-interview
+    name: Interview evidence of blameless culture
+    type: interview
+    good: Responders and staff describe reporting mistakes and near misses without fear, and can name a change made because of a past incident.
+    collect:
+      - Auditor interviews 2–3 engineers and a support agent; prepare them to give real examples.
+    frequency: per certification cycle
+    owner: ISMS Manager
+    retention: Not applicable (auditor notes)
+    sample: |
+      Engineer (interviewed 2026-11): "I reported my own gist leak within an hour; the review was about
+      why classic tokens were allowed. Now PATs expire after 30 days."
+audit:
+  questions:
+    - Show me the review of your most serious incident this year. What was the root cause?
+    - What changed because of it? Show me the evidence that the change is in place.
+    - How do you make sure reviews do not just blame individuals?
+    - How are actions from reviews tracked, and how many are overdue?
+    - Did any incident change your risk assessment? Show me the register entry.
+    - What trends do you see across incidents, and what did management decide about them?
+    - How do you learn from near misses and exercises?
+    - How are lessons shared with staff who were not involved?
+  inspect:
+    - PIR reports and the action tracker.
+    - Risk register change history.
+    - Incident trend reports and management review minutes.
+    - Playbook and awareness version histories.
+  sampling: >-
+    Take every SEV-1/2 incident in the period and 2 lower-severity ones; for each, check the PIR (or
+    lessons field), then follow 2 actions to completed, verified changes in systems or documents.
+  nonconformities:
+    major:
+      - No learning from incidents at all — no reviews, no actions — over a period with significant incidents, or repeat serious incidents from an identical unaddressed cause.
+    minor:
+      - PIRs held but actions not tracked or long overdue without escalation.
+      - Root causes stop at the immediate trigger ("human error") with no systemic cause considered.
+      - Incident lessons not reflected in the risk register or not reported to management review.
+  tips:
+    - The best evidence is a chain — incident → PIR → action → changed control → re-test — for one real case.
+    - Include near misses; an organisation reporting zero near misses usually has a reporting problem, not perfect security.
+pitfalls:
+  - Holding the review weeks later when memories have faded and nobody has time.
+  - Writing ten vague actions ("improve monitoring") instead of three specific ones with owners.
+  - Letting the most senior person dominate the review, turning it into a blame session.
+  - Treating each incident in isolation and never analysing the register as a whole.
+  - Sharing full incident details widely, exposing vulnerabilities that are not yet fixed.
+related: ["A.5.24", "A.5.26", "A.5.7", "A.6.3", "10.1", "10.2", "6.1", "9.1", "9.3"]
+mappings:
+  soc2: ["CC7.5", "CC4.2"]
+  nist-csf: ["ID.IM-03", "RS.AN-03", "ID.RA-01"]
+  nist-800-53: ["IR-04", "IR-08", "PM-04"]
+  cis: ["17.8"]
+pahredar:
+  - feature: Incidents
+    provides: History of grouped alerts, acknowledgement and resolution times per client — input for detection and response trend metrics.
+    path: /incidents
+  - feature: Client Activity
+    provides: Asset change history to confirm that the changes agreed in a post-incident review were actually made, and when.
+    path: /clients

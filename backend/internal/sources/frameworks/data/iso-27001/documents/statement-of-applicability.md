@@ -72,14 +72,14 @@ Legal and contractual drivers referenced: Digital Personal Data Protection Act 2
 | A.5.15 | Access control | Yes | R-005 | Role-based access to production and SaaS | Implemented | Access Control Policy v1.3 |
 | A.5.17 | Authentication information | Yes | R-001, R-004 | Phishing-resistant MFA and secret handling | Partially implemented | RTP-01 (15/18 keys), RTP-08 done |
 | A.5.18 | Access rights | Yes | R-005 | Provisioning, quarterly review, removal | Partially implemented | Access reviews (RTP-06); SCIM overdue (RTP-05) |
-| A.5.19 | Security in supplier relationships | Yes | R-012, R-009 | Cloud and SaaS suppliers process customer data | Implemented | Supplier Register; Supplier Security Procedure |
+| A.5.19 | Security in supplier relationships | Yes | R-012, R-009 | Cloud and SaaS suppliers process customer data | Implemented | Supplier Register (ISMS-DOC-29); Supplier Security Policy (ISMS-DOC-28) |
 | A.5.20 | Security within supplier agreements | Yes | R-012, L (DPDP) | DPAs with breach notice and data location terms | Implemented | Contract register; payroll DPA (RTP-17) |
-| A.5.23 | Security for use of cloud services | Yes | R-002, R-009, R-014, C (MSA §9) | Production entirely in OCI; DR in AWS | Implemented | Cloud Security Standard v1.2; shared-responsibility matrix |
+| A.5.23 | Security for use of cloud services | Yes | R-002, R-009, R-014, C (MSA §9) | Production entirely in OCI; DR in AWS | Implemented | Cloud Services Policy (ISMS-DOC-30); shared-responsibility matrix |
 | A.5.24 | Incident management planning and preparation | Yes | R-006, L (CERT-In) | Defined roles, playbooks and tools | Partially implemented | Incident Response Procedure v1.0; RTP-09 |
 | A.5.26 | Response to information security incidents | Yes | R-006 | PagerDuty escalation, incident commander role | Implemented | INC records; PagerDuty schedules |
 | A.5.29 | Security during disruption | Yes | R-009, R-013 | Security controls must hold during DR | Partially implemented | DR runbook (RTP-12, RTP-15) |
 | A.5.30 | ICT readiness for business continuity | Yes | R-002, R-009, C (SLA 99.9%) | Restore and rebuild capability with tested RTO | Partially implemented | Restore tests (RTP-04 done); DR test planned (RTP-12) |
-| A.5.31 | Legal, statutory, regulatory and contractual requirements | Yes | L (DPDP, CERT-In, IT Act), C | Obligations identified and tracked | Implemented | Legal register in ISMS-DOC-02 |
+| A.5.31 | Legal, statutory, regulatory and contractual requirements | Yes | L (DPDP, CERT-In, IT Act), C | Obligations identified and tracked | Implemented | Legal Register (ISMS-DOC-34) |
 | A.5.34 | Privacy and protection of PII | Yes | L (DPDP), C | ExampleCloud processes end-user personal data | Implemented | Privacy Policy; DPDP notice and consent records |
 | A.5.35 | Independent review of information security | Yes | B, C | Annual internal audit and external pentest | Implemented | ISMS-DOC-15; pentest report Q4 2025 |
 | A.5.37 | Documented operating procedures | Yes | R-013 | Runbooks reduce key-person dependency | Partially implemented | Confluence runbooks (RTP-15) |
@@ -149,7 +149,7 @@ The complete SoA is a 93-row table (one row per Annex A control, A.5.1 to A.8.34
 | ID | Control | Reason | Status | Reference |
 |---|---|---|---|---|
 | X-01 | Customer-facing security status page and incident notices within 24 h | C (enterprise MSA) | Implemented | Status page; Incident Communication Procedure |
-| X-02 | Data residency — customer data stored only in India regions | C (MSA §9), L (DPDP) | Implemented | Cloud Security Standard §3; region restriction policies |
+| X-02 | Data residency — customer data stored only in India regions | C (MSA §9), L (DPDP) | Implemented | Cloud Services Policy (ISMS-DOC-30); region restriction policies |
 
 ## 6. Approval
 

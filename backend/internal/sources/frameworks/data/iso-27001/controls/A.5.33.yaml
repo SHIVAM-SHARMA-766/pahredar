@@ -1,0 +1,305 @@
+id: "A.5.33"
+summary: >-
+  Protect the organisation's records — the evidence of what happened, who decided what and what
+  was done — against loss, destruction, falsification, unauthorised access and premature or late
+  disposal, for as long as law, contracts and the business need them. Clause 7.5 covers control
+  of ISMS documented information; this control covers records generally: statutory books, HR
+  files, contracts, customer instructions, security logs, audit trails, incident evidence and
+  backups that act as records. In practice it means a record inventory and retention schedule
+  with legal basis, storage chosen for integrity (versioning, write-once / object lock,
+  restricted delete rights, hashing of evidence), storage that stays readable over the whole
+  retention period (formats and tools that will still open in five years, keys that are not
+  lost), legal holds that override disposal, and disposal that is deliberate and recorded. For
+  an Indian company the schedule must reflect the Companies Act 2013 (books for 8 years), GST
+  and income-tax record periods, CERT-In log retention (180 days in India), DPDP purpose
+  limitation and the evidence rules for electronic records under the Bharatiya Sakshya
+  Adhiniyam 2023.
+intent: >-
+  Records are only useful if they are complete, trustworthy and available when someone needs
+  them — an auditor, a court, a regulator, a customer disputing an invoice or an investigator
+  rebuilding an incident timeline. Records that can be silently edited or deleted by the same
+  admin whose actions they record are worthless as evidence; records kept forever create
+  privacy and discovery liability. The control is about deliberate, provable integrity and
+  lifecycle for records.
+requirements:
+  - An inventory of record types the organisation must or chooses to keep, with owner, retention period, legal or business basis, storage location and disposal method (the retention schedule).
+  - Storage that protects records against loss (backups, redundancy), unauthorised change (versioning, immutability, separation of duties on delete) and unauthorised access (classification-based permissions).
+  - Measures to keep electronic records readable and authentic over the retention period — durable formats, preserved metadata, retained encryption keys, and the ability to produce them with an integrity proof.
+  - A legal hold process that suspends disposal for records relevant to litigation, investigation or regulator enquiry.
+  - Secure, recorded disposal when retention ends, including in backups and SaaS tools where feasible.
+  - Periodic verification that technical retention settings match the schedule.
+risks:
+  - An administrator under investigation deletes or edits the audit logs that would show what they did.
+  - Ransomware or an operator error destroys both production records and their backups because backups were deletable with the same credentials (R-002).
+  - Financial records are destroyed before the 8-year Companies Act period, or GST records before the GST law period, leading to penalties in an assessment.
+  - Incident evidence cannot be relied upon in court or by the regulator because its integrity cannot be shown.
+  - Records encrypted with keys that were later deleted become unreadable within the retention period.
+  - Personal data in records is kept indefinitely, breaching DPDP purpose limitation and increasing breach impact.
+  - SaaS audit logs (Google Workspace, GitHub) expire at the platform default before anyone exports them.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Identify, Protect]
+  capabilities: [Legal_and_compliance, Asset_management, Information_protection]
+  domains: [Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    Every company has statutory records and security logs, so this control cannot be excluded.
+    It overlaps with clause 7.5 (ISMS documents and records), A.8.13 (backups) and A.8.15
+    (logging); one retention schedule should serve all of them. Depth scales with legal
+    exposure — a regulated customer base, litigation history or a large data estate needs
+    formal records management with legal holds and immutable storage.
+  examples:
+    - "Acceptable: one retention schedule in the document control procedure covering ISMS, statutory, HR and technical records; logs and backups in buckets with retention rules / Object Lock; quarterly verification output; disposal log."
+    - "Not acceptable: 'records are kept in Google Drive' with no retention periods, everyone in the company able to delete, and backup buckets deletable by the CI deploy key."
+implement:
+  small:
+    - Extend the ISMS retention schedule to cover statutory, HR, contract and technical records with legal basis — do not create a second schedule.
+    - Put security logs and backups in storage that the people being logged cannot delete — a separate compartment/account, retention rules or Object Lock, and delete rights held by a break-glass role only.
+    - Turn on versioning for record buckets and Google Drive trash retention; restrict delete rights on the records Shared Drive to content managers.
+    - Export SaaS audit logs (Google Workspace, GitHub, Atlassian) weekly to the Mumbai archive bucket because platform defaults are shorter than the schedule.
+    - Start a disposal log and a legal hold register, even if empty.
+  growing:
+    - Hash evidence when collected (incident images, log exports) and record the hash in the ticket; keep chain-of-custody notes for anything that might go to court.
+    - Configure retention in each tool (Google Vault retention rules, OCI retention rules, S3 lifecycle and Object Lock, Jira archive) so disposal happens automatically on schedule.
+    - Verify quarterly that settings match the schedule and save the output; test restoring an old record (e.g. a 2-year-old invoice, a 5-month-old log) to prove readability.
+    - Keep encryption keys for archives for at least as long as the records, with key deletion requiring a check against the schedule.
+    - Know what is needed to produce an electronic record as evidence in India (a certificate describing the record and the system it came from) and template it.
+  enterprise:
+    - Run a records management programme with a file plan, auto-classification, retention labels and certified destruction.
+    - Use eDiscovery and legal hold tooling across email, chat, documents and code.
+    - Use WORM storage in compliance mode with independent oversight for regulated records and audit trails.
+  examples:
+    - title: Immutable backups in AWS with S3 Object Lock
+      text: >-
+        The DR backup bucket uses Object Lock in compliance mode for 35 days, so neither the CI role
+        nor an attacker with admin keys can delete or overwrite recent backups before they expire.
+        Object Lock must be enabled when the bucket is created.
+      code: |
+        aws s3api create-bucket --bucket example-prod-db-backups --region ap-south-1 \
+          --create-bucket-configuration LocationConstraint=ap-south-1 \
+          --object-lock-enabled-for-bucket --profile dr
+        aws s3api put-object-lock-configuration --bucket example-prod-db-backups --profile dr \
+          --object-lock-configuration '{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"COMPLIANCE","Days":35}}}'
+        # Verify
+        aws s3api get-object-lock-configuration --bucket example-prod-db-backups --profile dr
+    - title: OCI Object Storage retention rule for the audit-log archive
+      text: >-
+        A time-bound retention rule stops deletion or overwrite of objects younger than 180 days.
+        Once a rule is locked it cannot be shortened or removed, so test first with an unlocked
+        rule and lock it after approval.
+      code: |
+        oci os retention-rule create --bucket-name audit-log-archive \
+          --display-name cert-in-180 --time-amount 180 --time-unit DAYS
+        # after a 14-day observation, lock it (lock time must be >= 14 days in the future)
+        oci os retention-rule update --bucket-name audit-log-archive --retention-rule-id $RULE_ID \
+          --time-rule-locked 2027-01-15T00:00:00Z
+        oci os retention-rule list --bucket-name audit-log-archive
+    - title: Evidence integrity — hash on collection, record in the ticket
+      text: Every exported record intended as evidence gets a SHA-256 recorded at collection time and is stored in the write-protected evidence folder.
+      code: |
+        f=2026-11-03_gworkspace-login-audit_INC-2026-037.csv
+        sha256sum "$f" | tee -a evidence-manifest.txt
+        oci os object put --bucket-name incident-evidence --file "$f" \
+          --metadata '{"sha256":"'$(sha256sum "$f"|cut -d" " -f1)'","case":"INC-2026-037","collected-by":"sre-lead"}'
+        # Later, prove integrity
+        oci os object get --bucket-name incident-evidence --name "$f" --file - | sha256sum
+    - title: Record types beyond the ISMS — statutory periods (India, confirm with counsel)
+      text: These rows sit in the same retention schedule (ISMS-DOC-13 §10) next to the ISMS records.
+      code: |
+        | Record | Retention | Basis |
+        |--------|-----------|-------|
+        | Books of account and vouchers | 8 years from end of FY | Companies Act 2013 s.128(5) |
+        | GST returns, invoices, ledgers | 72 months from the due date of the annual return | CGST Act s.36 |
+        | Statutory registers, minutes of board meetings | Permanently (minutes) / as prescribed | Companies Act 2013, s.118 |
+        | Payroll, PF and ESI records | As prescribed by labour law (confirm) | Labour codes / EPF scheme |
+        | ICT system logs | Rolling 180 days in India (kept 365 d) | CERT-In directions 2022 |
+        | Personal data processing logs | At least 1 year (confirm final Rules) | DPDP Rules 2025 security safeguards |
+maturity:
+  - level: 0
+    name: None
+    text: No retention periods; records are where people happened to put them; anyone can delete.
+  - level: 1
+    name: Informal
+    text: Finance keeps statutory books by habit; logs and backups are kept at tool defaults; no integrity measures or disposal records.
+  - level: 2
+    name: Defined
+    text: A single retention schedule with legal basis covers all record types; record stores have restricted delete rights; legal hold and disposal logs exist.
+  - level: 3
+    name: Managed
+    text: Retention is enforced in tools (retention rules, Object Lock, Vault), verified quarterly with saved output, evidence is hashed on collection, and old-record restores are tested.
+  - level: 4
+    name: Optimised
+    text: Records management is automated with labels, legal holds across all systems and certified disposal; integrity and retention are monitored continuously with alerts on drift.
+documents:
+  - slug: document-control-procedure
+    mandatory: false
+    why: Holds the retention schedule, legal hold and disposal rules that this control is tested against; the auditor samples record types from it.
+  - slug: legal-register
+    mandatory: false
+    why: The legal basis for each retention period (Companies Act, GST, CERT-In, DPDP) comes from the legal register.
+  - slug: privacy-policy
+    mandatory: false
+    why: Sets limits on how long records containing personal data are kept and how they are erased.
+  - slug: operating-procedures-index
+    mandatory: false
+    why: Lists the backup, restore and log-retention runbooks that keep records available and readable.
+evidence:
+  - id: retention-schedule
+    name: Retention schedule covering all record types
+    type: document
+    good: Covers ISMS, statutory, HR, contract and technical records with retention, legal basis, location, owner and disposal method; approved and reviewed in the last 12 months.
+    collect:
+      - Export section 10 of the document control procedure.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for 3 years
+    sample: |
+      | Rec. ID | Record | Retention | Basis | Location |
+      |---|---|---|---|---|
+      | ISMS-REC-01 | Production logs | 365 d (≥180 d in India) | CERT-In 2022 | OCI Mumbai |
+      | ISMS-REC-15 | Books, invoices, contracts | 8 years after FY | Companies Act s.128 | Accounting system |
+      | ISMS-REC-19 | Production backups | 35 d daily + 12 monthly | RPO; DPDP erasure via expiry | AWS ap-south-1 Object Lock |
+  - id: immutability-config
+    name: Immutability and retention configuration on record stores
+    type: config
+    good: Logs, backups and evidence buckets have retention rules or Object Lock matching the schedule; versioning on; delete rights limited to break-glass; output dated within the quarter.
+    collect:
+      - Run the OCI and AWS configuration queries and save output.
+    commands:
+      - title: Check Object Lock, versioning and retention rules
+        text: Run in both clouds.
+        code: |
+          aws s3api get-object-lock-configuration --bucket example-prod-db-backups --profile dr
+          aws s3api get-bucket-versioning --bucket example-prod-db-backups --profile dr
+          oci os retention-rule list --bucket-name audit-log-archive
+          oci os bucket get --bucket-name incident-evidence --query 'data.versioning'
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      example-prod-db-backups: ObjectLock Enabled, COMPLIANCE, 35 days; Versioning Enabled
+      audit-log-archive: rule cert-in-180 (180 DAYS, locked 2026-03-01)
+      incident-evidence: versioning "Enabled"
+  - id: delete-permissions
+    name: Who can delete records
+    type: export
+    good: IAM policies show that only a break-glass group can delete in record buckets and that the CI/deploy identities and day-to-day admins cannot; Drive records folders restrict delete to content managers.
+    collect:
+      - Export OCI IAM policy statements mentioning the record buckets and AWS bucket policies.
+    frequency: semiannual
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      OCI policy "records-protect":
+        Allow group SRE-Admins to manage objects in compartment records where request.permission != 'OBJECT_DELETE'
+        Allow group BreakGlass to manage objects in compartment records
+      AWS bucket policy example-prod-db-backups: Deny s3:DeleteObject* unless aws:PrincipalArn = role/breakglass
+  - id: legal-hold-register
+    name: Legal hold register
+    type: record
+    good: Each hold shows the matter, records and systems covered, who placed it, when disposal was suspended in each system, and when it was released.
+    collect:
+      - Export the register; for an active hold, show the suspended lifecycle rule or Vault hold.
+    frequency: per-event
+    owner: CEO
+    retention: Matter closure plus 8 years
+    sample: |
+      | Hold | Matter | Scope | Placed | Systems | Released |
+      |---|---|---|---|---|---|
+      | LH-2026-01 | Customer invoice dispute (Retailer B) | Invoices, emails, support tickets 2024–2026 | 2026-04-11 CEO | Google Vault hold, Zoho Books export | Open |
+  - id: disposal-log
+    name: Disposal log
+    type: log
+    good: Manual disposals recorded with date, items, method, person and legal-hold check; automatic disposals evidenced by lifecycle rule configuration and metrics.
+    collect:
+      - Export the disposal log for the period.
+    frequency: per-event
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Date | Item | Method | By | Hold check |
+      |---|---|---|---|---|
+      | 2026-07-01 | Candidate CVs > 6 months (23) | ATS auto-purge | HR manager | None |
+      | 2026-10-01 | Internal audit reports 2022 | Drive delete + purge | ISMS Manager | None |
+  - id: old-record-restore
+    name: Restore test of an old record
+    type: report
+    good: Evidence that a record near the end of its retention period was retrieved and was readable and intact — for example a 170-day-old log segment and a 7-year-old ledger export.
+    collect:
+      - Record the retrieval steps, timing and hash comparison in a ticket.
+    frequency: annual
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      ISMS-544 2026-09-18: retrieved prod-audit log object 2026-03-25 (177 days old) from audit-log-archive — gunzip OK,
+      SHA-256 matches manifest. Finance retrieved FY2018-19 ledger (Tally export) — opened in Tally Prime viewer OK.
+  - id: saas-log-export
+    name: SaaS audit log export job
+    type: log
+    good: Scheduled exports of Google Workspace, GitHub and Atlassian audit logs run successfully each week into the archive bucket, so retention is not limited by platform defaults.
+    collect:
+      - Show the last 8 runs of the export job and the objects in the bucket.
+    frequency: weekly
+    owner: SRE lead
+    retention: 1 year (job logs)
+    sample: |
+      2026-11-30 03:00 export-saas-audit OK  gworkspace=12,481 events  github=3,207  atlassian=1,904 -> oci://audit-log-archive/saas/2026-11-30/
+      2026-11-23 03:00 export-saas-audit OK  gworkspace=11,902 events  github=2,980  atlassian=1,766
+audit:
+  questions:
+    - Which record types do you keep, for how long and why? Show me the retention schedule and the legal basis for three entries.
+    - Who can delete security logs and backups? Could the CTO or a compromised CI key delete them?
+    - How do you protect audit trails from being changed by the administrators they record?
+    - Show me that the log retention configured in the system matches the schedule.
+    - How do you make sure a record kept for 8 years can still be read in year 8?
+    - What happens to disposal when there is a dispute or investigation?
+    - How are records disposed of at the end of retention, and where is that recorded?
+    - How would you show a court or regulator that an exported log has not been altered?
+  inspect:
+    - Retention schedule and legal register.
+    - Bucket retention rules, Object Lock and versioning configuration.
+    - IAM / bucket policies controlling deletion.
+    - Legal hold register and disposal log.
+    - Evidence manifest with hashes for a past incident.
+  sampling: >-
+    The auditor usually picks 3–5 record types from the schedule — one statutory (invoices), one HR,
+    one technical (security logs), one ISMS (audit report) — and verifies the retention setting in
+    the actual system, the delete permissions and, for one, retrieves a record from near the end of
+    its retention period.
+  nonconformities:
+    major:
+      - No retention requirements defined for records, or security logs and backups are deletable by any administrator with no protection, in an organisation where they are key evidence.
+      - Statutory records required by law systematically not kept for the required period.
+    minor:
+      - Configured retention shorter than the schedule for one record type.
+      - Legal hold process missing or not applied.
+      - Disposal not recorded.
+      - SaaS audit logs only kept at platform default despite a longer schedule.
+  tips:
+    - Show the configuration live — retention rules and Object Lock settings convince faster than paperwork.
+    - Keep one schedule for everything (ISMS, statutory, technical) — auditors dislike conflicting periods across documents.
+    - Separation of duties on delete is the point most often missed; prepare the IAM evidence.
+pitfalls:
+  - Writing "7 years" for everything without basis, which both over-retains personal data and misses periods that are longer.
+  - Turning on Object Lock in compliance mode with a very long period on the wrong bucket — the data cannot be removed even when you need to.
+  - Forgetting that backups also hold records and personal data subject to erasure.
+  - Losing old encryption keys or tool licences so archives cannot be read.
+  - Storing evidence in the same account the incident affected.
+related: ["7.5", "A.5.12", "A.5.28", "A.5.31", "A.5.34", "A.8.10", "A.8.13", "A.8.15", "A.8.24"]
+mappings:
+  nist-800-53: ["AU-09", "AU-11", "SI-12", "MP-06"]
+  cis: ["3.4", "8.9", "8.10", "11.3"]
+  nist-csf: ["PR.DS-01", "PR.DS-11"]
+  soc2: ["C1.1", "C1.2", "CC7.2"]
+pahredar:
+  - feature: Client Activity
+    provides: An append-only who/when/what history of client and asset changes, which is itself a protected record and supports reconstruction of events.
+    path: /clients
+  - feature: Asset history
+    provides: Per-asset change log usable as integrity evidence for inventory records, with the "Mark verified" date showing review.
+    path: /clients
+  - feature: Client export (JSON inventory document)
+    provides: A dated snapshot that can be hashed and archived as a record of the inventory at a point in time.
+    path: /clients

@@ -1,0 +1,364 @@
+id: "A.5.16"
+summary: >-
+  This control is about managing the full life of every identity — human and
+  non-human — so that each action in your systems can be tied to one
+  accountable person or owned service. In practice it asks for: one unique
+  identity per person (no shared `admin@` or `support@` logins used
+  interactively), a single authoritative identity provider (for Example Co,
+  Google Workspace) from which other systems are fed by SSO and ideally SCIM,
+  an HR-triggered joiner/mover/leaver process so identities are created only
+  for real people with a start date and disabled promptly when they leave,
+  named owners for service accounts, bots and API identities, strict rules for
+  the few shared or generic accounts that cannot be avoided (break-glass,
+  vendor-mandated logins), and periodic reconciliation of every system's
+  account list against HR and the identity provider to catch orphans.
+  Authentication secrets are A.5.17; the permissions attached to identities
+  are A.5.15 and A.5.18.
+intent: >-
+  If you cannot say which human is behind an account, you cannot grant
+  access sensibly, review it, investigate an incident or prove to a customer
+  who touched their data. Orphaned accounts of former staff and unowned
+  service accounts are among the most common footholds for attackers and the
+  most common audit findings. A clear identity lifecycle with one source of
+  truth makes access reviews short, makes leaver removal fast and complete,
+  and gives logs meaning (CERT-In investigations need to attribute actions to
+  people).
+requirements:
+  - Every user is given a unique identity linked to one person; identities are not reused for a different person later.
+  - Shared or generic identities are allowed only where technically or contractually unavoidable, are approved and recorded with an owner, use stronger controls (vaulted credentials, check-out logging) and are never used for routine work.
+  - Non-human identities (service accounts, CI identities, API users, bots, integrations) are registered with a named human owner, a purpose and a review date.
+  - Identity creation is triggered by an authorised source (HR start record, approved contractor engagement) and identity disabling is triggered by HR leaving or contract-end records.
+  - One identity provider is treated as the source of truth; downstream systems use SSO and, where possible, automated provisioning so accounts cannot exist outside it.
+  - Changes to identities (creation, role move, suspension, deletion) are recorded so the history can be reconstructed.
+  - Account lists in each system are reconciled periodically against the identity provider and HR to find orphaned, duplicate and dormant identities.
+risks:
+  - A leaver's GitHub or PagerDuty account stays active because it was created outside SSO, and is later used to read code or receive incident data (R-005 — three orphaned GitHub accounts found in Q4).
+  - Three engineers share the OCI `opc` user or a `devops@` Workspace account, so an incident investigation cannot say who ran the destructive command.
+  - A contractor is created as a full employee identity with no end date, and access survives the end of the engagement by months.
+  - A service account created by a former engineer still holds production rights; nobody knows what breaks if it is disabled, so it is never reviewed.
+  - Identities are recycled (a new hire receives a leaver's old email), inheriting group memberships, mailbox history and third-party accounts.
+  - Personal accounts (personal Gmail, personal GitHub without org SSO) are used for company work and stay out of reach of offboarding.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Identity_and_access_management]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation with user accounts must manage identities, so this
+    control cannot sensibly be excluded. Flexibility lies in the tooling: a
+    small company can run the lifecycle from Google Workspace plus a Jira
+    workflow and a monthly reconciliation script; SCIM, an IGA platform or HR
+    system integration are improvements, not prerequisites. Shared accounts are
+    not forbidden outright, but each must be justified, owned and controlled.
+  examples:
+    - "Acceptable: Workspace as source of truth, SSO into all SaaS, SCIM to GitHub and Jira, a Jira JML workflow triggered by HR, and a monthly reconciliation of the remaining systems."
+    - "Acceptable: one shared vendor console login that the vendor does not support per-user, stored in the password manager with access logging and an owner."
+    - "Not acceptable: excluding the control because 'we are small and everyone knows each other'."
+    - "Not acceptable: a shared `root`/`opc` SSH user on production servers used daily by the whole SRE team."
+implement:
+  small:
+    - "Declare Google Workspace the identity source of truth in the access control policy; every staff identity is `firstname.lastname@example.co`, never reused."
+    - "Turn on SAML/OIDC SSO from Workspace to OCI (identity domain federation), AWS (IAM Identity Center with Workspace as external IdP), GitHub (Enterprise SAML SSO or at least enforced org membership via SSO), Jira/Confluence and PagerDuty."
+    - "Create a Jira 'JML' issue type: HR raises Joiner/Mover/Leaver tickets with start or end date; IT creates or suspends the Workspace identity only from a ticket."
+    - "Build a shared-account register: list every generic or shared account (break-glass, `billing@`, vendor consoles), owner, why it is unavoidable, where the credential is vaulted. Remove the rest."
+    - "Build a service-account register in the asset inventory: owner, purpose, system, scope, credential type, rotation date."
+    - "Monthly, export users from each system and diff against the Workspace active-user list and HR roster; open a ticket for every mismatch."
+  growing:
+    - "Add SCIM provisioning from Workspace (or a lightweight IdP layer) to GitHub, Jira, PagerDuty and AWS Identity Center so suspension in Workspace removes downstream accounts automatically (RTP-05)."
+    - "Feed the joiner/leaver trigger directly from the HR system (webhook or daily CSV) to remove the manual hand-off."
+    - "Mark contractors with a distinct OU and a mandatory end date; suspend automatically on that date unless extended."
+    - "Remove shared Linux users: OCI Bastion sessions or OS Login-style per-user SSH certificates, so `opc` is never used interactively."
+    - "Replace long-lived service-account secrets with workload identity (GitHub OIDC to AWS, OCI instance principals/resource principals)."
+  enterprise:
+    - "Run an IGA platform as the identity hub: HR is the authoritative source, birthright roles are assigned automatically, and every downstream account is correlated to a person."
+    - "Maintain a non-human identity programme with discovery, ownership attestation and automatic disablement of unowned identities."
+    - "Use privileged identities issued per-task from a PAM tool rather than standing admin identities."
+    - "Correlate identities across multiple IdPs after acquisitions, with a single person identifier."
+  examples:
+    - title: Joiner / mover / leaver flow (Example Co)
+      text: >-
+        The trigger always comes from HR (or the hiring manager for contractors, countersigned by
+        HR). IT never creates an identity on a verbal request.
+      code: |
+        JOINER  HR manager raises JML-J ticket (name, role, start date, manager, employment type, end date if contractor)
+                → IT creates Workspace user in OU /Staff/<Dept> (or /Contractors with expiry) 1 working day before start
+                → group membership = role row in the matrix (A.5.15) → SCIM pushes GitHub/Jira/PagerDuty accounts
+                → OCI/AWS access only via SSO groups; nothing local
+        MOVER   Manager raises JML-M ticket → system owners approve new role groups → old groups removed same day
+                → 30-day check: no leftover groups from old role
+        LEAVER  HR raises JML-L ticket at resignation acceptance with last working day
+                → at end of last day: suspend Workspace user (kills SSO everywhere), revoke tokens/app passwords,
+                  remove from GitHub org, PagerDuty, AWS/OCI groups → leaver checklist closed ≤ 24 h
+                → mailbox transferred to manager; account deleted after 90 days; identity never reused
+    - title: Reconcile Workspace against HR and downstream systems
+      text: >-
+        Run monthly (and before every access review). Anything present downstream but not active
+        in Workspace, or active in Workspace but not on the HR roster, is a finding.
+      code: |
+        # Workspace active users (GAM)
+        gam print users fields primaryemail,suspended,orgunitpath,lastlogintime,creationtime > ws_users.csv
+        # Never-logged-in or dormant 45+ days
+        gam print users query "isSuspended=False" fields primaryemail,lastlogintime \
+          | awk -F, -v cutoff="$(date -d '-45 days' +%F)" 'NR>1 && $2 < cutoff'
+        # GitHub members and their SAML identity (Enterprise Cloud)
+        gh api graphql -f query='{ organization(login:"example-co"){ samlIdentityProvider{
+          externalIdentities(first:100){ nodes{ user{login} samlIdentity{nameId} } } } } }'
+        # OCI identity domain users
+        oci identity-domains users list --endpoint "$DOMAIN_URL" --all \
+          --attributes userName,active --query 'data.resources[].{u:"user-name",a:active}'
+        # AWS Identity Center users
+        aws identitystore list-users --identity-store-id "$IDSTORE" --query 'Users[].UserName'
+        # Diff against HR roster (hr_roster.csv: email,status)
+        comm -13 <(cut -d, -f1 hr_roster.csv | sort) <(cut -d, -f1 ws_users.csv | sort)
+    - title: Shared and generic accounts register
+      text: Each row is justified, owned and controlled; anything not on the list is removed.
+      code: |
+        | Account                    | System       | Why unavoidable                         | Owner      | Control                                   |
+        |----------------------------|--------------|-----------------------------------------|------------|-------------------------------------------|
+        | breakglass-ws@example.co   | Workspace    | Recover if SSO/IdP admin locked out     | CEO        | 2 FIDO2 keys in safe; alert on any login  |
+        | AWS root 1111-2222-3333    | AWS          | Cannot be removed                        | CTO        | Hardware MFA in safe; no access keys; alert |
+        | OCI tenancy admin (local)  | OCI          | Federation outage recovery               | SRE lead   | Vaulted, FIDO2, alert via Audit + Events  |
+        | billing@example.co         | Workspace    | Group mailbox, not a login               | Finance head | Google Group, no password                |
+        | {{Vendor}} console shared  | {{Vendor}}   | Vendor offers 1 login per customer       | Support lead | Password manager shared item, access log |
+    - title: Non-human identity rules
+      text: How Example Co keeps service accounts accountable.
+      code: |
+        - Naming: svc-<system>-<purpose>, e.g. svc-oci-ci-deploy, svc-gh-release-bot
+        - Owner: a current employee; on owner's departure ownership transfers in the leaver ticket
+        - Created only via a ticket stating purpose, scope and expiry/review date
+        - No interactive login, no MFA bypass for humans, excluded from "all staff" groups
+        - Prefer workload identity: OCI instance principals, GitHub OIDC → AWS role
+        - Reviewed quarterly with human accounts; disabled if owner cannot explain its use
+maturity:
+  - level: 0
+    name: None
+    text: Accounts are created ad hoc in each tool, shared logins are common, and there is no list of who has an account where.
+  - level: 1
+    name: Informal
+    text: Most staff have personal accounts and SSO exists for some tools, but leavers are removed from memory, service accounts have no owners and shared accounts are untracked.
+  - level: 2
+    name: Defined
+    text: Workspace is the documented source of truth; SSO for all main systems; HR-triggered JML tickets; shared and service account registers with owners; monthly reconciliation.
+  - level: 3
+    name: Managed
+    text: SCIM removes downstream accounts automatically; contractors expire automatically; no shared interactive accounts remain except break-glass; reconciliation finds zero orphans for two quarters in a row.
+  - level: 4
+    name: Optimised
+    text: HR system drives the full lifecycle via an IGA hub; non-human identities are discovered and attested automatically; workload identity has replaced static service credentials.
+documents:
+  - slug: user-access-procedure
+    mandatory: false
+    why: The joiner/mover/leaver steps, SLAs, approvals and leaver checklist are the operating procedure for the identity lifecycle the auditor samples.
+  - slug: access-control-policy
+    mandatory: false
+    why: States the unique-identity rule, the identity source of truth and the rules for shared and service accounts.
+  - slug: asset-inventory
+    mandatory: false
+    why: Service accounts and integration identities are recorded with owners as part of the inventory.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Defines HR's role as trigger and IT/SRE as executor of identity changes.
+evidence:
+  - id: idp-source-of-truth
+    name: Identity provider configuration and SSO coverage
+    type: config
+    good: >-
+      Shows Workspace as IdP with SAML/OIDC apps for OCI, AWS Identity Center, GitHub, Jira,
+      PagerDuty; local (non-SSO) login disabled where the app allows; a coverage table of
+      in-scope systems with SSO yes/no and the compensating control where no.
+    collect:
+      - Screenshot or export of Workspace Admin → Apps → Web and mobile apps (SAML apps list).
+      - Coverage table from the access control policy annex, updated this quarter.
+    frequency: semiannual
+    owner: CTO
+    retention: 3 years
+    sample: |
+      | System | SSO | Provisioning | Local login disabled |
+      |---|---|---|---|
+      | OCI example-prod (identity domain) | SAML | Manual via group | Yes (except break-glass) |
+      | AWS IAM Identity Center | SAML | SCIM | n/a |
+      | GitHub example-co | SAML | SCIM | Yes |
+      | Jira/Confluence | SAML | SCIM | Yes |
+      | PagerDuty | SAML | Manual → SCIM by 2026-07-31 (RTP-05) | Yes |
+  - id: jml-tickets
+    name: Joiner, mover and leaver tickets
+    type: ticket
+    good: >-
+      Every joiner and leaver in the sample period has a ticket raised by HR (or an
+      authorised manager), with dates, role, approvals and completion timestamps; identity
+      creation happens on or just before start date; disabling happens within the 24-hour
+      leaver SLA.
+    collect:
+      - Export the Jira JML filter for the period with created, resolved and status fields.
+      - Pull the HR joiner/leaver list for the same period for completeness comparison.
+    frequency: per-event
+    owner: HR manager
+    retention: Employment period plus 3 years
+    sample: |
+      | Ticket | Type | Person | Effective | Raised by | Done | SLA met |
+      |---|---|---|---|---|---|---|
+      | JML-231 | Joiner | Support agent S-09 | 2026-02-02 | HR manager | 2026-01-30 | Yes |
+      | JML-236 | Leaver | Engineer E-11 | 2026-02-27 18:00 | HR manager | 2026-03-28 | No — core systems in 1h20m, PagerDuty and a personal GitHub account missed until the Q1 review (SEC-461/462) |
+      | JML-241 | Mover | Engineer E-07 → SRE | 2026-03-16 | Head of Eng | 2026-03-16 | Yes |
+  - id: identity-reconciliation
+    name: Monthly identity reconciliation report
+    type: report
+    good: >-
+      A dated comparison of HR roster vs Workspace vs each downstream system (GitHub, OCI,
+      AWS, Jira, PagerDuty) listing orphans, duplicates, dormant accounts and unknown
+      service accounts, each with a ticket and closure date.
+    collect:
+      - Run the reconciliation script and store its output with the date.
+      - Link each finding to its remediation ticket.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Identity reconciliation 2026-03-01 — HR 45 · Workspace active 47 · GitHub 33 · OCI 9 · AWS 4 · Jira 46 · PagerDuty 18
+      Findings: (1) Workspace 47 vs HR 45 → 2 = breakglass-ws + svc-calendar (both registered, OK)
+                (2) Confluence guest for ex-contractor C-03 (contract ended 2026-02-20) → SEC-430, removed 2026-03-01
+                (3) Jira account for sales intern ended 2026-02-14 → SEC-431, removed 2026-03-02
+  - id: shared-account-register
+    name: Shared and generic account register
+    type: record
+    good: >-
+      Lists every shared, generic or break-glass account with justification, owner,
+      storage of the credential, monitoring and last use; no shared account is used for
+      routine work; every use of break-glass is linked to an incident or test.
+    collect:
+      - Export the register and the break-glass usage log for the period.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      breakglass-ws@example.co — owner CEO — 2 FIDO2 keys in office safe — login alert to #sec-alerts
+      Uses in period: 1 (2026-01-18, annual break-glass test, TEST-04) — password rotated and keys re-sealed after test
+  - id: service-account-register
+    name: Non-human identity register with owners
+    type: record
+    good: >-
+      All service accounts, API users, bots and CI identities are listed with owner,
+      purpose, system, scope, credential type and review date; reconciled against the systems
+      so nothing exists unlisted; owners are current employees.
+    collect:
+      - Export the service-account view from the asset inventory.
+      - Run `oci iam user list`, `aws iam list-roles`, `gh api orgs/example-co/installations` and compare.
+    commands:
+      - title: Discover non-human identities
+        text: Anything returned that is not in the register is a finding.
+        code: |
+          oci iam user list --all --query 'data[?contains(name, `svc-`)].{name:name,created:"time-created"}' --output table
+          aws iam list-roles --query 'Roles[?starts_with(RoleName, `AWSServiceRole`) == `false`].RoleName'
+          gh api orgs/example-co/installations --jq '.installations[] | {app:.app_slug, repos:.repository_selection}'
+          gam print users query "orgUnitPath='/Service'" fields primaryemail,creationtime
+    frequency: quarterly
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      12 non-human identities registered · 12 found in systems · 0 unregistered
+      Ownership changes this quarter: svc-oci-ci-deploy E-11 (leaver) → SRE lead (JML-236 checklist item 9)
+  - id: unique-id-rules
+    name: Unique identity and no-reuse rule
+    type: document
+    good: >-
+      The access control policy states one identity per person, the naming convention, no
+      reuse of former identifiers, and how contractors and interns are identified; a check
+      of the user list shows no generic names outside the shared-account register.
+    collect:
+      - Extract the policy section and a list of Workspace accounts not matching the naming convention.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous version
+    sample: |
+      ISMS-DOC-26 §5.1: "Each person has exactly one standard identity firstname.lastname@example.co and,
+      if approved, one admin identity admin-firstname@example.co. Identifiers are never reassigned."
+      Check 2026-03-28: 0 accounts outside convention and registers.
+  - id: idp-audit-log
+    name: Identity provider admin audit log extract
+    type: log
+    good: >-
+      Workspace admin audit log showing user creation, suspension and group changes,
+      matching JML tickets in time and actor; log retained at least 180 days in line with
+      CERT-In directions.
+    collect:
+      - Export admin events for the sampled leavers and joiners from the Workspace audit log or BigQuery export.
+    commands:
+      - title: Workspace admin events for a user
+        text: Uses GAM to pull admin audit events.
+        code: |
+          gam report admin user all event SUSPEND_USER start 2026-02-01 end 2026-03-31
+          gam report admin user all event CREATE_USER start 2026-02-01 end 2026-03-31
+    frequency: per-event
+    owner: CTO
+    retention: 1 year minimum (CERT-In 180 days in India)
+    sample: |
+      2026-02-27T13:42:10Z  admin-cto@example.co  SUSPEND_USER  e11@example.co
+      2026-02-27T13:44:51Z  admin-cto@example.co  REMOVE_GROUP_MEMBER  e11@example.co  eng-prod-read@example.co
+      2026-01-30T05:10:02Z  admin-cto@example.co  CREATE_USER  s09@example.co  ou=/Staff/Support
+audit:
+  questions:
+    - Which system is your source of truth for identities, and which systems are not connected to it?
+    - How does IT learn that someone has joined or left? Show me the trigger for the last three leavers.
+    - Are any accounts shared between people? Show me the register and how you control them.
+    - Show me your service accounts — who owns each one and what happens when the owner leaves?
+    - How do you make sure a contractor's account ends when the contract ends?
+    - When did you last reconcile system accounts against HR, and what did you find?
+    - Can you prove who ran this command in production last week?
+    - Do you ever reuse an email address or username for a new person?
+  inspect:
+    - Access control policy sections on identity, shared and service accounts.
+    - IdP application list and SSO coverage table.
+    - JML tickets for the period alongside the HR joiner/leaver list.
+    - Reconciliation reports and remediation tickets.
+    - Shared-account and service-account registers.
+    - Workspace admin audit log for sampled events.
+  sampling: >-
+    The auditor takes the HR list of joiners, movers and leavers for the audit period and
+    samples typically 3–5 of each (more if the population is large or exceptions appear),
+    tracing each to its ticket, IdP audit log entry and downstream accounts. For leavers
+    they check every in-scope system, not just Workspace. They also pick 3–5 service
+    accounts at random from the live systems and ask for the owner and purpose.
+  nonconformities:
+    major:
+      - Systematic orphan accounts of former staff with access to production or customer data across several systems.
+      - Shared interactive admin accounts used routinely for production with no way to attribute actions.
+    minor:
+      - A single leaver's account in a secondary tool left active beyond the SLA.
+      - Service accounts without owners or with owners who have left.
+      - Shared-account register incomplete or not reviewed.
+      - Joiner accounts created before an HR ticket exists.
+      - Contractors with no end date on their identity.
+  tips:
+    - Run the reconciliation the week before the audit — clean results with dated history beat a perfect policy.
+    - Keep the leaver checklist attached to the ticket; it is the fastest proof.
+    - Explain the break-glass design proactively; auditors respect a tested, monitored exception.
+pitfalls:
+  - Suspending the Workspace account but forgetting tools that do not use SSO or that cache sessions (PagerDuty mobile app, GitHub personal access tokens, AWS access keys).
+  - Letting engineers join the GitHub org with personal accounts without SSO enforcement, so removal depends on someone remembering.
+  - Service accounts owned by "the team" — that means nobody.
+  - Treating the Workspace super-admin as a daily account.
+  - Reusing the email of a leaver for a replacement hire "for continuity" — use a group alias instead.
+  - Forgetting non-employees (auditors, consultants, vendor support) who were given temporary identities.
+related: ["A.5.15", "A.5.17", "A.5.18", "A.6.1", "A.6.5", "A.8.2", "A.8.5", "A.8.15", "A.5.9"]
+mappings:
+  soc2: ["CC6.1", "CC6.2"]
+  nist-csf: ["PR.AA-01", "PR.AA-02"]
+  nist-800-53: ["AC-02", "IA-02", "IA-04", "IA-08"]
+  cis: ["5.1", "5.3", "5.5", "6.7"]
+  iso-27701: ["6.6.2.1"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Records service accounts, API identities and cloud accounts as assets with named owners, supporting the non-human identity register.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Lists the individual identities with access to a client's data in Pahredar, a source for reconciliation against HR.
+    path: /clients
+  - feature: Client Activity
+    provides: Who/when/what log of client and asset changes, useful when attributing identity and ownership changes during reviews.
+    path: /clients
+  - feature: Standards library
+    provides: User access procedure template with JML steps and leaver checklist.
+    path: /compliance

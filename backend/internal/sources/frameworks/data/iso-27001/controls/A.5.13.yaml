@@ -1,0 +1,242 @@
+id: "A.5.13"
+summary: >-
+  Make the classification of information visible so people and systems can act on it. Labelling
+  is the set of procedures for marking information and assets according to the classification
+  scheme (A.5.12), in whatever form the information takes: Google Drive labels and Shared Drive
+  names for files; a header/footer and classification line in documents and slide decks; a subject
+  tag or label for sensitive email; repository topics, README badges and CODEOWNERS for code; cloud
+  resource tags (OCI defined tags, AWS tags) for buckets, databases and VMs; asset tags on laptops;
+  and stickers on physical media. Labels should be easy to apply (defaults and templates do most of
+  the work), machine-readable where possible so DLP and access policies can use them, and
+  understood by everyone. The procedure also says which information does not need a label (e.g.
+  default Internal) and how to handle labelling where it is impractical or where labels could
+  themselves reveal something sensitive.
+intent: >-
+  Classification is useless if nobody can tell what level a file or system is when they meet it.
+  Labels carry the classification with the information, so a support engineer opening a CSV, an
+  SRE looking at a bucket, or a DLP rule scanning an outgoing share can immediately apply the right
+  handling. Machine-readable labels are what let small companies automate protection instead of
+  relying on memory.
+requirements:
+  - A labelling procedure exists that covers information and associated assets in all relevant formats — electronic documents, email, cloud storage, code repositories, cloud resources, physical media and printed documents.
+  - Labels reflect the classification scheme and are consistent across formats.
+  - The procedure states when labelling is not required (e.g. a default level) and how to label where physical labelling is impractical.
+  - Labels are machine-readable where tooling allows (Drive labels, metadata, tags) so that controls can act on them.
+  - Staff are made aware of labelling procedures and apply them; templates and defaults make correct labelling the easy path.
+  - Label use is checked periodically and mislabelled or unlabelled sensitive information is corrected.
+risks:
+  - A customer data export with no label is shared externally because the sender assumed it was harmless.
+  - DLP and access policies cannot distinguish Restricted from Internal files, so they are either noisy or absent.
+  - A cloud bucket of backups looks like a scratch bucket and is opened or deleted.
+  - Printed Restricted documents are left on a desk or binned without shredding because nothing marks them as sensitive.
+  - Over-descriptive labels (e.g. "M&A target X") reveal sensitive information by themselves.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Information_protection]
+  domains: [Defence, Protection]
+applicability:
+  exclusion: rare
+  notes: >-
+    Wherever a classification scheme exists (A.5.12 is effectively always applicable), some form of
+    labelling is expected. Exclusion is almost never defensible. Flexibility lies in scope: a small
+    company may rely on location-based labelling (everything in the "Restricted" Shared Drive is
+    Restricted; every resource in the prod compartment is Restricted) plus explicit labels only for
+    Confidential and Restricted items, with Internal as the unlabelled default. That is acceptable if
+    it is written in the procedure and staff understand it.
+  examples:
+    - "Acceptable SoA note: Applicable — Internal is the unlabelled default; Confidential and Restricted are labelled via Google Drive labels, document headers, OCI/AWS tags and repo topics as per ISMS-DOC-24 §6."
+    - "Unacceptable SoA justification: 'Excluded — we are a small company and everyone knows what is sensitive.'"
+implement:
+  small:
+    - Write a labelling section in the classification policy — how each format is labelled, and that unlabelled means Internal.
+    - Create Google Docs/Sheets/Slides templates with a classification line in the header and footer for Confidential and Restricted.
+    - Set up Google Drive labels (a "Classification" label with the four values) and organise Shared Drives by level (e.g. "Customer-Data (Restricted)").
+    - Define cloud tags (OCI Ops.Class, AWS class) and require them on storage, databases and compute.
+    - Mark code repositories with a GitHub topic (classification-confidential / classification-restricted) and a line in the README.
+    - Asset-tag laptops and security keys with the inventory ID; label any approved removable media and printed Restricted documents.
+  growing:
+    - Make the Drive classification label mandatory on Restricted Shared Drives and use it in DLP rules.
+    - Add an email convention for sensitive messages — subject prefix "[Confidential]" or Gmail client-side label — and a DLP rule that warns when "[Restricted]" mail goes outside the domain.
+    - Enforce cloud tags through OCI tag defaults and AWS tag policies/SCPs; report untagged resources weekly.
+    - Run a quarterly label check on a sample of files, repos and resources and fix gaps.
+  enterprise:
+    - Use automatic labelling based on content inspection (PII detectors, secret patterns) across Drive, email and storage.
+    - Use rights management so labels carry encryption and usage restrictions with the file.
+    - Integrate labels across SaaS (Jira, Slack, CRM) and data platforms, with label-aware access control.
+  examples:
+    - title: How each format is labelled at Example Co
+      text: One table that staff can follow.
+      code: |
+        | Format | Public | Internal | Confidential | Restricted |
+        |---|---|---|---|---|
+        | Google Docs/Sheets/Slides | "Public" in footer | No label (default) | Drive label + header "CONFIDENTIAL — Example Co" | Drive label + header "RESTRICTED — named recipients only"; stored in Restricted Shared Drive |
+        | PDF exported for sharing | Footer | — | Footer + watermark | Footer + watermark with recipient name |
+        | Email | — | — | Subject prefix [Confidential] | Do not send content; send Drive link; subject [Restricted] |
+        | GitHub repo | topic classification-public | — | topic classification-confidential (default for private) | topic classification-restricted + README banner |
+        | OCI / AWS resource | Ops.Class=Public | Ops.Class=Internal | Ops.Class=Confidential | Ops.Class=Restricted |
+        | Laptops / keys | — | Asset tag END-nnn / TOK-nnn | — | — |
+        | Printed paper | — | — | Header on every page | Header + cover sheet; shred after use |
+        | Jira ticket | — | default | Security level "Confidential" | Security level "Restricted" (named group) |
+    - title: Google Drive labels — create and apply with GAM
+      text: >-
+        Drive labels are created in the Admin console (Security → Data protection → Labels → Classification
+        with options). Applying a label to a file can be scripted; label and field IDs come from the console.
+      code: |
+        # Apply "Classification = Restricted" to every file in the Customer-Data shared drive
+        gam user isms@example.co print filelist select shareddrive "Customer-Data (Restricted)" \
+          fields id > restricted-files.csv
+        gam csv restricted-files.csv gam user isms@example.co process filedrivelabels ~id \
+          addlabelfield <LABEL_ID> <FIELD_ID> selection <RESTRICTED_CHOICE_ID>
+    - title: GitHub topics as repository labels
+      text: Lets anyone (and scripts) see a repo's classification.
+      code: |
+        gh repo edit example-co/examplecloud-api --add-topic classification-confidential
+        gh repo edit example-co/tenant-data-migrations --add-topic classification-restricted
+        # Report repos missing a classification topic
+        gh repo list example-co --limit 500 --json name,repositoryTopics \
+          --jq '.[] | select([.repositoryTopics[]?.name | startswith("classification-")] | any | not) | .name'
+    - title: OCI tag default so new resources in prod are labelled Restricted
+      text: A tag default on the compartment applies the label automatically.
+      code: |
+        oci iam tag-default create --compartment-id $PROD_COMPARTMENT \
+          --tag-definition-id $CLASS_TAG_ID --value Restricted --is-required true
+maturity:
+  - level: 0
+    name: None
+    text: No labels anywhere; classification cannot be determined from the information itself.
+  - level: 1
+    name: Informal
+    text: A few documents carry "Confidential" in the footer by habit; no procedure, no labels in tools or cloud.
+  - level: 2
+    name: Defined
+    text: A labelling procedure covers documents, email, Drive, repos, cloud resources and physical items; templates and Shared Drive structure make it easy; staff are trained.
+  - level: 3
+    name: Managed
+    text: Labels are machine-readable and enforced (mandatory Drive labels, tag defaults, tag policies); DLP uses them; quarterly checks find and fix gaps.
+  - level: 4
+    name: Optimised
+    text: Labels are applied automatically from content, carry protection with the data across systems, and label accuracy is measured.
+documents:
+  - slug: information-classification-policy
+    mandatory: false
+    why: Contains the labelling procedure per format; the auditor compares real files, repos and resources with it.
+  - slug: asset-inventory
+    mandatory: false
+    why: Asset tags and classification recorded in the inventory must match the labels on assets.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: Tells staff to respect labels they receive and to label what they create.
+evidence:
+  - id: labelling-procedure
+    name: Labelling procedure
+    type: document
+    good: Describes how each format is labelled at each level, the default for unlabelled information, and exceptions; approved and current.
+    collect:
+      - Export the labelling section of the classification policy.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      ISMS-DOC-24 §6 Labelling — formats: Docs, PDF, email, GitHub, cloud, Jira, laptops/keys, paper.
+      Default: unlabelled = Internal. Restricted always labelled. Approved 2026-07-01.
+  - id: drive-label-config
+    name: Google Drive labels and DLP configuration
+    type: screenshot
+    good: Classification label exists with the four values, is required on Restricted Shared Drives, and DLP rules use it.
+    collect:
+      - Screenshot Admin console label and DLP rule pages with date visible.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 1 year
+    sample: |
+      Label "Classification" (badged) — Public | Internal | Confidential | Restricted — published 2026-07-04
+      Required on: Customer-Data (Restricted), Security-Findings (Restricted), HR (Confidential)
+      DLP rule "Restricted external share" — condition: label = Restricted; action: block + alert
+  - id: label-sample-check
+    name: Quarterly label sample check
+    type: report
+    good: A sample of files, repos and resources checked for correct labels; error rate stated; corrections made.
+    collect:
+      - Run the GitHub topic report and OCI/AWS untagged queries; sample 20 Drive files in Restricted locations.
+    frequency: quarterly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Q4 2026 label check
+      | Population | Sampled | Correct | Fixed |
+      |---|---|---|---|
+      | Drive files in Restricted SDs | 20 | 19 | 1 (label missing on 2026-11 export) |
+      | GitHub repos | 63 (all) | 61 | 2 topics added |
+      | OCI/AWS resources | 49 (all) | 49 | 0 |
+  - id: cloud-tags
+    name: Cloud tag configuration and compliance
+    type: config
+    good: Classification tag defined with allowed values, defaults on production compartments, tag policy in AWS, and compliance report showing 100% or listed exceptions.
+    collect:
+      - Export OCI tag namespace, tag defaults and AWS tag policy.
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      OCI Ops.Class ENUM[Public,Internal,Confidential,Restricted]; tag default cmp prod = Restricted (required)
+      AWS tag policy "class-required" attached to DR account; noncompliant resources: 0
+  - id: physical-labels
+    name: Physical asset tags and media labels
+    type: screenshot
+    good: Laptops and keys carry inventory asset tags; approved removable media and printed Restricted documents are labelled.
+    collect:
+      - Photograph a sample of tagged devices during the internal audit walk-round.
+    frequency: annual
+    owner: IT custodian
+    retention: 1 year
+    sample: |
+      Walk-round 2026-10-20: 10 laptops checked, 10 with asset tags matching register (END-003, END-011 …);
+      2 encrypted USB drives (MED-001/002) labelled "RESTRICTED — Example Co — return to IT".
+audit:
+  questions:
+    - How do people know the classification of a document, a file in Drive, an email or a repository?
+    - Show me a Restricted document and how it is labelled.
+    - How are cloud resources labelled? Show me the tag on the production database and the backup bucket.
+    - What is the default if something is not labelled?
+    - Do your tools act on labels — DLP, access, retention?
+    - How do you check that labelling is actually happening?
+    - How are printed documents and removable media labelled?
+  inspect:
+    - Labelling procedure.
+    - Drive label configuration and a sample of labelled files.
+    - Cloud tags on key resources.
+    - GitHub repo topics.
+    - Physical asset tags.
+  sampling: >-
+    The auditor picks items from the inventory classified Confidential or Restricted (5–10 across
+    Drive, repos, cloud and physical) and checks each carries the correct label; also picks a few
+    labelled items to confirm their classification is right.
+  nonconformities:
+    major:
+      - No labelling of any kind although a classification scheme is in use, so classification cannot be applied in practice.
+    minor:
+      - Labelling procedure missing for some formats in active use (e.g. cloud resources, repos).
+      - Restricted items found unlabelled in sampling.
+      - Staff unaware of labelling rules or default.
+  tips:
+    - Location-based labelling (Restricted Shared Drive, prod compartment tag defaults) is legitimate and far easier than per-file discipline.
+    - Show a DLP rule triggered by a label — it proves labels are machine-readable and used.
+pitfalls:
+  - Requiring manual labels on every file, so nobody does it.
+  - Labels that differ between formats ("Secret" in docs, "Restricted" in tags).
+  - Forgetting non-document formats — repos, buckets, Jira, printed paper.
+  - Labels that reveal sensitive context in the label text itself.
+  - No default, so unlabelled items are ambiguous.
+related: ["A.5.9", "A.5.10", "A.5.12", "A.5.14", "A.7.10", "A.8.12", "A.8.10"]
+mappings:
+  soc2: ["C1.1"]
+  nist-csf: ["ID.AM-05", "PR.DS-01"]
+  nist-800-53: ["MP-03", "AC-16"]
+  iso-27701: ["6.5.2.2"]
+  cis: ["3.7"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Records criticality and attributes per asset, so labelled cloud resources can be cross-checked against their inventory classification.
+    path: /clients

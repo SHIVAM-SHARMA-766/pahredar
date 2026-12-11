@@ -1,0 +1,353 @@
+id: "A.5.24"
+summary: >-
+  Get ready for incidents before they happen. Decide how information security
+  incidents will be handled from first report to closure, write it down as an
+  incident response plan, give named people clear roles (incident commander,
+  communications lead, scribe, technical leads, regulatory reporter), set up
+  on-call and escalation, prepare playbooks for the incident types you are
+  most likely to face, keep contact lists for regulators, customers,
+  suppliers and specialists current, train the people involved and rehearse
+  the whole thing in tabletop exercises. For an Indian company this
+  preparation must also cover the CERT-In 6-hour reporting clock, the CERT-In
+  point of contact and the Digital Personal Data Protection Act breach
+  notifications, because there is no time to work those out during the
+  incident itself.
+intent: >-
+  Incidents are won or lost in the first hour, and the first hour is decided
+  by what was prepared months earlier. A team that knows who is in charge,
+  where to talk, which playbook to open and whom to notify by when contains
+  damage faster, makes fewer evidence-destroying mistakes and meets its legal
+  deadlines. A team that improvises loses hours to arguments about roles,
+  tooling and authority.
+requirements:
+  - A documented incident management approach (plan or procedure) that covers reporting, triage, response, communication, evidence handling, recovery, closure and learning, approved by management.
+  - Defined roles and responsibilities for incident handling, with deputies, and the authority to take containment action spelled out (who may isolate a host, revoke keys, take the service offline).
+  - A single, well-known way for anyone (staff, customers, suppliers, researchers) to report a suspected incident, and a 24x7 on-call and escalation path for urgent cases.
+  - Severity levels with clear criteria and the response expectations attached to each (who is paged, how fast, how often updates are sent).
+  - Playbooks or runbooks for the most likely or most damaging incident types identified in the risk assessment.
+  - Up-to-date contact lists for internal responders, authorities (CERT-In, Data Protection Board, cyber police), key suppliers, customers with contractual notification duties, legal counsel, insurer and any retained forensic provider.
+  - The tools responders need are ready before an incident — incident channel template, ticket type, evidence storage, break-glass access, forensic tooling, notification templates.
+  - Competence of the people with incident roles, built through training and regular exercises, with results recorded and the plan improved from them.
+  - Regulatory obligations built into the plan — CERT-In reporting within 6 hours of noticing a reportable incident, a registered point of contact, 180-day log retention, DPDP breach notifications, customer contractual deadlines.
+risks:
+  - Nobody is clearly in charge during an incident, so containment is delayed while people debate options in a crowded channel.
+  - The CERT-In 6-hour deadline is missed because nobody knew the incident type was reportable or who files the report.
+  - The on-call engineer is not paged, or the escalation goes to someone who left the company, and an attack runs unnoticed overnight.
+  - Responders destroy evidence (reboot, terminate instances, delete the attacker's files) because no one told them how to preserve it first.
+  - Responders cannot get into the systems they need because the incident itself took down SSO, and no break-glass path was prepared.
+  - Customer and regulator messages are improvised, inconsistent or premature, creating legal exposure and loss of trust.
+  - The plan exists on paper but has never been exercised, so its gaps are discovered during a real incident.
+attributes:
+  control_type: [Corrective]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Respond, Recover]
+  capabilities: [Governance, Information_security_event_management]
+  domains: [Defence]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation that holds information will have incidents, so
+    incident management planning is always applicable and an auditor will not
+    accept an exclusion. What scales is the formality — a 10-person company
+    can run with a short plan, one on-call rota and two playbooks, while a
+    regulated enterprise needs a security operations function, retained
+    forensics and multiple exercises a year. Outsourcing detection or response
+    to a managed provider does not remove the control; you still need the plan
+    that tells the provider and your own staff what to do.
+  examples:
+    - "Not acceptable SoA justification: 'Excluded — we have never had an incident.' Absence of past incidents is not absence of risk."
+    - "Not acceptable: 'Excluded — our cloud provider handles security incidents.' The provider handles its own layer; incidents in your accounts, code, identities and data are yours."
+    - "Acceptable tailoring: a 12-person firm documents a 6-page plan, uses a shared on-call phone instead of PagerDuty and runs one tabletop a year — applicable and implemented proportionately."
+implement:
+  small:
+    - Write a short incident response plan (ISMS-DOC-31) with the severity matrix, roles, phases, notification table and contact list; get it approved by the CEO.
+    - Name an incident commander (IC) rota of at least two people and a deputy for each key role; for Example Co the SRE lead and CTO alternate as IC, the ISMS Manager is the regulatory reporter.
+    - 'Set up one reporting route everybody knows — security@ mailbox plus a Slack #security-report channel — and put it in the induction and the acceptable use policy.'
+    - Configure PagerDuty with a "Security Incident" service, an escalation policy (on-call engineer → SRE lead after 10 min → CTO after 20 min) and the phone app on responders' devices.
+    - Prepare templates — Slack incident channel naming (#inc-YYYY-NNN), Jira issue type "Security Incident", CERT-In report draft, customer notice, status page messages.
+    - Write the first three playbooks for your top risks — account compromise, leaked secret, ransomware/destructive attack on production — then add more as the risk register demands.
+    - Run a 90-minute tabletop exercise once a year with leadership in the room and record timings and lessons.
+  growing:
+    - Expand to a playbook library mapped to the risk register (8–12 playbooks), each with triggers, first 15 minutes, containment options, evidence to capture and notification checks.
+    - Add a communications lead role so the IC is not also writing status page updates; page them automatically for SEV-1 through a PagerDuty response play.
+    - Pre-provision break-glass accounts, a forensic evidence bucket with Object Lock and a quarantine network security group so containment is a command, not a project.
+    - Run two tabletops a year (one technical, one executive) and one live drill (e.g. inject a fake leaked key and measure time to revoke).
+    - Track preparation metrics — on-call acknowledgement time, contact list verification date, playbook review dates, exercise actions closed.
+    - Agree a retainer or at least a pre-vetted shortlist with a CERT-In empanelled forensic provider so you are not procuring during a crisis.
+  enterprise:
+    - Establish a CSIRT or SOC with 24x7 coverage (in-house or managed), formal service catalogue and SLAs to the business.
+    - Integrate SIEM/SOAR so detections open incidents automatically with enrichment and run containment actions from playbooks.
+    - Hold annual crisis-management exercises with the board, legal, communications and major suppliers, plus purple-team exercises that test detection and response end to end.
+    - Maintain jurisdiction-specific notification matrices (CERT-In, DPDP, GDPR, sector regulators such as RBI or SEBI) owned by legal.
+    - Pre-negotiate cyber insurance panel arrangements covering forensics, legal counsel and crisis communications.
+  examples:
+    - title: Incident roles at Example Co
+      text: Roles are assigned per incident; one person may hold two roles in a SEV-3, never in a SEV-1.
+      code: |
+        | Role                    | Primary            | Deputy            | Responsibilities                                              |
+        |-------------------------|--------------------|-------------------|---------------------------------------------------------------|
+        | Incident commander (IC) | On-call SRE / SRE lead | CTO           | Owns the incident, sets severity, assigns roles, decides containment |
+        | Technical lead          | Named by IC        | Head of Engineering | Investigates and executes containment/eradication           |
+        | Communications lead     | Support lead       | CTO               | Status page, customer notices, internal updates (SEV-1/2)     |
+        | Regulatory reporter     | ISMS Manager       | CTO               | CERT-In report within 6 h, DPDP assessment, evidence log      |
+        | Scribe                  | Any engineer       | —                 | Timestamped timeline in the Jira incident ticket              |
+        | Executive sponsor       | CEO                | CTO               | Customer/regulator sign-off, media, spend approval            |
+    - title: PagerDuty escalation policy as code
+      text: >-
+        Managing the escalation policy in Terraform keeps it reviewed and versioned; the PagerDuty
+        Terraform provider is free to use.
+      code: |
+        resource "pagerduty_escalation_policy" "security" {
+          name      = "Security Incident"
+          num_loops = 2
+          rule {
+            escalation_delay_in_minutes = 10
+            target { type = "schedule_reference" id = pagerduty_schedule.sre_oncall.id }
+          }
+          rule {
+            escalation_delay_in_minutes = 10
+            target { type = "user_reference" id = data.pagerduty_user.sre_lead.id }
+          }
+          rule {
+            escalation_delay_in_minutes = 15
+            target { type = "user_reference" id = data.pagerduty_user.cto.id }
+          }
+        }
+    - title: Check on-call coverage has no gaps for the next 30 days
+      text: Run monthly; any gap or any departed user in the output is a preparation failure.
+      code: |
+        curl -s -H "Authorization: Token token=$PD_TOKEN" \
+          -H "Accept: application/vnd.pagerduty+json;version=2" \
+          "https://api.pagerduty.com/oncalls?escalation_policy_ids[]=$PD_SEC_POLICY&since=$(date -I)&until=$(date -I -d '+30 days')" \
+          | jq -r '.oncalls[] | [.escalation_level, .user.summary, .start, .end] | @tsv'
+    - title: Tabletop exercise outline (90 minutes)
+      text: >-
+        Scenario "Ransomware on the build runner" — inject 1 (T+0) PagerDuty alert for mass file
+        renames on the self-hosted GitHub Actions runner; inject 2 (T+20 min) ransom note mentions
+        customer data; inject 3 (T+45 min) a customer emails asking whether they are affected; inject
+        4 (T+60 min) a journalist calls. Measure — time to declare severity, time to first CERT-In
+        draft, whether evidence was preserved before reimaging, whether the customer and media
+        responses followed the plan. Output — a tabletop report with timings and actions in Jira.
+    - title: Preparation checklist reviewed every quarter
+      code: |
+        [ ] PagerDuty schedules cover 24x7 for the next 30 days, no departed users
+        [ ] Contact list (CERT-In, DP Board portal, OCI/AWS support, insurer, counsel) verified < 6 months
+        [ ] CERT-In report template matches the current CERT-In form
+        [ ] Break-glass accounts tested this quarter (see A.5.29)
+        [ ] Forensic bucket s3://example-forensics has Object Lock enabled
+        [ ] Quarantine NSG exists in each production VCN
+        [ ] Playbooks reviewed in the last 12 months; owners still employed
+maturity:
+  - level: 0
+    name: None
+    text: No plan, no roles, no on-call; incidents are handled by whoever notices them, if at all.
+  - level: 1
+    name: Informal
+    text: A few experienced engineers know what to do, and there is an informal on-call, but nothing is written, regulatory duties are not planned and nothing has been rehearsed.
+  - level: 2
+    name: Defined
+    text: An approved incident response plan with severity levels, roles and deputies, PagerDuty escalation, a contact list, CERT-In and DPDP notification steps and at least the top three playbooks.
+  - level: 3
+    name: Managed
+    text: The plan is exercised at least yearly with recorded timings, contact lists and on-call coverage are verified on a schedule, playbooks cover the risk register, and preparation metrics are reported to management.
+  - level: 4
+    name: Optimised
+    text: Detections open incidents automatically with enrichment, containment actions are scripted, exercises include suppliers and leadership, and lessons from incidents and exercises measurably shorten response times year on year.
+documents:
+  - slug: incident-response-plan
+    mandatory: false
+    why: The primary evidence of preparation — severity matrix, roles, phases, playbook index, notification deadlines and contacts in one approved document.
+  - slug: communication-plan
+    mandatory: false
+    why: Holds the incident communication rows (I1–I14), authorised spokespeople and templates that the incident plan relies on; the auditor checks the two are consistent.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Confirms incident roles and the authority to take containment action are formally assigned, not just described in the plan.
+  - slug: competence-records
+    mandatory: false
+    why: Shows that people holding incident roles have been trained and exercised (e.g. CERT-In reporting tabletop results).
+  - slug: incident-register
+    mandatory: false
+    why: Proves the plan is actually used — every incident is logged with severity, roles and timings.
+evidence:
+  - id: ir-plan
+    name: Approved incident response plan
+    type: document
+    good: >-
+      Covers reporting routes, severity matrix with examples, roles with deputies and authority,
+      phases, playbook index, notification table with deadlines (CERT-In 6 h, DPDP, customers),
+      evidence handling and links to continuity; approved by top management and reviewed in the
+      last 12 months or after the last major incident.
+    collect:
+      - Export the current version of ISMS-DOC-31 with its approval record and version history.
+      - Note when it was last updated after an incident or exercise.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus previous versions for 3 years
+    sample: |
+      Incident Response Plan ISMS-DOC-31 v2.1 — approved CEO 2026-08-30; changes since v2.0:
+      communications lead role added for SEV-1 (CA-2026-010), CERT-In draft target 4 h,
+      playbook PB-09 "Backup failure / restore" added after INC-2026-031.
+  - id: oncall-config
+    name: On-call schedule and escalation policy
+    type: config
+    good: >-
+      24x7 coverage with no gaps, escalation to a second and third level within defined minutes,
+      only current employees, and a security service routed to it; changes are reviewed.
+    collect:
+      - Export the PagerDuty escalation policy and schedules (screenshot or API JSON) for the audit period.
+      - Run the 30-day on-call coverage query and keep the output.
+    commands:
+      - title: Export the security escalation policy
+        code: |
+          curl -s -H "Authorization: Token token=$PD_TOKEN" \
+            -H "Accept: application/vnd.pagerduty+json;version=2" \
+            "https://api.pagerduty.com/escalation_policies/$PD_SEC_POLICY" | jq '.escalation_policy.escalation_rules'
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year of quarterly exports
+    sample: |
+      Escalation policy "Security Incident" (exported 2026-10-01)
+      L1  SRE on-call schedule (6 engineers, weekly rotation)   escalate after 10 min
+      L2  SRE lead                                              escalate after 10 min
+      L3  CTO                                                   loops: 2
+      Coverage check 2026-10-01 → 2026-10-31: 0 gaps, 0 inactive users
+  - id: playbooks
+    name: Incident playbooks mapped to risks
+    type: document
+    good: >-
+      A playbook for each high-impact incident type in the risk register, each with an owner, review
+      date, trigger, first actions, containment options, evidence to preserve, notification check and
+      recovery criteria.
+    collect:
+      - Export the playbook index from Confluence with owners and review dates.
+      - Pick one playbook and check it against the last incident of that type.
+    frequency: annual
+    owner: SRE lead
+    retention: Current plus previous versions
+    sample: |
+      | PB | Playbook | Risk | Owner | Reviewed |
+      |---|---|---|---|---|
+      | PB-01 | Compromised staff account (Workspace/SSO) | R-001 | CTO | 2026-05-12 |
+      | PB-02 | Leaked secret / credential in GitHub | R-004 | Head of Eng | 2026-03-02 |
+      | PB-03 | Ransomware / destructive attack on prod | R-002 | SRE lead | 2026-08-25 |
+      | PB-06 | Personal data breach (DPDP) | R-006, R-011 | ISMS Manager | 2026-04-10 |
+  - id: contact-list
+    name: Verified incident contact list
+    type: record
+    good: Internal responders, CERT-In, Data Protection Board, cyber police, OCI/AWS/Google support routes, insurer, counsel, forensic provider and customer security contacts, each with a verification date under 6 months old.
+    collect:
+      - Export the contact list (Communication Plan section 6 / IRP appendix A) with verification dates.
+      - Keep the verification log (test email results, call notes).
+    frequency: semiannual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      Contact verification 2026-09-02: 14 contacts checked; 13 OK; 1 changed (Customer B security
+      mailbox moved to secops@customer-b) — updated in IRP appendix A and Communication Plan §5.
+  - id: tabletop-report
+    name: Tabletop / exercise reports
+    type: report
+    good: >-
+      At least one exercise a year with a realistic scenario, participants, timings against targets
+      (time to declare, CERT-In draft time, first customer message), gaps found and actions tracked
+      to closure.
+    collect:
+      - Keep the exercise plan, attendance, injects, timing sheet and the report.
+      - Link every action to Jira and show its status.
+    frequency: annual
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      TT-2026-08 "Ransomware on build runner" (2026-08-22, 90 min, CEO/CTO/SRE lead/ISMS Mgr/Support lead)
+      Severity declared T+12 min (target 15) · CERT-In draft T+3h10m (target 4h) · evidence
+      preserved before reimage: NO → action ISMS-612 add "snapshot first" step to PB-03 (done 2026-09-05)
+  - id: role-training
+    name: Training records for incident roles
+    type: record
+    good: Everyone on the IC rota and every regulatory reporter has completed incident-role training and taken part in an exercise in the last 12 months.
+    collect:
+      - Export the incident-role section of the competence matrix (ISMS-DOC-10).
+      - Compare against the PagerDuty schedule membership.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Employment plus 3 years
+    sample: |
+      IC rota (6 people): 6/6 completed "Incident commander basics" (2026-04); 5/6 attended TT-2026-08;
+      1 new joiner scheduled for TT-2027-02. Regulatory reporters: ISMS Manager, CTO — both trained.
+  - id: tooling-ready
+    name: Pre-staged incident tooling
+    type: screenshot
+    good: Evidence that the incident ticket type, channel template, forensic bucket with Object Lock, quarantine NSG and break-glass access exist and were tested.
+    collect:
+      - Screenshot the Jira "Security Incident" issue type and workflow.
+      - Run the Object Lock and NSG checks and keep the output.
+    commands:
+      - title: Forensic bucket and quarantine NSG exist
+        code: |
+          aws s3api get-object-lock-configuration --bucket example-forensics --profile dr
+          oci network nsg list --compartment-id "$PROD_COMPARTMENT" --display-name quarantine \
+            --query 'data[].{name:"display-name",state:"lifecycle-state"}' --output table
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      example-forensics: ObjectLockEnabled=Enabled, Mode=COMPLIANCE, Days=365
+      quarantine NSG: present in vcn-prod and vcn-staging (AVAILABLE), no ingress, egress to forensic subnet only
+audit:
+  questions:
+    - Show me your incident response plan. Who approved it and when was it last changed?
+    - Who is the incident commander tonight, and how would they be reached? Show me the escalation path.
+    - How does an employee, customer or security researcher report a suspected incident?
+    - Which incident types have playbooks, and how did you decide which ones to write?
+    - Who files the CERT-In report, how do they know an incident is reportable, and how is the 6-hour clock tracked?
+    - Who is allowed to take production offline or revoke an executive's access during an incident?
+    - When did you last exercise the plan? What went wrong and what did you change?
+    - How do you make sure responders can still get access if SSO or the primary cloud is down?
+    - When were the regulator, supplier and customer contacts last verified?
+  inspect:
+    - The incident response plan, playbook index and version history.
+    - PagerDuty schedules and escalation policies, compared with the HR leaver list.
+    - Exercise reports and the Jira actions raised from them.
+    - The contact list and its verification log.
+    - Competence records for people with incident roles.
+  sampling: >-
+    Pick 2–3 playbooks and trace them to the risk register and the last incident or exercise of
+    that type; pick 3 names from the on-call schedule and check training records and that they are
+    current employees; pick 3 external contacts and check verification dates.
+  nonconformities:
+    major:
+      - No documented incident management approach, or roles and escalation undefined, so the organisation could not respond coherently to a serious incident.
+      - No provision for mandatory regulatory reporting (e.g. no awareness of the CERT-In 6-hour requirement, no designated point of contact) in an organisation subject to it.
+    minor:
+      - Plan exists but has never been exercised, or exercise actions were never closed.
+      - Escalation policy pages a person who has left, or on-call coverage has gaps.
+      - Contact list not verified within the defined period or contains wrong regulator details.
+      - Playbooks missing for a high-rated risk in the register.
+  tips:
+    - Bring the exercise report to the audit — it is the most convincing proof that preparation is real.
+    - Make sure the plan's severity names match those used in PagerDuty, Jira and the Communication Plan; auditors notice mismatches.
+    - Show that the plan changed after the last incident or exercise; a plan unchanged for years suggests nobody uses it.
+pitfalls:
+  - Writing a 60-page plan copied from a template that nobody reads; responders need a 2-page quick card and playbooks.
+  - Making the CTO the only incident commander — the plan fails the first time they are on leave.
+  - Forgetting that the incident may take out the tools the plan relies on (Slack, SSO, Confluence); keep an offline copy and an out-of-band channel.
+  - Treating CERT-In and DPDP reporting as a legal afterthought instead of a timed step in the plan.
+  - Never testing PagerDuty end to end; phones on silent, wrong numbers and expired apps are found during the real incident.
+  - Tabletop exercises that are just a slide presentation with no injects, no timings and no actions.
+related: ["A.5.25", "A.5.26", "A.5.27", "A.5.28", "A.5.29", "A.5.5", "A.5.6", "A.6.8", "A.8.15", "A.8.16", "7.2", "7.4", "6.1"]
+mappings:
+  soc2: ["CC7.3", "CC7.4", "CC7.5"]
+  nist-csf: ["ID.IM-04", "RS.MA-01", "RS.CO-02"]
+  nist-800-53: ["IR-01", "IR-02", "IR-03", "IR-04", "IR-06", "IR-07", "IR-08"]
+  cis: ["17.1", "17.2", "17.3", "17.4", "17.5", "17.6", "17.7"]
+pahredar:
+  - feature: Incidents
+    provides: Grouped alerts with acknowledge, resolve and escalation — a ready-made intake for monitored clients so detections reach the incident process.
+    path: /incidents
+  - feature: Notifications / alert channels
+    provides: Routes Pahredar alerts to the on-call channels (e.g. PagerDuty, Slack, email) defined in the incident plan; check routes are not tied to individual mailboxes.
+    path: /notifications
+  - feature: Client Monitoring tab
+    provides: Per-client view of scanned endpoints, alert channels and incidents, useful to confirm every critical client asset has an alert route before an incident.
+    path: /clients

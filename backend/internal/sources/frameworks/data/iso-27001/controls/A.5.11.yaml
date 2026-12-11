@@ -1,0 +1,293 @@
+id: "A.5.11"
+summary: >-
+  When someone leaves — or their contract or engagement ends, or they change role and no longer
+  need certain equipment — everything of the organisation's that they hold comes back. That means
+  physical items (laptop, phone, security keys, access cards, chargers with asset tags, printed
+  documents) and information wherever it sits: files in personal cloud accounts, local copies on
+  personal devices, data in personal email, notes in private chat apps, and knowledge needed to
+  continue the work. In practice it is a leaver checklist driven by HR and the asset inventory,
+  started from the notice date not the last day; an MDM lock/wipe with evidence once the device is
+  returned (or remotely if it is not); a signed declaration that no company information is retained
+  in personal accounts or devices; recovery of shared credentials and rotation of secrets the
+  person knew; handover of work and owned assets; and an escalation route (salary hold where
+  lawful, legal letter, remote wipe, reporting as lost) when assets are not returned.
+intent: >-
+  Leavers are a predictable, recurring source of data leakage. Laptops that never come back, a
+  YubiKey still in a drawer at home, customer exports in a personal Google Drive, source code
+  cloned onto a home PC — each is a confidentiality risk the company has no technical control over
+  once the person is gone. Returning assets also protects availability (knowledge and ownership
+  handover) and closes the asset lifecycle recorded under A.5.9. The control works together with
+  access removal (A.5.18) and termination responsibilities (A.6.5): this one is about getting things
+  and information back; those are about switching access off and continuing obligations.
+requirements:
+  - A defined process ensures employees, contractors and third-party users return all organisational assets in their possession when employment, contract or agreement ends, or when assets are no longer needed after a role change.
+  - The process is driven from the asset inventory, so every item issued to the person is listed and checked off, with return date and condition recorded.
+  - Information held outside company systems (personal devices, personal cloud storage, personal email, messaging apps) is identified and returned or securely deleted, and the leaver declares this.
+  - Where personal devices were allowed for work (BYOD), company data and managed profiles are removed in a verifiable way.
+  - Knowledge, documentation and ownership of assets the leaver was responsible for are handed over before departure.
+  - Returned devices are securely wiped or re-imaged before reissue, with evidence.
+  - Non-returned assets trigger defined escalation (remote lock/wipe, contractual remedy, reporting as lost/stolen, incident if data at risk).
+  - Return obligations are written into employment contracts, contractor agreements and supplier contracts.
+risks:
+  - A leaver keeps a laptop with source code and cached credentials; it is later sold or stolen.
+  - Customer data downloaded to a personal Google Drive or phone stays there indefinitely, breaching DPDP obligations and customer contracts.
+  - A departing engineer knew shared secrets (break-glass passwords, API keys) that are never rotated.
+  - A contractor's own laptop retains a full clone of private repositories after the engagement ends.
+  - Ownership of systems and assets lapses because nobody received a handover.
+  - A returned laptop is reissued without wiping, exposing the previous user's data to the next person.
+  - Security keys remain registered to the leaver's account and usable if the account is restored by mistake.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Asset_management, Human_resource_security]
+  domains: [Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Every organisation with staff or contractors who hold its information or equipment needs this
+    control. Even a fully remote company with BYOD has information to recover. Flexibility exists in
+    the mechanism — courier collection for remote staff, MDM-only wipe for BYOD, a shared HR/IT
+    checklist in Jira instead of a dedicated tool — not in whether assets are returned.
+  examples:
+    - "Acceptable: a Jira leaver ticket template generated from the HR exit date, pulling the person's items from the asset register, with MDM wipe confirmation attached and a signed no-retention declaration."
+    - "Not acceptable: 'we ask people to send the laptop back' with no record of what was issued, no wipe evidence and no follow-up for items not returned."
+implement:
+  small:
+    - Write return obligations into employment contracts, contractor agreements and the AUP.
+    - Create a leaver checklist in Jira (or the HR system) triggered on the day notice is given, with the asset list pulled from the register.
+    - Arrange collection — in-office handover or prepaid courier with tracking for remote staff — before or on the last day.
+    - On receipt, check the serial against the register, note condition, then wipe via MDM and attach the MDM command confirmation to the ticket.
+    - Collect a signed declaration that no company information remains in personal accounts, devices or email, and that any found later will be deleted and reported.
+    - Recover security keys and access cards; remove the keys from the account and deactivate the card the same day.
+    - Agree a handover of documents, code ownership, asset ownership and open tickets with the line manager.
+  growing:
+    - Before departure, review the leaver's Workspace Drive for files shared to personal addresses and download/transfer activity in the final 30 days (heightened monitoring for high-risk leavers, disclosed in the privacy notice).
+    - Use Workspace data transfer to move Drive ownership to the manager before suspension.
+    - Rotate shared secrets the leaver could access (break-glass, service account keys, shared vault items) — driven from the password manager's "access by user" report.
+    - For BYOD, remove the work profile/managed apps via MDM selective wipe and record it.
+    - Escalate non-returns on day +3 (reminder), +7 (remote lock), +14 (letter and report as lost; incident if Restricted data).
+    - Measure return rate and time-to-return per quarter.
+  enterprise:
+    - Integrate HRIS, ITSM, MDM and identity so termination automatically opens tasks, locks devices on the exit date and blocks reissue until wipe is confirmed.
+    - Use DLP/insider-risk analytics during notice periods for privileged or high-risk leavers.
+    - Use certified wipe tooling with tamper-evident certificates for every returned device.
+    - Include asset return and data return/deletion obligations, with certificates, in supplier and outsourcing contracts.
+  examples:
+    - title: Leaver checklist (Jira template) for Example Co
+      text: Created automatically by HR on notice; each line is evidence.
+      code: |
+        LEAVER — {{role}} — last day {{date}}      Ticket: HR-LEAVE-{{n}}
+        [ ] HR: exit date confirmed, manager notified, return letter sent (D-10)
+        [ ] ISMS: asset list from register attached (laptop, keys, card, phone)       → END-031, TOK-019, CARD-044
+        [ ] Manager: handover plan — docs, repos (CODEOWNERS), owned assets, tickets
+        [ ] IT: Drive ownership transferred to manager (gam data transfer)
+        [ ] IT: shared-vault items reviewed; secrets rotated where known (list)
+        [ ] IT: last-30-day external sharing / download review (high-risk role only)
+        [ ] Leaver: no-retention declaration signed
+        [ ] IT: laptop received — serial matches, condition noted, MDM wipe confirmed (screenshot/cmd id)
+        [ ] IT: security keys removed from account, card deactivated
+        [ ] ISMS: register updated (status = In stock / Retired), ticket closed
+    - title: Lock and wipe through MDM, then prove it
+      text: >-
+        Most MDMs expose wipe via API. Example using Jamf Pro API for a macOS device; Intune and Kandji
+        have equivalents. Keep the command ID and completion timestamp.
+      code: |
+        # Erase a returned Mac (Jamf Pro)
+        curl -s -X POST "https://example.jamfcloud.com/api/v2/mdm/commands" \
+          -H "Authorization: Bearer $JAMF_TOKEN" -H "Content-Type: application/json" \
+          -d '{"clientData":[{"managementId":"'"$MGMT_ID"'"}],
+               "commandData":{"commandType":"ERASE_DEVICE","pin":"'"$PIN"'","obliterationBehavior":"Always"}}'
+        # Check status
+        curl -s "https://example.jamfcloud.com/api/v2/mdm/commands?filter=uuid==$CMD_UUID" \
+          -H "Authorization: Bearer $JAMF_TOKEN" | jq '.results[] | {uuid, status: .clientStatus, completed: .dateCompleted}'
+    - title: Recover information from Google Workspace before suspension
+      text: Transfer Drive ownership, list files the leaver shared outside the domain, then suspend.
+      code: |
+        LEAVER=engineer4@example.co; MGR=supportlead@example.co
+        gam user $LEAVER print filelist query "visibility != 'limited'" \
+          fields id,title,permissions,modifiedtime > leaver-external-shares.csv
+        gam report drive user $LEAVER event download start -30d > leaver-downloads-30d.csv
+        gam create datatransfer $LEAVER gdrive $MGR privacy_level shared,private
+        gam user $LEAVER deprovision          # sign out, revoke tokens and app passwords
+        gam update user $LEAVER suspended on
+    - title: No-retention declaration (sample wording)
+      text: Short and specific; signed electronically on the last day.
+      code: |
+        I confirm that I have returned all Example Co equipment issued to me (listed in HR-LEAVE-{{n}}),
+        and that I do not hold any Example Co information — including customer data, source code,
+        credentials or documents — on personal devices, personal cloud storage, personal email or
+        messaging apps. Where I found such information I have deleted it on {{date}}. I understand my
+        confidentiality obligations continue after leaving and that I must report any Example Co
+        information I later find in my possession to security@example.co.
+maturity:
+  - level: 0
+    name: None
+    text: No process; whether assets come back depends on the leaver's goodwill; nobody knows what was issued.
+  - level: 1
+    name: Informal
+    text: Laptops are usually collected but there is no checklist, no wipe evidence, and information in personal accounts is not addressed.
+  - level: 2
+    name: Defined
+    text: A leaver checklist driven from the asset register covers devices, tokens, information in personal accounts and handover; contracts include return obligations; declarations are signed.
+  - level: 3
+    name: Managed
+    text: MDM wipe evidence is attached for every returned device; Drive transfer and external-share review happen before suspension; non-returns escalate on a schedule; return rate and time are measured.
+  - level: 4
+    name: Optimised
+    text: HR, ITSM, MDM and identity are integrated so tasks open automatically, devices lock on exit date and reissue is blocked until wipe is verified; return rate is consistently 100%.
+documents:
+  - slug: asset-inventory
+    mandatory: false
+    why: The source of truth for what each person holds; the auditor traces leavers' items from issue to return in it.
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: States the obligation to return equipment and information and not to keep company data in personal accounts.
+  - slug: roles-and-responsibilities
+    mandatory: false
+    why: Defines who (HR, IT custodian, line manager, ISMS Manager) does which leaver step.
+evidence:
+  - id: leaver-tickets
+    name: Completed leaver checklists
+    type: ticket
+    good: >-
+      For every leaver in the period, a ticket lists all items issued (matching the register),
+      shows each returned with date and condition, includes the wipe evidence, the declaration and
+      handover, and was closed within the target (e.g. 5 working days after exit).
+    collect:
+      - Export all leaver tickets for the period from Jira; compare with the HR leaver list to confirm none is missing.
+    frequency: per-event
+    owner: HR manager
+    retention: Employment end plus 3 years
+    sample: |
+      | Ticket | Role | Exit | Items | Returned | Wipe evidence | Declaration | Closed |
+      |---|---|---|---|---|---|---|---|
+      | HR-LEAVE-31 | Support engineer 4 | 2026-10-31 | END-031, TOK-019, CARD-044 | 3/3 on 2026-10-31 | Jamf cmd 88412 | Signed | 2026-11-02 |
+      | HR-LEAVE-32 | Contract designer | 2026-11-15 | Own laptop (BYOD) | n/a | MDM selective wipe 2026-11-15 | Signed | 2026-11-15 |
+      | HR-LEAVE-33 | Backend engineer 3 | 2026-11-28 | END-018, TOK-007 | 2/2 via courier 2026-12-02 | Jamf cmd 90155 | Signed | 2026-12-03 |
+  - id: wipe-evidence
+    name: MDM wipe or re-image confirmations
+    type: log
+    good: Every returned device has a wipe command with completed status and timestamp, or a certified wipe record, before reissue or disposal.
+    collect:
+      - Export MDM command history filtered to erase commands; match serials to returned assets.
+    frequency: per-event
+    owner: IT custodian
+    retention: 3 years
+    sample: |
+      2026-10-31T15:02:11Z ERASE_DEVICE serial=C02XK1AAMD6M asset=END-031 cmd=88412 status=Acknowledged
+      2026-11-15T12:40:03Z REMOVE_MANAGED_PROFILE (BYOD) user=designer-c cmd=89377 status=Acknowledged
+      2026-12-02T10:18:45Z ERASE_DEVICE serial=C02YH2BBMD6T asset=END-018 cmd=90155 status=Acknowledged
+  - id: declarations
+    name: Signed no-retention declarations
+    type: record
+    good: Each leaver signed a declaration covering equipment, information in personal accounts and devices, and continuing confidentiality.
+    collect:
+      - Export e-signature records for the period's leavers.
+    frequency: per-event
+    owner: HR manager
+    retention: Employment end plus 3 years
+    sample: |
+      | Leaver | Signed | Method |
+      |---|---|---|
+      | Support engineer 4 | 2026-10-31 16:20 | DocuSign env 7f3a… |
+      | Contract designer | 2026-11-15 11:05 | DocuSign env 91c2… |
+  - id: info-recovery
+    name: Information recovery evidence (Drive transfer, external shares, downloads)
+    type: export
+    good: Shows Drive ownership transferred to the manager, externally shared files reviewed and unshared, and download activity in the notice period reviewed for high-risk roles.
+    collect:
+      - Save the gam outputs and the reviewer's note in the leaver ticket.
+    frequency: per-event
+    owner: IT custodian
+    retention: 3 years
+    sample: |
+      Leaver engineer4@ — data transfer id 4f2c… completed 2026-10-31 (1,204 files → supportlead@)
+      External shares found: 2 (both to customer domain acme.example, business need, unshared after handover)
+      Downloads last 30 days: 41 files, none labelled Restricted. Reviewer: ISMS Manager. OK.
+  - id: secret-rotation
+    name: Secret rotation after privileged leavers
+    type: record
+    good: For leavers with access to shared secrets, the list of affected secrets and their rotation dates are recorded.
+    collect:
+      - Export the password manager's shared-vault access report for the leaver and rotation tickets.
+    frequency: per-event
+    owner: SRE lead
+    retention: 3 years
+    sample: |
+      Leaver: Backend engineer 3 (vault "eng-shared")
+      | Secret | Rotated | Ticket |
+      |---|---|---|
+      | staging DB admin password | 2026-11-28 | SRE-771 |
+      | PagerDuty API key (integration) | 2026-11-29 | SRE-772 |
+      | Break-glass OCI user | not accessible to role — no action | — |
+  - id: non-return-escalations
+    name: Non-returned asset escalations
+    type: record
+    good: Any item not returned on time shows reminder, remote lock, and final action (recovered, written off with incident assessment), with dates.
+    collect:
+      - Filter the register for items assigned to inactive users; export escalation notes.
+    frequency: quarterly
+    owner: HR manager
+    retention: 3 years
+    sample: |
+      Q4 2026 return rate: 9/9 laptops, 7/8 keys, 5/5 cards.
+      TOK-022 (YubiKey, Sales exec, exit 2026-10-10): reminder D+3, D+7; key revoked from account
+      on exit day; declared lost 2026-10-24; no data risk (key alone useless). Written off, ISMS-398.
+audit:
+  questions:
+    - Walk me through what happens when someone resigns, from notice to the day after they leave.
+    - How do you know what equipment and tokens a leaver holds?
+    - How do you get information back from personal cloud accounts, personal email or personal devices?
+    - Show me evidence that a returned laptop was wiped before it was reissued.
+    - How do remote staff return devices? What if they don't?
+    - Which secrets do you rotate when an engineer with production access leaves?
+    - How are contractors and suppliers' staff handled at the end of an engagement?
+    - Show me the last three leavers' records.
+  inspect:
+    - HR leaver list compared with leaver tickets.
+    - Asset register history for leavers' items.
+    - MDM command history for erase/selective wipe.
+    - Signed declarations and contract clauses on return of assets.
+    - Secret rotation records for privileged leavers.
+  sampling: >-
+    The auditor takes the HR leaver list for the audit period and samples 3–5 leavers (more if
+    there are many), always including at least one contractor and one privileged engineer if
+    possible, and traces each item in the register from issue to return and wipe. Role movers who
+    returned equipment may also be sampled.
+  nonconformities:
+    major:
+      - No process for return of assets; multiple leavers' laptops unaccounted for with no follow-up.
+    minor:
+      - Leaver records incomplete — missing wipe evidence or declaration for some leavers.
+      - Information in personal accounts or BYOD devices not addressed by the process.
+      - Contractors excluded from the process.
+      - Returned devices reissued without recorded wipe.
+  tips:
+    - Start the process at notice, not the last day — remote couriers take time.
+    - Keep the MDM command ID in the ticket; it is the single best piece of evidence.
+    - Treat a non-returned device holding Restricted data as a potential incident, not just a lost asset.
+pitfalls:
+  - Focusing only on laptops and forgetting security keys, phones, access cards and printed documents.
+  - Ignoring data in personal Drive, email or WhatsApp, which is where most leaver leakage happens.
+  - Suspending the Workspace account before transferring Drive ownership, losing work files.
+  - Not rotating shared secrets the leaver knew.
+  - Treating contractors as out of scope because the laptop is theirs.
+  - Deducting unreturned asset value from final pay without a lawful contractual basis — check with HR and counsel.
+related: ["A.5.9", "A.5.10", "A.5.18", "A.6.1", "A.6.5", "A.6.6", "A.7.10", "A.7.14", "A.8.1", "A.8.10"]
+mappings:
+  soc2: ["CC6.2", "CC6.5"]
+  nist-csf: ["PR.AA-05", "ID.AM-08"]
+  nist-800-53: ["PS-04", "PS-05", "MP-06"]
+  iso-27701: ["6.5.1"]
+  cis: ["1.1", "6.2"]
+pahredar:
+  - feature: Clients → Accounts & assets
+    provides: Owner and status per asset, so items held by a leaver can be listed and their status set to returned or retired.
+    path: /clients
+  - feature: Client People & access tab
+    provides: Shows who has access to each client's data in Pahredar, so a leaver's access and assets can be removed together during offboarding.
+    path: /clients
+  - feature: Client Activity
+    provides: Records who changed which asset and when, giving an audit trail for the return and retirement steps.
+    path: /clients

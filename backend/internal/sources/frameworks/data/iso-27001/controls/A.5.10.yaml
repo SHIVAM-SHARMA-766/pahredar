@@ -1,0 +1,281 @@
+id: "A.5.10"
+summary: >-
+  Tell people, in writing, what they may and may not do with the organisation's information and
+  equipment, and make sure they have read it. An acceptable use policy (AUP) — or a set of rules
+  embedded in the security policy and handling procedures — covers expected behaviour for company
+  laptops and phones, email and chat, internet use, cloud storage and file sharing, source code and
+  customer data, credentials and MFA, personal devices (BYOD), working remotely and in public places,
+  social media, installing software, and — now essential — use of generative AI tools and LLMs
+  (which tools are approved, what data may never be pasted into them, how AI-generated code is
+  reviewed). The rules are tied to classification (A.5.12) so that handling expectations differ
+  for Public, Internal, Confidential and Restricted information. Staff, contractors and third
+  parties with access acknowledge the rules at onboarding and after material changes, and the
+  organisation monitors and enforces them (MDM, Workspace DLP, GitHub push protection) with a
+  disciplinary route (A.6.4) for serious breaches.
+intent: >-
+  Most security incidents in small companies involve a person doing something they thought was
+  reasonable — exporting customer data to a personal Drive to work at home, pasting a production
+  log with tokens into a chatbot, installing a browser extension that reads every page, letting a
+  family member use the work laptop. Clear, short, specific rules remove the ambiguity, make
+  expectations enforceable, and give technical controls a policy basis. The control is about
+  setting the boundaries for everyday use of information and assets, not about writing a long legal
+  document nobody reads.
+requirements:
+  - Documented rules for acceptable use of information and associated assets exist, are approved by management and are available to everyone they apply to.
+  - The rules cover the main asset types and channels actually used — company devices, personal devices, email and chat, cloud storage, SaaS, source code, customer data, removable media, internet and social media, generative AI tools.
+  - Handling rules are aligned with the classification scheme, so people know what is allowed for each level.
+  - Employees, contractors and relevant external users acknowledge the rules before access is granted and when they change significantly; acknowledgements are recorded.
+  - Expectations on monitoring are stated transparently (what is logged and why), consistent with privacy law including the DPDP Act.
+  - The rules are enforced in practice — technical controls back them where possible, violations are detected and handled, and the disciplinary process applies.
+  - The rules are reviewed at planned intervals and when technology or the threat landscape changes (e.g. adoption of AI coding assistants).
+risks:
+  - Staff paste customer data, secrets or proprietary code into public AI chatbots whose terms allow training or retention, causing a confidentiality breach and possible DPDP violation.
+  - Customer exports are saved to personal Google Drive or WhatsApp to "work faster", leaving data outside company control (R-011).
+  - Unapproved browser extensions or software installed on laptops exfiltrate session cookies.
+  - Personal devices without encryption or screen lock are used to access Workspace and GitHub, then lost.
+  - Shared or written-down credentials defeat MFA and make actions untraceable.
+  - Without a written rule, misuse cannot be fairly disciplined, and monitoring may be challenged as unlawful.
+  - Company equipment used by family members or for personal side businesses brings malware and liability.
+attributes:
+  control_type: [Preventive]
+  properties: [Confidentiality, Integrity, Availability]
+  concepts: [Protect]
+  capabilities: [Asset_management, Information_protection]
+  domains: [Governance_and_Ecosystem, Protection]
+applicability:
+  exclusion: never
+  notes: >-
+    Any organisation whose people use information and equipment needs acceptable use rules, so
+    exclusion is not defensible. Flexibility exists in form: a standalone AUP, a section of the
+    information security policy, or a handbook chapter are all acceptable, as long as the rules are
+    specific, approved, acknowledged and enforced. Small companies should keep it short (2–4 pages)
+    and concrete; topic-specific rules (AI use, BYOD) can be separate short standards referenced
+    from the AUP.
+  examples:
+    - "Acceptable: a 3-page AUP with a classification-based handling table and an AI-tools section, acknowledged in the HR system at onboarding and annually."
+    - "Not acceptable: a generic AUP template downloaded from the internet that mentions fax machines and floppy disks, never adapted and never acknowledged."
+implement:
+  small:
+    - Write a short AUP in plain language covering devices, accounts and passwords, email/chat, file sharing, customer data, source code, software installation, personal devices, remote/public working, social media, AI tools, monitoring and reporting.
+    - Add an approved-tools list for generative AI (e.g. company Gemini for Workspace and GitHub Copilot Business with data-retention controls) and a "never paste" list (customer personal data, secrets, Restricted data, unreleased security findings).
+    - Get it approved by the CEO and collect acknowledgement from every employee and contractor (e-signature or HR system tick-box).
+    - Include AUP acknowledgement in the onboarding checklist before laptop and account handover.
+    - Explain in the AUP what is monitored (MDM inventory, Workspace and GitHub audit logs, DLP) and why, consistent with the employee privacy notice.
+    - Cover the AUP in the induction awareness session with three real examples.
+  growing:
+    - Back the rules with technical controls — MDM blocks unapproved software and enforces encryption/screen lock, Workspace DLP warns on sharing Restricted data externally, Chrome policy allow-lists extensions, GitHub push protection blocks secrets.
+    - Add a BYOD standard — which personal devices may access what (e.g. Workspace mobile with management profile only; no GitHub/OCI from personal laptops).
+    - Re-acknowledge annually and on major changes; chase non-acknowledgers automatically.
+    - Track AUP violations as security events, analyse trends, and feed them into awareness content.
+    - Review the AI section every six months given how fast tools and terms change.
+  enterprise:
+    - Integrate acknowledgement into the identity lifecycle so access is not provisioned until the AUP is accepted.
+    - Use CASB/SSE and browser security controls to enforce acceptable use of SaaS and AI tools in real time.
+    - Maintain role-specific supplements (developers, support, finance, privileged admins).
+    - Measure policy effectiveness through violation rates, DLP hit trends and survey results.
+  examples:
+    - title: Generative AI section of the AUP (sample wording)
+      text: Specific enough to act on; names tools and data types.
+      code: |
+        6. Generative AI and LLM tools
+        6.1 Approved tools: Gemini in Google Workspace (company account), GitHub Copilot Business
+            (org seat, prompt/suggestion retention disabled), and the internal LLM gateway.
+            Any other AI tool, plugin or browser extension needs ISMS Manager approval first.
+        6.2 Never enter into ANY AI tool, approved or not, unless the tool is approved for that level:
+            - Restricted data: customer personal data, production database extracts, secrets/keys/tokens,
+              unredacted logs, security vulnerability details not yet fixed.
+            - Confidential data into non-approved tools: source code, architecture diagrams, contracts.
+        6.3 You are responsible for AI output: review generated code like any other code (PR review,
+            tests, licence check); do not ship AI-written text to customers without human review.
+        6.4 Do not use AI tools to make decisions about individuals (hiring, performance) without HR approval.
+        6.5 Report accidental disclosure to an AI tool to security@example.co immediately.
+    - title: Enforce on laptops — MDM and browser policy snippets
+      text: >-
+        The AUP says "only approved extensions"; Chrome policy deployed by MDM makes it true.
+        Example for macOS managed preferences (com.google.Chrome).
+      code: |
+        <key>ExtensionInstallBlocklist</key><array><string>*</string></array>
+        <key>ExtensionInstallAllowlist</key>
+        <array>
+          <string>aeblfdkhhhdcdjpifhhbdiojplfjncoa</string>  <!-- 1Password -->
+          <string>ghbmnnjooekpmoecnnnilnnbdlolhkhi</string>  <!-- Google Docs Offline -->
+        </array>
+        <key>PasswordManagerEnabled</key><false/>
+        <key>BrowserSignin</key><integer>2</integer>   <!-- force sign-in with company account -->
+    - title: Acknowledgement tracking query
+      text: Compare the active staff list with AUP acknowledgements; anyone missing is chased and, after 14 days, escalated.
+      code: |
+        # Active users from Google Workspace
+        gam print users query "isSuspended=False" fields primaryemail > active.csv
+        # acks.csv exported from the HR system: email,version,acknowledged_on
+        csvjoin -c primaryemail,email --left active.csv acks.csv | \
+          csvgrep -c version -r '^(?!3\.0$)' | csvcut -c primaryemail,version,acknowledged_on
+    - title: Worked scenario — support engineer and a customer export
+      text: >-
+        A support engineer needs a customer's usage export to debug a billing issue. The AUP and
+        classification policy say: Restricted data stays in approved systems; share by Drive link to
+        named company accounts only; delete local copies when the ticket closes; never attach to
+        personal email or chat. DLP flags an attempt to share the CSV with a gmail.com address; the
+        user receives a warning, the ISMS Manager reviews the alert, and the event is logged as an
+        AUP awareness case rather than an incident because no data left the domain.
+maturity:
+  - level: 0
+    name: None
+    text: No acceptable use rules exist; behaviour is left to individual judgement.
+  - level: 1
+    name: Informal
+    text: A generic AUP exists but is outdated (no AI, SaaS or BYOD coverage), not acknowledged by most staff and not enforced.
+  - level: 2
+    name: Defined
+    text: A specific, approved AUP covers current tools including AI and personal devices, aligns with classification, and is acknowledged by all staff and contractors at onboarding.
+  - level: 3
+    name: Managed
+    text: Rules are backed by technical enforcement (MDM, DLP, extension allow-lists, push protection); violations are logged and handled; annual re-acknowledgement is tracked to 100%.
+  - level: 4
+    name: Optimised
+    text: Acknowledgement gates access provisioning; violation and DLP trends drive targeted training and rule changes; the AI section is updated as tools evolve with low violation rates.
+documents:
+  - slug: acceptable-use-policy
+    mandatory: false
+    why: The rules themselves — the auditor checks they are specific, current (AI, BYOD, SaaS), approved and acknowledged.
+  - slug: information-classification-policy
+    mandatory: false
+    why: The AUP's handling rules depend on classification levels; the auditor checks the two are consistent.
+  - slug: awareness-programme
+    mandatory: false
+    why: Shows how the AUP is communicated and reinforced beyond a one-time signature.
+  - slug: information-security-policy
+    mandatory: true
+    why: The top-level policy that the AUP implements; the auditor checks the AUP is referenced and aligned.
+evidence:
+  - id: aup-document
+    name: Approved acceptable use policy
+    type: document
+    good: >-
+      Current, approved version covering devices, accounts, email/chat, file sharing, customer
+      data, code, software, BYOD, remote work, social media, AI tools, monitoring and reporting;
+      references classification levels; review date in the future.
+    collect:
+      - Export the current AUP with its header and version history.
+    frequency: annual
+    owner: ISMS Manager
+    retention: Current plus superseded versions for 3 years
+    sample: |
+      ISMS-DOC-23 Acceptable Use Policy v3.0 — approved by CEO 2026-07-01 — next review 2027-07-01
+      Change log: v3.0 added §6 Generative AI tools and §8 BYOD tiers; v2.1 removed USB storage allowance.
+  - id: acknowledgements
+    name: AUP acknowledgement records
+    type: record
+    good: Every active employee and contractor has acknowledged the current version; new joiners acknowledged before account handover; gaps chased with dates.
+    collect:
+      - Export acknowledgements from the HR system and compare with active Workspace users.
+      - Sample 5 joiners from the last 6 months and compare acknowledgement date with account creation date.
+    frequency: continuous
+    owner: HR manager
+    retention: Employment plus 3 years
+    sample: |
+      | Population | Active | Acked v3.0 | Outstanding |
+      |---|---|---|---|
+      | Employees | 45 | 44 | 1 (on maternity leave, due on return) |
+      | Contractors | 6 | 6 | 0 |
+      Joiner sample: 5/5 acknowledged before or on account creation date.
+  - id: technical-enforcement
+    name: Technical enforcement configuration
+    type: config
+    good: Configuration showing that key AUP rules are enforced — MDM software and encryption profiles, Chrome extension allow-list, Workspace external sharing and DLP rules, GitHub push protection, AI tool data-retention settings.
+    collect:
+      - Screenshot or export MDM profiles, Workspace DLP rules, Chrome policy and GitHub org security settings.
+    commands:
+      - title: GitHub org secret scanning and push protection status
+        text: Confirms the AUP rule "never commit secrets" is technically backed.
+        code: |
+          gh api orgs/example-co --jq '{secret_scanning: .secret_scanning_enabled_for_new_repositories,
+            push_protection: .secret_scanning_push_protection_enabled_for_new_repositories}'
+          gh api orgs/example-co/copilot/billing --jq '.seat_management_setting, .public_code_suggestions'
+    frequency: quarterly
+    owner: SRE lead
+    retention: 1 year
+    sample: |
+      MDM profile "Baseline-macOS" v7: FileVault required, screen lock 5 min, Gatekeeper on,
+        blocked apps: TeamViewer, AnyDesk, uTorrent
+      Workspace DLP rule "Restricted-PII-external": warn+block on external share of files labelled Restricted
+      Chrome: extension allow-list (14 IDs), password manager disabled
+      GitHub: push protection on (all repos), Copilot Business — public code suggestions blocked
+  - id: violations-log
+    name: AUP violation and DLP event log
+    type: log
+    good: Violations and DLP alerts are recorded with date, rule, user role, action taken and outcome; serious cases routed to HR under the disciplinary process.
+    collect:
+      - Export DLP incidents and the AUP cases from the security event tracker for the period.
+    frequency: monthly
+    owner: ISMS Manager
+    retention: 3 years
+    sample: |
+      | Date | Rule | Role | Action | Outcome |
+      |---|---|---|---|---|
+      | 2026-09-14 | DLP Restricted external share | Support eng | Blocked, coached | Closed |
+      | 2026-10-03 | Unapproved AI extension | Sales exec | Removed via MDM | Closed, training |
+      | 2026-11-21 | Personal Gmail forwarding rule | Marketing | Rule deleted | Closed, warning letter |
+  - id: monitoring-notice
+    name: Employee monitoring and privacy notice
+    type: document
+    good: States what is monitored (devices, logs, DLP), for what purpose, retention and who can access it, consistent with the AUP and DPDP obligations to employees.
+    collect:
+      - Export the employee privacy notice and the AUP monitoring section.
+    frequency: annual
+    owner: HR manager
+    retention: Current plus superseded for 3 years
+    sample: |
+      Employee Privacy Notice v2.0 §4 Monitoring: device inventory and security posture (MDM), sign-in
+      and admin logs (Workspace, GitHub, OCI) kept 365 days for security and CERT-In compliance; DLP
+      alerts reviewed by ISMS Manager only; no keystroke or screen recording.
+audit:
+  questions:
+    - Where are your acceptable use rules and when were they last updated?
+    - What do they say about generative AI tools? Which tools are approved and what data is prohibited?
+    - Can staff use personal devices? For which systems, and under what conditions?
+    - How do you know everyone has read and accepted the rules? Show me a recent joiner and a contractor.
+    - How are the rules enforced technically?
+    - What happens when someone breaks the rules? Show me a case.
+    - What do you monitor, and how are employees informed of it?
+    - How do the AUP handling rules relate to your classification levels?
+  inspect:
+    - The AUP document and version history.
+    - Acknowledgement records against the active user list.
+    - MDM profiles, Workspace DLP rules, Chrome policies and GitHub security settings.
+    - Violation log and related disciplinary or coaching records.
+  sampling: >-
+    The auditor samples 5–10 staff across functions (including at least one contractor and one
+    recent joiner) for acknowledgement, and often asks them directly what the AUP says about AI tools
+    or personal devices. One or two technical rules are checked live (e.g. try to install a blocked
+    extension, look at the DLP rule).
+  nonconformities:
+    major:
+      - No acceptable use rules exist, or they are not communicated to staff at all.
+    minor:
+      - AUP outdated — no coverage of AI tools, SaaS or personal devices that are clearly in use.
+      - Some staff or contractors have not acknowledged the current version.
+      - Interviewed staff are unaware of key rules (e.g. paste customer data into chatbots).
+      - Stated rules not enforced and known violations not handled.
+  tips:
+    - Auditors in 2025–2026 almost always ask about AI tools; have an explicit, current section.
+    - Keep the AUP short and concrete; link to standards for detail.
+    - Show the technical control next to each important rule — it proves the rule is real.
+pitfalls:
+  - Copying a long generic template that does not reflect the tools actually used.
+  - Writing rules that the company's own setup breaks (e.g. "no personal devices" while everyone has Gmail on their phone).
+  - Banning AI tools outright without providing an approved alternative, which drives shadow use.
+  - Collecting acknowledgement once at hire and never again after major changes.
+  - Monitoring without telling employees, creating legal and trust problems.
+  - Not covering contractors and third-party users who have access.
+related: ["5.2", "7.3", "A.5.9", "A.5.12", "A.5.14", "A.6.2", "A.6.3", "A.6.4", "A.6.7", "A.7.7", "A.8.1", "A.8.12", "A.8.19"]
+mappings:
+  soc2: ["CC1.4", "CC2.2", "CC5.3"]
+  nist-csf: ["GV.PO-01", "PR.AT-01", "PR.DS-01"]
+  nist-800-53: ["PL-04", "PL-04(01)", "PS-06", "AC-20"]
+  iso-27701: ["6.5.1"]
+  cis: ["2.3", "2.7", "14.1"]
+pahredar:
+  - feature: Standards library
+    provides: Acceptable use policy template with an AI-tools section and classification-based handling, ready to adapt.
+    path: /compliance
